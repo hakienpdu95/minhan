@@ -16,7 +16,12 @@ class UpdateOrganizationAction
         $organization->update([
             'name'          => $data->name,
             'slug'          => $data->slug ?? $organization->slug,
+            'code'          => $data->code,
             'status'        => $data->status->value,
+            'locale'        => $data->locale,
+            'timezone'      => $data->timezone,
+            'purpose'       => $data->purpose,
+            'retention_policy_id' => $data->retention_policy_id,
             'tax_code'      => $data->tax_code,
             'phone'         => $data->phone,
             'email'         => $data->email,

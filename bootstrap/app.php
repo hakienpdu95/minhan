@@ -40,6 +40,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \Modules\Subscription\Features\FeatureGate\Http\Middleware\CheckSubscription::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\SecurityHeaders::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureUserIsActive::class);
+        // SRS01-FR-AUTH-003 (GAP_ANALYSIS_v1.0.md §3.3 AUTH-01) — MFA bắt buộc cho role nhạy cảm
+        $middleware->appendToGroup('web', \App\Http\Middleware\EnsureMfaForSensitiveRole::class);
         // EnsureFrontendRequestsAreStateful phải đứng đầu api group để auth:sanctum
         // có thể dùng session cookie từ browser (SPA/Tabulator AJAX calls).
         // Không có middleware này, sanctum chỉ nhận Bearer token → 401.

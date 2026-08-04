@@ -29,6 +29,8 @@ use Spatie\Permission\Traits\HasRoles;
     'organization_id', 'department', 'is_active', 'last_active_at',
     // Phase 0 — Identity Foundation
     'account_type', 'current_org_id', 'trust_level',
+    // SRS01-FR-ID-003 (GAP_ANALYSIS_v1.0.md §3.3 ID-02) — account lifecycle, tách khỏi employment status
+    'lifecycle_status', 'email_verified_at',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
@@ -45,6 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'is_active'          => 'boolean',
             'account_type'       => AccountType::class,
             'trust_level'        => 'integer',
+            'lifecycle_status'   => \App\Enums\AccountLifecycleStatus::class,
         ];
     }
 

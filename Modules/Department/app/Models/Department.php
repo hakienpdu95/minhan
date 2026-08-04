@@ -4,6 +4,7 @@ namespace Modules\Department\Models;
 
 use App\Foundation\Models\TenantAwareModel;
 use App\Models\User;
+use App\Shared\Tree\PreventsCycles;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Branch\Models\Branch;
@@ -13,6 +14,8 @@ use Modules\Department\Observers\DepartmentObserver;
 
 class Department extends TenantAwareModel
 {
+    use PreventsCycles;
+
     protected $fillable = [
         'uuid',
         'organization_id',

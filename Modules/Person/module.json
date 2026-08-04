@@ -1,0 +1,11 @@
+{
+    "name": "Person",
+    "alias": "person",
+    "description": "Person, Assignment, Invitation — tách Person/Assignment khỏi Employee, đúng SRS-01. GAP_ANALYSIS_v1.0.md §3.3 ID-01..07.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Person\\Providers\\PersonServiceProvider"
+    ],
+    "files": []
+}

@@ -16,7 +16,12 @@ class StoreOrganizationAction
         $organization = Organization::create([
             'name'          => $data->name,
             'slug'          => $data->slug ?? Organization::generateSlug($data->name),
+            'code'          => $data->code,
             'status'        => $data->status->value,
+            'locale'        => $data->locale ?? 'vi',
+            'timezone'      => $data->timezone ?? 'Asia/Ho_Chi_Minh',
+            'purpose'       => $data->purpose,
+            'retention_policy_id' => $data->retention_policy_id,
             'tax_code'      => $data->tax_code,
             'phone'         => $data->phone,
             'email'         => $data->email,

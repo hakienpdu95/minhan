@@ -44,7 +44,26 @@ class AppServiceProvider extends ServiceProvider
 
         // super-admin bypass toàn bộ Gate checks
         Gate::before(function (User $user, string $ability): ?bool {
-            return $user->hasRole('super-admin') ? true : null;
+            if ($user->hasRole('super-admin')) {
+                return true;
+            }
+
+            // SRS01-FR-RBAC-007 (GAP_ANALYSIS_v1.0.md §3.3 RBAC-03): honor Delegation
+            // đang active. $ability ở đây luôn dạng "resource.action" (PermissionEnum)
+            // khi là permission-string check — không trùng tên method Policy (view/update/...)
+            // nên an toàn khi so khớp trực tiếp permission_names.
+            if (str_contains($ability, '.')) {
+                $delegated = \Modules\RoleScope\Models\Delegation::currentlyActiveFor($user->id)
+                    ->get(['permission_names'])
+                    ->pluck('permission_names')
+                    ->flatten();
+
+                if ($delegated->contains($ability)) {
+                    return true;
+                }
+            }
+
+            return null;
         });
 
         // Passport policies

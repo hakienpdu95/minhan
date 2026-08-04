@@ -125,6 +125,15 @@ class RolePermissionSeeder extends Seeder
                 P::BUSINESS_KNOWLEDGE_MANAGE->value,
                 P::BUSINESS_CUSTOMER_SUCCESS_MANAGE->value,
                 P::BUSINESS_TEMPLATE_MANAGE->value,
+
+                // Decision Log: Full — CEO ~ Product Owner, chốt Open Decision Register
+                P::OPEN_DECISION_VIEW->value,
+                P::OPEN_DECISION_MANAGE->value,
+                P::OPEN_DECISION_DECIDE->value,
+
+                // Export dữ liệu nhạy cảm: Full — CEO phê duyệt export (SoD chặn tự duyệt request của mình)
+                P::EXPORT_REQUEST_VIEW->value,
+                P::EXPORT_REQUEST_APPROVE->value,
             ],
 
             // ─────────────────────────────────────────────────────────
@@ -187,6 +196,12 @@ class RolePermissionSeeder extends Seeder
                 // Assessment: view + results
                 P::ASSESSMENT_VIEW->value,
                 P::ASSESSMENT_RESULTS->value,
+
+                // Decision Log: view (minh bạch nội bộ)
+                P::OPEN_DECISION_VIEW->value,
+
+                // Export dữ liệu nhạy cảm: view (minh bạch nội bộ) — KHÔNG approve
+                P::EXPORT_REQUEST_VIEW->value,
             ],
 
             // ─────────────────────────────────────────────────────────
@@ -210,6 +225,12 @@ class RolePermissionSeeder extends Seeder
 
                 // Marketplace: view (monitor public listings)
                 P::MARKETPLACE_VIEW->value,
+
+                // Decision Log: view (minh bạch nội bộ)
+                P::OPEN_DECISION_VIEW->value,
+
+                // Export dữ liệu nhạy cảm: view (minh bạch nội bộ)
+                P::EXPORT_REQUEST_VIEW->value,
             ],
 
             // ─────────────────────────────────────────────────────────
@@ -244,6 +265,12 @@ class RolePermissionSeeder extends Seeder
                 P::MARKETPLACE_VIEW->value,
                 P::MARKETPLACE_CREATE->value,
                 P::MARKETPLACE_EDIT->value,
+
+                // Decision Log: view (minh bạch nội bộ)
+                P::OPEN_DECISION_VIEW->value,
+
+                // Export dữ liệu nhạy cảm: view (minh bạch nội bộ)
+                P::EXPORT_REQUEST_VIEW->value,
             ],
 
             // ─────────────────────────────────────────────────────────
@@ -275,6 +302,12 @@ class RolePermissionSeeder extends Seeder
                 P::ASSESSMENT_CONFIG->value,
                 P::ASSESSMENT_RESULTS->value,
                 P::ASSESSMENT_REPROCESS->value,
+
+                // Decision Log: view (minh bạch nội bộ)
+                P::OPEN_DECISION_VIEW->value,
+
+                // Export dữ liệu nhạy cảm: view (minh bạch nội bộ)
+                P::EXPORT_REQUEST_VIEW->value,
             ],
 
             // ─────────────────────────────────────────────────────────
@@ -349,6 +382,15 @@ class RolePermissionSeeder extends Seeder
                 P::BUSINESS_PROJECT_VIEW->value,
                 P::BUSINESS_PROJECT_MANAGE->value,
                 P::BUSINESS_TEMPLATE_MANAGE->value,
+
+                // Decision Log: Full — System Admin ~ Tech Lead, chốt Open Decision Register
+                P::OPEN_DECISION_VIEW->value,
+                P::OPEN_DECISION_MANAGE->value,
+                P::OPEN_DECISION_DECIDE->value,
+
+                // Export dữ liệu nhạy cảm: Full — System Admin phê duyệt export (SoD chặn tự duyệt request của mình)
+                P::EXPORT_REQUEST_VIEW->value,
+                P::EXPORT_REQUEST_APPROVE->value,
             ],
 
             // ─────────────────────────────────────────────────────────
@@ -359,6 +401,12 @@ class RolePermissionSeeder extends Seeder
                 P::TASKS_VIEW_LIMITED->value,
                 P::SOP_VIEW->value,
                 P::REPORTS_SHARED->value,
+
+                // Decision Log: view (minh bạch nội bộ)
+                P::OPEN_DECISION_VIEW->value,
+
+                // Export dữ liệu nhạy cảm: view (minh bạch nội bộ)
+                P::EXPORT_REQUEST_VIEW->value,
             ],
 
             // ─────────────────────────────────────────────────────────

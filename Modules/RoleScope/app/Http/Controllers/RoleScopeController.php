@@ -152,6 +152,22 @@ class RoleScopeController extends Controller
             ->with('success', 'Đã thu hồi quyền "' . $result['roleName'] . '" của "' . $result['userName'] . '".');
     }
 
+    public function approve(UserRoleScope $roleScope, \Modules\RoleScope\Actions\Backend\ApproveRoleScopeGrantAction $action): RedirectResponse
+    {
+        $this->authorize('approve', $roleScope);
+        $action->handle($roleScope, auth()->id());
+
+        return back()->with('success', 'Đã duyệt role nhạy cảm.');
+    }
+
+    public function reject(Request $request, UserRoleScope $roleScope, \Modules\RoleScope\Actions\Backend\ApproveRoleScopeGrantAction $action): RedirectResponse
+    {
+        $this->authorize('approve', $roleScope);
+        $action->reject($roleScope, auth()->id(), $request->input('reason', ''));
+
+        return back()->with('success', 'Đã từ chối yêu cầu.');
+    }
+
     public function apiOrgData(Request $request): JsonResponse
     {
         $orgId = (int) $request->input('org_id');

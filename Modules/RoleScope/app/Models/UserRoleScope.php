@@ -18,6 +18,9 @@ class UserRoleScope extends TenantAwareModel
         'organization_id',
         'user_id',
         'role_id',
+        'approval_status',
+        'approved_by',
+        'approved_at',
         'scope_branch_id',
         'scope_dept_id',
         'granted_by',
@@ -27,8 +30,9 @@ class UserRoleScope extends TenantAwareModel
     ];
 
     protected $casts = [
-        'granted_at' => 'datetime',
-        'expires_at' => 'datetime',
+        'granted_at'  => 'datetime',
+        'expires_at'  => 'datetime',
+        'approved_at' => 'datetime',
     ];
 
     // ── Relationships ────────────────────────────────────────────────────────
@@ -36,6 +40,11 @@ class UserRoleScope extends TenantAwareModel
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function approvedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
     public function role(): BelongsTo

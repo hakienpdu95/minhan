@@ -1,9 +1,11 @@
 <?php
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Modules\Auth\Http\Controllers\EmailVerificationController;
 use Modules\Auth\Http\Controllers\MeController;
+use Modules\Auth\Http\Controllers\SessionController;
 use Modules\Auth\Http\Controllers\SocialAuthController;
 
 /*
@@ -49,12 +51,20 @@ Route::middleware('auth')->delete('auth/social/{provider}', [SocialAuthControlle
 Route::middleware(['auth'])->prefix('auth')->name('auth.')->group(function () {
 
     // Profile page — xem và cập nhật thông tin cá nhân
-    Route::get('/profile', fn (Request $request) => view('auth::profile', [
-        'user' => $request->user()->load('socialAccounts'),
-    ]))->name('profile');
+    Route::get('/profile', function (Request $request) {
+        return view('auth::profile', [
+            'user'          => $request->user()->load('socialAccounts'),
+            'sessions'      => DB::table('sessions')->where('user_id', $request->user()->id)->orderByDesc('last_activity')->get(),
+            'currentSessionId' => $request->session()->getId(),
+        ]);
+    })->name('profile');
 
     // Context endpoint: trả về user/org/roles của chính mình.
     // permissions chỉ hiện với System_Admin.
     Route::get('/me', MeController::class)->name('me');
+
+    // Session/device tracking (SRS01-FR-AUTH-005 — GAP_ANALYSIS_v1.0.md §3.3 AUTH-03)
+    Route::delete('/sessions/{sessionId}', [SessionController::class, 'destroy'])->name('sessions.destroy');
+    Route::post('/sessions/destroy-others', [SessionController::class, 'destroyOthers'])->name('sessions.destroy-others');
 
 });

@@ -304,6 +304,28 @@
             </details>
             @endcan
 
+            @can('viewAny', \Modules\RoleScope\Models\Delegation::class)
+            <details {{ request()->routeIs('backend.delegations.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.delegations.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7h12m0 0l-4-4m4 4l-4 4M16 17H4m0 0l4 4m-4-4l4-4"/></svg>
+                    <span class="nav-label">Delegation</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.delegations.index') }}" class="sub-link {{ request()->routeIs('backend.delegations.index') ? 'active' : '' }}">Danh sách delegation</a>
+                    <a href="{{ route('backend.delegations.create') }}" class="sub-link {{ request()->routeIs('backend.delegations.create') ? 'active' : '' }}">Tạo delegation</a>
+                </div>
+            </details>
+            @endcan
+
+            @can('viewAny', \Modules\RoleScope\Models\PermissionDefinition::class)
+            <a href="{{ route('backend.permission-catalog.index') }}"
+               class="nav-link {{ request()->routeIs('backend.permission-catalog.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <span class="nav-label">Permission Catalog</span>
+            </a>
+            @endcan
+
         </div>
 
         <p class="section-title" style="margin-top:16px;">Tài khoản</p>
@@ -368,6 +390,39 @@
                         Tạo workflow mới
                     </a>
                     @endcan
+                </div>
+            </details>
+            @endcan
+
+            @can('viewAny', \Modules\DecisionLog\Models\OpenDecision::class)
+            <details {{ request()->routeIs('backend.open-decisions.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.open-decisions.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                    <span class="nav-label">Open Decision Register</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.open-decisions.index') }}"
+                       class="sub-link {{ request()->routeIs('backend.open-decisions.index') ? 'active' : '' }}">
+                        Danh sách OPEN-*
+                    </a>
+                    <a href="{{ route('backend.open-decisions.index', ['priority_band' => 'sprint_0']) }}"
+                       class="sub-link {{ request()->routeIs('backend.open-decisions.index') && request('priority_band') === 'sprint_0' ? 'active' : '' }}">
+                        Sprint-0 (8 mục)
+                    </a>
+                </div>
+            </details>
+            @endcan
+
+            @can('viewAny', \Modules\Export\Models\ExportRequest::class)
+            <details {{ request()->routeIs('backend.export-requests.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.export-requests.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 10v6m0 0l-3-3m3 3l3-3M5 8V6a2 2 0 012-2h10a2 2 0 012 2v2M5 8h14a1 1 0 011 1v9a2 2 0 01-2 2H6a2 2 0 01-2-2V9a1 1 0 011-1z"/></svg>
+                    <span class="nav-label">Export Request</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.export-requests.index') }}" class="sub-link {{ request()->routeIs('backend.export-requests.index') ? 'active' : '' }}">Danh sách export request</a>
                 </div>
             </details>
             @endcan
@@ -558,6 +613,55 @@
                     <a href="{{ route('backend.job-titles.index') }}" class="sub-link {{ request()->routeIs('backend.job-titles.index') ? 'active' : '' }}">Danh sách chức danh</a>
                     @can('create', \Modules\JobTitle\Models\JobTitle::class)
                     <a href="{{ route('backend.job-titles.create') }}" class="sub-link {{ request()->routeIs('backend.job-titles.create') ? 'active' : '' }}">Thêm chức danh</a>
+                    @endcan
+                </div>
+            </details>
+            @endcan
+
+            @can('viewAny', \Modules\Position\Models\Position::class)
+            <details {{ request()->routeIs('backend.positions.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.positions.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m-4 6h16v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6zm16 0V8a2 2 0 00-2-2H6a2 2 0 00-2 2v4h16z"/></svg>
+                    <span class="nav-label">Vị trí (Position)</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.positions.index') }}" class="sub-link {{ request()->routeIs('backend.positions.index') ? 'active' : '' }}">Position Directory</a>
+                    @can('create', \Modules\Position\Models\Position::class)
+                    <a href="{{ route('backend.positions.create') }}" class="sub-link {{ request()->routeIs('backend.positions.create') ? 'active' : '' }}">Thêm vị trí</a>
+                    @endcan
+                </div>
+            </details>
+            @endcan
+
+            @can('viewAny', \Modules\Person\Models\Person::class)
+            <details {{ request()->routeIs('backend.persons.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.persons.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span class="nav-label">Person</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.persons.index') }}" class="sub-link {{ request()->routeIs('backend.persons.index') ? 'active' : '' }}">Danh sách person</a>
+                    @can('create', \Modules\Person\Models\Person::class)
+                    <a href="{{ route('backend.persons.create') }}" class="sub-link {{ request()->routeIs('backend.persons.create') ? 'active' : '' }}">Thêm person</a>
+                    <a href="{{ route('backend.person-imports.create') }}" class="sub-link {{ request()->routeIs('backend.person-imports.*') ? 'active' : '' }}">Import cơ cấu &amp; người dùng</a>
+                    @endcan
+                </div>
+            </details>
+            @endcan
+
+            @can('viewAny', \Modules\Person\Models\Invitation::class)
+            <details {{ request()->routeIs('backend.invitations.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.invitations.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <span class="nav-label">Invitations</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.invitations.index') }}" class="sub-link {{ request()->routeIs('backend.invitations.index') ? 'active' : '' }}">Danh sách invitation</a>
+                    @can('create', \Modules\Person\Models\Invitation::class)
+                    <a href="{{ route('backend.invitations.create') }}" class="sub-link {{ request()->routeIs('backend.invitations.create') ? 'active' : '' }}">Mời người dùng</a>
                     @endcan
                 </div>
             </details>

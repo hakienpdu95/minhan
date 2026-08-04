@@ -6,6 +6,7 @@ use App\Foundation\Models\TenantAwareModel;
 use App\Models\Province;
 use App\Models\User;
 use App\Models\Ward;
+use App\Shared\Tree\PreventsCycles;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Branch\Enums\BranchStatus;
@@ -14,6 +15,8 @@ use Modules\Branch\Observers\BranchObserver;
 
 class Branch extends TenantAwareModel
 {
+    use PreventsCycles;
+
     protected $fillable = [
         'uuid',
         'organization_id',
@@ -39,18 +42,22 @@ class Branch extends TenantAwareModel
         'currency',
         'opened_at',
         'closed_at',
+        'effective_from',
+        'effective_to',
         'created_by',
         'updated_by',
     ];
 
     protected $casts = [
-        'type'       => BranchType::class,
-        'status'     => BranchStatus::class,
-        'lat'        => 'float',
-        'lng'        => 'float',
-        'opened_at'  => 'date',
-        'closed_at'  => 'date',
-        'depth'      => 'integer',
+        'type'           => BranchType::class,
+        'status'         => BranchStatus::class,
+        'lat'            => 'float',
+        'lng'            => 'float',
+        'opened_at'      => 'date',
+        'closed_at'      => 'date',
+        'effective_from' => 'date',
+        'effective_to'   => 'date',
+        'depth'          => 'integer',
     ];
 
     protected static function booted(): void

@@ -35,6 +35,9 @@ return new class extends Migration {
             if (!Schema::hasIndex('kc_items', 'kc_items_industry_index')) {
                 $table->index('industry');
             }
+            if (!Schema::hasIndex('kc_items', 'kc_items_title_summary_content_fulltext')) {
+                $table->fullText(['title', 'summary', 'content'], 'kc_items_title_summary_content_fulltext');
+            }
         });
     }
 

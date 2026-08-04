@@ -80,6 +80,13 @@ return [
         P::BUSINESS_PROJECT_CREATE->value,
         P::BUSINESS_CONTEXT_MANAGE->value,
         P::BUSINESS_CONTEXT_APPROVE->value,
+        // Decision Log: Full — CEO ~ Product Owner, chốt Open Decision Register
+        P::OPEN_DECISION_VIEW->value,
+        P::OPEN_DECISION_MANAGE->value,
+        P::OPEN_DECISION_DECIDE->value,
+        // Export dữ liệu nhạy cảm: Full — CEO phê duyệt export (SoD)
+        P::EXPORT_REQUEST_VIEW->value,
+        P::EXPORT_REQUEST_APPROVE->value,
     ],
 
     R::SALES->value => [
@@ -155,6 +162,10 @@ return [
         P::SOLUTION_CATALOG_VIEW->value,
         // Business Blueprint: View
         P::BLUEPRINT_VIEW->value,
+        // Decision Log: View (minh bạch nội bộ)
+        P::OPEN_DECISION_VIEW->value,
+        // Export dữ liệu nhạy cảm: View (minh bạch nội bộ)
+        P::EXPORT_REQUEST_VIEW->value,
     ],
 
     R::MARKETING->value => [
@@ -181,6 +192,10 @@ return [
         P::SOLUTION_CATALOG_VIEW->value,
         // Business Blueprint: View
         P::BLUEPRINT_VIEW->value,
+        // Decision Log: View (minh bạch nội bộ)
+        P::OPEN_DECISION_VIEW->value,
+        // Export dữ liệu nhạy cảm: View (minh bạch nội bộ)
+        P::EXPORT_REQUEST_VIEW->value,
     ],
 
     R::HR->value => [
@@ -216,6 +231,10 @@ return [
         P::SOLUTION_CATALOG_VIEW->value,
         // Business Blueprint: View
         P::BLUEPRINT_VIEW->value,
+        // Decision Log: View (minh bạch nội bộ)
+        P::OPEN_DECISION_VIEW->value,
+        // Export dữ liệu nhạy cảm: View (minh bạch nội bộ)
+        P::EXPORT_REQUEST_VIEW->value,
     ],
 
     R::AI_OP->value => [
@@ -253,6 +272,10 @@ return [
         P::SOLUTION_CATALOG_VIEW->value,
         // Business Blueprint: View
         P::BLUEPRINT_VIEW->value,
+        // Decision Log: View (minh bạch nội bộ)
+        P::OPEN_DECISION_VIEW->value,
+        // Export dữ liệu nhạy cảm: View (minh bạch nội bộ)
+        P::EXPORT_REQUEST_VIEW->value,
     ],
 
     R::ADMIN->value => [
@@ -333,6 +356,13 @@ return [
         // Business Project (BCOS): Config — System Admin hỗ trợ, không thay Founder/Lead Consultant
         P::BUSINESS_PROJECT_VIEW->value,
         P::BUSINESS_PROJECT_MANAGE->value,
+        // Decision Log: Full — System Admin ~ Tech Lead, chốt Open Decision Register
+        P::OPEN_DECISION_VIEW->value,
+        P::OPEN_DECISION_MANAGE->value,
+        P::OPEN_DECISION_DECIDE->value,
+        // Export dữ liệu nhạy cảm: Full — System Admin phê duyệt export (SoD)
+        P::EXPORT_REQUEST_VIEW->value,
+        P::EXPORT_REQUEST_APPROVE->value,
     ],
 
     R::VIEWER->value => [
@@ -348,6 +378,10 @@ return [
         P::SOLUTION_CATALOG_VIEW->value,
         // Business Blueprint: View
         P::BLUEPRINT_VIEW->value,
+        // Decision Log: View (minh bạch nội bộ)
+        P::OPEN_DECISION_VIEW->value,
+        // Export dữ liệu nhạy cảm: View (minh bạch nội bộ)
+        P::EXPORT_REQUEST_VIEW->value,
         // CRM Leads = No, Workflow = No, Prompt = No
     ],
 

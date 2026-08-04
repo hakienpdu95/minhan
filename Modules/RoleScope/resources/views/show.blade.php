@@ -22,11 +22,31 @@
                 @else
                     <span class="badge badge-success badge-sm">Vĩnh viễn</span>
                 @endif
+                @if($roleScope->approval_status === 'pending_approval')
+                    <span class="badge badge-warning badge-sm">⏳ Chờ duyệt (role nhạy cảm)</span>
+                @elseif($roleScope->approval_status === 'rejected')
+                    <span class="badge badge-error badge-sm">Đã bị từ chối</span>
+                @endif
             </div>
             <p class="text-sm text-base-content/50 mt-0.5">{{ $roleScope->user?->email ?? '—' }}</p>
         </div>
     </div>
     <div class="flex items-center gap-2">
+        @if($roleScope->approval_status === 'pending_approval')
+            @can('approve', $roleScope)
+            <form method="POST" action="{{ route('backend.role-scopes.approve', $roleScope) }}" onsubmit="return confirm('Duyệt role nhạy cảm này?')">
+                @csrf
+                <button type="submit" class="btn btn-success btn-sm">Duyệt (2-person)</button>
+            </form>
+            <form method="POST" action="{{ route('backend.role-scopes.reject', $roleScope) }}" onsubmit="return confirm('Từ chối yêu cầu này?')">
+                @csrf
+                <input type="hidden" name="reason" value="Từ chối qua UI">
+                <button type="submit" class="btn btn-error btn-outline btn-sm">Từ chối</button>
+            </form>
+            @else
+            <span class="text-xs text-base-content/40 italic">Chờ người khác duyệt (SoD — không tự duyệt được)</span>
+            @endcan
+        @endif
         @can('update', $roleScope)
         <a href="{{ route('backend.role-scopes.edit', $roleScope) }}" class="btn btn-ghost btn-sm gap-1.5">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

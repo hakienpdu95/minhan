@@ -35,5 +35,9 @@
     "BusinessBlueprint": true,
     "OrganizationSolution": true,
     "SolutionCatalog": true,
-    "BusinessProject": true
+    "BusinessProject": true,
+    "DecisionLog": true,
+    "Position": true,
+    "Person": true,
+    "Export": true
 }

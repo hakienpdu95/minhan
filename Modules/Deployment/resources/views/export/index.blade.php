@@ -77,15 +77,21 @@
             @endforeach
         </div>
 
-        {{-- Export button --}}
+        {{-- Lý do (tùy chọn — giúp người phê duyệt hiểu mục đích export) --}}
+        <div class="form-control mb-4">
+            <label class="label label-text text-sm">Lý do export (tùy chọn)</label>
+            <textarea name="reason" class="textarea textarea-bordered textarea-sm w-full" rows="2" placeholder="VD: gửi báo cáo cho đối tác XYZ"></textarea>
+        </div>
+
+        {{-- Gửi yêu cầu export --}}
         <div class="flex gap-3 items-center">
             <button type="submit"
                     class="btn btn-primary gap-2"
                     :disabled="selectedCount() === 0">
-                ⬇ Xuất Excel
+                📩 Gửi yêu cầu export
             </button>
             <span class="text-xs text-base-content/40">
-                File .xlsx tải về ngay, không cần chờ
+                Dữ liệu nhạy cảm — cần phê duyệt trước khi tải (SRS01-FR-OPS-002)
             </span>
         </div>
 

@@ -25,9 +25,16 @@ class Organization extends BaseOrganization implements HasMedia
         'uuid',
         'name',
         'slug',
+        'code',
         'status',
         'owner_id',
         'settings',
+        // Lifecycle & governance (SRS01-FR-ORG-001/003/006 — GAP_ANALYSIS_v1.0.md §3.3 ORG-01)
+        'locale',
+        'timezone',
+        'purpose',
+        'retention_policy_id',
+        'activated_at',
         // Business fields
         'tax_code',
         'phone',
@@ -45,6 +52,14 @@ class Organization extends BaseOrganization implements HasMedia
         'ward_code',
         'full_address',
     ];
+
+    /** Base Organization dùng casts() method (Laravel 11+) — merge thêm activated_at, không khai lại $casts property. */
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'activated_at' => 'datetime',
+        ]);
+    }
 
     // ── Relationships ────────────────────────────────────────────────
 

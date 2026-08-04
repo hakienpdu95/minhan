@@ -4,12 +4,15 @@ namespace Modules\Deployment\Http\Controllers;
 
 use App\Foundation\Export\SurveyExportBuilder;
 use App\Http\Controllers\Controller;
+use App\Shared\Tenancy\TenantContext;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Modules\Deployment\Models\DeploymentTarget;
+use Modules\Export\Actions\RequestExportAction;
+use Modules\Export\Enums\ExportScopeType;
 use Modules\Project\Models\Project;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DeploymentExportController extends Controller
 {
@@ -31,9 +34,10 @@ class DeploymentExportController extends Controller
         ));
     }
 
-    // ── Export single target ──────────────────────────────────────────────────
+    // ── Yêu cầu export 1 target — SRS01-FR-OPS-002 (OPS-02): không tải ngay, ──
+    // ── phải qua phê duyệt (SoD) trước khi file được tạo. ──────────────────────
 
-    public function exportTarget(Request $request, DeploymentTarget $target): StreamedResponse
+    public function exportTarget(Request $request, DeploymentTarget $target, RequestExportAction $action): RedirectResponse
     {
         $this->authorize('view', $target);
 
@@ -45,10 +49,19 @@ class DeploymentExportController extends Controller
 
         $selected = $this->resolveSelected($request, $labelMap);
 
-        $rows     = $builder->buildRows(collect([$target]), $selected, $labelMap);
-        $filename = $this->filename($target->vertical_code, 'target');
+        $exportRequest = $action->handle(
+            organizationId: TenantContext::getOrganizationId(),
+            scopeType: ExportScopeType::Target,
+            scopeId: $target->id,
+            scopeLabel: $target->targetOrganization?->name ?? "Target #{$target->id}",
+            selectedSources: $selected,
+            labelMap: $labelMap,
+            requestedBy: $request->user()->id,
+            reason: $request->input('reason'),
+        );
 
-        return (new FastExcel($rows))->download($filename);
+        return redirect()->route('backend.export-requests.show', $exportRequest)
+            ->with('success', 'Đã gửi yêu cầu export — chờ phê duyệt trước khi tải file.');
     }
 
     // ── Field picker form (project — all targets) ─────────────────────────────
@@ -77,9 +90,9 @@ class DeploymentExportController extends Controller
         ));
     }
 
-    // ── Export all targets in project ─────────────────────────────────────────
+    // ── Yêu cầu export cả project — cùng cơ chế approval như exportTarget. ─────
 
-    public function exportProject(Request $request, Project $project): StreamedResponse
+    public function exportProject(Request $request, Project $project, RequestExportAction $action): RedirectResponse
     {
         $this->authorize('view', $project);
 
@@ -100,10 +113,20 @@ class DeploymentExportController extends Controller
         $labelMap = $builder->flatLabelMap($catalog);
 
         $selected = $this->resolveSelected($request, $labelMap);
-        $rows     = $builder->buildRows($targets, $selected, $labelMap);
-        $filename = $this->filename($anchor->vertical_code, 'project_' . $project->id);
 
-        return (new FastExcel($rows))->download($filename);
+        $exportRequest = $action->handle(
+            organizationId: TenantContext::getOrganizationId(),
+            scopeType: ExportScopeType::Project,
+            scopeId: $project->id,
+            scopeLabel: $project->name . " ({$targets->count()} tổ chức)",
+            selectedSources: $selected,
+            labelMap: $labelMap,
+            requestedBy: $request->user()->id,
+            reason: $request->input('reason'),
+        );
+
+        return redirect()->route('backend.export-requests.show', $exportRequest)
+            ->with('success', 'Đã gửi yêu cầu export — chờ phê duyệt trước khi tải file.');
     }
 
     // ── Template download (blank Excel for upload-based data) ─────────────────

@@ -67,6 +67,12 @@ class UpdateBranchData extends Data
 
         #[Nullable]
         public readonly ?string $closed_at,
+
+        #[Nullable]
+        public readonly ?string $effective_from,
+
+        #[Nullable]
+        public readonly ?string $effective_to,
     ) {}
 
     public static function rules(): array
@@ -90,10 +96,12 @@ class UpdateBranchData extends Data
             ],
             'province_code' => ['nullable', 'string', 'exists:provinces,province_code'],
             'ward_code'     => ['nullable', 'string', 'exists:wards,ward_code'],
-            'opened_at'     => ['nullable', 'date'],
-            'closed_at'     => ['nullable', 'date'],
-            'lat'           => ['nullable', 'numeric', 'between:-90,90'],
-            'lng'           => ['nullable', 'numeric', 'between:-180,180'],
+            'opened_at'      => ['nullable', 'date'],
+            'closed_at'      => ['nullable', 'date'],
+            'effective_from' => ['nullable', 'date'],
+            'effective_to'   => ['nullable', 'date', 'after_or_equal:effective_from'],
+            'lat'            => ['nullable', 'numeric', 'between:-90,90'],
+            'lng'            => ['nullable', 'numeric', 'between:-180,180'],
         ];
     }
 }

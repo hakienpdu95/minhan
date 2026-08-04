@@ -105,4 +105,29 @@ class OrganizationController extends Controller
         return redirect()->route('backend.organizations.index')
             ->with('success', 'Đã xóa tổ chức "' . $name . '".');
     }
+
+    /** SRS01-FR-ORG-005/008 (GAP_ANALYSIS_v1.0.md §3.3 ORG-02/03). */
+    public function versions(Organization $organization)
+    {
+        $this->authorize('update', $organization);
+
+        $versions = \Modules\Organization\Models\OrganizationVersion::where('organization_id', $organization->id)
+            ->with(['createdByUser:id,name', 'approvedByUser:id,name'])
+            ->orderByDesc('version')
+            ->get();
+
+        return view('organization::versions', compact('organization', 'versions'));
+    }
+
+    public function publish(Request $request, Organization $organization, \Modules\Organization\Actions\PublishOrganizationConfigAction $action): RedirectResponse
+    {
+        $this->authorize('update', $organization);
+
+        $request->validate(['change_reason' => ['nullable', 'string', 'max:2000']]);
+
+        $version = $action->handle($organization, $request->input('change_reason'));
+
+        return redirect()->route('backend.organizations.versions', $organization)
+            ->with('success', "Đã publish version {$version->version}.");
+    }
 }

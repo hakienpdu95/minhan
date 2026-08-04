@@ -1,0 +1,11 @@
+{
+    "name": "Position",
+    "alias": "position",
+    "description": "Position — vị trí công việc cụ thể trong 1 đơn vị (tách khỏi JobTitle catalog). GAP_ANALYSIS_v1.0.md §3.3 STR-03.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Position\\Providers\\PositionServiceProvider"
+    ],
+    "files": []
+}

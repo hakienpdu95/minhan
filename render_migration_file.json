@@ -4009,5 +4009,63 @@
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm"
+    ],
+    [
+        "user_signing_keys///__///__///",
+        "user_id///unsignedBigInteger///__///NOT_NULL///__///->constrained()->onDelete('cascade')///__",
+        "organization_id///unsignedBigInteger///__///NOT_NULL///__///->constrained()->onDelete('restrict')///__",
+        "algorithm///string///40///NOT_NULL///'rsa-2048'///__///__",
+        "public_key///text///__///NOT_NULL///__///__///__",
+        "private_key_encrypted///text///__///NOT_NULL///__///__///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
+    ],
+    [
+        "deliverable_signatures///__///__///",
+        "organization_id///unsignedBigInteger///__///NOT_NULL///__///->constrained()->onDelete('restrict')///__",
+        "deliverable_id///unsignedBigInteger///__///NOT_NULL///__///->constrained()->onDelete('cascade')///__",
+        "deliverable_version_id///unsignedBigInteger///__///NOT_NULL///__///->constrained('deliverable_versions')->onDelete('restrict')///__",
+        "signed_by///unsignedBigInteger///__///NOT_NULL///__///->constrained('users')->onDelete('restrict')///__",
+        "provider///string///40///NOT_NULL///__///__///__",
+        "algorithm///string///40///NOT_NULL///__///__///__",
+        "content_hash///string///64///NOT_NULL///__///__///__",
+        "signature///text///__///NOT_NULL///__///__///__",
+        "public_key_fingerprint///string///64///_NULL///NULL///__///__",
+        "signed_at///timestamp///__///NOT_NULL///__///__///__",
+        "__index///index///__///__///__///deliverable_id,signed_at///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
+    ],
+    [
+        "open_decisions///__///__///",
+        "organization_id///unsignedBigInteger///__///NOT_NULL///__///->constrained()->onDelete('restrict')///__",
+        "code///string///30///NOT_NULL///__///__///__",
+        "register_source///string///20///NOT_NULL///__///__///__",
+        "question///text///__///NOT_NULL///__///__///__",
+        "options///json///__///_NULL///NULL///__///__",
+        "owner_label///string///150///_NULL///NULL///__///__",
+        "deadline_label///string///100///_NULL///NULL///__///__",
+        "priority_band///string///20///NOT_NULL///__///__///__",
+        "blocked_work_items///string///255///_NULL///NULL///__///__",
+        "status///string///20///NOT_NULL///'open'///__///__",
+        "source_doc_ref///string///150///_NULL///NULL///__///__",
+        "created_by///unsignedBigInteger///__///_NULL///NULL///->constrained('users')->onDelete('set null')///__",
+        "__index///unique///__///__///__///organization_id,code|uq_open_decision_code///__",
+        "__index///index///__///__///__///organization_id,status|idx_open_decisions_status///__",
+        "__index///index///__///__///__///organization_id,priority_band|idx_open_decisions_priority_band///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm"
+    ],
+    [
+        "decision_log_entries///__///__///",
+        "organization_id///unsignedBigInteger///__///NOT_NULL///__///->constrained()->onDelete('restrict')///__",
+        "open_decision_id///unsignedBigInteger///__///NOT_NULL///__///->constrained('open_decisions')->onDelete('restrict')///__",
+        "chosen_option///text///__///NOT_NULL///__///__///__",
+        "rationale///text///__///_NULL///NULL///__///__",
+        "decided_by///unsignedBigInteger///__///_NULL///NULL///->constrained('users')->onDelete('set null')///__",
+        "decided_at///timestamp///__///NOT_NULL///__///__///__",
+        "created_at///timestamp///__///NOT_NULL///__///__///__",
+        "__index///index///__///__///__///organization_id,open_decision_id|idx_decision_log_entries_decision///__"
     ]
 ]

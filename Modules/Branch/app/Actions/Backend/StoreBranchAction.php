@@ -33,8 +33,10 @@ class StoreBranchAction
             'lng'           => $data->lng,
             'timezone'      => $data->timezone,
             'currency'      => $data->currency ? strtoupper($data->currency) : null,
-            'opened_at'     => $data->opened_at,
-            'closed_at'     => $data->closed_at,
+            'opened_at'      => $data->opened_at,
+            'closed_at'      => $data->closed_at,
+            'effective_from' => $data->effective_from,
+            'effective_to'   => $data->effective_to,
             'created_by'    => auth()->id(),
             'updated_by'    => auth()->id(),
         ]);

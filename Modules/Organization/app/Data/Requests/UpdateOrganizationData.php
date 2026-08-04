@@ -24,7 +24,22 @@ class UpdateOrganizationData extends Data
         #[Nullable, StringType, Max(255), Regex('/^[a-z0-9\-]+$/')]
         public readonly ?string $slug,
 
+        #[Nullable, StringType, Max(30), Regex('/^[A-Z0-9\-]+$/')]
+        public readonly ?string $code,
+
         public readonly OrganizationStatus $status,
+
+        #[Nullable, StringType, Max(10)]
+        public readonly ?string $locale,
+
+        #[Nullable, StringType, Max(50)]
+        public readonly ?string $timezone,
+
+        #[Nullable, StringType]
+        public readonly ?string $purpose,
+
+        #[Nullable, StringType, Max(50)]
+        public readonly ?string $retention_policy_id,
 
         #[Required, StringType, Max(20)]
         public readonly string $tax_code,
@@ -77,6 +92,10 @@ class UpdateOrganizationData extends Data
             'slug' => [
                 'nullable', 'string', 'max:255', 'regex:/^[a-z0-9\-]+$/',
                 Rule::unique('organizations', 'slug')->ignore($currentId),
+            ],
+            'code' => [
+                'nullable', 'string', 'max:30', 'regex:/^[A-Z0-9\-]+$/',
+                Rule::unique('organizations', 'code')->ignore($currentId),
             ],
         ];
     }

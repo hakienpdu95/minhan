@@ -17,7 +17,32 @@ class ActivityLog extends Activity
         'updated_at' => 'datetime',
     ];
 
+    /**
+     * SRS01-FR-OPS-003 (GAP_ANALYSIS_v1.0.md §3.3 OPS-03): audit_events phải
+     * append-only. Enforce ở tầng ORM (mọi write của app đi qua Eloquent) —
+     * chặn UPDATE/DELETE sau khi record đã tồn tại. Không thay được việc revoke
+     * UPDATE/DELETE privilege ở DB user (hạ tầng/deploy, ngoài phạm vi code).
+     */
+    public function save(array $options = [])
+    {
+        if ($this->exists) {
+            throw new \RuntimeException('activity_log là append-only — không được UPDATE record đã tồn tại (SRS01-FR-OPS-003).');
+        }
+
+        return parent::save($options);
+    }
+
+    public function delete()
+    {
+        throw new \RuntimeException('activity_log là append-only — không được DELETE record (SRS01-FR-OPS-003).');
+    }
+
     // ── Relationships ─────────────────────────────────────────────
+
+    public function onBehalfOfUser(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Models\User::class, 'on_behalf_of');
+    }
 
     public function contexts(): \Illuminate\Database\Eloquent\Relations\HasMany
     {

@@ -438,7 +438,8 @@
         "business_project_id///unsignedBigInteger///__///_NULL///NULL///__///__",
         "industry///string///100///_NULL///NULL///__///__",
         "__index///index///__///__///__///organization_id,business_project_id|idx_kcitem_business_project///__",
-        "__index///index///__///__///__///industry///__"
+        "__index///index///__///__///__///industry///__",
+        "__index///fulltext///__///__///__///title,summary,content|kc_items_title_summary_content_fulltext///__"
     ],
     [
         "deployment_issues///add///__///Thêm issue_type (mã VerticalConfigItem, tuỳ biến theo từng tổ chức) và severity_detail (mô tả chi tiết mức độ, tách khỏi description chung)",

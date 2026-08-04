@@ -1,0 +1,11 @@
+{
+    "name": "Export",
+    "alias": "export",
+    "description": "Xuất dữ liệu nhạy cảm có kiểm soát: approval + watermark + expiry + signed URL. GAP_ANALYSIS_v1.0.md §3.3 OPS-02.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Export\\Providers\\ExportServiceProvider"
+    ],
+    "files": []
+}

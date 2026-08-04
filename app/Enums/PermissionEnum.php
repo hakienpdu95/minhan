@@ -202,4 +202,13 @@ enum PermissionEnum: string
     case BUSINESS_KNOWLEDGE_MANAGE = 'business_knowledge.manage'; // Knowledge Workspace — gắn/tạo Knowledge Asset (lessons learned/best practice/industry knowledge)
     case BUSINESS_CUSTOMER_SUCCESS_MANAGE = 'business_customer_success.manage'; // Customer Success Workspace — CSAT/NPS, follow-up, renewal, tạo Lead mới (Ma trận 7.2: chỉ Founder + Customer Success)
     case BUSINESS_TEMPLATE_MANAGE = 'business_template.manage'; // Template Library — soạn/chuẩn hóa template Deliverable (Founder full, Lead Consultant chuẩn hóa — Ma trận 7.2 "Duyệt Knowledge/SOP/Framework")
+
+    // ── Decision Log (Open Decision Register — spec/thuchoc/GAP_ANALYSIS_v1.0.md §2.2) ──
+    case OPEN_DECISION_VIEW   = 'open_decision.view';   // Xem Register (minh bạch nội bộ)
+    case OPEN_DECISION_MANAGE = 'open_decision.manage'; // Tạo/sửa mục Register
+    case OPEN_DECISION_DECIDE = 'open_decision.decide'; // "Chốt" quyết định — ghi decision log entry
+
+    // ── Export dữ liệu nhạy cảm (GAP_ANALYSIS_v1.0.md §3.3 OPS-02) ──
+    case EXPORT_REQUEST_VIEW    = 'export_request.view';    // Xem Export Request register (minh bạch nội bộ)
+    case EXPORT_REQUEST_APPROVE = 'export_request.approve'; // Phê duyệt/từ chối — SoD, không tự duyệt request của mình
 }

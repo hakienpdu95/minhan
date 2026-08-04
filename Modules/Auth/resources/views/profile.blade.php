@@ -154,6 +154,39 @@
         </div>
     </div>
 
+    {{-- ── Active sessions (SRS01-FR-AUTH-005) ─────────────────────────────── --}}
+    <div class="card bg-base-100 border border-base-200 shadow-sm">
+        <div class="card-body">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-semibold text-sm">Session đang hoạt động</h3>
+                @if($sessions->count() > 1)
+                <form method="POST" action="{{ route('auth.sessions.destroy-others') }}" onsubmit="return confirm('Đăng xuất tất cả session khác?')">
+                    @csrf
+                    <button type="submit" class="btn btn-xs btn-outline btn-error">Đăng xuất session khác</button>
+                </form>
+                @endif
+            </div>
+            <div class="space-y-2">
+                @foreach($sessions as $s)
+                    <div class="flex items-center justify-between text-sm py-1.5 border-b border-base-200 last:border-0">
+                        <div class="min-w-0">
+                            <p class="truncate">{{ \Illuminate\Support\Str::limit($s->user_agent ?? 'Không rõ thiết bị', 60) }}</p>
+                            <p class="text-xs text-base-content/40">{{ $s->ip_address }} · {{ \Carbon\Carbon::createFromTimestamp($s->last_activity)->diffForHumans() }}</p>
+                        </div>
+                        @if($s->id === $currentSessionId)
+                            <span class="badge badge-success badge-xs shrink-0">Hiện tại</span>
+                        @else
+                            <form method="POST" action="{{ route('auth.sessions.destroy', $s->id) }}" onsubmit="return confirm('Đăng xuất session này?')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="btn btn-ghost btn-xs shrink-0">Đăng xuất</button>
+                            </form>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
     {{-- ── Quick links ─────────────────────────────────────────────────────── --}}
     <div class="card bg-base-100 border border-base-200 shadow-sm">
         <div class="card-body">

@@ -68,13 +68,16 @@ php artisan migration:sync --dry-run
 php artisan migration:sync
 
 npx vite build --config vite.config.backend.js
+npx vite build --config vite.config.frontend.js
 
 php artisan queue:work --queue=high,default,low,workflows,webhooks,ai,actlog,passport
+# Thiết lập queue worker chạy thường trực (systemd)
 
 # Sửa JSON → chạy lệnh này → DB cập nhật đầy đủ
 php artisan migration:generate --fresh
-php artisan import:provinces-wards
 php artisan db:seed
+
+php artisan import:provinces-wards
 
 php artisan module:make Auth
 

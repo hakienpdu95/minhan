@@ -17,6 +17,10 @@ use Modules\Organization\Http\Controllers\OrganizationVerticalController;
 Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
     Route::resource('organizations', OrganizationController::class);
 
+    // ── Version/publish (SRS01-FR-ORG-005/008 — GAP_ANALYSIS_v1.0.md §3.3 ORG-02/03) ──
+    Route::get('organizations/{organization}/versions', [OrganizationController::class, 'versions'])->name('organizations.versions');
+    Route::post('organizations/{organization}/publish', [OrganizationController::class, 'publish'])->name('organizations.publish');
+
     // ── Vertical management per org ───────────────────────────────────────────
     Route::prefix('organizations/{organization}/verticals')
         ->name('organizations.verticals.')
