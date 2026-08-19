@@ -46,11 +46,10 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     // ── Dashboard chart API ───────────────────────────────────────────────
+    // task-throughput/lead-funnel/workflow-health đã bị gỡ cùng module Task/Lead/
+    // WorkflowAutomation (cleanup/remove-non-competency-modules).
     Route::prefix('api/dashboard/charts')->name('dashboard.charts.')->middleware('tenant')->group(function () {
-        Route::get('task-throughput', [DashboardChartController::class, 'taskThroughput'])->name('task-throughput');
-        Route::get('lead-funnel',     [DashboardChartController::class, 'leadFunnel'])    ->name('lead-funnel');
-        Route::get('workflow-health', [DashboardChartController::class, 'workflowHealth'])->name('workflow-health');
-        Route::get('headcount',       [DashboardChartController::class, 'headcount'])     ->name('headcount');
+        Route::get('headcount', [DashboardChartController::class, 'headcount'])->name('headcount');
     });
 
     // ── Placeholder routes (modules chưa triển khai) ──────────────────

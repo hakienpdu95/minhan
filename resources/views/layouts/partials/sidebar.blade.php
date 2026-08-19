@@ -44,186 +44,8 @@
             @endcan
         </div>
 
-        {{--
-            ══════════════════════════════════════════════════════════════════
-            BUSINESS CONSULTING OS — nhóm gộp mọi module tham gia trực tiếp
-            luồng BCOS (xem spec/nghiencuu/bcos_master_flow.md Phần 8.1):
-            Business Project (8 workspace), Lead (điểm vào + New Opportunity),
-            Customer, Task (xương sống Delivery), Knowledge Center (KcCategory/
-            KcItem — kho tri thức Knowledge Workspace), SOP (thư viện SOP).
-            Mỗi mục vẫn giữ NGUYÊN điều kiện quyền hạn gốc của nó — chỉ gom
-            chung 1 khu vực sidebar để luồng nghiệp vụ tư vấn liền mạch, không
-            phải đi tìm rải rác ở nhiều section như trước.
-            ══════════════════════════════════════════════════════════════════
-        --}}
-        @if(
-            auth()->user()?->hasAnyPermission([
-                'business_project.view','business_project.create',
-                'leads.view_all','leads.view_assigned','leads.view_source',
-                'customers.view_all','customers.view_assigned',
-                'sop.view','sop.view_related','sop.create','sop.create_hr','sop.edit','sop.approve','sop.config',
-            ])
-            || auth()->user()?->can('viewAny', \Modules\Task\Models\Task::class)
-            || auth()->user()?->can('viewAny', \Modules\KcCategory\Models\KcCategory::class)
-            || auth()->user()?->can('viewAny', \Modules\KcItem\Models\KcItem::class)
-            || auth()->user()?->can('viewAny', \Modules\KcItem\Models\KcTag::class)
-        )
-        <p class="section-title" style="margin-top:16px;">Business Consulting OS</p>
-        <div class="nav-group">
-
-            @if(auth()->user()?->hasAnyPermission(['business_project.view','business_project.create']))
-            <details {{ request()->routeIs('backend.business-projects.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.business-projects.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0h2M5 21H3m4-14h6m-6 4h6m-6 4h6"/></svg>
-                    <span class="nav-label">Business Projects</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.business-projects.index') }}" class="sub-link {{ request()->routeIs('backend.business-projects.index') ? 'active' : '' }}">Danh sách Business Project</a>
-                    @can('viewBcosDashboard', \Modules\BusinessProject\Models\BusinessProject::class)
-                    <a href="{{ route('backend.business-projects.bcos-dashboard.show') }}" class="sub-link {{ request()->routeIs('backend.business-projects.bcos-dashboard.*') ? 'active' : '' }}">BCOS Dashboard</a>
-                    @endcan
-                    @can('viewAny', \Modules\BusinessProject\Models\DeliverableTemplate::class)
-                    <a href="{{ route('backend.template-library.index') }}" class="sub-link {{ request()->routeIs('backend.template-library.*') ? 'active' : '' }}">Template Library</a>
-                    @endcan
-                </div>
-            </details>
-            @endif
-
-            @if(auth()->user()?->hasAnyPermission(['leads.view_all','leads.view_assigned','leads.view_source']))
-            <details {{ request()->routeIs('lead.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('lead.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                    <span class="nav-label">Cơ hội (Lead)</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('lead.index') }}" class="sub-link {{ request()->routeIs('lead.index') ? 'active' : '' }}">Danh sách cơ hội</a>
-                    @can('leads.create')
-                    <a href="{{ route('lead.create') }}" class="sub-link {{ request()->routeIs('lead.create') ? 'active' : '' }}">Thêm cơ hội</a>
-                    @endcan
-                    @can('leads.manage_pipeline')
-                    <a href="{{ route('lead-pipeline-stage.index') }}" class="sub-link {{ request()->routeIs('lead-pipeline-stage.*') ? 'active' : '' }}">Pipeline stages</a>
-                    @endcan
-                    @can('leads.manage_sources')
-                    <a href="{{ route('lead-source.index') }}" class="sub-link {{ request()->routeIs('lead-source.*') ? 'active' : '' }}">Nguồn cơ hội</a>
-                    @endcan
-                    @can('leads.manage_tags')
-                    <a href="{{ route('lead.tags.index') }}" class="sub-link {{ request()->routeIs('lead.tags.*') ? 'active' : '' }}">Tags</a>
-                    @endcan
-                </div>
-            </details>
-
-            @if(auth()->user()?->hasAnyPermission(['customers.view_all','customers.view_assigned']))
-            <details {{ request()->routeIs('customer.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('customer.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span class="nav-label">Khách hàng</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('customer.index') }}" class="sub-link {{ request()->routeIs('customer.index') ? 'active' : '' }}">Danh sách khách hàng</a>
-                    @can('customers.create')
-                    <a href="{{ route('customer.create') }}" class="sub-link {{ request()->routeIs('customer.create') ? 'active' : '' }}">Thêm khách hàng</a>
-                    @endcan
-                </div>
-            </details>
-            @endif
-            @endif
-
-            @can('viewAny', \Modules\Task\Models\Task::class)
-            <details {{ request()->routeIs('backend.tasks.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.tasks.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                    <span class="nav-label">Công việc</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.tasks.index') }}" class="sub-link {{ request()->routeIs('backend.tasks.index') ? 'active' : '' }}">Danh sách công việc</a>
-                    @can('create', \Modules\Task\Models\Task::class)
-                    <a href="{{ route('backend.tasks.create') }}" class="sub-link {{ request()->routeIs('backend.tasks.create') ? 'active' : '' }}">Thêm công việc</a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can('viewAny', \Modules\KcCategory\Models\KcCategory::class)
-            <details {{ request()->routeIs('backend.kc-categories.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.kc-categories.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-                    <span class="nav-label">Danh mục KC</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.kc-categories.index') }}" class="sub-link {{ request()->routeIs('backend.kc-categories.index') ? 'active' : '' }}">Danh sách danh mục</a>
-                    @can('create', \Modules\KcCategory\Models\KcCategory::class)
-                    <a href="{{ route('backend.kc-categories.create') }}" class="sub-link {{ request()->routeIs('backend.kc-categories.create') ? 'active' : '' }}">Thêm danh mục</a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can('viewAny', \Modules\KcItem\Models\KcItem::class)
-            @php $kcItemActive = request()->routeIs('backend.kc-items.*'); @endphp
-            <details {{ $kcItemActive ? 'open' : '' }}>
-                <summary class="nav-summary {{ $kcItemActive ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span class="nav-label">Tài liệu KC</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.kc-items.index') }}"
-                       class="sub-link {{ request()->routeIs('backend.kc-items.index') && !request()->hasAny(['status']) ? 'active' : '' }}">
-                        Tất cả tài liệu
-                    </a>
-                    <a href="{{ route('backend.kc-items.index', ['status' => 'pending_review']) }}"
-                       class="sub-link {{ request()->routeIs('backend.kc-items.index') && request('status') === 'pending_review' ? 'active' : '' }}">
-                        Chờ duyệt
-                    </a>
-                    @can('create', \Modules\KcItem\Models\KcItem::class)
-                    <a href="{{ route('backend.kc-items.create') }}"
-                       class="sub-link {{ request()->routeIs('backend.kc-items.create') ? 'active' : '' }}">
-                        Tạo tài liệu
-                    </a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can('viewAny', \Modules\KcItem\Models\KcTag::class)
-            <a href="{{ route('backend.kc-tags.index') }}"
-               class="nav-link {{ request()->routeIs('backend.kc-tags.*') ? 'active' : '' }}">
-                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
-                <span class="nav-label">Tags KC</span>
-            </a>
-            @endcan
-
-            @can('viewAny', \Modules\KcItem\Models\KcItem::class)
-            <a href="{{ route('backend.kc.analytics') }}"
-               class="nav-link {{ request()->routeIs('backend.kc.analytics') ? 'active' : '' }}">
-                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                <span class="nav-label">Analytics KC</span>
-            </a>
-            @endcan
-
-            @if(auth()->user()?->hasAnyPermission(['sop.view','sop.view_related','sop.create','sop.create_hr','sop.edit','sop.approve','sop.config']))
-            <details {{ request()->routeIs('backend.sop.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.sop.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
-                    <span class="nav-label">Quy trình SOP</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.sop.index') }}" class="sub-link {{ request()->routeIs('backend.sop.index') ? 'active' : '' }}">Danh sách SOP</a>
-                    @if(auth()->user()?->hasAnyPermission(['sop.create','sop.create_hr','sop.config']))
-                    <a href="{{ route('backend.sop.create') }}" class="sub-link {{ request()->routeIs('backend.sop.create') ? 'active' : '' }}">Tạo SOP mới</a>
-                    @endif
-                </div>
-            </details>
-            @endif
-
-        </div>
-        @endif
+        {{-- Business Consulting OS (Business Project/Lead/Customer/Task/KC/SOP) đã bị
+             gỡ cùng các module đó (cleanup/remove-non-competency-modules). --}}
 
         {{--
             ══════════════════════════════════════════════════════════════════
@@ -248,21 +70,7 @@
                 </div>
             </details>
 
-            @can('viewAny', \Modules\Project\Models\Project::class)
-            <details {{ request()->routeIs('backend.projects.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.projects.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
-                    <span class="nav-label">Dự án</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.projects.index') }}" class="sub-link {{ request()->routeIs('backend.projects.index') ? 'active' : '' }}">Danh sách dự án</a>
-                    @can('create', \Modules\Project\Models\Project::class)
-                    <a href="{{ route('backend.projects.create') }}" class="sub-link {{ request()->routeIs('backend.projects.create') ? 'active' : '' }}">Tạo dự án mới</a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
+            {{-- Project đã bị gỡ (cleanup/remove-non-competency-modules). --}}
 
             @if(auth()->user()?->hasAnyPermission(['ai_copilot.use','ai_copilot.config','prompt.full']))
             <details {{ request()->routeIs('ai.*') ? 'open' : '' }}>
@@ -372,47 +180,8 @@
             </details>
             @endcan
 
-            @can(\App\Enums\PermissionEnum::WORKFLOW_MONITOR->value)
-            <details {{ request()->routeIs('workflows.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('workflows.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    <span class="nav-label">Workflow</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('workflows.index') }}"
-                       class="sub-link {{ request()->routeIs('workflows.index') ? 'active' : '' }}">
-                        Danh sách workflow
-                    </a>
-                    @can(\App\Enums\PermissionEnum::WORKFLOW_EDIT->value)
-                    <a href="{{ route('workflows.create') }}"
-                       class="sub-link {{ request()->routeIs('workflows.create') ? 'active' : '' }}">
-                        Tạo workflow mới
-                    </a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can('viewAny', \Modules\DecisionLog\Models\OpenDecision::class)
-            <details {{ request()->routeIs('backend.open-decisions.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.open-decisions.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
-                    <span class="nav-label">Open Decision Register</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.open-decisions.index') }}"
-                       class="sub-link {{ request()->routeIs('backend.open-decisions.index') ? 'active' : '' }}">
-                        Danh sách OPEN-*
-                    </a>
-                    <a href="{{ route('backend.open-decisions.index', ['priority_band' => 'sprint_0']) }}"
-                       class="sub-link {{ request()->routeIs('backend.open-decisions.index') && request('priority_band') === 'sprint_0' ? 'active' : '' }}">
-                        Sprint-0 (8 mục)
-                    </a>
-                </div>
-            </details>
-            @endcan
+            {{-- Workflow monitor đã bị gỡ cùng module WorkflowAutomation
+                 (cleanup/remove-non-competency-modules). --}}
 
             @can('viewAny', \Modules\Export\Models\ExportRequest::class)
             <details {{ request()->routeIs('backend.export-requests.*') ? 'open' : '' }}>
@@ -443,32 +212,7 @@
 
         </div>
 
-        @if(auth()->user()?->hasAnyPermission(['reports.full','reports.hr','reports.team','reports.personal','reports.ops','reports.shared']))
-        <p class="section-title" style="margin-top:16px;">Phân tích</p>
-        <div class="nav-group">
-            <details {{ request()->routeIs('report.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('report.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    <span class="nav-label">Báo cáo</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('report.index') }}" class="sub-link {{ request()->routeIs('report.index') ? 'active' : '' }}">Tổng quan</a>
-                    @if(auth()->user()?->hasAnyPermission(['reports.hr','reports.full']))
-                    <a href="{{ route('report.hr.headcount') }}" class="sub-link {{ request()->routeIs('report.hr.*') ? 'active' : '' }}">Nhân sự (HR)</a>
-                    <a href="{{ route('report.competency.index') }}" class="sub-link {{ request()->routeIs('report.competency.*') ? 'active' : '' }}">Năng lực số</a>
-                    @endif
-                    @if(auth()->user()?->hasAnyPermission(['reports.team','reports.personal','reports.full']))
-                    <a href="{{ route('report.sales.pipeline') }}" class="sub-link {{ request()->routeIs('report.sales.*') ? 'active' : '' }}">Sales & CRM</a>
-                    @endif
-                    @if(auth()->user()?->hasAnyPermission(['reports.ops','reports.full']))
-                    <a href="{{ route('report.project.index') }}" class="sub-link {{ request()->routeIs('report.project.*') ? 'active' : '' }}">Dự án</a>
-                    <a href="{{ route('report.kpi.cycle') }}" class="sub-link {{ request()->routeIs('report.kpi.*') ? 'active' : '' }}">KPI</a>
-                    @endif
-                </div>
-            </details>
-        </div>
-        @endif
+        {{-- "Phân tích"/Report đã bị gỡ cùng module Report (cleanup/remove-non-competency-modules). --}}
 
         {{--
             ══════════════════════════════════════════════════════════════════
@@ -485,14 +229,6 @@
         --}}
         <p class="section-title" style="margin-top:16px;">Module khác</p>
         <div class="nav-group">
-
-            @can(\App\Enums\PermissionEnum::SOLUTION_CATALOG_VIEW->value)
-            <a href="{{ route('solution_catalog.index') }}"
-               class="nav-link {{ request()->routeIs('solution_catalog.*') ? 'active' : '' }}">
-                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                <span class="nav-label">Danh mục Solution</span>
-            </a>
-            @endcan
 
             @if(auth()->user()?->hasAnyPermission(['assessment.view','assessment.config','assessment.results']))
             <details {{ request()->routeIs('assessments.*') ? 'open' : '' }}>
@@ -532,43 +268,8 @@
             </details>
             @endcan
 
-            @can(\App\Enums\PermissionEnum::SOLUTION_CATALOG_MANAGE->value)
-            <details {{ request()->routeIs('business_solutions.admin.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('business_solutions.admin.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                    <span class="nav-label">Danh mục Business Solution</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('business_solutions.admin.index') }}" class="sub-link {{ request()->routeIs('business_solutions.admin.index') ? 'active' : '' }}">Danh sách Solution</a>
-                    <a href="{{ route('business_solutions.admin.create') }}" class="sub-link {{ request()->routeIs('business_solutions.admin.create') ? 'active' : '' }}">Thêm Solution</a>
-                </div>
-            </details>
-            @endcan
-
-            @can(\App\Enums\PermissionEnum::BLUEPRINT_VIEW->value)
-            <details {{ request()->routeIs('business_blueprint.admin.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('business_blueprint.admin.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 4.5v15m6-15v15M4.5 9h15m-15 6h15M5 4.5h14A1.5 1.5 0 0120.5 6v12a1.5 1.5 0 01-1.5 1.5H5A1.5 1.5 0 013.5 18V6A1.5 1.5 0 015 4.5z"/></svg>
-                    <span class="nav-label">Business Blueprint</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('business_blueprint.admin.index') }}" class="sub-link {{ request()->routeIs('business_blueprint.admin.index') ? 'active' : '' }}">Danh sách Blueprint</a>
-                    @can(\App\Enums\PermissionEnum::BLUEPRINT_CREATE->value)
-                    <a href="{{ route('business_blueprint.admin.create') }}" class="sub-link {{ request()->routeIs('business_blueprint.admin.create') ? 'active' : '' }}">Thêm Blueprint</a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can(\App\Enums\PermissionEnum::SOLUTION_ACTIVATE->value)
-            <a href="{{ route('organization_solutions.index') }}"
-               class="nav-link {{ request()->routeIs('organization_solutions.*') ? 'active' : '' }}">
-                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                <span class="nav-label">Solution của tổ chức</span>
-            </a>
-            @endcan
+            {{-- Business Solution/Business Blueprint admin đã bị gỡ cùng các module đó
+                 (cleanup/remove-non-competency-modules). --}}
 
             @can('viewAny', \Modules\Branch\Models\Branch::class)
             <details {{ request()->routeIs('backend.branches.*') ? 'open' : '' }}>
@@ -683,201 +384,11 @@
             </details>
             @endcan
 
-            @can('viewAny', \Modules\Leave\Models\LeavePolicy::class)
-            <details {{ request()->routeIs('backend.leave.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.leave.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <span class="nav-label">Nghỉ phép</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.leave.requests.index') }}" class="sub-link {{ request()->routeIs('backend.leave.requests.*') ? 'active' : '' }}">Đơn nghỉ phép</a>
-                    <a href="{{ route('backend.leave.balances.me') }}" class="sub-link {{ request()->routeIs('backend.leave.balances.me') ? 'active' : '' }}">Số dư của tôi</a>
-                    <a href="{{ route('backend.leave.policies.index') }}" class="sub-link {{ request()->routeIs('backend.leave.policies.*') ? 'active' : '' }}">Chính sách nghỉ phép</a>
-                </div>
-            </details>
-            @endcan
+            {{-- Leave/KpiGoal/PerformanceReview/OrgChart đã bị gỡ cùng các module đó
+                 (cleanup/remove-non-competency-modules). --}}
 
-            @can('viewAny', \Modules\KpiGoal\Models\KpiGoal::class)
-            <details {{ request()->routeIs('backend.kpi.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.kpi.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                    <span class="nav-label">KPI Goals</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.kpi.goals.index') }}" class="sub-link {{ request()->routeIs('backend.kpi.goals.*') ? 'active' : '' }}">Mục tiêu KPI</a>
-                    @can('viewLeaderboard', \Modules\KpiGoal\Models\KpiGoal::class)
-                    <a href="{{ route('backend.kpi.leaderboard') }}" class="sub-link {{ request()->routeIs('backend.kpi.leaderboard') ? 'active' : '' }}">Bảng xếp hạng</a>
-                    @endcan
-                    @can('create', \Modules\KpiGoal\Models\KpiGoal::class)
-                    <a href="{{ route('backend.kpi.goals.create') }}" class="sub-link {{ request()->routeIs('backend.kpi.goals.create') ? 'active' : '' }}">Thêm mục tiêu</a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can('viewAny', \Modules\PerformanceReview\Models\PerformanceReview::class)
-            <details {{ request()->routeIs('backend.performance-reviews.*') || request()->routeIs('backend.review-templates.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.performance-reviews.*') || request()->routeIs('backend.review-templates.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    <span class="nav-label">Đánh giá hiệu suất</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.performance-reviews.index') }}" class="sub-link {{ request()->routeIs('backend.performance-reviews.index') ? 'active' : '' }}">Danh sách đánh giá</a>
-                    @can('create', \Modules\PerformanceReview\Models\PerformanceReview::class)
-                    <a href="{{ route('backend.performance-reviews.create') }}" class="sub-link {{ request()->routeIs('backend.performance-reviews.create') ? 'active' : '' }}">Tạo đánh giá</a>
-                    <a href="{{ route('backend.review-templates.index') }}" class="sub-link {{ request()->routeIs('backend.review-templates.*') ? 'active' : '' }}">Mẫu đánh giá</a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can('viewAny', \Modules\OrgChart\Models\OrgChartConfig::class)
-            <details {{ request()->routeIs('backend.org-charts.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.org-charts.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 9l3-3 3 3M8 15l3 3 3-3M12 3v18M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
-                    <span class="nav-label">Sơ đồ tổ chức</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.org-charts.index') }}" class="sub-link {{ request()->routeIs('backend.org-charts.index') ? 'active' : '' }}">Danh sách cấu hình</a>
-                    @can('create', \Modules\OrgChart\Models\OrgChartConfig::class)
-                    <a href="{{ route('backend.org-charts.create') }}" class="sub-link {{ request()->routeIs('backend.org-charts.create') ? 'active' : '' }}">Thêm cấu hình</a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can('viewAny', \Modules\JobPosting\Models\JpJobPost::class)
-            <details {{ request()->routeIs('backend.job-posts.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.job-posts.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                    <span class="nav-label">Tin tuyển dụng</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.job-posts.index') }}" class="sub-link {{ request()->routeIs('backend.job-posts.index') ? 'active' : '' }}">Danh sách tin</a>
-                    @can('create', \Modules\JobPosting\Models\JpJobPost::class)
-                    <a href="{{ route('backend.job-posts.create') }}" class="sub-link {{ request()->routeIs('backend.job-posts.create') ? 'active' : '' }}">Tạo tin mới</a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can('marketplace.view')
-            @php
-                $mktSyncCount = 0;
-                try {
-                    if (\App\Shared\Tenancy\TenantContext::isSet()) {
-                        $mktSyncCount = \Illuminate\Support\Facades\Cache::remember(
-                            'mkt:org:' . \App\Shared\Tenancy\TenantContext::getOrganizationId() . ':sync-count',
-                            60,
-                            fn() => \Modules\Marketplace\Models\MktListing::withoutGlobalScope('tenant')
-                                ->where('org_id', \App\Shared\Tenancy\TenantContext::getOrganizationId())
-                                ->where('jp_sync_status', 'out_of_sync')
-                                ->count()
-                        );
-                    }
-                } catch (\Throwable $e) { $mktSyncCount = 0; }
-            @endphp
-            <details {{ request()->routeIs('backend.marketplace.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.marketplace.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                    <span class="nav-label">Marketplace Center</span>
-                    @if($mktSyncCount > 0)
-                    <span class="badge badge-warning badge-xs ml-auto">{{ $mktSyncCount }}</span>
-                    @endif
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.marketplace.listings.index') }}"
-                       class="sub-link {{ request()->routeIs('backend.marketplace.listings.index') || (request()->routeIs('backend.marketplace.listings.*') && !request()->routeIs('backend.marketplace.listings.create')) ? 'active' : '' }}">Tin đăng</a>
-                    @can('marketplace.create')
-                    <a href="{{ route('backend.marketplace.listings.create') }}"
-                       class="sub-link {{ request()->routeIs('backend.marketplace.listings.create') ? 'active' : '' }}">Đăng tin mới</a>
-                    @endcan
-                    <a href="{{ route('backend.marketplace.analytics.index') }}"
-                       class="sub-link {{ request()->routeIs('backend.marketplace.analytics.*') ? 'active' : '' }}">Analytics</a>
-                    @can('marketplace.manage')
-                    <a href="{{ route('backend.marketplace.org-approvals.index') }}"
-                       class="sub-link {{ request()->routeIs('backend.marketplace.org-approvals.*') ? 'active' : '' }}">Duyệt tổ chức</a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can('recruitment.view')
-            <details {{ request()->routeIs('backend.recruitment.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.recruitment.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                    <span class="nav-label">Tuyển dụng (ATS)</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.recruitment.candidates.index') }}" class="sub-link {{ request()->routeIs('backend.recruitment.candidates.*') ? 'active' : '' }}">Danh sách ứng viên</a>
-                    @can('recruitment.create')
-                    <a href="{{ route('backend.recruitment.candidates.create') }}" class="sub-link {{ request()->routeIs('backend.recruitment.candidates.create') ? 'active' : '' }}">Thêm ứng viên</a>
-                    @endcan
-                    <a href="{{ route('backend.recruitment.interviews.my-schedule') }}" class="sub-link {{ request()->routeIs('backend.recruitment.interviews.my-schedule') ? 'active' : '' }}">Lịch phỏng vấn của tôi</a>
-                    @can('recruitment.manage')
-                    <a href="{{ route('backend.recruitment.analytics.index') }}" class="sub-link {{ request()->routeIs('backend.recruitment.analytics.*') ? 'active' : '' }}">Analytics</a>
-                    <a href="{{ route('backend.recruitment.pipeline-stages.index') }}" class="sub-link {{ request()->routeIs('backend.recruitment.pipeline-stages.*') ? 'active' : '' }}">Pipeline Stages</a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can(\App\Enums\PermissionEnum::SUBSCRIPTION_VIEW->value)
-            <details {{ request()->routeIs('subscription.portal.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('subscription.portal.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
-                    <span class="nav-label">Billing</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('subscription.portal.billing') }}"
-                       class="sub-link {{ request()->routeIs('subscription.portal.billing') ? 'active' : '' }}">
-                        Subscription
-                    </a>
-                    <a href="{{ route('subscription.portal.plans') }}"
-                       class="sub-link {{ request()->routeIs('subscription.portal.plans') ? 'active' : '' }}">
-                        Xem các gói
-                    </a>
-                    @can(\App\Enums\PermissionEnum::SUBSCRIPTION_BILLING->value)
-                    <a href="{{ route('subscription.portal.invoices') }}"
-                       class="sub-link {{ request()->routeIs('subscription.portal.invoices*') ? 'active' : '' }}">
-                        Hóa đơn
-                    </a>
-                    @endcan
-                </div>
-            </details>
-            @endcan
-
-            @can(\App\Enums\PermissionEnum::SUBSCRIPTION_ADMIN->value)
-            <details {{ request()->routeIs('subscription.admin.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('subscription.admin.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                    <span class="nav-label">Subscription</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('subscription.admin.plans.index') }}"
-                       class="sub-link {{ request()->routeIs('subscription.admin.plans.*') ? 'active' : '' }}">
-                        Quản lý Plans
-                    </a>
-                    <a href="{{ route('subscription.admin.subscriptions.index') }}"
-                       class="sub-link {{ request()->routeIs('subscription.admin.subscriptions.*') ? 'active' : '' }}">
-                        Subscriptions
-                    </a>
-                    <a href="{{ route('subscription.admin.invoices.index') }}"
-                       class="sub-link {{ request()->routeIs('subscription.admin.invoices.*') ? 'active' : '' }}">
-                        Invoices
-                    </a>
-                </div>
-            </details>
-            @endcan
+            {{-- JobPosting/Marketplace/Recruitment/Subscription đã bị gỡ cùng các module đó
+                 (cleanup/remove-non-competency-modules). --}}
 
             {{-- "Năng lực số" — Digital Twin/AI Sandbox/Certifications/Career pathway/AI Impact/
                  Career Journal/Assessment Marketplace + các trang admin liên quan --}}
@@ -953,11 +464,6 @@
                 <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
                 <span class="nav-label">Pathway Admin</span>
             </a>
-            <a href="{{ route('backend.roadmap-admin.index') }}"
-               class="nav-link {{ request()->routeIs('backend.roadmap-admin.*') ? 'active' : '' }}">
-                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
-                <span class="nav-label">Roadmap KC Admin</span>
-            </a>
             <a href="{{ route('backend.certs-admin.index') }}"
                class="nav-link {{ request()->routeIs('backend.certs-admin.*') ? 'active' : '' }}">
                 <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -966,31 +472,8 @@
             @endcan
             @endauth
 
-            {{-- Triển khai — Deployment hub + vertical dashboard (hệ sinh thái Deployment/
-                 BusinessSolution/Blueprint, không thuộc luồng BCOS) --}}
-            @auth
-            <a href="{{ route('deployment.landing') }}"
-               class="nav-link {{ request()->routeIs('deployment.landing') ? 'active' : '' }}">
-                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                </svg>
-                <span class="nav-label">Hub triển khai</span>
-            </a>
-
-            @if(isset($activeVerticals) && $activeVerticals->isNotEmpty())
-            @foreach($activeVerticals as $av)
-            <a href="{{ route('deployment.dashboard', ['vertical' => $av->code()]) }}"
-               class="nav-link nav-link-sub {{ request()->routeIs('deployment.*') && request()->route('vertical') === $av->code() ? 'active' : '' }}">
-                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                </svg>
-                <span class="nav-label">{{ $av->label() }}</span>
-            </a>
-            @endforeach
-            @endif
-            @endauth
+            {{-- "Hub triển khai" (Deployment) đã bị gỡ cùng module Deployment
+                 (cleanup/remove-non-competency-modules). --}}
 
         </div>
 

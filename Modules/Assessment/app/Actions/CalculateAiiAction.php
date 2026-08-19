@@ -3,7 +3,7 @@
 namespace Modules\Assessment\Actions;
 
 use Lorisleiva\Actions\Concerns\AsAction;
-use Modules\KpiGoal\Models\AiImpactSnapshot;
+use Modules\Assessment\Models\AiImpactSnapshot;
 
 /**
  * AI Impact Index (AII)

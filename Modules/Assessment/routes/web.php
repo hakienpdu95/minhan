@@ -17,13 +17,12 @@ use Modules\Assessment\Http\Controllers\PassportController;
 use Modules\Assessment\Http\Controllers\PublicPassportController;
 use Modules\Assessment\Http\Controllers\SandboxSessionController;
 use Modules\Assessment\Http\Controllers\CertVerifyController;
-use Modules\Assessment\Http\Controllers\RoadmapAdminController;
 use Modules\Assessment\Http\Controllers\WorkforceCertificationController;
 use Modules\Assessment\Http\Controllers\WorkforceExportController;
 use Modules\Assessment\Http\Controllers\WorkforceProfileController;
 use Modules\Assessment\Http\Middleware\ValidateAssessmentResultToken;
 
-Route::middleware(['auth', 'verified', 'feature:module.assessment'])->prefix('dashboard/assessments')->name('assessments.')->group(function () {
+Route::middleware(['auth', 'verified'])->prefix('dashboard/assessments')->name('assessments.')->group(function () {
 
     Route::get('/',                    [AssessmentController::class, 'index'])->name('index');
     Route::get('/create',              [AssessmentController::class, 'create'])->name('create');
@@ -102,20 +101,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/{careerPathwayStep}/edit',      [CareerPathwayAdminController::class, 'edit'])->name('edit');
         Route::put('/{careerPathwayStep}',           [CareerPathwayAdminController::class, 'update'])->name('update');
         Route::delete('/{careerPathwayStep}',        [CareerPathwayAdminController::class, 'destroy'])->name('destroy');
-    });
-
-    // Roadmap Admin — gắn KC items vào milestones
-    Route::prefix('dashboard/roadmap-admin')->name('backend.roadmap-admin.')->group(function () {
-        Route::get('/',
-            [RoadmapAdminController::class, 'index'])->name('index');
-        Route::get('/{phase}',
-            [RoadmapAdminController::class, 'phase'])->name('phase');
-        Route::get('/{phase}/milestones/{milestone}/kc',
-            [RoadmapAdminController::class, 'milestoneKc'])->name('milestone.kc');
-        Route::post('/{phase}/milestones/{milestone}/kc',
-            [RoadmapAdminController::class, 'attachKc'])->name('milestone.kc.attach');
-        Route::delete('/{phase}/milestones/{milestone}/kc/{kcItem}',
-            [RoadmapAdminController::class, 'detachKc'])->name('milestone.kc.detach');
     });
 
     // Sandbox Admin (content management)

@@ -159,14 +159,6 @@
                         </svg>
                         Cấu hình
                     </a>
-                    <a href="{{ route('backend.organizations.verticals.preview', [$organization, $tpl->code]) }}"
-                       class="btn btn-sm btn-ghost gap-1.5"
-                       target="_blank">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                        </svg>
-                        Dashboard
-                    </a>
                     <form method="POST"
                           action="{{ route('backend.organizations.verticals.deactivate', [$organization, $tpl->code]) }}"
                           x-data
@@ -252,14 +244,6 @@
                             Cấu hình / Builder
                         </a>
                         @if($isActive)
-                        <a href="{{ route('backend.organizations.verticals.preview', [$organization, $ov->code]) }}"
-                           class="btn btn-sm btn-ghost gap-1.5"
-                           target="_blank">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                            </svg>
-                            Dashboard
-                        </a>
                         <form method="POST"
                               action="{{ route('backend.organizations.verticals.deactivate', [$organization, $ov->code]) }}"
                               x-data

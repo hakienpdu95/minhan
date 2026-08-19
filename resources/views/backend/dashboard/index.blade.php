@@ -47,9 +47,7 @@
     $defaultActivityIcon = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>';
 
     // Role-based chart visibility
-    $showLeadFunnel     = in_array($roleName, ['ceo','system_admin','ops','ai_operator','sales','marketing']);
-    $showWorkflowHealth = in_array($roleName, ['ceo','system_admin','ops','ai_operator']);
-    $showHeadcount      = in_array($roleName, ['ceo','system_admin','hr','ops']);
+    $showHeadcount = in_array($roleName, ['ceo','system_admin','hr','ops']);
 
     // Shortcuts
     $shortcutIconPaths = [
@@ -114,59 +112,14 @@
      PHASE 2 — Charts
 ════════════════════════════════════════════════════════════════════════ --}}
 
-{{-- ── Date range pill (persisted via Alpine) ────────────────────────────── --}}
+{{-- Task Throughput/Lead Funnel/Workflow Health đã bị gỡ cùng module Task/Lead/
+     WorkflowAutomation (cleanup/remove-non-competency-modules) — chỉ còn Headcount
+     (dựa trên Employee, giữ lại). --}}
+@if($showHeadcount)
 <div x-data="dashboardCharts()" x-init="init()" class="space-y-5 mb-6">
 
-    {{-- Date range controls --}}
-    <div class="flex items-center justify-between">
-        <p class="text-xs font-semibold text-base-content/40 uppercase tracking-wide">Biểu đồ phân tích</p>
-        <div class="flex items-center gap-1 bg-base-200 rounded-lg p-0.5">
-            <template x-for="opt in rangeOptions" :key="opt.value">
-                <button type="button"
-                        @click="setRange(opt.value)"
-                        :class="days === opt.value ? 'bg-base-100 text-base-content shadow-sm' : 'text-base-content/50 hover:text-base-content'"
-                        class="px-3 py-1 rounded-md text-xs font-medium transition-all"
-                        x-text="opt.label">
-                </button>
-            </template>
-        </div>
-    </div>
-
-    {{-- ── Row 1: Task Throughput + Headcount ──────────────────────────── --}}
-    <div class="grid grid-cols-1 {{ $showHeadcount ? 'lg:grid-cols-3' : '' }} gap-5">
-
-        {{-- Task Throughput — Line chart --}}
-        <div class="{{ $showHeadcount ? 'lg:col-span-2' : '' }} card bg-base-100 border border-base-200 shadow-sm">
-            <div class="card-body p-4">
-                <div class="flex items-center justify-between mb-3">
-                    <div>
-                        <h3 class="font-semibold text-sm text-base-content">Tiến độ Task</h3>
-                        <p class="text-xs text-base-content/40 mt-0.5">Tasks tạo mới so với tasks hoàn thành mỗi ngày</p>
-                    </div>
-                    <div class="flex items-center gap-3 text-xs">
-                        <span class="flex items-center gap-1 text-base-content/50">
-                            <span class="inline-block w-3 h-0.5 bg-primary rounded"></span>
-                            Tạo mới
-                        </span>
-                        <span class="flex items-center gap-1 text-base-content/50">
-                            <span class="inline-block w-3 h-0.5 bg-success rounded"></span>
-                            Hoàn thành
-                        </span>
-                    </div>
-                </div>
-                <div id="chart-task-throughput"
-                     class="w-full"
-                     style="height: 220px;"
-                     data-chart="task-throughput"
-                     :data-days="days">
-                    {{-- Skeleton --}}
-                    <div class="skeleton w-full h-full rounded-xl" id="skel-task-throughput"></div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Headcount by Dept — Donut --}}
-        @if($showHeadcount)
+    {{-- Cơ cấu nhân sự — Donut --}}
+    <div class="grid grid-cols-1 gap-5">
         <div class="card bg-base-100 border border-base-200 shadow-sm">
             <div class="card-body p-4">
                 <div class="mb-3">
@@ -181,70 +134,10 @@
                 </div>
             </div>
         </div>
-        @endif
     </div>
-
-    {{-- ── Row 2: Lead Funnel + Workflow Health ────────────────────────── --}}
-    @if($showLeadFunnel || $showWorkflowHealth)
-    <div class="grid grid-cols-1 {{ ($showLeadFunnel && $showWorkflowHealth) ? 'lg:grid-cols-2' : '' }} gap-5">
-
-        {{-- Lead Funnel --}}
-        @if($showLeadFunnel)
-        <div class="card bg-base-100 border border-base-200 shadow-sm">
-            <div class="card-body p-4">
-                <div class="mb-3">
-                    <h3 class="font-semibold text-sm text-base-content">Phễu Sales (Lead đang theo dõi)</h3>
-                    <p class="text-xs text-base-content/40 mt-0.5">Số lead active theo từng giai đoạn pipeline</p>
-                </div>
-                <div id="chart-lead-funnel"
-                     class="w-full"
-                     style="height: 260px;"
-                     data-chart="lead-funnel">
-                    <div class="skeleton w-full h-full rounded-xl" id="skel-lead-funnel"></div>
-                </div>
-            </div>
-        </div>
-        @endif
-
-        {{-- Workflow Health --}}
-        @if($showWorkflowHealth)
-        <div class="card bg-base-100 border border-base-200 shadow-sm">
-            <div class="card-body p-4">
-                <div class="flex items-center justify-between mb-3">
-                    <div>
-                        <h3 class="font-semibold text-sm text-base-content">Workflow Health</h3>
-                        <p class="text-xs text-base-content/40 mt-0.5">Trạng thái lần chạy theo ngày</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <span class="flex items-center gap-1 text-base-content/50">
-                            <span class="inline-block w-2 h-2 rounded-sm bg-success"></span> Thành công
-                        </span>
-                        <span class="flex items-center gap-1 text-base-content/50">
-                            <span class="inline-block w-2 h-2 rounded-sm bg-error"></span> Lỗi
-                        </span>
-                        <span class="flex items-center gap-1 text-base-content/50">
-                            <span class="inline-block w-2 h-2 rounded-sm bg-warning"></span> Halted
-                        </span>
-                        <span class="flex items-center gap-1 text-base-content/50">
-                            <span class="inline-block w-2 h-2 rounded-sm bg-info"></span> Chờ
-                        </span>
-                    </div>
-                </div>
-                <div id="chart-workflow-health"
-                     class="w-full"
-                     style="height: 260px;"
-                     data-chart="workflow-health"
-                     :data-days="days">
-                    <div class="skeleton w-full h-full rounded-xl" id="skel-workflow-health"></div>
-                </div>
-            </div>
-        </div>
-        @endif
-
-    </div>
-    @endif
 
 </div>{{-- end x-data dashboardCharts --}}
+@endif
 
 {{-- ════════════════════════════════════════════════════════════════════════
      Phase 1 — Action Feed + Activity
@@ -265,7 +158,6 @@
                     <span class="badge badge-error badge-xs">{{ count($action_feed) }}</span>
                     @endif
                 </div>
-                <a href="{{ route('backend.tasks.index') }}" class="text-xs text-primary hover:underline">Xem tất cả</a>
             </div>
 
             @if(empty($action_feed))
@@ -363,15 +255,10 @@
     <div class="flex flex-wrap gap-2">
         @php
         $shortcuts = [
-            ['label' => 'Tasks',       'route' => route('backend.tasks.index'),         'icon' => 'task'],
-            ['label' => 'Workflows',   'route' => route('workflows.index'),              'icon' => 'bolt'],
             ['label' => 'Nhân viên',   'route' => route('backend.employees.index'),      'icon' => 'users'],
         ];
-        if (in_array('crm', $visibleModules))
-            $shortcuts[] = ['label' => 'CRM / Leads', 'route' => route('lead.index'), 'icon' => 'crm'];
         if (in_array('users', $visibleModules))
             $shortcuts[] = ['label' => 'Người dùng', 'route' => route('backend.users.index'), 'icon' => 'user'];
-        $shortcuts[] = ['label' => 'Nghỉ phép',    'route' => route('backend.leave.requests.index'), 'icon' => 'calendar'];
         $shortcuts[] = ['label' => 'Activity Log', 'route' => route('activitylog.index'),             'icon' => 'log'];
         @endphp
         @foreach($shortcuts as $s)
@@ -397,21 +284,10 @@
 // ── Dashboard charts Alpine component ──────────────────────────────────────
 document.addEventListener('alpine:init', () => {
     Alpine.data('dashboardCharts', () => ({
-        days:         30,
-        rangeOptions: [
-            { value: 7,  label: '7 ngày'  },
-            { value: 14, label: '14 ngày' },
-            { value: 30, label: '30 ngày' },
-        ],
-
         // Chart instances for resize + theme re-init
         _charts: {},
 
         init() {
-            // Restore saved range
-            const saved = parseInt(sessionStorage.getItem('dash_days') || '30', 10);
-            this.days   = [7, 14, 30].includes(saved) ? saved : 30;
-
             // Wait for ECharts module to load, then render
             if (window.ECharts) {
                 this._renderAll();
@@ -424,23 +300,12 @@ document.addEventListener('alpine:init', () => {
             observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         },
 
-        setRange(val) {
-            this.days = val;
-            sessionStorage.setItem('dash_days', String(val));
-            // Re-render time-series charts
-            this._renderChart('task-throughput',  this._taskThroughputOptions.bind(this));
-            this._renderChart('workflow-health',  this._workflowHealthOptions.bind(this));
-        },
-
         _isDark() {
             return document.documentElement.getAttribute('data-theme') === 'dark';
         },
 
         _renderAll() {
-            this._renderChart('task-throughput',  this._taskThroughputOptions.bind(this));
-            this._renderChart('headcount',        this._headcountOptions.bind(this));
-            this._renderChart('lead-funnel',      this._leadFunnelOptions.bind(this));
-            this._renderChart('workflow-health',  this._workflowHealthOptions.bind(this));
+            this._renderChart('headcount', this._headcountOptions.bind(this));
         },
 
         _reTheme() {
@@ -456,15 +321,10 @@ document.addEventListener('alpine:init', () => {
             if (!el) return;
             const skel = document.getElementById('skel-' + id);
 
-            // Build URL with current days param where applicable
-            const needsDays = ['task-throughput', 'workflow-health'].includes(id);
-            const baseUrls  = {
-                'task-throughput': '{{ route("backend.dashboard.charts.task-throughput") }}',
-                'lead-funnel':     '{{ route("backend.dashboard.charts.lead-funnel") }}',
-                'workflow-health': '{{ route("backend.dashboard.charts.workflow-health") }}',
-                'headcount':       '{{ route("backend.dashboard.charts.headcount") }}',
+            const baseUrls = {
+                'headcount': '{{ route("backend.dashboard.charts.headcount") }}',
             };
-            const url = (baseUrls[id] ?? '') + (needsDays ? `?days=${this.days}` : '');
+            const url = baseUrls[id] ?? '';
 
             try {
                 const r = await fetch(url, {
@@ -503,67 +363,6 @@ document.addEventListener('alpine:init', () => {
         },
 
         // ── Chart option builders ─────────────────────────────────────────
-
-        _taskThroughputOptions(d) {
-            const isDark    = this._isDark();
-            const textColor = isDark ? '#94a3b8' : '#64748b';
-            const gridColor = isDark ? '#1e293b' : '#f1f5f9';
-
-            return {
-                backgroundColor: 'transparent',
-                grid: { top: 16, right: 16, bottom: 36, left: 40, containLabel: false },
-                tooltip: {
-                    trigger: 'axis',
-                    backgroundColor: isDark ? '#1e293b' : '#fff',
-                    borderColor:     isDark ? '#334155' : '#e2e8f0',
-                    textStyle:       { color: isDark ? '#e2e8f0' : '#1e293b', fontSize: 12 },
-                    formatter: (params) => {
-                        const label  = params[0].axisValue;
-                        const rows   = params.map(p =>
-                            `<div class="flex justify-between gap-4"><span>${p.marker}${p.seriesName}</span><b>${p.value}</b></div>`
-                        ).join('');
-                        return `<div class="text-xs"><p class="font-semibold mb-1">${label}</p>${rows}</div>`;
-                    },
-                },
-                xAxis: {
-                    type: 'category', data: d.labels, boundaryGap: false,
-                    axisLine:  { lineStyle: { color: gridColor } },
-                    axisTick:  { show: false },
-                    axisLabel: {
-                        color: textColor, fontSize: 11,
-                        interval: Math.floor(d.labels.length / 6),
-                    },
-                },
-                yAxis: {
-                    type: 'value', minInterval: 1,
-                    splitLine: { lineStyle: { color: gridColor, type: 'dashed' } },
-                    axisLabel: { color: textColor, fontSize: 11 },
-                    axisLine: { show: false }, axisTick: { show: false },
-                },
-                series: [
-                    {
-                        name: 'Tạo mới', type: 'line', data: d.created,
-                        smooth: true, symbol: 'circle', symbolSize: 4,
-                        lineStyle: { width: 2, color: '#6366f1' },
-                        itemStyle: { color: '#6366f1' },
-                        areaStyle: {
-                            color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-                                colorStops: [{ offset: 0, color: 'rgba(99,102,241,0.18)' }, { offset: 1, color: 'rgba(99,102,241,0)' }] }
-                        },
-                    },
-                    {
-                        name: 'Hoàn thành', type: 'line', data: d.closed,
-                        smooth: true, symbol: 'circle', symbolSize: 4,
-                        lineStyle: { width: 2, color: '#22c55e' },
-                        itemStyle: { color: '#22c55e' },
-                        areaStyle: {
-                            color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-                                colorStops: [{ offset: 0, color: 'rgba(34,197,94,0.18)' }, { offset: 1, color: 'rgba(34,197,94,0)' }] }
-                        },
-                    },
-                ],
-            };
-        },
 
         _headcountOptions(d) {
             const isDark    = this._isDark();
@@ -608,89 +407,6 @@ document.addEventListener('alpine:init', () => {
                     label: { show: false },
                     emphasis: { scale: true, scaleSize: 4 },
                 }],
-            };
-        },
-
-        _leadFunnelOptions(d) {
-            const isDark    = this._isDark();
-            const textColor = isDark ? '#94a3b8' : '#64748b';
-            const stages    = d.stages ?? [];
-            const palette   = ['#6366f1','#818cf8','#a5b4fc','#c7d2fe','#ddd6fe','#ede9fe'];
-
-            // Normalize so largest = 100%
-            const max = Math.max(...stages.map(s => s.count), 1);
-
-            return {
-                backgroundColor: 'transparent',
-                tooltip: {
-                    trigger: 'item',
-                    backgroundColor: isDark ? '#1e293b' : '#fff',
-                    borderColor:     isDark ? '#334155' : '#e2e8f0',
-                    textStyle:       { color: isDark ? '#e2e8f0' : '#1e293b', fontSize: 12 },
-                    formatter: ({ name, value }) =>
-                        `<div class="text-xs"><b>${name}</b><br/>${value} lead</div>`,
-                },
-                series: [{
-                    type: 'funnel',
-                    left: '5%', width: '90%',
-                    top: 10, bottom: 10,
-                    min: 0, max: max,
-                    minSize: '10%', maxSize: '100%',
-                    sort: 'none',
-                    gap: 3,
-                    label: {
-                        show: true, position: 'inside',
-                        formatter: ({ name, value }) => `${name}: ${value}`,
-                        color: '#fff', fontSize: 12, fontWeight: 'bold',
-                    },
-                    itemStyle: { borderWidth: 0 },
-                    emphasis: { label: { fontSize: 13 } },
-                    data: stages.map((s, i) => ({
-                        name:      s.label,
-                        value:     s.count,
-                        itemStyle: {
-                            color: s.is_won ? '#22c55e' : (s.is_lost ? '#ef4444' : (s.color || palette[i % palette.length])),
-                        },
-                    })),
-                }],
-            };
-        },
-
-        _workflowHealthOptions(d) {
-            const isDark    = this._isDark();
-            const textColor = isDark ? '#94a3b8' : '#64748b';
-            const gridColor = isDark ? '#1e293b' : '#f1f5f9';
-
-            return {
-                backgroundColor: 'transparent',
-                grid: { top: 16, right: 16, bottom: 36, left: 40, containLabel: false },
-                tooltip: {
-                    trigger: 'axis', axisPointer: { type: 'shadow' },
-                    backgroundColor: isDark ? '#1e293b' : '#fff',
-                    borderColor:     isDark ? '#334155' : '#e2e8f0',
-                    textStyle:       { color: isDark ? '#e2e8f0' : '#1e293b', fontSize: 12 },
-                },
-                xAxis: {
-                    type: 'category', data: d.labels,
-                    axisLine:  { lineStyle: { color: gridColor } },
-                    axisTick:  { show: false },
-                    axisLabel: {
-                        color: textColor, fontSize: 11,
-                        interval: Math.floor(d.labels.length / 5),
-                    },
-                },
-                yAxis: {
-                    type: 'value', minInterval: 1,
-                    splitLine: { lineStyle: { color: gridColor, type: 'dashed' } },
-                    axisLabel: { color: textColor, fontSize: 11 },
-                    axisLine: { show: false }, axisTick: { show: false },
-                },
-                series: [
-                    { name: 'Thành công', type: 'bar', data: d.pass,    stack: 'wf', itemStyle: { color: '#22c55e', borderRadius: [0,0,0,0] }, barMaxWidth: 32 },
-                    { name: 'Chờ duyệt', type: 'bar', data: d.waiting, stack: 'wf', itemStyle: { color: '#3b82f6' }, barMaxWidth: 32 },
-                    { name: 'Halted',    type: 'bar', data: d.halted,  stack: 'wf', itemStyle: { color: '#f97316' }, barMaxWidth: 32 },
-                    { name: 'Lỗi',       type: 'bar', data: d.fail,    stack: 'wf', itemStyle: { color: '#ef4444', borderRadius: [3,3,0,0] }, barMaxWidth: 32 },
-                ],
             };
         },
 

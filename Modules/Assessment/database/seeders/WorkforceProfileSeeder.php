@@ -562,7 +562,6 @@ class WorkforceProfileSeeder extends Seeder
                 DB::table('ai_impact_snapshots')->insert([
                     'organization_id'  => $orgId,
                     'employee_id'      => $employee->id,
-                    'kpi_goal_id'      => null,
                     'impact_category'  => 'productivity',
                     'impact_type'      => 'time_saving',
                     'baseline_value'   => $baseline,
@@ -594,7 +593,6 @@ class WorkforceProfileSeeder extends Seeder
                 DB::table('ai_impact_snapshots')->insert([
                     'organization_id'  => $orgId,
                     'employee_id'      => $employee->id,
-                    'kpi_goal_id'      => null,
                     'impact_category'  => 'quality',
                     'impact_type'      => 'error_reduction',
                     'baseline_value'   => $baseline2,

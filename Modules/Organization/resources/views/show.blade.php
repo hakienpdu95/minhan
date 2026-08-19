@@ -205,20 +205,10 @@
                     </div>
                     @endif
                 </dl>
-                @can(\App\Enums\PermissionEnum::SUBSCRIPTION_ADMIN->value)
-                <div class="mt-3">
-                    <a href="{{ route('subscription.admin.subscriptions.index', ['search' => $organization->name]) }}"
-                       class="btn btn-ghost btn-xs w-full">Quản lý</a>
-                </div>
-                @endcan
+                {{-- Quản lý/Gán plan đã bị gỡ — route thuộc Modules/Subscription
+                     (đã xóa, xem cleanup/remove-non-competency-modules). --}}
                 @else
                 <p class="text-xs text-base-content/40">Chưa có subscription.</p>
-                @can(\App\Enums\PermissionEnum::SUBSCRIPTION_ADMIN->value)
-                <div class="mt-2">
-                    <a href="{{ route('subscription.admin.subscriptions.index', ['search' => $organization->name]) }}"
-                       class="btn btn-ghost btn-xs w-full">Gán plan</a>
-                </div>
-                @endcan
                 @endif
             </div>
         </div>

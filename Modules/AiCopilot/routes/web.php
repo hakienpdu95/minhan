@@ -7,7 +7,7 @@ use Modules\AiCopilot\Http\Controllers\AiRequestLogController;
 use Modules\AiCopilot\Http\Controllers\AiTaskController;
 use Modules\AiCopilot\Http\Controllers\AiUsageController;
 
-Route::middleware(['auth', 'verified', 'feature:module.ai'])
+Route::middleware(['auth', 'verified'])
     ->prefix('dashboard/ai')
     ->name('ai.')
     ->group(function () {

@@ -14,14 +14,12 @@ use Modules\Assessment\Events\LowKpiAlert;
 use Modules\Assessment\Events\MaturityLevelChanged;
 use Modules\Assessment\Events\SandboxCompleted;
 use Modules\Assessment\Listeners\LogAssessmentCompleted;
-use Modules\Assessment\Listeners\SyncWorkforceProfileOnPerformanceReviewFinalizedListener;
 use Modules\Assessment\Listeners\UpdateEmployeeDigitalCompetencyListener;
 use Modules\Assessment\Listeners\UpdateTrustLevelOnEmailVerifiedListener;
 use Modules\Assessment\Listeners\UpdateWorkforceProfileImpactScoreListener;
 use Modules\Assessment\Listeners\UpdateWorkforceProfileOnAssessmentListener;
 use Modules\Assessment\Listeners\UpdateWorkforceProfileOnCertificationListener;
 use Modules\Assessment\Listeners\UpdateWorkforceProfileOnSandboxListener;
-use Modules\PerformanceReview\Events\PerformanceReviewFinalized;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -49,9 +47,6 @@ class EventServiceProvider extends ServiceProvider
         MaturityLevelChanged::class => [],
         SandboxCompleted::class => [
             UpdateWorkforceProfileOnSandboxListener::class,
-        ],
-        PerformanceReviewFinalized::class => [
-            SyncWorkforceProfileOnPerformanceReviewFinalizedListener::class,
         ],
     ];
 

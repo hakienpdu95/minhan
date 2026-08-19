@@ -34,7 +34,6 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::patch('/{code}/config',   [OrganizationVerticalController::class, 'updateConfig'])->name('updateConfig');
             Route::post('/{code}/config/items',          [OrganizationVerticalController::class, 'storeConfigItem'])->name('config.items.store');
             Route::delete('/{code}/config/items/{item}', [OrganizationVerticalController::class, 'destroyConfigItem'])->name('config.items.destroy');
-            Route::get('/{code}/preview',    [OrganizationVerticalController::class, 'previewDashboard'])->name('preview');
         });
 });
 

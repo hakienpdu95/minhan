@@ -2,13 +2,10 @@
 
 namespace Modules\AiCopilot\Actions;
 
-use App\Shared\Tenancy\Models\Organization;
-use App\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\AiCopilot\Models\AiMonthlyUsage;
 use Modules\AiCopilot\Models\AiRequest;
-use Modules\Subscription\Features\FeatureGate\Actions\RecordFeatureUsageAction;
 
 class RecordAiUsageAction
 {
@@ -20,12 +17,8 @@ class RecordAiUsageAction
         $orgId     = $aiRequest->organization_id;
         $agentId   = $aiRequest->agent_id;
 
-        // Deduct từ subscription quota (nguồn truth)
-        $org = TenantContext::get() ?? Organization::find($orgId);
-        if ($org) {
-            RecordFeatureUsageAction::run($org, 'quota.ai_requests', 1);
-            RecordFeatureUsageAction::run($org, 'quota.ai_tokens', max(1, (int) $aiRequest->total_tokens));
-        }
+        // Deduct từ subscription quota đã bị gỡ cùng module Subscription
+        // (cleanup/remove-non-competency-modules) — chỉ còn aggregate nội bộ dưới đây.
 
         // Cập nhật monthly aggregate (cost/token dashboard)
         // withoutTenant(): $orgId đã biết chắc từ $aiRequest — bypass global scope để tránh

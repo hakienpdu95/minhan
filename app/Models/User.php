@@ -26,7 +26,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable([
     'name', 'email', 'password',
-    'organization_id', 'department', 'is_active', 'last_active_at',
+    'organization_id', 'department_legacy', 'is_active', 'last_active_at',
     // Phase 0 — Identity Foundation
     'account_type', 'current_org_id', 'trust_level',
     // SRS01-FR-ID-003 (GAP_ANALYSIS_v1.0.md §3.3 ID-02) — account lifecycle, tách khỏi employment status
@@ -131,7 +131,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'email', 'department', 'is_active'])
+            ->logOnly(['name', 'email', 'department_legacy', 'is_active'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges()
             ->setDescriptionForEvent(fn (string $event) => match ($event) {

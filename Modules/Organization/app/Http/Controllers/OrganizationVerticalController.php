@@ -114,32 +114,9 @@ class OrganizationVerticalController extends Controller
             ->with('success', 'Đã tắt dịch vụ "' . (VerticalRegistry::resolveForOrganization($organization->id, $code)?->label() ?? $code) . '".');
     }
 
-    // ── Preview dashboard — xem nhanh dashboard vertical của 1 tổ chức khác ────
-    //
-    // `deployment.dashboard` (`Modules\Deployment`) dùng middleware `tenant` +
-    // `vertical`, tự resolve theo `TenantContext::getOrganizationId()` — tức
-    // theo tổ chức của CHÍNH người dùng đang đăng nhập, không phải theo
-    // `$organization` trên URL admin đang quản lý. System Admin/super-admin
-    // quản lý vertical cho tổ chức khác thường không tự thuộc tổ chức đó
-    // (mặc định rơi vào tổ chức "system") → click thẳng link cũ sẽ luôn 403
-    // "chưa được kích hoạt cho tổ chức này". Route này ghim tạm tenant context
-    // của session sang đúng tổ chức đang xem trước khi redirect sang dashboard
-    // thật — theo đúng cơ chế `resolveFromSession` đã có sẵn của
-    // `IdentifyOrganization` (không phải cơ chế mới).
-
-    public function previewDashboard(Organization $organization, string $code): RedirectResponse
-    {
-        $this->authorize('update', $organization);
-
-        $vertical = VerticalRegistry::resolveForOrganization($organization->id, $code);
-        if (! $vertical || $vertical->template()->status !== 'active') {
-            abort(404, "Vertical '{$code}' chưa được kích hoạt cho tổ chức này.");
-        }
-
-        session(['organization_id' => $organization->id]);
-
-        return redirect()->route('deployment.dashboard', ['vertical' => $code]);
-    }
+    // previewDashboard() đã bị gỡ cùng module Deployment (cleanup/remove-non-competency-modules)
+    // — route đích `deployment.dashboard` không còn tồn tại. Xem route
+    // `backend.organizations.verticals.preview` (đã gỡ) trong routes/web.php.
 
     // ── Config — cấu hình chi tiết cho 1 vertical đã active ──────────────────
 

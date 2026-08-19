@@ -2,7 +2,7 @@
 
 namespace Modules\Assessment\Events;
 
-use Modules\KpiGoal\Models\AiImpactSnapshot;
+use Modules\Assessment\Models\AiImpactSnapshot;
 
 class ImpactSnapshotRecorded
 {

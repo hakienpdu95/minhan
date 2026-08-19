@@ -8,23 +8,8 @@ use Modules\AiCopilot\Database\Seeders\AiCopilotDatabaseSeeder;
 use Modules\Assessment\Database\Seeders\AssessmentDatabaseSeeder;
 use Modules\Assessment\Database\Seeders\MarketplaceDemoSeeder;
 use Modules\Auth\Database\Seeders\AuthDatabaseSeeder;
-use Modules\Deployment\Database\Seeders\DataCollectionV1Seeder;
-use Modules\Deployment\Database\Seeders\DefaultVerticalTemplateSeeder;
-use Modules\Deployment\Database\Seeders\DeploymentEnginePermissionSeeder;
-use Modules\Deployment\Database\Seeders\HtxTienDuongDemoSeeder;
-use Modules\Deployment\Database\Seeders\ReadinessV1SurveySeeder;
-use Modules\JobPosting\Database\Seeders\JobPostingDatabaseSeeder;
 use Modules\JobTitle\Database\Seeders\JobTitleDatabaseSeeder;
-use Modules\Lead\Database\Seeders\LeadDatabaseSeeder;
-use Modules\LeadPipelineStage\Database\Seeders\LeadPipelineStageSeeder;
-use Modules\LeadSource\Database\Seeders\LeadSourceSeeder;
-use Modules\BusinessBlueprint\Database\Seeders\BusinessBlueprintDatabaseSeeder;
-use Modules\BusinessProject\Database\Seeders\BusinessProjectDatabaseSeeder;
-use Modules\BusinessSolution\Database\Seeders\BusinessSolutionDatabaseSeeder;
 use Modules\Organization\Database\Seeders\OrganizationRolePermissionSeeder;
-use Modules\OrganizationSolution\Database\Seeders\OrganizationSolutionDatabaseSeeder;
-use Modules\Recruitment\Database\Seeders\RecruitmentDatabaseSeeder;
-use Modules\Subscription\Database\Seeders\SubscriptionDatabaseSeeder;
 use Modules\Survey\Database\Seeders\SurveyDatabaseSeeder;
 
 /**
@@ -37,9 +22,12 @@ use Modules\Survey\Database\Seeders\SurveyDatabaseSeeder;
  * Không bao gồm:
  *   - OrganizationDemoSeeder (1000 orgs demo — chỉ chạy thủ công khi cần)
  *   - Các seeder rỗng (Employee, Customer, Branch, Department, Project...)
+ *   - Subscription/Lead/LeadPipelineStage/LeadSource/Recruitment/JobPosting/Deployment/
+ *     BusinessSolution/BusinessBlueprint/OrganizationSolution/BusinessProject: đã bị gỡ
+ *     cùng các module đó (cleanup/remove-non-competency-modules)
  *
  * Bao gồm demo data:
- *   - MarketplaceDemoSeeder: 3 free users (trust_level 1-2) + 5 open campaigns
+ *   - MarketplaceDemoSeeder: 3 free users (trust_level 1-2) + 5 open campaigns (Assessment)
  */
 class SystemDataSeeder extends Seeder
 {
@@ -73,57 +61,20 @@ class SystemDataSeeder extends Seeder
             // ── 7. Test users (1 per role) ────────────────────────────────
             UserSeeder::class,
 
-            // ── 8. Subscription plans + features + gán starter cho orgs ──
-            SubscriptionDatabaseSeeder::class,
-
-            // ── 9. Danh mục dùng chung (global master data) ───────────────
+            // ── 8. Danh mục dùng chung (global master data) ───────────────
             JobTitleDatabaseSeeder::class,
-            LeadPipelineStageSeeder::class,   // global template stages (org_id = null)
-            LeadSourceSeeder::class,           // global template sources (org_id = null)
 
-            // ── 10. Module Lead: stages + sources cho demo org ────────────
-            LeadDatabaseSeeder::class,
-
-            // ── 11. Tuyển dụng: pipeline stages mặc định ─────────────────
-            RecruitmentDatabaseSeeder::class,
-
-            // ── 12. Đăng tuyển: skill masters + benefit masters ───────────
-            JobPostingDatabaseSeeder::class,
-
-            // ── 13. Assessment: TDWCF, 5-Pillar, certifications, sandbox ──
+            // ── 9. Assessment: TDWCF, 5-Pillar, certifications, sandbox ──
             AssessmentDatabaseSeeder::class,
 
-            // ── 14. Survey: permissions, AI Readiness, scoring config ──────
+            // ── 10. Survey: permissions, AI Readiness, scoring config ──────
             SurveyDatabaseSeeder::class,
 
-            // ── 15. AI Copilot: system agents + system prompts ────────────
+            // ── 11. AI Copilot: system agents + system prompts ────────────
             AiCopilotDatabaseSeeder::class,
 
-            // ── 16. Marketplace demo: 3 free users + 5 open campaigns ─────
+            // ── 12. Marketplace demo: 3 free users + 5 open campaigns ─────
             MarketplaceDemoSeeder::class,
-
-            // ── 17. Deployment: survey templates + 1 bản mẫu vertical mặc định ──
-            DataCollectionV1Seeder::class,
-            ReadinessV1SurveySeeder::class,
-            DefaultVerticalTemplateSeeder::class,
-
-            // ── 18. Business Solution: permissions + verticals + 3 solution bespoke ──
-            BusinessSolutionDatabaseSeeder::class,
-
-            // ── 19. Business Blueprint: permissions (blueprint.*) ─────────
-            BusinessBlueprintDatabaseSeeder::class,
-
-            // ── 20. Organization Solution: permissions (organization_solution.*) ──
-            OrganizationSolutionDatabaseSeeder::class,
-
-            // ── 21. Deployment Engine: permissions (deployment_engine.*) ──
-            DeploymentEnginePermissionSeeder::class,
-
-            // ── 22. Demo end-to-end: HTX Tiên Dương kích hoạt + deploy AI-TXNG ──
-            HtxTienDuongDemoSeeder::class,
-
-            // ── 23. Business Project (BCOS): permissions + roles + Ringlesoft approval flow ──
-            BusinessProjectDatabaseSeeder::class,
         ]);
 
         $this->command->newLine();

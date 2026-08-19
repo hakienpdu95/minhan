@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Modules\Assessment\Enums\ImpactCategory;
 use Modules\Employee\Models\Employee;
-use Modules\KpiGoal\Models\AiImpactSnapshot;
+use Modules\Assessment\Models\AiImpactSnapshot;
 
 class AiImpactController extends Controller
 {

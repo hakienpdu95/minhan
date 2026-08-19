@@ -4,7 +4,7 @@ namespace Modules\Assessment\Actions;
 
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\Assessment\Models\WorkforceProfile;
-use Modules\KpiGoal\Models\AiImpactSnapshot;
+use Modules\Assessment\Models\AiImpactSnapshot;
 
 /**
  * Digital Workforce Maturity Index (DWMI)

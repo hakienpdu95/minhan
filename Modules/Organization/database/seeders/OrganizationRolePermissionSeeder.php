@@ -74,14 +74,13 @@ class OrganizationRolePermissionSeeder extends Seeder
         ]);
         $manager->syncPermissions($managerPermissionNames);
 
-        // ── member: view own, create leads/tasks ──────────────────────────
-        $memberPermissions = [
-            'leads.view_assigned',
-            'leads.create',
-            'tasks.view_assigned',
-            'tasks.create',
-            'sop.view_related',
-        ];
+        // ── member: view own ────────────────────────────────────────────
+        // leads.*/tasks.*/sop.* đã bị xóa cùng Lead/Task/Sop
+        // (cleanup/remove-non-competency-modules) — không còn permission
+        // nào phù hợp cho role "member" cấp thấp nhất, để trống thay vì
+        // giữ tên permission không tồn tại (whereIn sẽ luôn rỗng, không lỗi,
+        // nhưng gây nhầm lẫn khi đọc code).
+        $memberPermissions = [];
 
         $existingMemberPerms = $allPermissions
             ->whereIn('name', $memberPermissions)

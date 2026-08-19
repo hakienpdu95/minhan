@@ -19,7 +19,7 @@ use Modules\Assessment\Models\PassportSandboxSummary;
 use Modules\Assessment\Models\SandboxSession;
 use Modules\Assessment\Models\WorkforceCertification;
 use Modules\Assessment\Models\WorkforceProfile;
-use Modules\KpiGoal\Models\AiImpactSnapshot;
+use Modules\Assessment\Models\AiImpactSnapshot;
 use Modules\Organization\Models\OrganizationMember;
 use App\Shared\Tenancy\Models\Organization;
 

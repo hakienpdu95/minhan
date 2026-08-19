@@ -20,7 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant'             => \App\Http\Middleware\IdentifyOrganization::class,
             'assert.tenant'      => \App\Http\Middleware\AssertTenant::class,
-            'feature'            => \Modules\Subscription\Features\FeatureGate\Http\Middleware\RequireFeature::class,
             'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission'         => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
@@ -37,7 +36,6 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\IdentifyOrganization::class
         );
         $middleware->appendToGroup('web', \Modules\ActivityLog\Http\Middleware\CaptureHttpContext::class);
-        $middleware->appendToGroup('web', \Modules\Subscription\Features\FeatureGate\Http\Middleware\CheckSubscription::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\SecurityHeaders::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureUserIsActive::class);
         // SRS01-FR-AUTH-003 (GAP_ANALYSIS_v1.0.md §3.3 AUTH-01) — MFA bắt buộc cho role nhạy cảm
