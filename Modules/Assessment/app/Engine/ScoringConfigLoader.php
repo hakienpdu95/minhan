@@ -12,7 +12,7 @@ use Modules\Assessment\Models\PainPointRule;
 use Modules\Assessment\Models\RecommendationRule;
 use Modules\Assessment\Models\ScoreBand;
 use Modules\Assessment\Models\ScoreRule;
-use Modules\Survey\Models\SurveySection;
+use Modules\Assessment\Models\SurveySection;
 
 
 class ScoringConfigLoader

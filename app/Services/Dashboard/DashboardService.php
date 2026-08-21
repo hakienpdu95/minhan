@@ -7,14 +7,12 @@ use App\Models\User;
 use App\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Collection;
 use Modules\ActivityLog\Models\ActivityLog;
-use Modules\Employee\Enums\EmployeeStatus;
-use Modules\Employee\Models\Employee;
 
 /**
- * Các thẻ KPI/action-feed dựa trên Lead/Task/Leave/Recruitment/WorkflowAutomation đã
- * bị gỡ cùng các module đó (cleanup/remove-non-competency-modules) — chỉ còn thẻ dựa
- * trên Employee (giữ lại) và Recent Activity (ActivityLog, giữ lại). actionFeed() tạm
- * rỗng cho tới khi có nguồn dữ liệu mới (Competency/TCD) để build lại action feed.
+ * Các thẻ KPI/action-feed dựa trên Lead/Task/Leave/Recruitment/WorkflowAutomation/Employee
+ * đã bị gỡ cùng các module đó (cleanup/remove-non-competency-modules) — chỉ còn Recent
+ * Activity (ActivityLog, giữ lại). kpi_cards/actionFeed() tạm rỗng cho tới khi có nguồn
+ * dữ liệu mới (Competency/TCD) để build lại.
  */
 class DashboardService
 {
@@ -24,43 +22,10 @@ class DashboardService
         $primaryRole = $user->getRoleNames()->first() ?? RoleEnum::VIEWER->value;
 
         return [
-            'kpi_cards'       => $this->kpiCards($orgId),
+            'kpi_cards'       => [],
             'action_feed'     => [],
             'recent_activity' => $this->recentActivity($orgId),
             'primary_role'    => $primaryRole,
-        ];
-    }
-
-    // ── KPI Cards ─────────────────────────────────────────────────────────────
-
-    private function kpiCards(?int $orgId): array
-    {
-        return [
-            $this->cardEmployeesActive($orgId),
-        ];
-    }
-
-    // ── Card builders ─────────────────────────────────────────────────────────
-
-    private function cardEmployeesActive(?int $orgId): array
-    {
-        $count = Employee::where('organization_id', $orgId)
-            ->whereIn('status', [
-                EmployeeStatus::Active->value,
-                EmployeeStatus::Probation->value,
-                EmployeeStatus::OnLeave->value,
-            ])
-            ->count();
-
-        return [
-            'id'     => 'employees_active',
-            'label'  => 'Nhân viên hoạt động',
-            'value'  => $count,
-            'icon'   => 'employees',
-            'color'  => 'success',
-            'urgent' => false,
-            'link'   => route('backend.employees.index'),
-            'hint'   => 'Active + Thử việc + Đang nghỉ phép',
         ];
     }
 

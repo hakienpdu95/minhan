@@ -29,7 +29,7 @@ class ResultPersister
             $classification = $result->classification;
 
             $assessmentResult = AssessmentResult::create([
-                'subject_type'    => $subjectType ?: \Modules\Survey\Models\SurveyResponse::class,
+                'subject_type'    => $subjectType ?: AssessmentResult::LEGACY_SURVEY_SUBJECT_TYPE,
                 'subject_id'      => $subjectId,
                 'overall_score'   => $result->overallScore,
                 'maturity_level'  => $classification->bandCode ?? $classification->personaCode,

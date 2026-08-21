@@ -12,13 +12,7 @@ use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
-use App\View\Composers\SidebarComposer;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use App\Foundation\Vertical\VerticalTemplate;
-use App\Policies\VerticalTemplatePolicy;
-use Modules\Assessment\Models\PassportEntry;
-use Modules\Assessment\Policies\PassportEntryPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -43,37 +37,15 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // super-admin bypass toàn bộ Gate checks
+        // RoleScope (Delegation/UserRoleScope/PermissionDefinition) đã bị gỡ
+        // (cleanup/remove-non-competency-modules) — bỏ nhánh honor Delegation.
         Gate::before(function (User $user, string $ability): ?bool {
             if ($user->hasRole('super-admin')) {
                 return true;
             }
 
-            // SRS01-FR-RBAC-007 (GAP_ANALYSIS_v1.0.md §3.3 RBAC-03): honor Delegation
-            // đang active. $ability ở đây luôn dạng "resource.action" (PermissionEnum)
-            // khi là permission-string check — không trùng tên method Policy (view/update/...)
-            // nên an toàn khi so khớp trực tiếp permission_names.
-            if (str_contains($ability, '.')) {
-                $delegated = \Modules\RoleScope\Models\Delegation::currentlyActiveFor($user->id)
-                    ->get(['permission_names'])
-                    ->pluck('permission_names')
-                    ->flatten();
-
-                if ($delegated->contains($ability)) {
-                    return true;
-                }
-            }
-
             return null;
         });
-
-        // Passport policies
-        Gate::policy(PassportEntry::class, PassportEntryPolicy::class);
-
-        // Vertical templates (thư viện mẫu — System Admin)
-        Gate::policy(VerticalTemplate::class, VerticalTemplatePolicy::class);
-
-        // Sidebar: load active verticals for current org
-        View::composer('layouts.partials.sidebar', SidebarComposer::class);
 
         // Global API limiter — 120 req/min per authenticated user, 30/min for guests
         RateLimiter::for('api', fn (Request $request) =>

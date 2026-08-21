@@ -52,7 +52,6 @@ class MediaUploadController extends Controller
      * Add new models as they adopt HasTenantMedia.
      */
     private const ENTITY_MAP = [
-        'employee'                => \Modules\Employee\Models\Employee::class,
         'organization'            => \Modules\Organization\Models\Organization::class,
     ];
 

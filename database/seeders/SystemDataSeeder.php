@@ -4,13 +4,9 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Modules\ActivityLog\Database\Seeders\ActivityLogPermissionsSeeder;
-use Modules\AiCopilot\Database\Seeders\AiCopilotDatabaseSeeder;
 use Modules\Assessment\Database\Seeders\AssessmentDatabaseSeeder;
-use Modules\Assessment\Database\Seeders\MarketplaceDemoSeeder;
 use Modules\Auth\Database\Seeders\AuthDatabaseSeeder;
-use Modules\JobTitle\Database\Seeders\JobTitleDatabaseSeeder;
 use Modules\Organization\Database\Seeders\OrganizationRolePermissionSeeder;
-use Modules\Survey\Database\Seeders\SurveyDatabaseSeeder;
 
 /**
  * Master Seeder — điểm khởi chạy duy nhất cho toàn bộ dữ liệu mặc định hệ thống.
@@ -23,11 +19,11 @@ use Modules\Survey\Database\Seeders\SurveyDatabaseSeeder;
  *   - OrganizationDemoSeeder (1000 orgs demo — chỉ chạy thủ công khi cần)
  *   - Các seeder rỗng (Employee, Customer, Branch, Department, Project...)
  *   - Subscription/Lead/LeadPipelineStage/LeadSource/Recruitment/JobPosting/Deployment/
- *     BusinessSolution/BusinessBlueprint/OrganizationSolution/BusinessProject: đã bị gỡ
- *     cùng các module đó (cleanup/remove-non-competency-modules)
- *
- * Bao gồm demo data:
- *   - MarketplaceDemoSeeder: 3 free users (trust_level 1-2) + 5 open campaigns (Assessment)
+ *     BusinessSolution/BusinessBlueprint/OrganizationSolution/BusinessProject/Survey/
+ *     VerticalTemplate/Sandbox/Certifications/CareerPathway/AiImpact/Passport/Campaigns/
+ *     Employee/Department/Branch/Position/JobTitle/Person(persons,invitations,imports)/
+ *     AiCopilot/RoleScope: đã bị gỡ cùng các module/route đó
+ *     (cleanup/remove-non-competency-modules)
  */
 class SystemDataSeeder extends Seeder
 {
@@ -61,20 +57,8 @@ class SystemDataSeeder extends Seeder
             // ── 7. Test users (1 per role) ────────────────────────────────
             UserSeeder::class,
 
-            // ── 8. Danh mục dùng chung (global master data) ───────────────
-            JobTitleDatabaseSeeder::class,
-
-            // ── 9. Assessment: TDWCF, 5-Pillar, certifications, sandbox ──
+            // ── 8. Assessment: TDWCF, 5-Pillar ────────────────────────────
             AssessmentDatabaseSeeder::class,
-
-            // ── 10. Survey: permissions, AI Readiness, scoring config ──────
-            SurveyDatabaseSeeder::class,
-
-            // ── 11. AI Copilot: system agents + system prompts ────────────
-            AiCopilotDatabaseSeeder::class,
-
-            // ── 12. Marketplace demo: 3 free users + 5 open campaigns ─────
-            MarketplaceDemoSeeder::class,
         ]);
 
         $this->command->newLine();

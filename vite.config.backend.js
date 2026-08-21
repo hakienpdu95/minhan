@@ -41,8 +41,8 @@
  * BLADE:
  *   Core  : @vite(['resources/css/app.css', 'resources/js/app.js'], 'build/backend')
  *   Widget: @vite(['resources/js/modules/tom-select.js'], 'build/backend')
- *   Module: @vite(['Modules/Employee/resources/assets/sass/employee.scss',
- *                  'Modules/Employee/resources/assets/js/employee.js'], 'build/backend')
+ *   Module: @vite(['Modules/Organization/resources/assets/sass/organization.scss',
+ *                  'Modules/Organization/resources/assets/js/organization.js'], 'build/backend')
  */
 
 import { defineConfig } from 'vite';
@@ -69,15 +69,8 @@ const JS_OUTPUT = {
   // Module JS — named [module] to avoid chunk name collision
   'user':                 'assets/modules/user.[hash].js',
   'organization':         'assets/modules/organization.[hash].js',
-  'survey':               'assets/modules/survey.[hash].js',
   'assessment':           'assets/modules/assessment.[hash].js',
   'activity-log':           'assets/modules/activity-log.[hash].js',
-  'branch':                 'assets/modules/branch.[hash].js',
-  'department':             'assets/modules/department.[hash].js',
-  'job-title':              'assets/modules/job-title.[hash].js',
-  'employee':               'assets/modules/employee.[hash].js',
-  'role-scope':             'assets/modules/role-scope.[hash].js',
-  'ai-copilot':             'assets/modules/ai-copilot.[hash].js',
 };
 
 /** CSS asset name → output path.
@@ -97,15 +90,8 @@ const CSS_OUTPUT = {
   // asset.name là tên sau khi compile: 'user.css', không phải 'user.scss'
   'user.css':                 'assets/modules/user.[hash].css',
   'organization.css':         'assets/modules/organization.[hash].css',
-  'survey.css':               'assets/modules/survey.[hash].css',
   'assessment.css':           'assets/modules/assessment.[hash].css',
   'activity-log.css':           'assets/modules/activity-log.[hash].css',
-  'branch.css':                 'assets/modules/branch.[hash].css',
-  'department.css':             'assets/modules/department.[hash].css',
-  'job-title.css':              'assets/modules/job-title.[hash].css',
-  'employee.css':               'assets/modules/employee.[hash].css',
-  'role-scope.css':             'assets/modules/role-scope.[hash].css',
-  'ai-copilot.css':             'assets/modules/ai-copilot.[hash].css',
 };
 
 // ─── Module input entries ─────────────────────────────────────────────
@@ -120,33 +106,12 @@ const MODULE_ENTRIES = [
   // Organization
   'Modules/Organization/resources/assets/sass/organization.scss',
   'Modules/Organization/resources/assets/js/organization.js',
-  // Survey
-  'Modules/Survey/resources/assets/sass/survey.scss',
-  'Modules/Survey/resources/assets/js/survey.js',
   // Assessment
   'Modules/Assessment/resources/assets/sass/assessment.scss',
   'Modules/Assessment/resources/assets/js/assessment.js',
   // ActivityLog
   'Modules/ActivityLog/resources/assets/sass/activity-log.scss',
   'Modules/ActivityLog/resources/assets/js/activity-log.js',
-  // Branch
-  'Modules/Branch/resources/assets/sass/branch.scss',
-  'Modules/Branch/resources/assets/js/branch.js',
-  // Department
-  'Modules/Department/resources/assets/sass/department.scss',
-  'Modules/Department/resources/assets/js/department.js',
-  // JobTitle
-  'Modules/JobTitle/resources/assets/sass/job-title.scss',
-  'Modules/JobTitle/resources/assets/js/job-title.js',
-  // Employee
-  'Modules/Employee/resources/assets/sass/employee.scss',
-  'Modules/Employee/resources/assets/js/employee.js',
-  // RoleScope
-  'Modules/RoleScope/resources/assets/sass/role-scope.scss',
-  'Modules/RoleScope/resources/assets/js/role-scope.js',
-  // AiCopilot
-  'Modules/AiCopilot/resources/assets/sass/ai-copilot.scss',
-  'Modules/AiCopilot/resources/assets/js/ai-copilot.js',
 ];
 
 // ─────────────────────────────────────────────────────────────────────

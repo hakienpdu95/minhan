@@ -254,9 +254,7 @@
     <p class="text-xs font-semibold text-base-content/40 uppercase tracking-wide mb-3">Truy cập nhanh</p>
     <div class="flex flex-wrap gap-2">
         @php
-        $shortcuts = [
-            ['label' => 'Nhân viên',   'route' => route('backend.employees.index'),      'icon' => 'users'],
-        ];
+        $shortcuts = [];
         if (in_array('users', $visibleModules))
             $shortcuts[] = ['label' => 'Người dùng', 'route' => route('backend.users.index'), 'icon' => 'user'];
         $shortcuts[] = ['label' => 'Activity Log', 'route' => route('activitylog.index'),             'icon' => 'log'];

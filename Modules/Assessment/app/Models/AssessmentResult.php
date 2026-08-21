@@ -81,6 +81,11 @@ class AssessmentResult extends Model
         return $this->hasOne(ScoringFeedback::class, 'result_id');
     }
 
+    // Giá trị subject_type lịch sử cho các result sinh ra từ SurveyResponse — giữ nguyên
+    // chuỗi này (dù Modules\Survey đã bị gỡ) để không phá vỡ các dòng assessment_results
+    // đã lưu trước đó. Xem Modules\Assessment\Models\SurveyResponse::getScoringSubjectType().
+    public const LEGACY_SURVEY_SUBJECT_TYPE = 'Modules\Survey\Models\SurveyResponse';
+
     // ── Scopes ────────────────────────────────────────────────────────
 
     public static function forSubject(string $subjectType, int $subjectId): Builder
@@ -88,23 +93,5 @@ class AssessmentResult extends Model
         return static::query()
             ->where('subject_type', $subjectType)
             ->where('subject_id', $subjectId);
-    }
-
-    // Backward compat: survey controllers dùng forResponse
-    public function scopeForResponse(Builder $query, int $responseId): Builder
-    {
-        return $query
-            ->where('subject_type', \Modules\Survey\Models\SurveyResponse::class)
-            ->where('subject_id', $responseId);
-    }
-
-    public function scopeForSurvey(Builder $query, int $surveyId): Builder
-    {
-        $responseIds = \Modules\Survey\Models\SurveyResponse::where('survey_id', $surveyId)
-            ->pluck('id');
-
-        return $query
-            ->where('subject_type', \Modules\Survey\Models\SurveyResponse::class)
-            ->whereIn('subject_id', $responseIds);
     }
 }

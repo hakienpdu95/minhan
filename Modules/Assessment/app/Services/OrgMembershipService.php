@@ -7,9 +7,6 @@ use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
-use Modules\Assessment\Jobs\SnapshotPassportEntryJob;
-use Modules\Assessment\Notifications\OrgExitPassportReadyMail;
 use Modules\Organization\Enums\MemberStatus;
 use Modules\Organization\Models\MemberPostExitAudit;
 use Modules\Organization\Models\OrganizationMember;
@@ -18,7 +15,6 @@ class OrgMembershipService
 {
     /**
      * Offboard nhân viên đúng hạn.
-     * Snapshot Passport tại thời điểm hiện tại.
      */
     public function deactivate(User $user, Organization $org, array $options = []): void
     {
@@ -36,8 +32,6 @@ class OrgMembershipService
                     'late_offboard_gap_days' => 0,
                     'exit_reason'         => $options['reason'] ?? 'resigned',
                     'exit_initiated_by'   => $options['initiated_by'] ?? 'hr',
-                    'job_title_at_exit'   => $user->employee?->jobTitle?->name,
-                    'department_at_exit'  => $user->employee?->department?->name,
                     'role_at_exit'        => $user->getRoleNames()->first(),
                 ]);
 
@@ -49,19 +43,11 @@ class OrgMembershipService
                 'account_type'   => AccountType::Free->value,
                 'current_org_id' => null,
             ]);
-
-            // 4. Snapshot Passport entry (Phase 1)
-            SnapshotPassportEntryJob::dispatch($user->id, $org->id)
-                ->onQueue('passport');
-
-            // 5. Thông báo
-            Mail::to($user->email)->queue(new OrgExitPassportReadyMail($user, $org));
         });
     }
 
     /**
      * Offboard muộn — HR nhập ngày thực tế nhân viên đã nghỉ.
-     * Snapshot Passport với cutoff tại effective_left_at.
      */
     public function deactivateLate(
         OrganizationMember $member,
@@ -90,8 +76,6 @@ class OrgMembershipService
                 'late_offboard_gap_days'  => $gapDays,
                 'exit_reason'             => $exitReason,
                 'exit_initiated_by'       => 'hr',
-                'job_title_at_exit'       => $member->user->employee?->jobTitle?->name,
-                'department_at_exit'      => $member->user->employee?->department?->name,
                 'role_at_exit'            => $member->user->getRoleNames()->first(),
             ]);
 
@@ -109,14 +93,7 @@ class OrgMembershipService
                 'created_at'              => now(),
             ]);
 
-            // 4. Snapshot Passport CUT OFF tại effectiveLeftAt (Phase 1)
-            SnapshotPassportEntryJob::dispatch(
-                $member->user_id,
-                $member->organization_id,
-                $effectiveLeftAt
-            )->onQueue('passport');
-
-            // 5. Revoke access ngay
+            // 4. Revoke access ngay
             $member->user->syncRoles([]);
             $member->user->update([
                 'account_type'   => AccountType::Free->value,

@@ -2,16 +2,6 @@
     "Auth": true,
     "Organization": true,
     "User": true,
-    "Survey": true,
     "ActivityLog": true,
-    "Assessment": true,
-    "Branch": true,
-    "Department": true,
-    "JobTitle": true,
-    "Employee": true,
-    "RoleScope": true,
-    "AiCopilot": true,
-    "Position": true,
-    "Person": true,
-    "Export": true
+    "Assessment": true
 }

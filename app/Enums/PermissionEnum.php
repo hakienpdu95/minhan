@@ -63,10 +63,6 @@ enum PermissionEnum: string
     case AUDIT_VIEW         = 'audit.view';
     case SYSTEM_CONFIG      = 'system.config';
 
-    // ══ VERTICAL TEMPLATES (Thư viện mẫu Vertical) ════════════════
-    // Admin=Full manage (dashboard/vertical-templates)
-    case VERTICAL_TEMPLATES_MANAGE = 'vertical_templates.manage';
-
     // ── Export dữ liệu nhạy cảm (GAP_ANALYSIS_v1.0.md §3.3 OPS-02) ──
     case EXPORT_REQUEST_VIEW    = 'export_request.view';    // Xem Export Request register (minh bạch nội bộ)
     case EXPORT_REQUEST_APPROVE = 'export_request.approve'; // Phê duyệt/từ chối — SoD, không tự duyệt request của mình

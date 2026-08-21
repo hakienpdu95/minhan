@@ -23,8 +23,8 @@ use Modules\Assessment\Models\ScoreRule;
 use Modules\Assessment\Models\ScoreRuleNumericRange;
 use Modules\Assessment\Models\ScoreRuleOption;
 
-use Modules\Survey\Models\SurveyField;
-use Modules\Survey\Models\SurveyResponse;
+use Modules\Assessment\Models\SurveyField;
+use Modules\Assessment\Models\SurveyResponse;
 use Modules\Assessment\Actions\CreateConfigSnapshotAction;
 use Modules\Assessment\Actions\RestoreConfigFromSnapshotAction;
 use Modules\Assessment\Actions\SaveAssessmentConfigAction;
@@ -365,7 +365,7 @@ class AssessmentConfigController extends Controller
             ->keyBy('field_key');
 
         // Cross-module read: load SurveyFields cho assessment này qua survey join
-        $fields = \Modules\Survey\Models\SurveyField::whereHas(
+        $fields = SurveyField::whereHas(
                 'survey', fn ($q) => $q->where('assessment_code', $code)
             )
             ->with(['section', 'options'])

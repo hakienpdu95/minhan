@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use Modules\Organization\Http\Controllers\Api\OrganizationApiController;
 use Modules\Organization\Http\Controllers\Api\OrganizationLogoController;
 use Modules\Organization\Http\Controllers\OrganizationController;
-use Modules\Organization\Http\Controllers\OrganizationVerticalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,20 +20,6 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     Route::get('organizations/{organization}/versions', [OrganizationController::class, 'versions'])->name('organizations.versions');
     Route::post('organizations/{organization}/publish', [OrganizationController::class, 'publish'])->name('organizations.publish');
 
-    // ── Vertical management per org ───────────────────────────────────────────
-    Route::prefix('organizations/{organization}/verticals')
-        ->name('organizations.verticals.')
-        ->group(function () {
-            Route::get('/',                  [OrganizationVerticalController::class, 'index'])->name('index');
-            Route::get('/create',            [OrganizationVerticalController::class, 'createFromScratch'])->name('create');
-            Route::post('/create',           [OrganizationVerticalController::class, 'storeFromScratch'])->name('store');
-            Route::post('/{code}/activate',  [OrganizationVerticalController::class, 'activate'])->name('activate');
-            Route::delete('/{code}',         [OrganizationVerticalController::class, 'deactivate'])->name('deactivate');
-            Route::get('/{code}/config',     [OrganizationVerticalController::class, 'config'])->name('config');
-            Route::patch('/{code}/config',   [OrganizationVerticalController::class, 'updateConfig'])->name('updateConfig');
-            Route::post('/{code}/config/items',          [OrganizationVerticalController::class, 'storeConfigItem'])->name('config.items.store');
-            Route::delete('/{code}/config/items/{item}', [OrganizationVerticalController::class, 'destroyConfigItem'])->name('config.items.destroy');
-        });
 });
 
 // ── Backend JSON API for Tabulator (session-based auth, same guard as admin panel) ─────

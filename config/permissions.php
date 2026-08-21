@@ -118,8 +118,6 @@ return [
         P::ASSESSMENT_CONFIG->value,
         P::ASSESSMENT_RESULTS->value,
         P::ASSESSMENT_REPROCESS->value,
-        // Vertical templates: Full manage (dashboard/vertical-templates — thư viện mẫu)
-        P::VERTICAL_TEMPLATES_MANAGE->value,
         // Export dữ liệu nhạy cảm: Full — System Admin phê duyệt export (SoD)
         P::EXPORT_REQUEST_VIEW->value,
         P::EXPORT_REQUEST_APPROVE->value,
