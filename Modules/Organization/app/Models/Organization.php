@@ -2,6 +2,7 @@
 
 namespace Modules\Organization\Models;
 
+use App\Enums\OrganizationType;
 use App\Models\Province;
 use App\Models\User;
 use App\Models\Ward;
@@ -12,30 +13,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 
-/**
- * Extended Organization model for the Organization module.
- *
- * Adds: members, settings table relations.
- * Overrides getSetting()/setSetting() to use organization_settings table.
- */
 class Organization extends BaseOrganization implements HasMedia
 {
     use HasTenantMedia;
+
     protected $fillable = [
         'uuid',
         'name',
         'slug',
-        'code',
         'status',
+        'org_type',
+        'parent_id',
         'owner_id',
-        'settings',
-        // Lifecycle & governance (SRS01-FR-ORG-001/003/006 — GAP_ANALYSIS_v1.0.md §3.3 ORG-01)
-        'locale',
-        'timezone',
-        'purpose',
-        'retention_policy_id',
-        'activated_at',
-        // Business fields
         'tax_code',
         'phone',
         'email',
@@ -43,7 +32,6 @@ class Organization extends BaseOrganization implements HasMedia
         'industry',
         'description',
         'logo_path',
-        // Address fields
         'address',
         'city',
         'country',
@@ -53,15 +41,12 @@ class Organization extends BaseOrganization implements HasMedia
         'full_address',
     ];
 
-    /** Base Organization dùng casts() method (Laravel 11+) — merge thêm activated_at, không khai lại $casts property. */
     protected function casts(): array
     {
         return array_merge(parent::casts(), [
-            'activated_at' => 'datetime',
+            'org_type' => OrganizationType::class,
         ]);
     }
-
-    // ── Relationships ────────────────────────────────────────────────
 
     public function members(): HasMany
     {
@@ -90,17 +75,11 @@ class Organization extends BaseOrganization implements HasMedia
         return $this->belongsTo(Ward::class, 'ward_code', 'ward_code');
     }
 
-    // ── Settings (table-backed) ──────────────────────────────────────
-
     public function getSetting(string $key, mixed $default = null): mixed
     {
         $setting = $this->orgSettings()->where('key', $key)->first();
 
-        if ($setting === null) {
-            return data_get($this->settings, $key, $default);
-        }
-
-        return $setting->getCastedValue();
+        return $setting?->getCastedValue() ?? $default;
     }
 
     public function setSetting(string $key, mixed $value, string $type = 'string'): void

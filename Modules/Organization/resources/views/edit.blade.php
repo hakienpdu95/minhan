@@ -138,43 +138,16 @@
 
                     <div class="form-control">
                         <label class="label py-0 pb-1.5">
-                            <span class="label-text font-medium">Mã tổ chức (code)</span>
-                            <span class="label-text-alt text-xs text-base-content/40">Khác slug — mã nghiệp vụ nội bộ</span>
+                            <span class="label-text font-medium">Loại tổ chức</span>
                         </label>
-                        <input type="text" name="code" value="{{ old('code', $organization->code) }}"
-                               placeholder="VD: THC-001" maxlength="30"
-                               class="input input-bordered input-sm w-full font-mono uppercase @error('code') input-error @enderror">
-                        @error('code')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="form-control">
-                            <label class="label py-0 pb-1.5"><span class="label-text font-medium">Ngôn ngữ (locale)</span></label>
-                            <input type="text" name="locale" value="{{ old('locale', $organization->locale) }}"
-                                   placeholder="vi" maxlength="10"
-                                   class="input input-bordered input-sm w-full @error('locale') input-error @enderror">
-                        </div>
-                        <div class="form-control">
-                            <label class="label py-0 pb-1.5"><span class="label-text font-medium">Múi giờ (timezone)</span></label>
-                            <input type="text" name="timezone" value="{{ old('timezone', $organization->timezone) }}"
-                                   placeholder="Asia/Ho_Chi_Minh" maxlength="50"
-                                   class="input input-bordered input-sm w-full @error('timezone') input-error @enderror">
-                        </div>
-                        <div class="form-control">
-                            <label class="label py-0 pb-1.5"><span class="label-text font-medium">Retention policy</span></label>
-                            <input type="text" name="retention_policy_id" value="{{ old('retention_policy_id', $organization->retention_policy_id) }}"
-                                   placeholder="VD: default-24m" maxlength="50"
-                                   class="input input-bordered input-sm w-full @error('retention_policy_id') input-error @enderror">
-                        </div>
-                    </div>
-
-                    <div class="form-control">
-                        <label class="label py-0 pb-1.5">
-                            <span class="label-text font-medium">Mục đích sử dụng (purpose)</span>
-                            <span class="label-text-alt text-xs text-base-content/40">Dùng cho privacy/purpose limitation</span>
-                        </label>
-                        <textarea name="purpose" rows="2"
-                                  class="textarea textarea-bordered textarea-sm w-full @error('purpose') textarea-error @enderror">{{ old('purpose', $organization->purpose) }}</textarea>
+                        <select name="org_type"
+                                class="select select-bordered select-sm w-full @error('org_type') select-error @enderror">
+                            <option value="">— Chưa phân loại —</option>
+                            @foreach (\App\Enums\OrganizationType::cases() as $type)
+                            <option value="{{ $type->value }}" {{ old('org_type', $organization->org_type?->value) === $type->value ? 'selected' : '' }}>{{ $type->label() }}</option>
+                            @endforeach
+                        </select>
+                        @error('org_type')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

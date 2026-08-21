@@ -27,10 +27,7 @@ class RegisterOrganizationAction
             $organization = Organization::create([
                 'name'     => $data->organization_name,
                 'status'   => 'active',
-                'settings' => [
-                    'timezone' => 'Asia/Ho_Chi_Minh',
-                    'locale'   => 'vi',
-                ],
+                'org_type' => 'enterprise',
             ]);
 
             $user = User::create([

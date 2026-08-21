@@ -7,16 +7,19 @@ use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Permission\Models\Role;
 
 class Membership extends Model
 {
     use HasUlids;
+    use SoftDeletes;
 
     protected $fillable = [
         'person_id',
         'organization_id',
         'role_id',
+        'position_id',
         'effective_from',
         'effective_to',
         'status',

@@ -31,6 +31,7 @@ enum PermissionEnum: string
     case CFM_FULL = 'cfm.full';
     case RULES_MANAGE = 'rules.manage';
     case CAMPAIGN_MANAGE = 'campaign.manage';
+    case CAMPAIGN_MANAGE_OWN = 'campaign.manage_own';
     case PROMPT_MGMT = 'prompt.mgmt';
 
     case IAM_FULL = 'iam.full';
@@ -69,6 +70,7 @@ enum PermissionEnum: string
             self::CFM_FULL => 'Quản trị Khung năng lực (CFM)',
             self::RULES_MANAGE => 'Cấu hình quy tắc tính điểm & trọng số',
             self::CAMPAIGN_MANAGE => 'Quản lý chiến dịch Pilot',
+            self::CAMPAIGN_MANAGE_OWN => 'Quản lý chiến dịch Pilot nội bộ tổ chức',
             self::PROMPT_MGMT => 'Quản trị Model/Prompt AI',
             self::IAM_FULL => 'Toàn quyền Tài khoản & Phân quyền',
             self::SYS_CONFIG_MANAGE => 'Cấu hình hệ thống & Audit Log',
@@ -94,7 +96,7 @@ enum PermissionEnum: string
             self::GAP_DEV_MANAGE, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
             self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',
-            self::CAMPAIGN_MANAGE => 'Chiến dịch Pilot',
+            self::CAMPAIGN_MANAGE, self::CAMPAIGN_MANAGE_OWN => 'Chiến dịch Pilot',
             self::PROMPT_MGMT, self::AI_LIMITED_READ, self::AI_DRAFT_WRITE => 'Điều phối AI (AIM)',
             self::SYS_CONFIG_MANAGE => 'Hệ thống',
             self::SUBSCRIPTION_VIEW => 'Gói dịch vụ',

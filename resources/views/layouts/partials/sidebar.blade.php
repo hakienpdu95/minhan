@@ -4,7 +4,6 @@
         <div class="brand-logo">
             <img src="{{ asset('logo.png') }}" alt="{{ config('app.name') }}" class="brand-logo-img">
         </div>
-        {{-- brand-name ẩn: tên đã có trong logo image --}}
     </div>
 
     <nav class="nav-wrap">
@@ -15,46 +14,9 @@
                 <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                 <span class="nav-label">Dashboard</span>
             </a>
-
-            {{-- Survey (Modules\Survey đã bị gỡ cùng module đó — cleanup/remove-non-competency-modules) --}}
         </div>
 
-        {{-- Business Consulting OS (Business Project/Lead/Customer/Task/KC/SOP) đã bị
-             gỡ cùng các module đó (cleanup/remove-non-competency-modules). --}}
-
-        {{--
-            ══════════════════════════════════════════════════════════════════
-            TỔ CHỨC — hạ tầng tổ chức/dùng chung, KHÔNG riêng BCOS cũng KHÔNG
-            thuộc nhóm "module khác" (Project là công cụ nền tảng dùng nhiều
-            nơi, không phải nghiệp vụ tư vấn cũng không phải khối thừa/HR/
-            Marketplace). AI Copilot và RoleScope (Phân quyền phạm vi/
-            Delegation/Permission Catalog) đã bị gỡ (cleanup/remove-non-competency-modules).
-            ══════════════════════════════════════════════════════════════════
-        --}}
-        <p class="section-title" style="margin-top:16px;">Tổ chức</p>
-        <div class="nav-group">
-
-            <details {{ request()->routeIs('backend.organizations.*') ? 'open' : '' }}>
-                <summary class="nav-summary {{ request()->routeIs('backend.organizations.*') ? 'active' : '' }}">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                    <span class="nav-label">Tổ chức</span>
-                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
-                </summary>
-                <div class="sub-menu">
-                    <a href="{{ route('backend.organizations.index') }}" class="sub-link {{ request()->routeIs('backend.organizations.index') ? 'active' : '' }}">Danh sách tổ chức</a>
-                    <a href="{{ route('backend.organizations.create') }}" class="sub-link {{ request()->routeIs('backend.organizations.create') ? 'active' : '' }}">Thêm tổ chức</a>
-                </div>
-            </details>
-
-            {{-- Project đã bị gỡ (cleanup/remove-non-competency-modules). --}}
-
-            {{-- AI Copilot (Usage Dashboard/Request Logs/AI Agents/Prompt Library) và
-                 Phân quyền phạm vi/Delegation/Permission Catalog (RoleScope) đã bị gỡ
-                 (cleanup/remove-non-competency-modules). --}}
-
-        </div>
-
-        <p class="section-title" style="margin-top:16px;">Tài khoản</p>
+        <p class="section-title" style="margin-top:16px;">Module 1: IAM &amp; Tổ chức</p>
         <div class="nav-group">
 
             <details {{ request()->routeIs('backend.users.*') ? 'open' : '' }}>
@@ -68,6 +30,33 @@
                     <a href="{{ route('backend.users.create') }}" class="sub-link {{ request()->routeIs('backend.users.create') ? 'active' : '' }}">Thêm tài khoản</a>
                 </div>
             </details>
+
+            <details {{ request()->routeIs('backend.organizations.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.organizations.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span class="nav-label">Tổ chức &amp; Quan hệ</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.organizations.index') }}" class="sub-link {{ request()->routeIs('backend.organizations.index') ? 'active' : '' }}">Danh sách tổ chức</a>
+                    <a href="{{ route('backend.organizations.create') }}" class="sub-link {{ request()->routeIs('backend.organizations.create') ? 'active' : '' }}">Thêm tổ chức</a>
+                </div>
+            </details>
+
+            @can('viewAny', \Modules\Campaign\Models\PilotCampaign::class)
+            <details {{ request()->routeIs('backend.campaigns.*') || request()->routeIs('backend.campaign-invitations.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.campaigns.*') || request()->routeIs('backend.campaign-invitations.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span class="nav-label">Chiến dịch Pilot</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.campaigns.index') }}" class="sub-link {{ request()->routeIs('backend.campaigns.index') ? 'active' : '' }}">Danh sách chiến dịch</a>
+                    <a href="{{ route('backend.campaigns.create') }}" class="sub-link {{ request()->routeIs('backend.campaigns.create') ? 'active' : '' }}">Tạo chiến dịch</a>
+                    <a href="{{ route('backend.campaign-invitations.index') }}" class="sub-link {{ request()->routeIs('backend.campaign-invitations.*') ? 'active' : '' }}">Lời mời của tôi</a>
+                </div>
+            </details>
+            @endcan
 
             <a href="{{ route('backend.notifications.index') }}"
                class="nav-link {{ request()->routeIs('backend.notifications.*') ? 'active' : '' }}">
@@ -98,27 +87,8 @@
             </details>
             @endcan
 
-            {{-- Workflow monitor đã bị gỡ cùng module WorkflowAutomation
-                 (cleanup/remove-non-competency-modules). --}}
-
-            {{-- Export Request đã bị gỡ (cleanup/remove-non-competency-modules). --}}
-
         </div>
 
-        {{-- "Phân tích"/Report đã bị gỡ cùng module Report (cleanup/remove-non-competency-modules). --}}
-
-        {{--
-            ══════════════════════════════════════════════════════════════════
-            MODULE KHÁC — mọi module KHÔNG thuộc luồng BCOS (xem spec Phần 8.2).
-            Chi nhánh/Phòng ban/Vị trí/Nhân viên/Nghỉ phép/KPI/Đánh giá hiệu suất/
-            Sơ đồ tổ chức, Recruitment/JobPosting, Marketplace, OCOP,
-            Subscription/Billing, Sandbox/Certifications/Career Pathway/AI Impact/
-            Career Journal/Assessment Marketplace, và toàn bộ hệ sinh thái
-            Deployment/BusinessSolution/Blueprint/Vertical Template đã bị gỡ
-            (cleanup/remove-non-competency-modules). Còn lại: Chức danh, Person,
-            Invitations, Digital Twin (Chấm điểm + hồ sơ năng lực số).
-            ══════════════════════════════════════════════════════════════════
-        --}}
         <p class="section-title" style="margin-top:16px;">Module khác</p>
         <div class="nav-group">
 
@@ -145,23 +115,6 @@
                 </div>
             </details>
             @endif
-
-            {{-- Vertical Template / Business Solution/Business Blueprint admin đã bị gỡ cùng
-                 các module đó (cleanup/remove-non-competency-modules). --}}
-
-            {{-- Chức danh (JobTitle), Person/Invitations/Import cơ cấu, Chi nhánh/Phòng ban/Vị trí/Nhân viên/Leave/
-                 KpiGoal/PerformanceReview/OrgChart
-                 đã bị gỡ cùng các module đó (cleanup/remove-non-competency-modules). --}}
-
-            {{-- JobPosting/Marketplace/Recruitment/Subscription đã bị gỡ cùng các module đó
-                 (cleanup/remove-non-competency-modules). --}}
-
-            {{-- Digital Twin (Hồ sơ Digital Twin/Workforce Admin), Sandbox/Certifications/
-                 Career Pathway/AI Impact/Career Journal/Assessment Marketplace đã bị gỡ cùng
-                 các tính năng đó (cleanup/remove-non-competency-modules). --}}
-
-            {{-- "Hub triển khai" (Deployment) đã bị gỡ cùng module Deployment
-                 (cleanup/remove-non-competency-modules). --}}
 
         </div>
 

@@ -3,5 +3,6 @@
     "Organization": true,
     "User": true,
     "ActivityLog": true,
-    "Assessment": true
+    "Assessment": true,
+    "Campaign": true
 }

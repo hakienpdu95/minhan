@@ -2,6 +2,7 @@
 
 namespace App\Shared\Tenancy\Models;
 
+use App\Enums\OrganizationType;
 use App\Models\User;
 use App\Shared\Tenancy\Enums\OrganizationStatus;
 use Illuminate\Database\Eloquent\Builder;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Laravelcm\Subscriptions\Traits\HasPlanSubscriptions;
 
@@ -16,6 +18,7 @@ class Organization extends Model
 {
     use HasFactory;
     use HasPlanSubscriptions;
+    use SoftDeletes;
 
     /** Morph alias — ensures consistent subscriber_type regardless of subclass. */
     public function getMorphClass(): string
@@ -28,9 +31,10 @@ class Organization extends Model
         'name',
         'slug',
         'status',
+        'org_type',
+        'parent_id',
         'is_system',
         'owner_id',
-        'settings',
         // Marketplace employer registration fields
         'email',
         'website',
@@ -45,8 +49,8 @@ class Organization extends Model
     {
         return [
             'status'    => OrganizationStatus::class,
+            'org_type'  => OrganizationType::class,
             'is_system' => 'boolean',
-            'settings'  => 'array',
         ];
     }
 
@@ -79,6 +83,16 @@ class Organization extends Model
     public function members(): HasMany
     {
         return $this->hasMany(\Modules\Organization\Models\OrganizationMember::class);
+    }
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(static::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(static::class, 'parent_id');
     }
 
     /**
@@ -131,14 +145,11 @@ class Organization extends Model
 
     public function getSetting(string $key, mixed $default = null): mixed
     {
-        return data_get($this->settings, $key, $default);
+        return $default;
     }
 
     public function setSetting(string $key, mixed $value): void
     {
-        $settings = $this->settings ?? [];
-        data_set($settings, $key, $value);
-        $this->update(['settings' => $settings]);
     }
 
     public static function generateSlug(string $name): string

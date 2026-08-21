@@ -52,10 +52,7 @@ class PublishOrganizationConfigAction
 
             // Lần publish đầu tiên: Draft/PendingApproval -> Active (SRS01-UC-01 bước 6-7).
             if ($organization->status->canTransitionTo(OrganizationStatus::Active)) {
-                $organization->update([
-                    'status'       => OrganizationStatus::Active->value,
-                    'activated_at' => $organization->activated_at ?? now(),
-                ]);
+                $organization->update(['status' => OrganizationStatus::Active->value]);
             }
 
             return $version;
@@ -66,14 +63,10 @@ class PublishOrganizationConfigAction
     private function buildConfigSnapshot(Organization $organization): array
     {
         return [
-            'name'                 => $organization->name,
-            'code'                 => $organization->code,
-            'slug'                 => $organization->slug,
-            'locale'               => $organization->locale,
-            'timezone'             => $organization->timezone,
-            'purpose'              => $organization->purpose,
-            'retention_policy_id'  => $organization->retention_policy_id,
-            'settings'             => $organization->settings,
+            'name'     => $organization->name,
+            'slug'     => $organization->slug,
+            'org_type' => $organization->org_type?->value,
+            'settings' => $organization->orgSettings()->pluck('value', 'key')->all(),
         ];
     }
 }

@@ -1,5 +1,9 @@
 # Đặc tả Phân hệ Tổ chức & Quan hệ v2 (organizations/memberships)
 
+> **Trạng thái: đã implement (§4 đã chốt đủ 4 câu hỏi, migration + code đã áp dụng lên DB dev thật, verify
+> qua tinker với transaction rollback).** Xem §4 cho quyết định cuối cùng của từng câu hỏi và §6 cho log
+> thực thi.
+
 > Tài liệu này đối chiếu phần "Phân hệ Tổ chức & Quan hệ" trong `mvp.md` (dòng 251–419: Nhóm 2.1
 > `organizations`, Nhóm 2.2 `memberships`, cộng phần mở đầu Nhóm 2.3/2.4 về Campaigns/Consent) với
 > codebase hiện tại, để thống nhất phương án hiệu chỉnh trước khi code. Đây là tài liệu bản lề nối tiếp
@@ -149,23 +153,20 @@ UI sau" đã dùng ở IAM.
   bộ call site còn gọi `$org->settings` trực tiếp (không qua `getSetting()`) trước khi xóa cột — sẽ liệt kê
   cụ thể khi bắt tay implement.
 
-### 3.4 Bug `code`/`locale`/`timezone`/`purpose`/`retention_policy_id`/`activated_at` — 2 hướng, cần bạn chọn
+### 3.4 Bug `code`/`locale`/`timezone`/`purpose`/`retention_policy_id`/`activated_at` — đã chốt: Hướng 2
 
-Đây không phải lỗi có thể tự suy đoán hướng sửa — 6 trường này gắn với comment
-*"Lifecycle & governance (SRS01-FR-ORG-001/003/006 — GAP_ANALYSIS_v1.0.md §3.3 ORG-01)"* trong
-`Modules/Organization/app/Models/Organization.php`, ám chỉ đây là tính năng **có chủ đích** (quản trị vòng
-đời tổ chức, đa ngôn ngữ, chính sách lưu trữ dữ liệu) nhưng migration tạo cột chưa từng được viết — không
-phải code rác cần xóa. Hai hướng xử lý:
+**Quyết định (chốt ở §4.1): Hướng 2 — cắt bỏ khỏi `$fillable`/DTO/Action, không tạo cột.** Lý do: MVP chỉ
+cần các trường cốt lõi phục vụ "Bản sao số" (`name`/`org_type`/`status`/`parent_id`/`tax_code`); 4/6 trường
+(`locale`/`timezone`/`purpose`/`retention_policy_id`) thuộc quản trị vòng đời (Lifecycle/I18N/PRV) — chưa
+cần thiết ở Phase 0. Cắt bỏ giúp gỡ block ngay (fix 500) mà không tạo cột chưa có logic xử lý phía sau.
 
-1. **Tạo migration bổ sung 6 cột còn thiếu** vào `organizations` (khớp đúng những gì `StoreOrganizationData`
-   đã kỳ vọng: `code` string unique, `locale` string, `timezone` string, `purpose` text, `retention_policy_id`
-   string, `activated_at` timestamp) — khôi phục đúng ý đồ gốc, không cắt tính năng.
-2. **Cắt bỏ 6 trường này khỏi `$fillable`/`StoreOrganizationData`/`UpdateOrganizationData`/2 Action** — nếu
-   tính năng lifecycle/i18n/retention-policy chưa cần dùng ở giai đoạn hiện tại, thu hẹp phạm vi để form
-   hoạt động được ngay.
-
-**Đây là bug chặn hẳn tính năng "Thêm/Sửa tổ chức" — bất kể chọn hướng nào cũng cần làm ngay**, không thể
-để nguyên. Xem §6 câu hỏi cần chốt.
+**Phát hiện thêm khi implement** (không có trong bản audit ban đầu): `PublishOrganizationConfigAction`
+(`Modules/Organization/app/Actions/PublishOrganizationConfigAction.php`) — luồng "Publish version" ở trang
+`organizations/{id}/versions` — **cũng đọc cả 6 trường phantom này** (dòng 57, 70-76 bản gốc) để build
+`config_json` snapshot, cộng thêm ghi `activated_at` khi chuyển trạng thái Draft→Active. Đây là lỗi thứ 2,
+cùng gốc, độc lập với Store/Update — đã sửa cùng đợt: `buildConfigSnapshot()` giờ chỉ lấy
+`name`/`slug`/`org_type`/`settings` (đọc từ `organization_settings` qua `orgSettings()->pluck()`), bỏ dòng
+ghi `activated_at`.
 
 ### 3.5 `softDeletes()` cho `organizations` và `memberships`
 
@@ -176,18 +177,22 @@ query hiện có (`Organization::withoutTenant()`, `scopeActive()`, ...) để �
 record đã xóa mềm ở những chỗ không nên (Eloquent tự động loại trừ `deleted_at IS NOT NULL` mặc định — chỉ
 cần rà các raw query dùng `DB::table('organizations')` bỏ qua global scope, nếu có).
 
-## 4. Câu hỏi cần bạn chốt trước khi implement
+## 4. Quyết định đã chốt (PO)
 
-1. **Bug §3.4** — chọn hướng 1 (bổ sung 6 cột, khôi phục tính năng lifecycle/i18n/retention) hay hướng 2
-   (cắt bỏ, thu hẹp phạm vi)? Đây là quyết định chặn implement, không thể tự suy đoán.
-2. **`position_id` trên `memberships`** — thêm cột nullable ngay bây giờ (không FK, set sau khi có
-   JobTitle) hay hoãn hẳn tới đợt CFM?
-3. **`org_type` giá trị mặc định cho dữ liệu cũ** — xác nhận backfill toàn bộ record hiện có (trừ
-   `is_system=true`) thành `enterprise` có đúng thực tế hay cần rà thủ công (vd. các tổ chức demo/seed nào
-   đang đóng vai `training_center`/`authority`)?
-4. **`settings` JSON → `organization_settings`** — có call site nào đang phụ thuộc trực tiếp cấu trúc JSON
-   lồng nhau (không qua `getSetting()`) cần rà trước khi xóa cột không? (sẽ liệt kê khi bắt tay code, nêu ở
-   đây để bạn biết đây là một bước cần audit, không phải xóa ngay lập tức).
+1. **Bug §3.4 — Hướng 2**: cắt bỏ 6 trường phantom khỏi `$fillable`/DTO/Action, không tạo cột. Đã implement
+   (xem §6).
+2. **`position_id` trên `memberships` — thêm ngay, không FK.** Lý do: đằng nào cũng cần migration ALTER cho
+   `deleted_at`, thêm `position_id` cùng lượt tránh phải viết thêm 1 migration lẻ khi CFM/JobTitle ra đời.
+   Đã thêm cột `position_id` (bigint unsigned, nullable, không ràng buộc FK).
+3. **`org_type` mặc định — backfill tự động `enterprise`** cho toàn bộ record hiện có trừ `is_system=true`
+   (→ `system_admin`). Lý do: dữ liệu hiện tại chủ yếu demo/marketplace, phân loại chính xác
+   `training_center`/`authority` chưa mang giá trị thực tế ở giai đoạn này; Admin sửa tay sau khi có đối
+   tác thật. Đã backfill — xem §6 kết quả thực tế trên DB dev.
+4. **`settings` JSON → `organization_settings` — đã audit, đã refactor, đã drop cột.** Audit tìm thấy đúng
+   3 call site thật (không chỉ 0 như suy đoán ban đầu — xem §6 để biết vì sao khác với dự kiến ở bản nháp
+   trước): `RegisterOrganizationAction` (ghi lúc tạo org), `PublishOrganizationConfigAction` (đọc để build
+   snapshot), và `getSetting()`/`setSetting()` fallback trong `App\Shared\Tenancy\Models\Organization`. Cả
+   3 đã refactor trước khi drop cột — chi tiết ở §6.
 
 ## 5. Ngoài phạm vi đợt này (xác nhận lại §0)
 
@@ -203,3 +208,81 @@ cần rà các raw query dùng `DB::table('organizations')` bỏ qua global scop
   kích hoạt lại trong đợt này. `parent_id` ở §3.2 là cây giữa các `organizations` (tổ chức mẹ-con, vd.
   tổng công ty – chi nhánh dưới dạng từng org riêng), không phải cây phòng ban nội bộ trong một org (đó là
   phạm vi của `Department`/`OrgChart` nếu sau này được kích hoạt lại).
+
+## 6. Log thực thi
+
+### 6.1 Migration (đã áp dụng lên DB dev thật, verify trước trên bản sao dữ liệu)
+
+4 migration mới trong `database/migrations/extensions/`:
+
+- `..._000084_add_org_type_and_parent_id_to_organizations_table.php` — thêm `org_type` (string, nullable,
+  index), `parent_id` (nullable, self-FK `nullOnDelete`); backfill `org_type` ngay trong migration
+  (`system_admin` cho `is_system=true`, `enterprise` cho phần còn lại).
+- `..._000085_migrate_organizations_settings_json_to_table.php` — đọc từng row `settings` JSON còn dữ liệu,
+  ghi từng key/value sang `organization_settings` (giữ đúng `type`: string/boolean/json theo kiểu dữ liệu
+  gốc), rồi mới `dropColumn('settings')`. Không mất dữ liệu — 2 record demo có `locale`/`timezone` đã được
+  chuyển đúng, verify bằng `SELECT` trước/sau.
+- `..._000086_add_soft_deletes_to_organizations_table.php` — `softDeletes()`.
+- `..._000087_add_position_id_and_soft_deletes_to_memberships_table.php` — `position_id` (bigint unsigned,
+  nullable, **không FK** — đúng quyết định §4.2), `softDeletes()`.
+
+Kết quả trên DB dev thật (`organizations`):
+
+```
+id  name                                      is_system  org_type       deleted_at
+1   #Doanh nghiệp chưa xác định / xác thực#    1          system_admin   NULL
+2   Demo Organization                          0          enterprise     NULL
+```
+
+`organization_settings` sau backfill: 4 dòng (`locale`/`timezone` × 2 org) — đúng dữ liệu gốc trong JSON cũ.
+
+### 6.2 Audit `settings` JSON (câu hỏi §4.4) — kết quả khác dự kiến ban đầu
+
+Bản nháp trước dự đoán "có thể 0 call site". `grep` thực tế tìm thấy **3 call site thật**, đã refactor cả 3
+trước khi drop cột:
+
+1. `Modules/Auth/app/Actions/RegisterOrganizationAction.php` — ghi `'settings' => ['timezone' => ...,
+   'locale' => ...]` lúc tạo org qua luồng đăng ký self-service. Đã xóa — không có nơi nào đọc lại giá trị
+   này (xem điểm 3), giữ lại chỉ tốn field vô nghĩa. Thay bằng `'org_type' => 'enterprise'` (org tự đăng ký
+   luôn là doanh nghiệp).
+2. `Modules/Organization/app/Actions/PublishOrganizationConfigAction.php` — đọc `$organization->settings`
+   (JSON thô) để nhét vào `config_json` snapshot. Đã đổi sang
+   `$organization->orgSettings()->pluck('value', 'key')->all()` — đọc từ bảng chuẩn hóa.
+3. `App\Shared\Tenancy\Models\Organization::getSetting()/setSetting()` — bản gốc (base class) đọc/ghi trực
+   tiếp JSON. **Xác nhận qua `grep`: không có call site nào gọi 2 method này** (cả JSON lẫn bản override ở
+   `Modules\Organization\Models\Organization` dùng bảng `organization_settings`) — an toàn để đơn giản hóa:
+   bản base giờ trả `$default`/no-op, vì bản thật (đọc/ghi bảng) đã có sẵn ở `Modules\Organization\Models\
+   Organization` — nơi mọi code thực tế dùng.
+
+### 6.3 Files đã sửa (ngoài 4 migration)
+
+- `app/Enums/OrganizationType.php` — enum mới.
+- `app/Shared/Tenancy/Models/Organization.php` — thêm `SoftDeletes`, `org_type`/`parent_id` vào `$fillable`
+  + cast, relation `parent()`/`children()`, xóa `settings` khỏi `$fillable`/cast, đơn giản hóa
+  `getSetting()`/`setSetting()`.
+- `Modules/Organization/app/Models/Organization.php` — xóa 6 trường phantom + `settings` khỏi `$fillable`,
+  xóa cast `activated_at`, thêm cast `org_type`.
+- `Modules/Organization/app/Data/Requests/StoreOrganizationData.php`,
+  `UpdateOrganizationData.php` — xóa 6 trường phantom, thêm `org_type`/`parent_id`.
+- `Modules/Organization/app/Actions/Backend/StoreOrganizationAction.php`,
+  `UpdateOrganizationAction.php` — bỏ ghi 6 trường phantom, thêm ghi `org_type`/`parent_id`.
+- `Modules/Organization/app/Actions/PublishOrganizationConfigAction.php` — sửa bug thứ 2 (§3.4).
+- `Modules/Auth/app/Actions/RegisterOrganizationAction.php` — bỏ ghi `settings`, thêm `org_type`.
+- `Modules/Organization/resources/views/edit.blade.php` — bỏ 5 input field chết (code/locale/timezone/
+  retention_policy_id/purpose), thay bằng 1 select `org_type`.
+- `app/Models/Membership.php` — thêm `SoftDeletes`, `position_id` vào `$fillable`.
+
+### 6.4 Verify
+
+- 4 migration test trên bản sao dữ liệu thật (`minhan_org_test`) trước, chạy sạch, rollback/re-migrate
+  không lỗi — mới áp dụng lên DB dev thật.
+- `StoreOrganizationAction`, `UpdateOrganizationAction`, `PublishOrganizationConfigAction`,
+  soft-delete — test trực tiếp qua `tinker` bọc trong `DB::transaction` + `rollBack()` trên DB dev thật
+  (không để lại dữ liệu rác): tạo org với `org_type=training_center` thành công (trước đó lỗi SQL "Unknown
+  column"), publish version thành công (config snapshot đúng, không còn field phantom), xóa mềm đúng
+  (`deleted_at` được set, bị loại khỏi query mặc định).
+- Phát hiện phụ trong lúc verify: model `Organization` thêm `SoftDeletes` trước khi migration chạy lên DB
+  thật từng khiến `IdentifyOrganization` middleware lỗi *"Unknown column organizations.deleted_at"* trên
+  mọi request — đã tự phát hiện qua log và chạy migration ngay để khắc phục, không có thời gian downtime
+  kéo dài trong phiên làm việc.
+- `php artisan view:cache` (toàn bộ Blade) chạy sạch sau khi sửa `edit.blade.php`.
