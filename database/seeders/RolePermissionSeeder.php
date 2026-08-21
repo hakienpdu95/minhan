@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Enums\PermissionEnum as P;
-use App\Enums\RoleEnum;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -16,6 +15,7 @@ class RolePermissionSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $this->createAllPermissions();
+        $this->pruneRetiredPermissions();
         $this->createRolesWithPermissions();
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
@@ -29,6 +29,22 @@ class RolePermissionSeeder extends Seeder
                 'guard_name' => 'web',
             ]);
         }
+    }
+
+    private const MANAGED_ELSEWHERE = [
+        'activitylog.view',
+        'activitylog.export',
+        'activitylog.manage_alerts',
+    ];
+
+    private function pruneRetiredPermissions(): void
+    {
+        $keepNames = array_merge(array_column(P::cases(), 'value'), self::MANAGED_ELSEWHERE);
+
+        Permission::where('guard_name', 'web')
+            ->whereNotIn('name', $keepNames)
+            ->get()
+            ->each(fn (Permission $permission) => $permission->delete());
     }
 
     private function createRolesWithPermissions(): void
@@ -45,80 +61,6 @@ class RolePermissionSeeder extends Seeder
 
     private function rolePermissionMap(): array
     {
-        return [
-            RoleEnum::BusinessAdmin->value => [
-                P::CEO_DASH_FULL->value,
-                P::SALES_AI_VIEW->value,
-                P::PROMPT_VIEW->value,
-                P::AI_LOGS_VIEW->value,
-                P::AI_COPILOT_USE->value,
-                P::AI_COPILOT_VIEW_USAGE->value,
-                P::USERS_VIEW->value,
-                P::AUDIT_VIEW->value,
-                P::ASSESSMENT_VIEW->value,
-                P::ASSESSMENT_RESULTS->value,
-                P::EXPORT_REQUEST_VIEW->value,
-                P::EXPORT_REQUEST_APPROVE->value,
-            ],
-
-            RoleEnum::OrgManager->value => [
-                P::CEO_DASH_FULL->value,
-                P::SALES_AI_VIEW->value,
-                P::PROMPT_VIEW->value,
-                P::AI_LOGS_VIEW->value,
-                P::AI_COPILOT_USE->value,
-                P::AI_COPILOT_VIEW_USAGE->value,
-                P::USERS_VIEW->value,
-                P::USERS_HR->value,
-                P::USERS_MANAGE->value,
-                P::AUDIT_VIEW->value,
-                P::ASSESSMENT_VIEW->value,
-                P::ASSESSMENT_CONFIG->value,
-                P::ASSESSMENT_RESULTS->value,
-                P::ASSESSMENT_REPROCESS->value,
-                P::EXPORT_REQUEST_VIEW->value,
-                P::EXPORT_REQUEST_APPROVE->value,
-            ],
-
-            RoleEnum::AiAgent->value => [
-                P::CEO_DASH_VIEW->value,
-                P::SALES_AI_CONFIG_PROMPT->value,
-                P::PROMPT_FULL->value,
-                P::AI_LOGS_FULL->value,
-                P::ASSESSMENT_VIEW->value,
-                P::ASSESSMENT_CONFIG->value,
-                P::ASSESSMENT_RESULTS->value,
-                P::ASSESSMENT_REPROCESS->value,
-                P::EXPORT_REQUEST_VIEW->value,
-            ],
-
-            RoleEnum::SystemAdmin->value => [
-                P::CEO_DASH_VIEW->value,
-                P::CEO_DASH_CONFIG->value,
-                P::SALES_AI_CONFIG->value,
-                P::PROMPT_ADMIN_CONFIG->value,
-                P::AI_LOGS_FULL->value,
-                P::USERS_MANAGE->value,
-                P::ROLES_MANAGE->value,
-                P::INTEGRATION_MANAGE->value,
-                P::AUDIT_VIEW->value,
-                P::SYSTEM_CONFIG->value,
-                P::ASSESSMENT_VIEW->value,
-                P::ASSESSMENT_CONFIG->value,
-                P::ASSESSMENT_RESULTS->value,
-                P::ASSESSMENT_REPROCESS->value,
-                P::EXPORT_REQUEST_VIEW->value,
-                P::EXPORT_REQUEST_APPROVE->value,
-            ],
-
-            RoleEnum::Regulator->value => [
-                P::CEO_DASH_VIEW->value,
-                P::EXPORT_REQUEST_VIEW->value,
-            ],
-
-            RoleEnum::Individual->value     => [],
-            RoleEnum::TrainingCenter->value => [],
-            RoleEnum::Assessor->value       => [],
-        ];
+        return config('permissions');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Modules\User\Http\Controllers;
 
+use App\Enums\PermissionEnum as P;
 use App\Enums\RoleEnum;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -22,7 +23,7 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        $isAdmin   = $request->user()->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
+        $isAdmin   = $request->user()->can(P::IAM_FULL->value);
         $canEdit   = $request->user()->can('create', User::class);
         $canDelete = $isAdmin;
 
@@ -57,7 +58,7 @@ class UserController extends Controller
     {
         $this->authorize('create', User::class);
 
-        $isAdmin = $request->user()->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
+        $isAdmin = $request->user()->can(P::IAM_FULL->value);
 
         $organizations = $this->getOrganizationsFor($request->user());
         $roles         = $this->buildRolesFor($request->user());
@@ -88,7 +89,7 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        $isAdmin     = $request->user()->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
+        $isAdmin     = $request->user()->can(P::IAM_FULL->value);
         $currentRole = $this->resolveUserRole($user);
 
         $user->load(['organization', 'organizationMembership']);
@@ -135,7 +136,7 @@ class UserController extends Controller
 
     private function getOrganizationsFor(User $actor)
     {
-        if ($actor->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value])) {
+        if ($actor->can(P::IAM_FULL->value)) {
             return Organization::where('status', 'active')->orderBy('name')->get(['id', 'name']);
         }
 
@@ -144,7 +145,7 @@ class UserController extends Controller
 
     private function buildRolesFor(User $actor): array
     {
-        $isAdmin = $actor->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
+        $isAdmin = $actor->can(P::IAM_FULL->value);
 
         // HR cannot create CEO or System Admin accounts
         $excluded = $isAdmin ? [] : [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value];
@@ -166,7 +167,7 @@ class UserController extends Controller
         if ($requestedRole === null) return;
 
         $restricted = [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value];
-        $isAdmin    = $actor->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
+        $isAdmin    = $actor->can(P::IAM_FULL->value);
 
         if (! $isAdmin && in_array($requestedRole, $restricted, true)) {
             abort(403, 'Bạn không có quyền gán vai trò này.');
@@ -198,11 +199,26 @@ class UserController extends Controller
 
     private function permissionMatrix(): array
     {
-        return [
-            'Tổ chức'      => ['system_admin' => 'Full', 'org_manager' => 'Limited'],
-            'Tài khoản'    => ['business_admin' => 'View', 'org_manager' => 'Full', 'system_admin' => 'Full'],
-            'Activity Log' => ['business_admin' => 'View', 'system_admin' => 'Full'],
-            'Chấm điểm'    => ['business_admin' => 'View', 'org_manager' => 'Full', 'ai_agent' => 'Full', 'system_admin' => 'Full'],
-        ];
+        $matrix = [];
+
+        foreach (config('permissions') as $roleValue => $permissionValues) {
+            foreach ($permissionValues as $value) {
+                $permission = P::tryFrom($value);
+
+                if ($permission === null) {
+                    continue;
+                }
+
+                $matrix[$value] ??= [
+                    'group' => $permission->group(),
+                    'label' => $permission->label(),
+                    'level' => $permission->level(),
+                    'roles' => [],
+                ];
+                $matrix[$value]['roles'][] = $roleValue;
+            }
+        }
+
+        return $matrix;
     }
 }

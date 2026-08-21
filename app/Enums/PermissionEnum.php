@@ -3,67 +3,108 @@ namespace App\Enums;
 
 enum PermissionEnum: string
 {
-    // ══ CEO DASHBOARD ══════════════════════════════════════════════
-    // CEO=Full | Ops=Limited | AI_OP=Limited | Admin=Config | Viewer=View limited
-    case CEO_DASH_FULL   = 'ceo_dashboard.full';    // CEO
-    case CEO_DASH_VIEW   = 'ceo_dashboard.view';    // Ops(limited), AI_OP(limited), Viewer
-    case CEO_DASH_CONFIG = 'ceo_dashboard.config';  // System Admin
+    case PROFILE_MANAGE = 'profile.manage';
+    case EVIDENCE_CRUD = 'evidence.crud';
+    case TWIN_VIEW = 'twin.view';
+    case CONSENT_MANAGE = 'consent.manage';
 
-    // ══ SALES AI ═══════════════════════════════════════════════════
-    // CEO=Full | Sales=Use | Marketing=Limited | AI_OP=Config prompt | Admin=Config
-    case SALES_AI_VIEW          = 'sales_ai.view';          // CEO(full), Marketing(limited)
-    case SALES_AI_USE           = 'sales_ai.use';           // Sales — gọi AI, nhận output
-    case SALES_AI_CONFIG_PROMPT = 'sales_ai.config_prompt'; // AI Operator
-    case SALES_AI_CONFIG        = 'sales_ai.config';        // System Admin
+    case USERS_VIEW = 'users.view';
+    case USERS_HR = 'users.hr';
+    case USERS_MANAGE = 'users.manage';
 
-    // ══ PROMPT MANAGEMENT ══════════════════════════════════════════
-    // CEO=View | AI_OP=Full | Admin=Admin config
-    case PROMPT_VIEW         = 'prompt.view';         // CEO (read-only)
-    case PROMPT_FULL         = 'prompt.full';         // AI Operator
-    case PROMPT_ADMIN_CONFIG = 'prompt.admin_config'; // System Admin
+    case ASSESSMENT_VIEW = 'assessment.view';
+    case ASSESSMENT_CONFIG = 'assessment.config';
+    case ASSESSMENT_RESULTS = 'assessment.results';
+    case ASSESSMENT_REPROCESS = 'assessment.reprocess';
+    case ASSESSMENT_MANAGE = 'assessment.manage';
+    case ASSESSMENT_EXECUTE = 'assessment.execute';
 
-    // ══ AI LOGS ════════════════════════════════════════════════════
-    // CEO=View summary | Ops=Limited | AI_OP=Full | Admin=Full
-    case AI_LOGS_FULL    = 'ai_logs.full';    // AI Operator, Admin
-    case AI_LOGS_VIEW    = 'ai_logs.view';    // CEO(summary), Ops(limited)
+    case GAP_DEV_MANAGE = 'gap_dev.manage';
+    case CEO_DASH_FULL = 'ceo_dashboard.full';
 
-    // ══ AI COPILOT ═════════════════════════════════════════════════
-    // CEO=Use+ViewUsage | Sales=Use | Ops=Use | HR=Use | Marketing=Use | AI_OP=Use+Config | Admin=Use+Config
-    case AI_COPILOT_USE        = 'ai_copilot.use';        // Sử dụng AI task execution
-    case AI_COPILOT_CONFIG     = 'ai_copilot.config';     // Quản lý agents + prompts
-    case AI_COPILOT_VIEW_USAGE = 'ai_copilot.view_usage'; // Xem usage stats / logs
+    case DEV_ACTIVITY_MANAGE = 'dev_activity.manage';
+    case INTERVENTION_RESULT_VIEW = 'intervention_result.view';
 
-    // ══ USERS ══════════════════════════════════════════════════════
-    // CEO=View | HR=Limited | Admin=Full
-    case USERS_VIEW   = 'users.view';   // CEO
-    case USERS_HR     = 'users.hr';     // HR (tạo user nội bộ, onboarding)
-    case USERS_MANAGE = 'users.manage'; // System Admin
+    case RESTRICTED_EVIDENCE_VIEW = 'evidence.restricted_view';
+    case CLARIFICATION_REQUEST = 'clarification.request';
 
-    // ══ ROLES & PERMISSIONS ════════════════════════════════════════
-    // Admin=Full only
-    case ROLES_MANAGE = 'roles.manage';
+    case CFM_FULL = 'cfm.full';
+    case RULES_MANAGE = 'rules.manage';
+    case CAMPAIGN_MANAGE = 'campaign.manage';
+    case PROMPT_MGMT = 'prompt.mgmt';
 
-    // ══ ASSESSMENT (Chấm điểm khảo sát) ═══════════════════════════
-    // CEO=View | Ops=View | AI_OP=Config+Reprocess | Admin=Full
-    case ASSESSMENT_VIEW      = 'assessment.view';      // CEO, Ops, AI_OP — xem danh sách assessments
-    case ASSESSMENT_CONFIG    = 'assessment.config';    // AI_OP, Admin — wizard cấu hình
-    case ASSESSMENT_RESULTS   = 'assessment.results';   // CEO, Ops, AI_OP — xem kết quả
-    case ASSESSMENT_REPROCESS = 'assessment.reprocess'; // AI_OP, Admin — force recalculate
+    case IAM_FULL = 'iam.full';
+    case SYS_CONFIG_MANAGE = 'system.config';
 
-    // ══ SUBSCRIPTION ═══════════════════════════════════════════════
-    // Chỉ còn VIEW — MANAGE/BILLING/ADMIN gate các route quản trị thuộc
-    // Modules/Subscription (đã xóa, xem cleanup/remove-non-competency-modules).
-    // VIEW vẫn hợp lệ: hiển thị thông tin plan hiện tại qua vendor package
-    // laravelcm/laravel-subscriptions (Modules/Organization/resources/views/show.blade.php),
-    // không phụ thuộc module đã xóa.
+    case REPORTS_VIEW = 'reports.view';
+    case FORECAST_VIEW = 'forecast.view';
+
+    case AI_LIMITED_READ = 'ai.limited_read';
+    case AI_DRAFT_WRITE = 'ai.draft_write';
+
     case SUBSCRIPTION_VIEW = 'subscription.view';
 
-    // ══ SYSTEM ═════════════════════════════════════════════════════
-    case INTEGRATION_MANAGE = 'integration.manage';
-    case AUDIT_VIEW         = 'audit.view';
-    case SYSTEM_CONFIG      = 'system.config';
+    public function label(): string
+    {
+        return match ($this) {
+            self::PROFILE_MANAGE => 'Quản lý hồ sơ cá nhân',
+            self::EVIDENCE_CRUD => 'Quản lý minh chứng của bản thân',
+            self::TWIN_VIEW => 'Xem trạng thái Bản sao số năng lực',
+            self::CONSENT_MANAGE => 'Quản lý đồng ý chia sẻ dữ liệu',
+            self::USERS_VIEW => 'Xem danh sách tài khoản',
+            self::USERS_HR => 'Tạo tài khoản nội bộ (onboarding)',
+            self::USERS_MANAGE => 'Quản lý toàn bộ tài khoản',
+            self::ASSESSMENT_VIEW => 'Xem danh sách đợt đánh giá',
+            self::ASSESSMENT_CONFIG => 'Cấu hình đợt đánh giá',
+            self::ASSESSMENT_RESULTS => 'Xem kết quả đánh giá',
+            self::ASSESSMENT_REPROCESS => 'Tính lại kết quả đánh giá',
+            self::ASSESSMENT_MANAGE => 'Tổ chức & xác nhận đợt đánh giá',
+            self::ASSESSMENT_EXECUTE => 'Thực hiện chấm điểm/thẩm định',
+            self::GAP_DEV_MANAGE => 'Phân tích khoảng cách & lộ trình phát triển',
+            self::CEO_DASH_FULL => 'Xem báo cáo tổng quan doanh nghiệp',
+            self::DEV_ACTIVITY_MANAGE => 'Quản lý chương trình/khóa đào tạo',
+            self::INTERVENTION_RESULT_VIEW => 'Xem kết quả trước–sau đào tạo',
+            self::RESTRICTED_EVIDENCE_VIEW => 'Xem minh chứng được phân công (giới hạn)',
+            self::CLARIFICATION_REQUEST => 'Gửi yêu cầu làm rõ minh chứng',
+            self::CFM_FULL => 'Quản trị Khung năng lực (CFM)',
+            self::RULES_MANAGE => 'Cấu hình quy tắc tính điểm & trọng số',
+            self::CAMPAIGN_MANAGE => 'Quản lý chiến dịch Pilot',
+            self::PROMPT_MGMT => 'Quản trị Model/Prompt AI',
+            self::IAM_FULL => 'Toàn quyền Tài khoản & Phân quyền',
+            self::SYS_CONFIG_MANAGE => 'Cấu hình hệ thống & Audit Log',
+            self::REPORTS_VIEW => 'Xem báo cáo tổng hợp toàn hệ thống',
+            self::FORECAST_VIEW => 'Xem dự báo nhu cầu kỹ năng',
+            self::AI_LIMITED_READ => 'Đọc dữ liệu hạn chế cho tác vụ AI',
+            self::AI_DRAFT_WRITE => 'Ghi gợi ý nháp (AI draft)',
+            self::SUBSCRIPTION_VIEW => 'Xem gói dịch vụ',
+        };
+    }
 
-    // ── Export dữ liệu nhạy cảm (GAP_ANALYSIS_v1.0.md §3.3 OPS-02) ──
-    case EXPORT_REQUEST_VIEW    = 'export_request.view';    // Xem Export Request register (minh bạch nội bộ)
-    case EXPORT_REQUEST_APPROVE = 'export_request.approve'; // Phê duyệt/từ chối — SoD, không tự duyệt request của mình
+    public function group(): string
+    {
+        return match ($this) {
+            self::PROFILE_MANAGE => 'Hồ sơ cá nhân',
+            self::EVIDENCE_CRUD, self::RESTRICTED_EVIDENCE_VIEW => 'Minh chứng (EVM)',
+            self::TWIN_VIEW => 'Bản sao số (TWE)',
+            self::CONSENT_MANAGE => 'Quyền riêng tư (PRV)',
+            self::USERS_VIEW, self::USERS_HR, self::USERS_MANAGE, self::IAM_FULL => 'Tài khoản (IAM)',
+            self::ASSESSMENT_VIEW, self::ASSESSMENT_CONFIG, self::ASSESSMENT_RESULTS,
+            self::ASSESSMENT_REPROCESS, self::ASSESSMENT_MANAGE, self::ASSESSMENT_EXECUTE,
+            self::CFM_FULL, self::RULES_MANAGE => 'Khung năng lực (CFM)',
+            self::GAP_DEV_MANAGE, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW => 'Phát triển (DEV)',
+            self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
+            self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',
+            self::CAMPAIGN_MANAGE => 'Chiến dịch Pilot',
+            self::PROMPT_MGMT, self::AI_LIMITED_READ, self::AI_DRAFT_WRITE => 'Điều phối AI (AIM)',
+            self::SYS_CONFIG_MANAGE => 'Hệ thống',
+            self::SUBSCRIPTION_VIEW => 'Gói dịch vụ',
+        };
+    }
+
+    public function level(): string
+    {
+        return str_ends_with($this->value, 'view') || str_ends_with($this->value, 'results')
+            ? 'View'
+            : 'Full';
+    }
 }

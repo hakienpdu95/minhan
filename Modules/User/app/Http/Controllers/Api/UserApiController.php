@@ -2,6 +2,7 @@
 
 namespace Modules\User\Http\Controllers\Api;
 
+use App\Enums\PermissionEnum as P;
 use App\Enums\RoleEnum;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -34,8 +35,7 @@ class UserApiController extends Controller
         $sortField = is_array($sortRaw) ? (string) ($sortRaw['field'] ?? 'created_at') : 'created_at';
         $sortDir   = is_array($sortRaw) && ($sortRaw['dir'] ?? '') === 'asc' ? 'asc' : 'desc';
 
-        // Admin sees all (or filters by chosen org); non-admin is locked to their org
-        $isAdmin = $request->user()->hasAnyRole(['super-admin', 'system_admin']);
+        $isAdmin = $request->user()->can(P::IAM_FULL->value);
 
         if ($isAdmin) {
             $orgId = $request->filled('organization_id')

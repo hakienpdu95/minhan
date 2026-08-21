@@ -57,12 +57,11 @@ function _strength(pw) {
 
 function _buildMatrix(matrix, role) {
     if (!role) return [];
-    return Object.entries(matrix)
-        .filter(([, perms]) => perms[role])
-        .map(([mod, perms]) => {
-            const level = perms[role];
-            const meta  = LEVEL_META[level] ?? { cls: 'badge badge-xs badge-ghost', desc: '' };
-            return { module: mod, level, badgeClass: meta.cls, desc: meta.desc };
+    return Object.values(matrix)
+        .filter(p => p.roles.includes(role))
+        .map(p => {
+            const meta = LEVEL_META[p.level] ?? { cls: 'badge badge-xs badge-ghost', desc: '' };
+            return { module: p.group, level: p.level, badgeClass: meta.cls, desc: p.label };
         });
 }
 
