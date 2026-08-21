@@ -21,8 +21,6 @@ class RolePermissionSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
     }
 
-    // ── Tạo toàn bộ permissions từ PermissionEnum ─────────────────────
-
     private function createAllPermissions(): void
     {
         foreach (P::cases() as $permission) {
@@ -32,8 +30,6 @@ class RolePermissionSeeder extends Seeder
             ]);
         }
     }
-
-    // ── Map role → danh sách permission values ────────────────────────
 
     private function createRolesWithPermissions(): void
     {
@@ -47,156 +43,82 @@ class RolePermissionSeeder extends Seeder
         }
     }
 
-    // ── Bảng phân quyền đầy đủ theo File 03 User Role Analysis ────────
-    //
-    // Sau cleanup/remove-non-competency-modules (xóa 26 module CRM/HR-ops/
-    // Consulting OS): mọi permission chỉ gate route/controller của module đã
-    // xóa (Lead/Customer/Task/Sop/WorkflowAutomation/Report/JobPosting/
-    // Recruitment/Marketplace/Subscription(trừ view)/SolutionCatalog/
-    // BusinessBlueprint/OrganizationSolution/Deployment/BusinessProject/
-    // DecisionLog) đã bị gỡ khỏi PermissionEnum — xem PermissionEnum.php.
-    // Role BCOS (LEAD_CONSULTANT/CONSULTANT/BUSINESS_ANALYST/PROJECT_MANAGER/
-    // CUSTOMER_SUCCESS) không còn permission nào để gán, không seed nữa.
-
     private function rolePermissionMap(): array
     {
         return [
-
-            // ─────────────────────────────────────────────────────────
-            // CEO / Founder — Full visibility
-            // ─────────────────────────────────────────────────────────
-            RoleEnum::CEO->value => [
+            RoleEnum::BusinessAdmin->value => [
                 P::CEO_DASH_FULL->value,
-
                 P::SALES_AI_VIEW->value,
-
                 P::PROMPT_VIEW->value,
-
                 P::AI_LOGS_VIEW->value,
-
                 P::AI_COPILOT_USE->value,
                 P::AI_COPILOT_VIEW_USAGE->value,
-
                 P::USERS_VIEW->value,
-
                 P::AUDIT_VIEW->value,
-
-                // Assessment: view + results
                 P::ASSESSMENT_VIEW->value,
                 P::ASSESSMENT_RESULTS->value,
-
-                // Export dữ liệu nhạy cảm: Full — CEO phê duyệt export (SoD chặn tự duyệt request của mình)
                 P::EXPORT_REQUEST_VIEW->value,
                 P::EXPORT_REQUEST_APPROVE->value,
             ],
 
-            // ─────────────────────────────────────────────────────────
-            // Sales Team — AI assist
-            // ─────────────────────────────────────────────────────────
-            RoleEnum::SALES->value => [
-                P::SALES_AI_USE->value,
-
-                P::AI_COPILOT_USE->value,
-            ],
-
-            // ─────────────────────────────────────────────────────────
-            // Operations
-            // ─────────────────────────────────────────────────────────
-            RoleEnum::OPS->value => [
-                P::CEO_DASH_VIEW->value,
-
-                P::AI_LOGS_VIEW->value,
-
-                // Assessment: view + results
-                P::ASSESSMENT_VIEW->value,
-                P::ASSESSMENT_RESULTS->value,
-
-                // Export dữ liệu nhạy cảm: view (minh bạch nội bộ) — KHÔNG approve
-                P::EXPORT_REQUEST_VIEW->value,
-            ],
-
-            // ─────────────────────────────────────────────────────────
-            // Marketing
-            // ─────────────────────────────────────────────────────────
-            RoleEnum::MARKETING->value => [
+            RoleEnum::OrgManager->value => [
+                P::CEO_DASH_FULL->value,
                 P::SALES_AI_VIEW->value,
-
-                // Export dữ liệu nhạy cảm: view (minh bạch nội bộ)
-                P::EXPORT_REQUEST_VIEW->value,
-            ],
-
-            // ─────────────────────────────────────────────────────────
-            // HR / Admin Staff
-            // ─────────────────────────────────────────────────────────
-            RoleEnum::HR->value => [
+                P::PROMPT_VIEW->value,
+                P::AI_LOGS_VIEW->value,
+                P::AI_COPILOT_USE->value,
+                P::AI_COPILOT_VIEW_USAGE->value,
+                P::USERS_VIEW->value,
                 P::USERS_HR->value,
-
-                // Export dữ liệu nhạy cảm: view (minh bạch nội bộ)
-                P::EXPORT_REQUEST_VIEW->value,
-            ],
-
-            // ─────────────────────────────────────────────────────────
-            // AI Operator — Prompt management, AI logs
-            // ─────────────────────────────────────────────────────────
-            RoleEnum::AI_OP->value => [
-                P::CEO_DASH_VIEW->value,
-
-                P::SALES_AI_CONFIG_PROMPT->value,
-
-                P::PROMPT_FULL->value,
-
-                P::AI_LOGS_FULL->value,
-
-                // Assessment: full (config + reprocess)
+                P::USERS_MANAGE->value,
+                P::AUDIT_VIEW->value,
                 P::ASSESSMENT_VIEW->value,
                 P::ASSESSMENT_CONFIG->value,
                 P::ASSESSMENT_RESULTS->value,
                 P::ASSESSMENT_REPROCESS->value,
+                P::EXPORT_REQUEST_VIEW->value,
+                P::EXPORT_REQUEST_APPROVE->value,
+            ],
 
-                // Export dữ liệu nhạy cảm: view (minh bạch nội bộ)
+            RoleEnum::AiAgent->value => [
+                P::CEO_DASH_VIEW->value,
+                P::SALES_AI_CONFIG_PROMPT->value,
+                P::PROMPT_FULL->value,
+                P::AI_LOGS_FULL->value,
+                P::ASSESSMENT_VIEW->value,
+                P::ASSESSMENT_CONFIG->value,
+                P::ASSESSMENT_RESULTS->value,
+                P::ASSESSMENT_REPROCESS->value,
                 P::EXPORT_REQUEST_VIEW->value,
             ],
 
-            // ─────────────────────────────────────────────────────────
-            // System Admin — Full config access, no business data access
-            // ─────────────────────────────────────────────────────────
-            RoleEnum::ADMIN->value => [
+            RoleEnum::SystemAdmin->value => [
                 P::CEO_DASH_VIEW->value,
                 P::CEO_DASH_CONFIG->value,
-
                 P::SALES_AI_CONFIG->value,
-
                 P::PROMPT_ADMIN_CONFIG->value,
-
                 P::AI_LOGS_FULL->value,
-
                 P::USERS_MANAGE->value,
                 P::ROLES_MANAGE->value,
-
                 P::INTEGRATION_MANAGE->value,
                 P::AUDIT_VIEW->value,
                 P::SYSTEM_CONFIG->value,
-
-                // Assessment: full
                 P::ASSESSMENT_VIEW->value,
                 P::ASSESSMENT_CONFIG->value,
                 P::ASSESSMENT_RESULTS->value,
                 P::ASSESSMENT_REPROCESS->value,
-
-                // Export dữ liệu nhạy cảm: Full — System Admin phê duyệt export (SoD chặn tự duyệt request của mình)
                 P::EXPORT_REQUEST_VIEW->value,
                 P::EXPORT_REQUEST_APPROVE->value,
             ],
 
-            // ─────────────────────────────────────────────────────────
-            // Viewer / Partner — Read-only
-            // ─────────────────────────────────────────────────────────
-            RoleEnum::VIEWER->value => [
+            RoleEnum::Regulator->value => [
                 P::CEO_DASH_VIEW->value,
-
-                // Export dữ liệu nhạy cảm: view (minh bạch nội bộ)
                 P::EXPORT_REQUEST_VIEW->value,
             ],
+
+            RoleEnum::Individual->value     => [],
+            RoleEnum::TrainingCenter->value => [],
+            RoleEnum::Assessor->value       => [],
         ];
     }
 }

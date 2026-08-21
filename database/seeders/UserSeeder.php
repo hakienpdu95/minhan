@@ -8,20 +8,6 @@ use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
-/**
- * Tạo 8 users mẫu — một user cho mỗi role.
- * Tất cả thuộc organization 'demo'. Password mặc định: password
- *
- * Email test:
- *   ceo@demo.test       → CEO
- *   sales@demo.test     → Sales
- *   ops@demo.test       → Ops
- *   marketing@demo.test → Marketing
- *   hr@demo.test        → HR
- *   ai_op@demo.test     → AI Operator
- *   admin@demo.test     → System Admin
- *   viewer@demo.test    → Viewer
- */
 class UserSeeder extends Seeder
 {
     public function run(): void
@@ -29,17 +15,16 @@ class UserSeeder extends Seeder
         $org = Organization::where('slug', 'demo')->firstOrFail();
 
         $definitions = [
-            ['name' => 'CEO User',       'email' => 'ceo@demo.test',       'role' => RoleEnum::CEO],
-            ['name' => 'Sales User',     'email' => 'sales@demo.test',     'role' => RoleEnum::SALES],
-            ['name' => 'Ops User',       'email' => 'ops@demo.test',       'role' => RoleEnum::OPS],
-            ['name' => 'Marketing User', 'email' => 'marketing@demo.test', 'role' => RoleEnum::MARKETING],
-            ['name' => 'HR User',        'email' => 'hr@demo.test',        'role' => RoleEnum::HR],
-            ['name' => 'AI Operator',    'email' => 'ai_op@demo.test',     'role' => RoleEnum::AI_OP],
-            ['name' => 'System Admin',   'email' => 'admin@demo.test',     'role' => RoleEnum::ADMIN],
-            ['name' => 'Viewer User',    'email' => 'viewer@demo.test',    'role' => RoleEnum::VIEWER],
+            ['name' => 'Individual User',      'email' => 'individual@demo.test',      'role' => RoleEnum::Individual],
+            ['name' => 'Org Manager',          'email' => 'org_manager@demo.test',     'role' => RoleEnum::OrgManager],
+            ['name' => 'Training Center',      'email' => 'training_center@demo.test', 'role' => RoleEnum::TrainingCenter],
+            ['name' => 'Assessor User',        'email' => 'assessor@demo.test',        'role' => RoleEnum::Assessor],
+            ['name' => 'Business Admin',       'email' => 'business_admin@demo.test',  'role' => RoleEnum::BusinessAdmin],
+            ['name' => 'System Admin',         'email' => 'admin@demo.test',           'role' => RoleEnum::SystemAdmin],
+            ['name' => 'Regulator User',       'email' => 'regulator@demo.test',       'role' => RoleEnum::Regulator],
+            ['name' => 'AI Agent',             'email' => 'ai_agent@demo.test',        'role' => RoleEnum::AiAgent],
         ];
 
-        // Scope Spatie role assignments to the demo org's team context
         setPermissionsTeamId($org->id);
 
         foreach ($definitions as $def) {
@@ -58,8 +43,7 @@ class UserSeeder extends Seeder
 
         setPermissionsTeamId(null);
 
-        // CEO là owner của demo org
-        $ceo = User::where('email', 'ceo@demo.test')->first();
-        $org->update(['owner_id' => $ceo->id]);
+        $businessAdmin = User::where('email', 'business_admin@demo.test')->first();
+        $org->update(['owner_id' => $businessAdmin->id]);
     }
 }

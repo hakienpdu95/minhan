@@ -35,8 +35,8 @@ Giữ nguyên là bảng xác thực. Sau đợt này:
 
 | Cột | Ghi chú |
 |---|---|
-| `id` | bigint auto-increment (xem §5 — không đổi UUID/ULID) |
-| `name` | **giữ nguyên** — không xóa, không proxy sang `persons.full_name` (xem §2.2) |
+| `id` | bigint auto-increment, **giữ nguyên** — không đổi UUID/ULID (xem §5, khác với `persons`/`memberships`) |
+| `name` | **giữ nguyên** — không xóa, được đồng bộ một chiều từ `persons.full_name` qua Observer (xem §2.2) |
 | `email`, `password` | không đổi |
 | `status` | **mới** — enum `AccountLifecycleStatus` (Invited/Pending/Active/Suspended/Archived), thay thế `account_type` + `is_active` |
 | `last_active_at` | giữ nguyên |
@@ -49,24 +49,39 @@ Giữ nguyên là bảng xác thực. Sau đợt này:
 | ~~`department`~~ | xóa — chuyển sang `organization_members.department` (thuộc tính theo membership, không phải theo user) |
 | ~~`branch_id`, `department_id`, `national_id_hash`~~ | xóa — cột rác, 0 usage |
 
+**`status = Suspended`/`Archived` không đồng nghĩa với xóa hồ sơ Bản sao số năng lực (T_n) của `persons`.**
+Khi một `user` bị `Suspended`, họ không đăng nhập được, nhưng hồ sơ `persons`, `memberships` (lịch sử),
+và các minh chứng/kết quả đánh giá liên quan **không bị xóa hay ẩn** — các tổ chức có quyền tương ứng vẫn
+truy xuất được lịch sử năng lực của người đó ở chế độ **read-only**. `Archived` cũng vậy, chỉ ngừng vòng
+đời hoạt động của tài khoản, không xóa dữ liệu nhận diện/năng lực. Việc xóa dữ liệu thật sự (nếu có, theo
+yêu cầu pháp lý) là một luồng nghiệp vụ riêng, không được kích hoạt bởi việc đổi `status`.
+
 ### 2.2 `persons` — nhận diện (bảng mới)
 
 | Cột | Ghi chú |
 |---|---|
-| `id` | bigint, đóng vai trò "internal_id" cho báo cáo/thống kê ẩn danh |
+| `id` | **ULID** (hoặc UUID v7), đóng vai trò "internal_id" cho báo cáo/thống kê ẩn danh — xem §5.1 |
 | `user_id` | FK → `users.id`, unique (quan hệ 1-1) |
 | `full_name` | seed từ `users.name` lúc tạo `persons`, sau đó **chỉnh sửa độc lập** |
 | `avatar_url` | nullable |
 | `is_independent` | boolean, default `true` — false khi có `memberships` active |
 | `timestamps` | |
 
-**Quyết định:** `users.name` và `persons.full_name` là hai trường độc lập, không đồng bộ động sau khi
-tạo. `users.name` tiếp tục phục vụ ~20+ điểm hiển thị hiện có (activity log, avatar, export, form admin) —
-đây là nhãn hiển thị theo ngữ cảnh đăng nhập, không phải "tên chính thức". `persons.full_name` là dữ liệu
-nhân khẩu học phục vụ các tính năng nhận diện/báo cáo mới theo mvp.md, chỉnh sửa qua luồng hoàn thiện hồ
-sơ riêng. Chấp nhận hai trường có thể trôi khỏi nhau theo thời gian — đây là đánh đổi có chủ đích để tránh
-đụng 20+ call site cho lợi ích chức năng bằng 0 ở đợt này. Nếu sau này sản phẩm muốn hợp nhất, đó là một
-đợt riêng (liệt kê ở §6 — follow-up).
+**Quyết định:** không để `users.name` và `persons.full_name` trôi khỏi nhau tự do. Để `persons.full_name`
+là nguồn sự thật cho tên hiển thị nhưng vẫn tránh refactor ~20+ call site đang đọc `users.name` (activity
+log, avatar, export, form admin), dùng một **Eloquent Observer** trên model `Person`: mỗi khi
+`persons.full_name` được tạo/cập nhật, observer đồng bộ một chiều ngược lại vào `users.name` trong cùng
+transaction.
+
+- Chiều đồng bộ là **một chiều, `persons` → `users`** — sửa `full_name` ở `persons` (qua luồng hoàn thiện
+  hồ sơ) sẽ cập nhật `users.name`; sửa trực tiếp `users.name` (nếu còn form nào làm vậy) không đồng bộ
+  ngược lại `persons.full_name`, vì `persons` là nguồn sự thật về nhận diện.
+- Lý do bắt buộc, không phải tùy chọn: nếu một người đổi tên để bảo vệ danh tính (ví dụ trong luồng ẩn
+  danh hóa dữ liệu báo cáo) nhưng `users.name` — vẫn được đọc trực tiếp ở nhiều nơi — tiếp tục hiển thị tên
+  cũ, hệ thống vi phạm nguyên tắc Privacy by Design và có thể vi phạm quy định bảo vệ dữ liệu cá nhân khi
+  báo cáo cho Sở KH&CN.
+- Chi phí triển khai gần như bằng 0 cho Front-end: 20+ call site đọc `users.name` không cần đổi, vì giá
+  trị chúng đọc luôn được giữ đồng bộ với `persons.full_name`.
 
 ### 2.3 `organizations`, `roles`/`permissions`
 
@@ -76,7 +91,7 @@ Không đổi cấu trúc bảng. Nội dung `roles` đổi theo 8 loại tài k
 
 | Cột | Ghi chú |
 |---|---|
-| `id` | bigint |
+| `id` | **ULID** (hoặc UUID v7) — xem §5.1 |
 | `person_id` | FK → `persons.id` |
 | `organization_id` | FK → `organizations.id` |
 | `role_id` | FK → `roles.id` — trỏ vào **vocabulary cấp bậc nội bộ tổ chức** (`owner/admin/manager/member`, xem §3.3), KHÔNG phải 8 role hệ thống |
@@ -101,12 +116,21 @@ lớn dồn vào một đợt. Vì vậy:
   `team_id`, và join báo cáo/ẩn danh hóa qua `person_id` chỉ đọc từ đây.
 - Một service dùng chung (`MembershipSyncService`, mở rộng `OrgMembershipService`) ghi đồng thời cả hai
   bảng trong cùng transaction mỗi khi có sự kiện membership (join, đổi role, deactivate, suspend,
-  auto-suspend). Quy ước bắt buộc: **không ghi trực tiếp `organization_members` ngoài service này** —
-  vi phạm quy ước này là điểm cần bắt ở code review.
+  auto-suspend).
+- **Không phụ thuộc vào kỷ luật code review để giữ quy ước này** — một lập trình viên mới có thể vô tình
+  gọi `OrganizationMember::create()`/`update()` trực tiếp và làm gãy đồng bộ, dẫn tới split-brain giữa hai
+  bảng mà không ai phát hiện ngay. Khóa chặt ở cấp Model: override `save()`, `create()`, `update()`,
+  `delete()` trong model `OrganizationMember` để ném `ReadOnlyModelException` nếu lời gọi không xuất phát
+  từ bên trong `MembershipSyncService` (đánh dấu bằng một flag nội bộ service set trước khi gọi
+  Eloquent, ví dụ static context guard). Ngoại lệ hợp lệ duy nhất là migration/seeder.
 - Rủi ro lệch dữ liệu giữa hai bảng được kiểm soát bằng lệnh `memberships:verify-sync` (đối chiếu định
   kỳ, chạy thủ công trong giai đoạn dual-write, sau đó giữ làm job định kỳ vĩnh viễn).
-- Đây là thiết kế hai bảng **tạm thời có chủ đích**, không phải trạng thái cuối. Follow-up hợp nhất được
-  liệt kê ở §6, không nằm trong phạm vi đợt này.
+- Đây là thiết kế hai bảng **tạm thời có chủ đích**, không phải trạng thái cuối. **Định hướng Phase 2 (đã
+  chốt, chưa lên lịch):** hợp nhất hai bảng, với `memberships` là bảng cha; các cột nghiệp vụ HR/offboarding
+  hiện có trong `organization_members` (`exit_reason`, `exit_initiated_by`, `job_title_at_exit`,
+  `department_at_exit`, `role_at_exit`, `contract_end_date`, `auto_suspended_at`, `effective_left_at`,
+  `offboarded_at`, `late_offboard_gap_days`, …) chuyển vào một bảng con `membership_hr_details` (1-1 với
+  `memberships`). Việc này không nằm trong phạm vi đợt hiện tại (xem §6).
 
 ### 2.5 Bảng tổng hợp vai trò của từng bảng
 
@@ -166,6 +190,22 @@ qua `OrganizationRolePermissionSeeder`. Đây là khái niệm **độc lập** 
 tổ chức X, user này giữ cấp bậc gì", không phải "user này là loại tài khoản gì" ở tầm hệ thống.
 `memberships.role_id` trỏ vào vocabulary này, không phải vào 8 role hệ thống.
 
+### 3.4 Quy tắc mapping `StoreUserAction::deriveOrgRole()` (8 role hệ thống → cấp bậc nội bộ tổ chức)
+
+Chốt hai quy tắc nghiệp vụ sau, làm input cho `deriveOrgRole()`:
+
+- **`BusinessAdmin` (THUCHOCVN) không bao giờ được map mặc định là `owner`** của một tổ chức khách hàng.
+  Cấp bậc `owner` chỉ dành cho Giám đốc/Người đại diện thật của chính tổ chức đó — `BusinessAdmin` là vai
+  trò vận hành nghiệp vụ THUCHOCVN (đơn vị cung cấp dịch vụ), không phải chủ sở hữu doanh nghiệp khách
+  hàng. Nếu `BusinessAdmin` cần thao tác trong một tổ chức khách hàng, map vào một cấp bậc thấp hơn
+  (`admin` hoặc tương đương) hoặc xử lý qua cơ chế break-glass (`super-admin`), không qua `owner`.
+- **`Individual` không được tạo `memberships`.** Khi một tài khoản `Individual` được thêm vào một tổ chức,
+  đây là một chuyển đổi trạng thái, không phải "vừa Individual vừa có membership": cờ `persons.is_independent`
+  tự động chuyển thành `false`, và `RoleEnum` hệ thống của người đó tạm thời chuyển thành `OrgManager` (hoặc
+  role hệ thống tương ứng với vai trò họ nhận trong tổ chức đó). Theo đúng định nghĩa, `Individual` (Cá
+  nhân độc lập) không thuộc tổ chức nào — khi trạng thái đó thay đổi, role hệ thống phải phản ánh đúng thực
+  tế mới, không giữ nguyên `individual` song song với một `membership` active.
+
 ## 4. Tenant resolution (thay thế toàn bộ cơ chế hiện tại)
 
 Hiện tại `IdentifyOrganization` middleware đọc `auth()->user()->organization_id` trực tiếp. Sau đổi:
@@ -186,29 +226,49 @@ Hiện tại `IdentifyOrganization` middleware đọc `auth()->user()->organizat
 tiết de-risk (dual-write trước, verify-sync, feature flag, bake-in trước khi xóa cột cũ) — xem kế hoạch
 triển khai theo phase trong plan nội bộ (không lặp lại ở đây, tài liệu này tập trung vào thiết kế đích).
 
-## 5. Phạm vi thu hẹp có chủ đích so với chữ nghĩa mvp.md
+## 5. Khóa chính và phạm vi thu hẹp có chủ đích so với mvp.md
 
-Hai điểm sau lệch với mô tả literal trong mvp.md, cần được xác nhận là thu hẹp phạm vi có chủ đích:
+### 5.1 Khóa chính: ULID bắt buộc cho bảng mới, `users.id` giữ nguyên bigint
 
-1. **Khóa chính vẫn `bigint` auto-increment**, không đổi UUID/ULID v7 như mvp.md mô tả. Mục tiêu ẩn danh
-   hóa của mvp.md (join báo cáo qua `person_id` mà không lộ `users`/`full_name`) đạt được đầy đủ với
-   bigint — UUID chỉ cần thiết nếu muốn ID không đoán được khi lộ ra ngoài (route, API công khai), đây là
-   một mối quan tâm khác, và là một đợt migration toàn codebase riêng biệt (đổi kiểu PK đụng đến toàn bộ
-   FK, route-model-binding, Spatie pivot tables trên toàn hệ thống).
-2. **`users.status` dùng `AccountLifecycleStatus` (5 giá trị: Invited/Pending/Active/Suspended/Archived)**
+Bản nháp trước dự định giữ `bigint` cho toàn bộ khóa chính, xem UUID/ULID chỉ là vấn đề "ID không đoán
+được trên API". Đây là góc nhìn hẹp: "Bản sao số năng lực" là dữ liệu có tính phân tán cao — minh chứng có
+thể được import/export giữa các tổ chức, hoặc liên thông với CSDL cấp Thành phố. `bigint` auto-increment
+tạo rủi ro **đụng độ khóa (ID collision)** khi merge dữ liệu từ nhiều nguồn độc lập, không chỉ là vấn đề lộ
+ID.
+
+**Quyết định:**
+- `persons.id` và `memberships.id` **bắt buộc** dùng ULID (hoặc UUID v7) — hai bảng này là nơi dữ liệu có
+  khả năng phân tán/liên thông cao nhất (nhận diện ẩn danh, quan hệ theo tổ chức). ULID/UUID v7 sắp xếp
+  tuần tự theo thời gian nên không có nhược điểm "chậm index" của UUID v4 truyền thống.
+- `users.id` **giữ nguyên `bigint`** — không đổi. `users` là bảng auth nội bộ, không tham gia trực tiếp
+  vào luồng merge/liên thông dữ liệu giữa các tổ chức, nên đổi PK ở đây tốn effort (đụng toàn bộ FK,
+  route-model-binding, Spatie pivot tables) mà không giải quyết rủi ro thực tế. Việc này cũng giữ nguyên
+  phạm vi ảnh hưởng của đợt hiệu chỉnh, không lan sang các bảng không liên quan.
+
+### 5.2 Phạm vi thu hẹp có chủ đích: `users.status`
+
+1. **`users.status` dùng `AccountLifecycleStatus` (5 giá trị: Invited/Pending/Active/Suspended/Archived)**
    thay vì đúng 3 giá trị mvp.md nêu (`active/locked/suspended`). Enum 5 giá trị này đã tồn tại sẵn trong
    code (chưa có cột backing), và 2 giá trị thừa so với mvp.md (`Invited`/`Pending`) có mục đích rõ ràng
    cho luồng mời tham gia/pilot-onboarding sắp tới — giữ superset thay vì cắt bớt rồi phải mở rộng lại sau.
+   Xem §2.1 về ý nghĩa của `Suspended`/`Archived` đối với dữ liệu Bản sao số năng lực.
 
 ## 6. Follow-up ngoài phạm vi đợt này
 
-- Có nên hợp nhất `organization_members` và `memberships` sau khi thiết kế mới đã chạy ổn định?
-- Có nên đồng bộ `users.name` và `persons.full_name` thành một nguồn duy nhất?
-- Có nên đổi khóa chính sang UUID/ULID v7 để khớp mvp.md theo đúng nghĩa đen?
-- Permission set cho 3 role mới (`Individual`, `TrainingCenter`, `Assessor`) — cần PO định nghĩa.
-- Mapping mới cho `StoreUserAction::deriveOrgRole()` (8 role hệ thống → cấp bậc nội bộ tổ chức) — cần PO
-  xác nhận, ví dụ: `BusinessAdmin` có mặc định map `owner` không? `Individual` có được tạo `memberships`
-  hay không (vì theo định nghĩa Cá nhân không thuộc tổ chức nào)?
+**Đã chốt câu trả lời, nhưng triển khai nằm ngoài phạm vi đợt này** (implementation là một đợt riêng):
+
+- **Hợp nhất `organization_members` và `memberships`?** Có, là mục tiêu Phase 2 — xem định hướng cụ thể
+  (`memberships` làm bảng cha, `membership_hr_details` làm bảng con) ở §2.4.
+- **Đồng bộ `users.name` và `persons.full_name`?** Đã chốt — đồng bộ một chiều qua Eloquent Observer, xem
+  §2.2. Không còn là câu hỏi mở.
+- **Đổi khóa chính sang ULID/UUID v7?** Đã chốt — bắt buộc cho `persons`/`memberships`, giữ `bigint` cho
+  `users`. Xem §5.1.
+- **Mapping `StoreUserAction::deriveOrgRole()` và luồng `Individual` gia nhập tổ chức?** Đã chốt, xem §3.4.
+
+**Còn thật sự mở, cần Product Owner quyết định trước Phase 1 hoàn tất:**
+
+- Permission set cho 3 role mới (`Individual`, `TrainingCenter`, `Assessor`) — chưa tồn tại trong code,
+  không tự suy đoán (xem §3.2).
 - `Modules/User/.../UserController::permissionMatrix()` tiếp tục là bản sao thứ 3 của "ai được làm gì"
   (song song `RolePermissionSeeder` và policy) — đợt này chỉ cập nhật nội dung, không giải quyết vấn đề
   kiến trúc 3-nguồn-sự-thật.

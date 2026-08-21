@@ -13,19 +13,19 @@ class UserPolicy
     {
         return $actor->hasAnyRole([
             'super-admin',
-            RoleEnum::ADMIN->value,
-            RoleEnum::CEO->value,
-            RoleEnum::HR->value,
+            RoleEnum::SystemAdmin->value,
+            RoleEnum::BusinessAdmin->value,
+            RoleEnum::OrgManager->value,
         ]);
     }
 
     public function view(User $actor, User $target): bool
     {
-        if ($actor->hasAnyRole(['super-admin', RoleEnum::ADMIN->value])) {
+        if ($actor->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value])) {
             return true;
         }
 
-        if ($actor->hasAnyRole([RoleEnum::CEO->value, RoleEnum::HR->value])) {
+        if ($actor->hasAnyRole([RoleEnum::BusinessAdmin->value, RoleEnum::OrgManager->value])) {
             return $actor->organization_id === $target->organization_id;
         }
 
@@ -34,7 +34,7 @@ class UserPolicy
 
     public function create(User $actor): bool
     {
-        return $actor->hasAnyRole(['super-admin', RoleEnum::ADMIN->value, RoleEnum::HR->value]);
+        return $actor->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value, RoleEnum::OrgManager->value]);
     }
 
     public function update(User $actor, User $target): bool
@@ -44,11 +44,11 @@ class UserPolicy
             return false;
         }
 
-        if ($actor->hasAnyRole(['super-admin', RoleEnum::ADMIN->value])) {
+        if ($actor->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value])) {
             return true;
         }
 
-        if ($actor->hasRole(RoleEnum::HR->value)) {
+        if ($actor->hasRole(RoleEnum::OrgManager->value)) {
             return $actor->organization_id === $target->organization_id;
         }
 
@@ -62,6 +62,6 @@ class UserPolicy
             return false;
         }
 
-        return $actor->hasAnyRole(['super-admin', RoleEnum::ADMIN->value]);
+        return $actor->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
     }
 }

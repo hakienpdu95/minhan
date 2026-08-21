@@ -2,12 +2,15 @@
 
 namespace Modules\User\Actions;
 
+use App\Enums\AccountLifecycleStatus;
 use App\Enums\RoleEnum;
 use App\Models\User;
+use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Lorisleiva\Actions\Concerns\AsAction;
-use Modules\Organization\Models\OrganizationMember;
+use Modules\Assessment\Services\MembershipSyncService;
+use Modules\Organization\Enums\MemberRole;
 use Modules\User\Data\UpdateUserData;
 use Modules\User\Events\UserRoleAssigned;
 use Spatie\Permission\PermissionRegistrar;
@@ -15,6 +18,10 @@ use Spatie\Permission\PermissionRegistrar;
 class UpdateUserAction
 {
     use AsAction;
+
+    public function __construct(private readonly MembershipSyncService $membershipSyncService)
+    {
+    }
 
     public function handle(User $user, UpdateUserData $data): User
     {
@@ -25,8 +32,9 @@ class UpdateUserAction
                 'name'            => $data->name,
                 'email'           => $data->email,
                 'organization_id' => $data->organization_id,
-                'department'      => $data->department,
-                'is_active'       => $data->is_active,
+                'status'          => $data->is_active
+                    ? AccountLifecycleStatus::Active->value
+                    : AccountLifecycleStatus::Suspended->value,
             ];
 
             if (! empty($data->password)) {
@@ -35,34 +43,28 @@ class UpdateUserAction
 
             $user->fill($updateData)->save();
 
-            // ── Org membership ──────────────────────────────────────────
-            $orgRole    = $this->deriveOrgRole($data->system_role);
-            $membership = OrganizationMember::where('organization_id', $data->organization_id)
-                ->where('user_id', $user->id)
-                ->first();
+            if ($data->organization_id !== null) {
+                $organization = Organization::findOrFail($data->organization_id);
+                $orgRole      = $data->org_role !== null
+                    ? MemberRole::from($data->org_role)
+                    : $this->deriveOrgRole($data->system_role);
 
-            if ($membership) {
-                // Never downgrade an org owner via this form
-                if ($membership->role !== OrganizationMember::ROLE_OWNER) {
-                    $membership->update(['role' => $orgRole]);
-                }
+                $this->membershipSyncService->join(
+                    $user,
+                    $organization,
+                    $orgRole,
+                    ['department' => $data->department]
+                );
             } else {
-                OrganizationMember::create([
-                    'organization_id' => $data->organization_id,
-                    'user_id'         => $user->id,
-                    'role'            => $orgRole,
-                    'joined_at'       => now(),
-                ]);
+                $this->membershipSyncService->ensurePerson($user);
             }
 
-            // ── Spatie role sync ────────────────────────────────────────
             $prevTeamId = getPermissionsTeamId();
             setPermissionsTeamId($data->organization_id);
             $user->syncRoles([$data->system_role]);
             setPermissionsTeamId($prevTeamId);
             app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-            // Fire role-assigned event only when role actually changed
             if ($previousRole !== $data->system_role) {
                 event(new UserRoleAssigned($user, $data->system_role));
             }
@@ -71,10 +73,10 @@ class UpdateUserAction
         });
     }
 
-    private function deriveOrgRole(string $systemRole): string
+    private function deriveOrgRole(string $systemRole): MemberRole
     {
-        return in_array($systemRole, [RoleEnum::CEO->value, RoleEnum::ADMIN->value], true)
-            ? 'admin'
-            : 'member';
+        return in_array($systemRole, [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value], true)
+            ? MemberRole::Admin
+            : MemberRole::Member;
     }
 }

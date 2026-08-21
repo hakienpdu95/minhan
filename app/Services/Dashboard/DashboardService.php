@@ -19,7 +19,7 @@ class DashboardService
     public function getData(User $user): array
     {
         $orgId       = TenantContext::getOrganizationId();
-        $primaryRole = $user->getRoleNames()->first() ?? RoleEnum::VIEWER->value;
+        $primaryRole = $user->getRoleNames()->first() ?? RoleEnum::Regulator->value;
 
         return [
             'kpi_cards'       => [],

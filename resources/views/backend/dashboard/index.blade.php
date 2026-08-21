@@ -7,7 +7,7 @@
 @php
     /** @var \App\Models\User $authUser */
     $authUser  = auth()->user();
-    $roleName  = $primary_role ?? 'viewer';
+    $roleName  = $primary_role ?? 'regulator';
     $roleLabel = \App\Enums\RoleEnum::tryFrom($roleName)?->label() ?? ucfirst($roleName);
     $greeting  = $greeting  ?? (function () { $h = (int) now()->format('H'); return $h < 12 ? 'Chào buổi sáng' : ($h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'); })();
     $today_str = $today_str ?? \Illuminate\Support\Carbon::now()->isoFormat('dddd, D MMMM YYYY');
@@ -46,8 +46,7 @@
     ];
     $defaultActivityIcon = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>';
 
-    // Role-based chart visibility
-    $showHeadcount = in_array($roleName, ['ceo','system_admin','hr','ops']);
+    $showHeadcount = in_array($roleName, ['business_admin','system_admin','org_manager']);
 
     // Shortcuts
     $shortcutIconPaths = [

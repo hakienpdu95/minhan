@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\MembershipStatus;
+use App\Shared\Tenancy\Models\Organization;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Permission\Models\Role;
+
+class Membership extends Model
+{
+    use HasUlids;
+
+    protected $fillable = [
+        'person_id',
+        'organization_id',
+        'role_id',
+        'effective_from',
+        'effective_to',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'effective_from' => 'datetime',
+            'effective_to'   => 'datetime',
+            'status'         => MembershipStatus::class,
+        ];
+    }
+
+    public function person(): BelongsTo
+    {
+        return $this->belongsTo(Person::class);
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === MembershipStatus::Active;
+    }
+}

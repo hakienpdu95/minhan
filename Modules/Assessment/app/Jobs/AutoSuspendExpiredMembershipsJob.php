@@ -9,7 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Notification;
 use Modules\Assessment\Notifications\MemberAutoSuspendedNotification;
-use Modules\Assessment\Services\OrgMembershipService;
+use Modules\Assessment\Services\MembershipSyncService;
 use Modules\Organization\Enums\MemberStatus;
 use Modules\Organization\Models\OrganizationMember;
 
@@ -21,7 +21,7 @@ class AutoSuspendExpiredMembershipsJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public function handle(OrgMembershipService $service): void
+    public function handle(MembershipSyncService $service): void
     {
         OrganizationMember::where('status', MemberStatus::Active->value)
             ->whereNotNull('contract_end_date')

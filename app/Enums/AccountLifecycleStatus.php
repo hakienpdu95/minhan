@@ -39,6 +39,14 @@ enum AccountLifecycleStatus: string
         };
     }
 
+    public function canLogin(): bool
+    {
+        return match ($this) {
+            self::Suspended, self::Archived => false,
+            default => true,
+        };
+    }
+
     public function canTransitionTo(self $target): bool
     {
         return match ($this) {

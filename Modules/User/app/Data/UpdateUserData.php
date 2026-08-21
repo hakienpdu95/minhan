@@ -5,7 +5,7 @@ namespace Modules\User\Data;
 use App\Enums\RoleEnum;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
-use Spatie\LaravelData\Attributes\Validation\Exists;
+use Modules\Organization\Enums\MemberRole;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -23,8 +23,11 @@ class UpdateUserData extends Data
         // nullable — empty string means no change
         public readonly ?string $password,
 
-        #[Required, Exists('organizations', 'id')]
-        public readonly int $organization_id,
+        // nullable — Individual/SystemAdmin không thuộc tổ chức nào
+        public readonly ?int $organization_id,
+
+        // Cấp bậc nội bộ tổ chức (owner/admin/manager/member) — bắt buộc khi có organization_id
+        public readonly ?string $org_role,
 
         #[Nullable, StringType, Max(50)]
         public readonly ?string $department,
@@ -36,19 +39,25 @@ class UpdateUserData extends Data
 
     public static function rules(): array
     {
-        $currentId    = request()->route('user')?->id;
-        $allowedRoles = implode(',', array_column(RoleEnum::cases(), 'value'));
+        $currentId      = request()->route('user')?->id;
+        $allowedRoles   = implode(',', array_column(RoleEnum::cases(), 'value'));
+        $orgOptionalFor = implode(',', array_map(
+            fn ($r) => $r->value,
+            array_filter(RoleEnum::cases(), fn ($r) => ! $r->requiresOrganization())
+        ));
 
         return [
-            'email'       => [
+            'email'            => [
                 'required', 'email:rfc', 'max:255',
                 Rule::unique('users', 'email')->ignore($currentId),
             ],
-            'password'    => [
+            'password'         => [
                 'nullable', 'string', 'confirmed',
                 Password::min(8)->letters()->mixedCase()->numbers(),
             ],
-            'system_role' => ['required', 'string', "in:$allowedRoles"],
+            'system_role'      => ['required', 'string', "in:$allowedRoles"],
+            'organization_id'  => ["required_unless:system_role,$orgOptionalFor", 'nullable', 'exists:organizations,id'],
+            'org_role'         => ['required_with:organization_id', 'nullable', Rule::in(MemberRole::values())],
         ];
     }
 
@@ -61,6 +70,8 @@ class UpdateUserData extends Data
             'password.numbers'     => 'Mật khẩu mới phải chứa ít nhất một chữ số.',
             'password.confirmed'   => 'Xác nhận mật khẩu mới không khớp.',
             'system_role.in'       => 'Vai trò không hợp lệ.',
+            'organization_id.required_unless' => 'Vui lòng chọn tổ chức.',
+            'org_role.required_with' => 'Vui lòng chọn cấp bậc trong tổ chức.',
         ];
     }
 }

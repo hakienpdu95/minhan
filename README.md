@@ -106,7 +106,7 @@ Reverb isn't started. Run it:
 
 Notification Thông báo in-app  + push — (thông báo trên chuông) tất cả module đều cần
 
-Đọc file spec/nghiencuu/bcos_master_flow.md và implement theo đúng spec đó, áp dụng spec này vào module AiCopilot
+Đọc file docs/phan-he-tai-khoan-v2.md và implement theo đúng spec đó, áp dụng spec này vào module AiCopilot
 
 # > Thêm org selector theo pattern _resolveOrganizations() vào form create/edit của  module X
 

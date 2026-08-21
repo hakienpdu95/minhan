@@ -6,8 +6,11 @@
 <div x-data="createUserPage({{ Js::from([
     'organizations' => $organizations->values(),
     'roles'         => $roles,
+    'orgRoles'      => $orgRoles,
     'matrix'        => $matrix,
     'oldOrg'        => old('organization_id', ''),
+    'oldOrgRole'    => old('org_role', ''),
+    'oldDepartment' => old('department', ''),
     'oldRole'       => old('system_role', ''),
     'oldName'       => old('name', ''),
     'oldEmail'      => old('email', ''),
@@ -128,18 +131,6 @@
                             <p x-show="showErr('email')" x-text="errors.email"
                                class="mt-1 text-xs text-error" x-transition></p>
                             @error('email')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                        </div>
-
-                        {{-- Department --}}
-                        <div class="form-control">
-                            <label class="label py-0 pb-1.5">
-                                <span class="label-text font-medium">Phòng ban</span>
-                                <span class="label-text-alt text-xs text-base-content/40">Không bắt buộc</span>
-                            </label>
-                            <input type="text" name="department" value="{{ old('department') }}"
-                                   class="input input-bordered input-sm w-full"
-                                   placeholder="VD: Kinh doanh, IT, HR...">
-                            @error('department')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                         </div>
 
                     </div>
@@ -276,23 +267,6 @@
                         Tổ chức & Vai trò
                     </h2>
 
-                    {{-- Organization --}}
-                    <div class="form-control mb-5">
-                        <label class="label py-0 pb-1.5">
-                            <span class="label-text font-medium">Tổ chức <span class="text-error">*</span></span>
-                            <span x-show="showOk('organization_id')" x-transition
-                                  class="label-text-alt text-success text-xs flex items-center gap-0.5">
-                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                Đã chọn
-                            </span>
-                        </label>
-                        <select id="org-select" name="organization_id"
-                                class="select select-bordered select-sm w-full @error('organization_id') select-error @enderror"></select>
-                        <p x-show="showErr('organization_id')" x-text="errors.organization_id"
-                           class="mt-1 text-xs text-error" x-transition></p>
-                        @error('organization_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                    </div>
-
                     {{-- Role presets --}}
                     <div class="mb-4">
                         <div class="flex items-center justify-between mb-2">
@@ -315,7 +289,7 @@
                     </div>
 
                     {{-- Role TomSelect --}}
-                    <div class="form-control">
+                    <div class="form-control mb-5">
                         <label class="label py-0 pb-1.5">
                             <span class="label-text font-medium">Vai trò hệ thống <span class="text-error">*</span></span>
                             <span class="label-text-alt text-xs text-base-content/40">Quyết định quyền truy cập</span>
@@ -323,6 +297,47 @@
                         <select id="role-select" name="system_role"
                                 class="select select-bordered select-sm w-full @error('system_role') select-error @enderror"></select>
                         @error('system_role')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="alert alert-info py-2 px-3 mb-5 text-xs" x-show="selectedRole && !orgRequired" x-transition>
+                        Vai trò này không thuộc một tổ chức cụ thể — không cần chọn tổ chức.
+                    </div>
+
+                    {{-- Organization --}}
+                    <div class="form-control mb-5" x-show="selectedRole && orgRequired" x-transition>
+                        <label class="label py-0 pb-1.5">
+                            <span class="label-text font-medium">Tổ chức <span class="text-error">*</span></span>
+                            <span x-show="showOk('organization_id')" x-transition
+                                  class="label-text-alt text-success text-xs flex items-center gap-0.5">
+                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                Đã chọn
+                            </span>
+                        </label>
+                        <select id="org-select" name="organization_id"
+                                class="select select-bordered select-sm w-full @error('organization_id') select-error @enderror"></select>
+                        <p x-show="showErr('organization_id')" x-text="errors.organization_id"
+                           class="mt-1 text-xs text-error" x-transition></p>
+                        @error('organization_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="form-control mb-5" x-show="orgRequired && selectedOrg" x-transition>
+                        <label class="label py-0 pb-1.5">
+                            <span class="label-text font-medium">Cấp bậc trong tổ chức <span class="text-error">*</span></span>
+                        </label>
+                        <select id="org-role-select" name="org_role"
+                                class="select select-bordered select-sm w-full @error('org_role') select-error @enderror"></select>
+                        @error('org_role')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="form-control" x-show="orgRequired && selectedOrg" x-transition>
+                        <label class="label py-0 pb-1.5">
+                            <span class="label-text font-medium">Phòng ban</span>
+                            <span class="label-text-alt text-xs text-base-content/40">Không bắt buộc</span>
+                        </label>
+                        <input type="text" name="department" x-model="department"
+                               class="input input-bordered input-sm w-full @error('department') input-error @enderror"
+                               placeholder="VD: Kinh doanh, IT, HR...">
+                        @error('department')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                     </div>
 
                 </div>

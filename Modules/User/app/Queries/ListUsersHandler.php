@@ -7,6 +7,7 @@ use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\JoinClause;
 
 class ListUsersHandler implements QueryHandlerInterface
 {
@@ -26,7 +27,6 @@ class ListUsersHandler implements QueryHandlerInterface
 
         $q = User::query()
             ->select('users.*')
-            ->whereNotNull('users.organization_id')
             ->with(['organization:id,name', 'organizationMembership']);
 
         // ── Tenant scope ─────────────────────────────────────────────
@@ -61,7 +61,9 @@ class ListUsersHandler implements QueryHandlerInterface
 
         // ── Status filter ─────────────────────────────────────────────
         if ($query->status !== null && $query->status !== '') {
-            $q->where('users.is_active', $query->status === '1');
+            $query->status === '1'
+                ? $q->where('users.status', 'active')
+                : $q->where('users.status', '!=', 'active');
         }
 
         // ── Date range ────────────────────────────────────────────────
@@ -77,6 +79,11 @@ class ListUsersHandler implements QueryHandlerInterface
         match ($sortField) {
             'organization_name' => $q->leftJoin('organizations as org_sort', 'users.organization_id', '=', 'org_sort.id')
                                       ->orderBy('org_sort.name', $sortDir),
+            'department'        => $q->leftJoin('organization_members as om_sort', function (JoinClause $join) {
+                                        $join->on('om_sort.user_id', '=', 'users.id')
+                                             ->on('om_sort.organization_id', '=', 'users.organization_id');
+                                    })->orderBy('om_sort.department', $sortDir),
+            'is_active'         => $q->orderBy('users.status', $sortDir),
             default             => $q->orderBy('users.' . $sortField, $sortDir),
         };
 

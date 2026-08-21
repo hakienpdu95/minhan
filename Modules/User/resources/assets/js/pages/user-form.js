@@ -1,65 +1,18 @@
-/**
- * user-form.js — Alpine components for User create / edit forms.
- *
- * Server data is injected via Blade:
- *   x-data="createUserPage({{ Js::from($sd) }})"
- *   x-data="editUserPage({{ Js::from($sd) }})"
- *
- * Requires globals (core bundle): window.Alpine, window.TomSelect
- */
-
-// ── Module-level constants (compile once) ───────────────────────────────────
-
 const LEVEL_META = Object.freeze({
-    'Full':          { cls: 'badge badge-xs badge-success',                       desc: 'Toàn quyền CRUD + gán' },
-    'Assigned':      { cls: 'badge badge-xs badge-info',                          desc: 'Chỉ record được gán' },
-    'Full team':     { cls: 'badge badge-xs badge-success',                       desc: 'Toàn quyền cả team' },
-    'Limited':       { cls: 'badge badge-xs badge-warning',                       desc: 'Xem, không sửa/xóa' },
-    'Source view':   { cls: 'badge badge-xs badge-primary',                       desc: 'Xem nguồn, ẩn thông tin cá nhân' },
-    'Config':        { cls: 'badge badge-xs badge-ghost border border-base-300',  desc: 'Cấu hình module' },
-    'Config prompt': { cls: 'badge badge-xs badge-ghost border border-base-300',  desc: 'Chỉnh prompt AI' },
-    'Admin config':  { cls: 'badge badge-xs badge-ghost border border-base-300',  desc: 'Cấu hình admin' },
-    'Full config':   { cls: 'badge badge-xs badge-ghost border border-base-300',  desc: 'Toàn quyền cấu hình' },
-    'AI config':     { cls: 'badge badge-xs badge-ghost border border-base-300',  desc: 'Cấu hình AI' },
-    'Use':           { cls: 'badge badge-xs badge-accent',                        desc: 'Dùng AI output, không config' },
-    'Monitor':       { cls: 'badge badge-xs badge-warning',                       desc: 'Xem trạng thái, không sửa' },
-    'Monitor/Edit':  { cls: 'badge badge-xs badge-warning',                       desc: 'Xem + sửa workflow' },
-    'Approve/View':  { cls: 'badge badge-xs badge-secondary',                     desc: 'Xem + phê duyệt' },
-    'View':          { cls: 'badge badge-xs badge-ghost',                         desc: 'Chỉ xem' },
-    'View related':  { cls: 'badge badge-xs badge-ghost',                         desc: 'Xem tài liệu liên quan' },
-    'View summary':  { cls: 'badge badge-xs badge-ghost',                         desc: 'Xem tóm tắt' },
-    'View ltd':      { cls: 'badge badge-xs badge-ghost',                         desc: 'Xem giới hạn' },
-    'HR tasks':      { cls: 'badge badge-xs badge-info',                          desc: 'Chỉ task bộ phận HR' },
-    'Create/Edit':   { cls: 'badge badge-xs badge-success',                       desc: 'Tạo và sửa' },
-    'Create HR SOP': { cls: 'badge badge-xs badge-info',                          desc: 'Tạo SOP HR' },
-    'Personal/team': { cls: 'badge badge-xs badge-info',                          desc: 'Báo cáo cá nhân/team' },
-    'Operations':    { cls: 'badge badge-xs badge-info',                          desc: 'Báo cáo vận hành' },
-    'Marketing':     { cls: 'badge badge-xs badge-info',                          desc: 'Báo cáo marketing' },
-    'HR':            { cls: 'badge badge-xs badge-info',                          desc: 'Báo cáo nhân sự' },
-    'AI usage':      { cls: 'badge badge-xs badge-info',                          desc: 'Báo cáo dùng AI' },
-    'Shared only':   { cls: 'badge badge-xs badge-ghost',                         desc: 'Chỉ dữ liệu được chia sẻ' },
-});
-
-const SIDEBAR_MODULES = Object.freeze({
-    ceo:          ['CEO Dashboard','CRM','Sales AI','Tasks','SOP','Workflow','Prompt Mgmt','AI Logs','Users','Reports'],
-    sales:        ['CRM','Sales AI','Tasks','SOP','Reports'],
-    ops:          ['CEO Dashboard','CRM','Tasks','SOP','Workflow','AI Logs','Reports'],
-    marketing:    ['CRM','Sales AI','Tasks','SOP','Reports'],
-    hr:           ['Tasks','SOP','Users','Reports'],
-    ai_operator:  ['CEO Dashboard','CRM','Tasks','SOP','Workflow','Prompt Mgmt','AI Logs','Reports'],
-    system_admin: ['CEO Dashboard','CRM','Sales AI','Tasks','SOP','Workflow','Prompt Mgmt','AI Logs','Users','Roles/Perms','Reports'],
-    viewer:       ['CEO Dashboard','Tasks','SOP','Reports'],
+    'Full':    { cls: 'badge badge-xs badge-success',                      desc: 'Toàn quyền' },
+    'View':    { cls: 'badge badge-xs badge-ghost',                        desc: 'Chỉ xem' },
+    'Limited': { cls: 'badge badge-xs badge-warning',                      desc: 'Giới hạn phạm vi' },
 });
 
 const ALL_PRESETS = Object.freeze([
-    { role: 'ceo',          label: 'CEO / Điều hành', icon: '👔' },
-    { role: 'sales',        label: 'Kinh doanh',       icon: '💼' },
-    { role: 'ops',          label: 'Vận hành',         icon: '⚙️'  },
-    { role: 'marketing',    label: 'Marketing',        icon: '📢' },
-    { role: 'hr',           label: 'Nhân sự (HR)',     icon: '👥' },
-    { role: 'ai_operator',  label: 'AI Operator',      icon: '🤖' },
-    { role: 'system_admin', label: 'Quản trị HT',      icon: '🛡️'  },
-    { role: 'viewer',       label: 'Xem giới hạn',     icon: '👁️'  },
+    { role: 'individual',      label: 'Cá nhân',                    icon: '🙋' },
+    { role: 'org_manager',     label: 'Quản lý đơn vị',              icon: '🏢' },
+    { role: 'training_center', label: 'Cơ sở đào tạo',               icon: '🎓' },
+    { role: 'assessor',        label: 'Chuyên gia/Đánh giá viên',    icon: '📋' },
+    { role: 'business_admin',  label: 'Quản trị nghiệp vụ THUCHOCVN', icon: '👔' },
+    { role: 'system_admin',    label: 'Quản trị hệ thống',           icon: '🛡️' },
+    { role: 'regulator',       label: 'Cơ quan quản lý',             icon: '👁️' },
+    { role: 'ai_agent',        label: 'Dịch vụ AI',                  icon: '🤖' },
 ]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -72,8 +25,6 @@ const PW_LEVELS = Object.freeze([
     { label: 'Mạnh',       barCls: 'progress-success',  textCls: 'text-success',          pct: 85  },
     { label: 'Rất mạnh',   barCls: 'progress-success',  textCls: 'text-success',          pct: 100 },
 ]);
-
-// ── Shared helpers ──────────────────────────────────────────────────────────
 
 function _genPassword() {
     const chars = {
@@ -130,7 +81,15 @@ function _syncPasswordInputs(pw) {
     }
 }
 
-// ── TomSelect setup helpers ─────────────────────────────────────────────────
+function _requiresOrg(roles, role) {
+    const found = roles.find(r => r.value === role);
+    return found ? !!found.requiresOrg : false;
+}
+
+function _moduleList(roles, role) {
+    const found = roles.find(r => r.value === role);
+    return found?.modules ?? [];
+}
 
 function _setupOrgTs(selector, orgs, initial, onChange) {
     return new window.TomSelect(selector, {
@@ -157,18 +116,27 @@ function _setupRoleTs(selector, roles, initial, onChange) {
     });
 }
 
-// ── Alpine components ────────────────────────────────────────────────────────
+function _setupOrgRoleTs(selector, orgRoles, initial, onChange) {
+    return new window.TomSelect(selector, {
+        dropdownParent: 'body',
+        placeholder:    'Chọn cấp bậc...',
+        searchField:    ['text'],
+        options:        orgRoles.map(r => ({ value: r.value, text: r.label })),
+        items:          initial ? [initial] : [],
+        render: { no_results: () => '<div class="p-3 text-sm opacity-50">Không tìm thấy</div>' },
+        onChange,
+    });
+}
 
 document.addEventListener('alpine:init', () => {
 
-    // ── CREATE ───────────────────────────────────────────────────────────────
     Alpine.data('createUserPage', (sd) => {
-        const { organizations, roles, matrix } = sd;
+        const { organizations, roles, orgRoles, matrix } = sd;
         const filteredPresets = ALL_PRESETS.filter(p => roles.some(r => r.value === p.role));
         let roleTsInst = null;
+        let orgRoleTsInst = null;
 
         return {
-            // Fields
             name:             sd.oldName  || '',
             email:            sd.oldEmail || '',
             password:         '',
@@ -177,11 +145,12 @@ document.addEventListener('alpine:init', () => {
             sendWelcomeEmail: false,
             avatarUrl:        '',
             selectedOrg:      sd.oldOrg  || '',
+            selectedOrgRole:  sd.oldOrgRole || '',
+            department:       sd.oldDepartment || '',
             selectedRole:     sd.oldRole || '',
             selectedRoleLabel:'',
             rolePresets:      filteredPresets,
 
-            // Validation tracking
             touched: {
                 name:            !!sd.hasErrors,
                 email:           !!sd.hasErrors,
@@ -191,7 +160,8 @@ document.addEventListener('alpine:init', () => {
             },
             attempted: !!sd.hasErrors,
 
-            // Computed — validation errors
+            get orgRequired() { return _requiresOrg(roles, this.selectedRole); },
+
             get errors() {
                 return {
                     name: !this.name.trim()             ? 'Họ và tên là bắt buộc'
@@ -203,7 +173,7 @@ document.addEventListener('alpine:init', () => {
                         : !/[A-Z]/.test(this.password)  ? 'Cần ít nhất 1 chữ HOA'
                         : !/[a-z]/.test(this.password)  ? 'Cần ít nhất 1 chữ thường'
                         : !/[0-9]/.test(this.password)  ? 'Cần ít nhất 1 chữ số' : null,
-                    organization_id: !this.selectedOrg  ? 'Vui lòng chọn tổ chức' : null,
+                    organization_id: (this.orgRequired && !this.selectedOrg) ? 'Vui lòng chọn tổ chức' : null,
                     system_role:     !this.selectedRole ? 'Vui lòng chọn vai trò'  : null,
                 };
             },
@@ -214,9 +184,8 @@ document.addEventListener('alpine:init', () => {
             get pwChecks()       { return _pwChecks(this.password); },
             get strength()       { return _strength(this.password); },
             get currentMatrix()  { return _buildMatrix(matrix, this.selectedRole); },
-            get sidebarModules() { return SIDEBAR_MODULES[this.selectedRole] || []; },
+            get sidebarModules() { return _moduleList(roles, this.selectedRole); },
 
-            // Validation helpers
             touch(field)  { this.touched[field] = true; },
             showErr(field) {
                 return (this.touched[field] || this.attempted) && !!this.errors[field];
@@ -230,7 +199,6 @@ document.addEventListener('alpine:init', () => {
                 return { 'input-error': this.showErr(field), 'input-success': this.showOk(field) };
             },
 
-            // Actions
             handleSubmit(e) {
                 this.attempted = true;
                 Object.keys(this.touched).forEach(k => { this.touched[k] = true; });
@@ -260,9 +228,13 @@ document.addEventListener('alpine:init', () => {
                 const found = roles.find(r => r.value === role);
                 this.selectedRoleLabel = found?.label ?? '';
                 roleTsInst?.setValue(role, false);
+                if (!_requiresOrg(roles, role)) {
+                    this.selectedOrg = '';
+                    this.selectedOrgRole = '';
+                    this.department = '';
+                }
             },
 
-            // Lifecycle
             init() {
                 if (sd.oldRole) {
                     const found = roles.find(r => r.value === sd.oldRole);
@@ -277,38 +249,48 @@ document.addEventListener('alpine:init', () => {
                     this.selectedOrg = val || '';
                     this.touched.organization_id = true;
                 });
+                orgRoleTsInst = _setupOrgRoleTs('#org-role-select', orgRoles, sd.oldOrgRole, val => {
+                    this.selectedOrgRole = val || '';
+                });
                 roleTsInst = _setupRoleTs('#role-select', roles, sd.oldRole, val => {
                     this.selectedRole = val || '';
                     this.touched.system_role = true;
                     const found = roles.find(r => r.value === val);
                     this.selectedRoleLabel = found?.label ?? '';
+                    if (!_requiresOrg(roles, val)) {
+                        this.selectedOrg = '';
+                        this.selectedOrgRole = '';
+                        this.department = '';
+                        document.getElementById('org-select')?.tomselect?.clear();
+                        orgRoleTsInst?.clear();
+                    }
                 });
             },
         };
     });
 
-    // ── EDIT ─────────────────────────────────────────────────────────────────
     Alpine.data('editUserPage', (sd) => {
-        const { organizations, roles, matrix } = sd;
+        const { organizations, roles, orgRoles, matrix } = sd;
         const filteredPresets = ALL_PRESETS.filter(p => roles.some(r => r.value === p.role));
         let roleTsInst = null;
+        let orgRoleTsInst = null;
 
         return {
-            // Fields
             password:          '',
             pwConfirm:         '',
             showPw:            false,
+            selectedOrg:       sd.oldOrg || '',
+            selectedOrgRole:   sd.oldOrgRole || '',
             selectedRole:      sd.oldRole || '',
             selectedRoleLabel: '',
             rolePresets:       filteredPresets,
 
-            // Computed
+            get orgRequired() { return _requiresOrg(roles, this.selectedRole); },
             get pwChecks()       { return _pwChecks(this.password); },
             get strength()       { return _strength(this.password); },
             get currentMatrix()  { return _buildMatrix(matrix, this.selectedRole); },
-            get sidebarModules() { return SIDEBAR_MODULES[this.selectedRole] || []; },
+            get sidebarModules() { return _moduleList(roles, this.selectedRole); },
 
-            // Actions
             generatePassword() {
                 const pwd = _genPassword();
                 this.password = this.pwConfirm = pwd;
@@ -323,7 +305,6 @@ document.addEventListener('alpine:init', () => {
                 roleTsInst?.setValue(role, false);
             },
 
-            // Lifecycle
             init() {
                 if (sd.oldRole) {
                     const found = roles.find(r => r.value === sd.oldRole);
@@ -333,11 +314,22 @@ document.addEventListener('alpine:init', () => {
             },
 
             _setup() {
-                _setupOrgTs('#org-select', organizations, sd.oldOrg, null);
+                _setupOrgTs('#org-select', organizations, sd.oldOrg, val => {
+                    this.selectedOrg = val || '';
+                });
+                orgRoleTsInst = _setupOrgRoleTs('#org-role-select', orgRoles, sd.oldOrgRole, val => {
+                    this.selectedOrgRole = val || '';
+                });
                 roleTsInst = _setupRoleTs('#role-select', roles, sd.oldRole, val => {
                     this.selectedRole = val || '';
                     const found = roles.find(r => r.value === val);
                     this.selectedRoleLabel = found?.label ?? '';
+                    if (!_requiresOrg(roles, val)) {
+                        this.selectedOrg = '';
+                        this.selectedOrgRole = '';
+                        document.getElementById('org-select')?.tomselect?.clear();
+                        orgRoleTsInst?.clear();
+                    }
                 });
             },
         };

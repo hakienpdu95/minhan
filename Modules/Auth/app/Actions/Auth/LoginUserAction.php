@@ -30,16 +30,7 @@ class LoginUserAction
             return null;
         }
 
-        // Chỉ tiết lộ lý do cụ thể SAU KHI đã xác minh đúng credentials.
-        // Nếu kiểm tra trước bước này, attacker có thể dò trạng thái account
-        // mà không cần biết mật khẩu.
-        if (! $user->is_active) {
-            throw ValidationException::withMessages([
-                'email' => 'Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.',
-            ]);
-        }
-
-        if (! $user->account_type->canLogin()) {
+        if (! $user->status->canLogin()) {
             throw ValidationException::withMessages([
                 'email' => 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
             ]);

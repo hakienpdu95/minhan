@@ -19,7 +19,7 @@ class MeController
                 'id'           => $user->id,
                 'name'         => $user->name,
                 'email'        => $user->email,
-                'account_type' => $user->account_type?->value,
+                'status'       => $user->status?->value,
                 'trust_level'  => $user->trust_level,
             ],
             'organization' => TenantContext::get()?->only(['id', 'name', 'slug', 'status']),

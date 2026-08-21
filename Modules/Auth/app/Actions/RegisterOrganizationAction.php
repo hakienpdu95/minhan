@@ -9,22 +9,21 @@ use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\Assessment\Services\MembershipSyncService;
 use Modules\Auth\Data\RegisterOrganizationData;
+use Modules\Organization\Enums\MemberRole;
 
-/**
- * CQRS Command: Tạo Organization + owner User + gán role CEO.
- * Đây là command duy nhất được gọi khi một tổ chức đăng ký hệ thống.
- *
- * Sử dụng: RegisterOrganizationAction::run($data)
- */
 class RegisterOrganizationAction
 {
     use AsAction;
 
+    public function __construct(private readonly MembershipSyncService $membershipSyncService)
+    {
+    }
+
     public function handle(RegisterOrganizationData $data): User
     {
         return DB::transaction(function () use ($data): User {
-            // 1. Tạo Organization — slug tự động từ Organization::boot()
             $organization = Organization::create([
                 'name'     => $data->organization_name,
                 'status'   => 'active',
@@ -34,7 +33,6 @@ class RegisterOrganizationAction
                 ],
             ]);
 
-            // 2. Tạo User chủ sở hữu
             $user = User::create([
                 'name'            => $data->name,
                 'email'           => $data->email,
@@ -42,15 +40,14 @@ class RegisterOrganizationAction
                 'organization_id' => $organization->id,
             ]);
 
-            // 3. Đặt owner_id cho Organization
             $organization->update(['owner_id' => $user->id]);
 
-            // 4. Gán role CEO (tenant-scoped role)
             setPermissionsTeamId($organization->id);
-            $user->assignRole(RoleEnum::CEO->value);
+            $user->assignRole(RoleEnum::OrgManager->value);
             setPermissionsTeamId(null);
 
-            // 5. Ghi audit log
+            $this->membershipSyncService->join($user, $organization, MemberRole::Owner);
+
             ActivityLogger::info('Auth', 'organization_registered', $organization, [
                 'organization_id'   => $organization->id,
                 'organization_name' => $organization->name,

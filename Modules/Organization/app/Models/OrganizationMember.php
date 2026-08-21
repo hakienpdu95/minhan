@@ -2,6 +2,7 @@
 
 namespace Modules\Organization\Models;
 
+use App\Foundation\Exceptions\ReadOnlyModelException;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Organization\Enums\ExitReason;
 use Modules\Organization\Enums\MemberRole;
 use Modules\Organization\Enums\MemberStatus;
+use Modules\Organization\Support\MembershipWriteGuard;
 
 /**
  * Pivot/join model for organization membership.
@@ -26,6 +28,7 @@ class OrganizationMember extends Model
         'user_id',
         'role',
         'joined_at',
+        'department',
         // Phase 0 — Exit tracking (§6.2)
         'status',
         'left_at',
@@ -43,6 +46,36 @@ class OrganizationMember extends Model
         'offboarded_at',
         'late_offboard_gap_days',
     ];
+
+    public function newEloquentBuilder($query): OrganizationMemberBuilder
+    {
+        return new OrganizationMemberBuilder($query);
+    }
+
+    public function save(array $options = []): bool
+    {
+        $this->assertWriteAllowed();
+
+        return parent::save($options);
+    }
+
+    public function delete(): ?bool
+    {
+        $this->assertWriteAllowed();
+
+        return parent::delete();
+    }
+
+    private function assertWriteAllowed(): void
+    {
+        if (MembershipWriteGuard::isActive() || app()->runningInConsole()) {
+            return;
+        }
+
+        throw new ReadOnlyModelException(
+            'OrganizationMember chỉ được ghi qua Modules\\Assessment\\Services\\MembershipSyncService.'
+        );
+    }
 
     protected function casts(): array
     {

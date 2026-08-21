@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\AccountType;
+use App\Enums\AccountLifecycleStatus;
 use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
 use Database\Factories\UserFactory;
@@ -26,11 +26,9 @@ use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable([
     'name', 'email', 'password',
-    'organization_id', 'department', 'is_active', 'last_active_at',
-    // Phase 0 — Identity Foundation
-    'account_type', 'current_org_id', 'trust_level',
-    // SRS01-FR-ID-003 (GAP_ANALYSIS_v1.0.md §3.3 ID-02) — account lifecycle, tách khỏi employment status
-    'lifecycle_status', 'email_verified_at',
+    'organization_id', 'last_active_at',
+    'status', 'trust_level',
+    'email_verified_at',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
@@ -44,10 +42,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at'  => 'datetime',
             'last_active_at'     => 'datetime',
             'password'           => 'hashed',
-            'is_active'          => 'boolean',
-            'account_type'       => AccountType::class,
+            'status'             => AccountLifecycleStatus::class,
             'trust_level'        => 'integer',
-            'lifecycle_status'   => \App\Enums\AccountLifecycleStatus::class,
         ];
     }
 
@@ -66,6 +62,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function organizationMemberships(): HasMany
     {
         return $this->hasMany(OrganizationMember::class);
+    }
+
+    public function person(): HasOne
+    {
+        return $this->hasOne(Person::class);
     }
 
     public function identityVerifications(): HasMany
@@ -92,30 +93,32 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isFree(): bool
     {
-        return $this->account_type === AccountType::Free;
+        return $this->organization_id === null;
     }
 
     public function isOrgMember(): bool
     {
-        return $this->account_type === AccountType::OrgMember;
+        return $this->organization_id !== null;
     }
 
     public function isSuspended(): bool
     {
-        return $this->account_type === AccountType::Suspended;
+        return $this->status === AccountLifecycleStatus::Suspended;
     }
 
     // ── Tenant Helpers ───────────────────────────────────────────────
 
-    /**
-     * Returns the organization ID for the current request context.
-     * Used by policies for same-tenant checks.
-     *
-     * Priority: TenantContext (middleware-resolved) → user's own organization_id.
-     */
     public function getCurrentOrganizationIdAttribute(): ?int
     {
-        return TenantContext::getOrganizationId() ?? $this->organization_id;
+        if (TenantContext::isSet()) {
+            return TenantContext::getOrganizationId();
+        }
+
+        if (config('tenancy.resolve_via_memberships')) {
+            return $this->person?->activeMembership()?->organization_id ?? $this->organization_id;
+        }
+
+        return $this->organization_id;
     }
 
     public function getCurrentOrganizationAttribute(): ?Organization
@@ -131,7 +134,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'email', 'department', 'is_active'])
+            ->logOnly(['name', 'email', 'status'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges()
             ->setDescriptionForEvent(fn (string $event) => match ($event) {

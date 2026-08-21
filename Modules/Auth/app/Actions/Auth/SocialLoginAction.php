@@ -2,7 +2,6 @@
 
 namespace Modules\Auth\Actions\Auth;
 
-use App\Enums\AccountType;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -184,12 +183,17 @@ class SocialLoginAction
                 'name'              => $socialUser->getName() ?? Str::before($email, '@'),
                 'email'             => $email,
                 'password'          => null,
-                'account_type'      => AccountType::Free,
                 'trust_level'       => 1,
                 'email_verified_at' => now(),
             ]);
 
             $this->linkSocialAccount($user, $provider, $socialUser, $email);
+
+            \App\Models\Person::create([
+                'user_id'        => $user->id,
+                'full_name'      => $user->name,
+                'is_independent' => true,
+            ]);
 
             return $user;
         });

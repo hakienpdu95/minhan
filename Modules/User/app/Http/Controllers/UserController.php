@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Modules\Organization\Enums\MemberRole;
 use Modules\Organization\Models\Organization;
 use Modules\User\Actions\DestroyUserAction;
 use Modules\User\Actions\StoreUserAction;
@@ -21,19 +22,19 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        $isAdmin   = $request->user()->hasAnyRole(['super-admin', RoleEnum::ADMIN->value]);
+        $isAdmin   = $request->user()->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
         $canEdit   = $request->user()->can('create', User::class);
         $canDelete = $isAdmin;
 
-        $countQuery = User::whereNotNull('organization_id');
+        $countQuery = User::query();
         if (! $isAdmin) {
             $countQuery->where('organization_id', $request->user()->organization_id);
         }
 
         $counts = $countQuery->selectRaw(
-            'COUNT(*) as total_all,
-             SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as total_active,
-             SUM(CASE WHEN is_active = 0 THEN 1 ELSE 0 END) as total_inactive'
+            "COUNT(*) as total_all,
+             SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as total_active,
+             SUM(CASE WHEN status != 'active' THEN 1 ELSE 0 END) as total_inactive"
         )->first();
 
         $roles = collect(RoleEnum::cases())
@@ -56,29 +57,21 @@ class UserController extends Controller
     {
         $this->authorize('create', User::class);
 
-        $isAdmin = $request->user()->hasAnyRole(['super-admin', RoleEnum::ADMIN->value]);
+        $isAdmin = $request->user()->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
 
         $organizations = $this->getOrganizationsFor($request->user());
         $roles         = $this->buildRolesFor($request->user());
+        $orgRoles      = $this->orgRoles();
         $matrix        = $this->permissionMatrix();
 
-        return view('user::create', compact('organizations', 'roles', 'matrix', 'isAdmin'));
+        return view('user::create', compact('organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin'));
     }
 
     public function store(Request $request, StoreUserAction $action): RedirectResponse
     {
         $this->authorize('create', User::class);
 
-        // Guard: HR cannot assign roles beyond their allowed set
         $this->guardRoleEscalation($request->user(), $request->input('system_role'));
-
-        $orgId        = $request->user()->organization_id;
-        $currentCount = User::where('organization_id', $orgId)->count();
-        if (org_at_limit('limit.members', $currentCount)) {
-            return back()->withInput()->withErrors([
-                'limit' => 'Bạn đã đạt giới hạn người dùng (' . org_limit('limit.members') . ') của gói hiện tại. Vui lòng nâng cấp để thêm.',
-            ]);
-        }
 
         try {
             $data = StoreUserData::validateAndCreate($request->all());
@@ -95,16 +88,20 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        $isAdmin     = $request->user()->hasAnyRole(['super-admin', RoleEnum::ADMIN->value]);
+        $isAdmin     = $request->user()->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
         $currentRole = $this->resolveUserRole($user);
 
         $user->load(['organization', 'organizationMembership']);
 
-        $organizations = $this->getOrganizationsFor($request->user());
-        $roles         = $this->buildRolesFor($request->user());
-        $matrix        = $this->permissionMatrix();
+        $organizations  = $this->getOrganizationsFor($request->user());
+        $roles          = $this->buildRolesFor($request->user());
+        $orgRoles       = $this->orgRoles();
+        $currentOrgRole = $user->organizationMembership?->role?->value;
+        $matrix         = $this->permissionMatrix();
 
-        return view('user::edit', compact('user', 'organizations', 'roles', 'matrix', 'isAdmin', 'currentRole'));
+        return view('user::edit', compact(
+            'user', 'organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'currentRole', 'currentOrgRole'
+        ));
     }
 
     public function update(Request $request, User $user, UpdateUserAction $action): RedirectResponse
@@ -138,7 +135,7 @@ class UserController extends Controller
 
     private function getOrganizationsFor(User $actor)
     {
-        if ($actor->hasAnyRole(['super-admin', RoleEnum::ADMIN->value])) {
+        if ($actor->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value])) {
             return Organization::where('status', 'active')->orderBy('name')->get(['id', 'name']);
         }
 
@@ -147,14 +144,19 @@ class UserController extends Controller
 
     private function buildRolesFor(User $actor): array
     {
-        $isAdmin = $actor->hasAnyRole(['super-admin', RoleEnum::ADMIN->value]);
+        $isAdmin = $actor->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
 
         // HR cannot create CEO or System Admin accounts
-        $excluded = $isAdmin ? [] : [RoleEnum::CEO->value, RoleEnum::ADMIN->value];
+        $excluded = $isAdmin ? [] : [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value];
 
         return collect(RoleEnum::cases())
             ->reject(fn ($r) => in_array($r->value, $excluded, true))
-            ->map(fn ($r) => ['value' => $r->value, 'label' => $r->label()])
+            ->map(fn ($r) => [
+                'value'       => $r->value,
+                'label'       => $r->label(),
+                'requiresOrg' => $r->requiresOrganization(),
+                'modules'     => array_map(fn ($m) => RoleEnum::moduleLabel($m), $r->visibleModules()),
+            ])
             ->values()
             ->all();
     }
@@ -163,8 +165,8 @@ class UserController extends Controller
     {
         if ($requestedRole === null) return;
 
-        $restricted = [RoleEnum::CEO->value, RoleEnum::ADMIN->value];
-        $isAdmin    = $actor->hasAnyRole(['super-admin', RoleEnum::ADMIN->value]);
+        $restricted = [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value];
+        $isAdmin    = $actor->hasAnyRole(['super-admin', RoleEnum::SystemAdmin->value]);
 
         if (! $isAdmin && in_array($requestedRole, $restricted, true)) {
             abort(403, 'Bạn không có quyền gán vai trò này.');
@@ -187,20 +189,20 @@ class UserController extends Controller
         return $role;
     }
 
+    private function orgRoles(): array
+    {
+        return collect(MemberRole::cases())
+            ->map(fn ($r) => ['value' => $r->value, 'label' => $r->label()])
+            ->all();
+    }
+
     private function permissionMatrix(): array
     {
         return [
-            'CEO Dashboard' => ['ceo' => 'Full',         'ops' => 'Limited',       'ai_operator' => 'Limited',       'system_admin' => 'Config',       'viewer' => 'View ltd'],
-            'CRM Leads'     => ['ceo' => 'Full',         'sales' => 'Assigned',    'ops' => 'Limited',               'marketing' => 'Source view',     'ai_operator' => 'Limited', 'system_admin' => 'Config'],
-            'Sales AI'      => ['ceo' => 'Full',         'sales' => 'Use',         'marketing' => 'Limited',         'ai_operator' => 'Config prompt',  'system_admin' => 'Config'],
-            'Tasks'         => ['ceo' => 'Full',         'sales' => 'Assigned',    'ops' => 'Full team',             'marketing' => 'Limited',          'hr' => 'HR tasks',         'ai_operator' => 'Limited',  'system_admin' => 'Config', 'viewer' => 'View ltd'],
-            'SOP'           => ['ceo' => 'Approve/View', 'sales' => 'View related','ops' => 'Create/Edit',           'marketing' => 'View related',     'hr' => 'Create HR SOP',    'ai_operator' => 'AI config','system_admin' => 'Config', 'viewer' => 'View ltd'],
-            'Workflow'      => ['ceo' => 'Monitor',      'sales' => 'Limited',     'ops' => 'Monitor/Edit',          'marketing' => 'Limited',          'hr' => 'Limited',          'ai_operator' => 'AI config','system_admin' => 'Full config'],
-            'Prompt Mgmt'   => ['ceo' => 'View',         'ai_operator' => 'Full',  'system_admin' => 'Admin config'],
-            'AI Logs'       => ['ceo' => 'View summary', 'ops' => 'Limited',       'ai_operator' => 'Full',          'system_admin' => 'Full'],
-            'Users'         => ['ceo' => 'View',         'hr' => 'Limited',        'system_admin' => 'Full'],
-            'Roles/Perms'   => ['system_admin' => 'Full'],
-            'Reports'       => ['ceo' => 'Full',         'sales' => 'Personal/team','ops' => 'Operations',           'marketing' => 'Marketing',        'hr' => 'HR',               'ai_operator' => 'AI usage', 'system_admin' => 'Full',   'viewer' => 'Shared only'],
+            'Tổ chức'      => ['system_admin' => 'Full', 'org_manager' => 'Limited'],
+            'Tài khoản'    => ['business_admin' => 'View', 'org_manager' => 'Full', 'system_admin' => 'Full'],
+            'Activity Log' => ['business_admin' => 'View', 'system_admin' => 'Full'],
+            'Chấm điểm'    => ['business_admin' => 'View', 'org_manager' => 'Full', 'ai_agent' => 'Full', 'system_admin' => 'Full'],
         ];
     }
 }

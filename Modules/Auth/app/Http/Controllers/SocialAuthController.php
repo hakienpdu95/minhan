@@ -59,22 +59,15 @@ class SocialAuthController extends Controller
 
         $user = $result->user;
 
-        // Kiểm tra trạng thái tài khoản — áp dụng cho cả login lẫn linking.
-        // Nếu user đang có session mà bị vô hiệu hóa/khóa sau khi login:
-        // invalidate session ngay thay vì để họ tiếp tục hoạt động.
-        if (! $user->is_active || ! $user->account_type->canLogin()) {
+        if (! $user->status->canLogin()) {
             if ($wasLoggedIn) {
                 Auth::logout();
                 request()->session()->invalidate();
                 request()->session()->regenerateToken();
             }
 
-            $errorMessage = ! $user->is_active
-                ? 'Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.'
-                : 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.';
-
             return redirect()->route('login')
-                ->withErrors(['email' => $errorMessage]);
+                ->withErrors(['email' => 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.']);
         }
 
         // Chỉ login khi user chưa authenticated

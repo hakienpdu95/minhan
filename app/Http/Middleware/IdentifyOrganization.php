@@ -23,8 +23,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class IdentifyOrganization
 {
+    private static array $membershipOrgIdMemo = [];
+
     public function handle(Request $request, Closure $next): Response
     {
+        self::$membershipOrgIdMemo = [];
+
         $organization = $this->resolveFromSubdomain($request)
             ?? $this->resolveFromHeader($request)
             ?? $this->resolveFromAuthUser($request)
@@ -104,11 +108,35 @@ class IdentifyOrganization
     {
         $user = $request->user();
 
-        if (!$user || !$user->organization_id) {
+        if (!$user) {
             return null;
         }
 
-        return $this->findById($user->organization_id);
+        if (!config('tenancy.resolve_via_memberships')) {
+            return $user->organization_id ? $this->findById($user->organization_id) : null;
+        }
+
+        if ($user->hasRole('super-admin')) {
+            return null;
+        }
+
+        $orgId = $this->resolveOrganizationIdViaMemberships($user);
+
+        return $orgId ? $this->findById($orgId) : null;
+    }
+
+    private function resolveOrganizationIdViaMemberships($user): ?int
+    {
+        if (array_key_exists($user->id, self::$membershipOrgIdMemo)) {
+            return self::$membershipOrgIdMemo[$user->id];
+        }
+
+        $orgId = \App\Models\Membership::query()
+            ->whereHas('person', fn ($q) => $q->where('user_id', $user->id))
+            ->where('status', \App\Enums\MembershipStatus::Active->value)
+            ->value('organization_id');
+
+        return self::$membershipOrgIdMemo[$user->id] = $orgId;
     }
 
     private function resolveFromSession(Request $request): ?Organization

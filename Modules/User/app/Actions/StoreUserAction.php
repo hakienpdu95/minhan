@@ -2,13 +2,16 @@
 
 namespace Modules\User\Actions;
 
+use App\Enums\AccountLifecycleStatus;
 use App\Enums\RoleEnum;
 use App\Models\User;
+use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
-use Modules\Organization\Models\OrganizationMember;
+use Modules\Assessment\Services\MembershipSyncService;
+use Modules\Organization\Enums\MemberRole;
 use Modules\User\Data\StoreUserData;
 use Modules\User\Events\UserCreated;
 use Modules\User\Events\UserRoleAssigned;
@@ -18,6 +21,10 @@ use Spatie\Permission\PermissionRegistrar;
 class StoreUserAction
 {
     use AsAction;
+
+    public function __construct(private readonly MembershipSyncService $membershipSyncService)
+    {
+    }
 
     public function handle(StoreUserData $data): User
     {
@@ -29,16 +36,26 @@ class StoreUserAction
                 'email'           => $data->email,
                 'password'        => Hash::make($data->password),
                 'organization_id' => $data->organization_id,
-                'department'      => $data->department,
-                'is_active'       => $data->is_active,
+                'status'          => $data->is_active
+                    ? AccountLifecycleStatus::Active->value
+                    : AccountLifecycleStatus::Suspended->value,
             ]);
 
-            OrganizationMember::create([
-                'organization_id' => $data->organization_id,
-                'user_id'         => $user->id,
-                'role'            => $this->deriveOrgRole($data->system_role),
-                'joined_at'       => now(),
-            ]);
+            if ($data->organization_id !== null) {
+                $organization = Organization::findOrFail($data->organization_id);
+                $orgRole      = $data->org_role !== null
+                    ? MemberRole::from($data->org_role)
+                    : $this->deriveOrgRole($data->system_role);
+
+                $this->membershipSyncService->join(
+                    $user,
+                    $organization,
+                    $orgRole,
+                    ['department' => $data->department]
+                );
+            } else {
+                $this->membershipSyncService->ensurePerson($user);
+            }
 
             $prevTeamId = getPermissionsTeamId();
             setPermissionsTeamId($data->organization_id);
@@ -61,17 +78,11 @@ class StoreUserAction
         });
     }
 
-    // Gmail thường được người dùng thật kiểm tra ngay, nên tự động gửi email
-    // xác minh khi tạo tài khoản bằng gmail — các domain khác (nội bộ công ty,
-    // email chưa xác định độ tin cậy...) không tự gửi để tránh spam/bounce.
     private function isGmailAddress(string $email): bool
     {
         return Str::of($email)->lower()->afterLast('@')->is('gmail.com');
     }
 
-    // Prevent creating a user with email that already exists in another org.
-    // Validation (unique:users,email) blocks duplicate completely, so this guard
-    // is a safety net for race conditions or future logic changes.
     private function guardAgainstConflict(StoreUserData $data): void
     {
         $existing = User::where('email', $data->email)->first();
@@ -84,10 +95,10 @@ class StoreUserAction
         }
     }
 
-    private function deriveOrgRole(string $systemRole): string
+    private function deriveOrgRole(string $systemRole): MemberRole
     {
-        return in_array($systemRole, [RoleEnum::CEO->value, RoleEnum::ADMIN->value], true)
-            ? 'admin'
-            : 'member';
+        return in_array($systemRole, [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value], true)
+            ? MemberRole::Admin
+            : MemberRole::Member;
     }
 }

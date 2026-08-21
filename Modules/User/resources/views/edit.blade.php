@@ -11,8 +11,10 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
 <div x-data="editUserPage({{ Js::from([
     'organizations' => $organizations->values(),
     'roles'         => $roles,
+    'orgRoles'      => $orgRoles,
     'matrix'        => $matrix,
     'oldOrg'        => old('organization_id', $user->organization_id),
+    'oldOrgRole'    => old('org_role', $currentOrgRole),
     'oldRole'       => old('system_role', $currentRole),
     'hasErrors'     => $errors->any(),
 ]) }})">
@@ -77,7 +79,7 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
                         <div class="flex flex-col items-end gap-1 shrink-0">
                             <span x-show="selectedRoleLabel" x-text="selectedRoleLabel"
                                   class="badge badge-primary badge-sm"></span>
-                            @if($user->is_active)
+                            @if($user->status === \App\Enums\AccountLifecycleStatus::Active)
                             <span class="badge badge-success badge-xs">Hoạt động</span>
                             @else
                             <span class="badge badge-ghost badge-xs">Vô hiệu</span>
@@ -109,25 +111,13 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
                             @error('email')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                         </div>
 
-                        {{-- Department --}}
-                        <div class="form-control">
-                            <label class="label py-0 pb-1.5">
-                                <span class="label-text font-medium">Phòng ban</span>
-                                <span class="label-text-alt text-xs text-base-content/40">Không bắt buộc</span>
-                            </label>
-                            <input type="text" name="department" value="{{ old('department', $user->department) }}"
-                                   class="input input-bordered input-sm w-full @error('department') input-error @enderror"
-                                   placeholder="VD: Kinh doanh, IT, HR...">
-                            @error('department')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                        </div>
-
                         {{-- Active status --}}
                         <div class="form-control pt-1 border-t border-base-200">
                             <label class="flex items-start gap-2.5 cursor-pointer group select-none mt-2">
                                 <input type="hidden" name="is_active" value="0">
                                 <input type="checkbox" name="is_active" value="1"
                                        class="checkbox checkbox-sm checkbox-primary mt-0.5 shrink-0"
-                                       {{ old('is_active', $user->is_active ? '1' : '0') == '1' ? 'checked' : '' }}>
+                                       {{ old('is_active', $user->status === \App\Enums\AccountLifecycleStatus::Active ? '1' : '0') == '1' ? 'checked' : '' }}>
                                 <div>
                                     <span class="text-sm font-medium group-hover:text-primary transition-colors">Tài khoản đang hoạt động</span>
                                     <p class="text-xs text-base-content/50 mt-0.5">Bỏ chọn để vô hiệu hoá tạm thời</p>
@@ -246,15 +236,6 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
                         Tổ chức & Vai trò
                     </h2>
 
-                    <div class="form-control mb-5">
-                        <label class="label py-0 pb-1.5">
-                            <span class="label-text font-medium">Tổ chức <span class="text-error">*</span></span>
-                        </label>
-                        <select id="org-select" name="organization_id"
-                                class="select select-bordered select-sm w-full @error('organization_id') select-error @enderror"></select>
-                        @error('organization_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                    </div>
-
                     {{-- Role presets --}}
                     <div class="mb-4">
                         <p class="text-xs font-semibold text-base-content/50 uppercase tracking-wide mb-2">Chọn nhanh vai trò</p>
@@ -272,7 +253,7 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
                         </div>
                     </div>
 
-                    <div class="form-control">
+                    <div class="form-control mb-5">
                         <label class="label py-0 pb-1.5">
                             <span class="label-text font-medium">Vai trò hệ thống <span class="text-error">*</span></span>
                             <span class="label-text-alt text-xs text-base-content/40">Quyết định quyền truy cập</span>
@@ -280,6 +261,39 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
                         <select id="role-select" name="system_role"
                                 class="select select-bordered select-sm w-full @error('system_role') select-error @enderror"></select>
                         @error('system_role')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="alert alert-info py-2 px-3 mb-5 text-xs" x-show="selectedRole && !orgRequired" x-transition>
+                        Vai trò này không thuộc một tổ chức cụ thể — không cần chọn tổ chức.
+                    </div>
+
+                    <div class="form-control mb-5" x-show="selectedRole && orgRequired" x-transition>
+                        <label class="label py-0 pb-1.5">
+                            <span class="label-text font-medium">Tổ chức <span class="text-error">*</span></span>
+                        </label>
+                        <select id="org-select" name="organization_id"
+                                class="select select-bordered select-sm w-full @error('organization_id') select-error @enderror"></select>
+                        @error('organization_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="form-control mb-5" x-show="orgRequired && selectedOrg" x-transition>
+                        <label class="label py-0 pb-1.5">
+                            <span class="label-text font-medium">Cấp bậc trong tổ chức <span class="text-error">*</span></span>
+                        </label>
+                        <select id="org-role-select" name="org_role"
+                                class="select select-bordered select-sm w-full @error('org_role') select-error @enderror"></select>
+                        @error('org_role')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="form-control" x-show="orgRequired && selectedOrg" x-transition>
+                        <label class="label py-0 pb-1.5">
+                            <span class="label-text font-medium">Phòng ban</span>
+                            <span class="label-text-alt text-xs text-base-content/40">Không bắt buộc</span>
+                        </label>
+                        <input type="text" name="department" value="{{ old('department', $user->organizationMembership?->department) }}"
+                               class="input input-bordered input-sm w-full @error('department') input-error @enderror"
+                               placeholder="VD: Kinh doanh, IT, HR...">
+                        @error('department')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                     </div>
 
                 </div>

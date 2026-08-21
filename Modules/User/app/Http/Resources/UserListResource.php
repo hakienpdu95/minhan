@@ -2,6 +2,7 @@
 
 namespace Modules\User\Http\Resources;
 
+use App\Enums\AccountLifecycleStatus;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class UserListResource extends JsonResource
             'id'                => $this->id,
             'name'              => $this->name,
             'email'             => $this->email,
-            'department'        => $this->department,
+            'department'        => $this->organizationMembership?->department,
             'avatar_url'        => 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($this->name)
                                     . '&backgroundColor=6366f1&fontFamily=Arial&fontSize=40&fontWeight=700',
 
@@ -33,9 +34,9 @@ class UserListResource extends JsonResource
             'role_label'        => $roleEnum?->label() ?? ($spatiRole ?? '—'),
             'role_badge'        => $roleEnum?->badgeClass() ?? 'badge-ghost',
 
-            'is_active'         => $this->is_active,
-            'status_label'      => $this->is_active ? 'Hoạt động' : 'Vô hiệu',
-            'status_badge'      => $this->is_active ? 'badge-success' : 'badge-ghost',
+            'is_active'         => $this->status === AccountLifecycleStatus::Active,
+            'status_label'      => $this->status === AccountLifecycleStatus::Active ? 'Hoạt động' : 'Vô hiệu',
+            'status_badge'      => $this->status === AccountLifecycleStatus::Active ? 'badge-success' : 'badge-ghost',
 
             'can_delete'        => $request->user()?->id !== $this->id,
 

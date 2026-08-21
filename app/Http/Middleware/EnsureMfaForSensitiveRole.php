@@ -20,7 +20,7 @@ class EnsureMfaForSensitiveRole
      * rủi ro tự-lockout ngược với đúng mục đích break-glass (OPEN-IAM-10 chưa
      * chốt quy trình break-glass chính thức — tạm giữ super-admin luôn truy cập được).
      */
-    private const SENSITIVE_ROLES = ['system_admin', 'ceo'];
+    private const SENSITIVE_ROLES = ['system_admin', 'business_admin'];
 
     /** Loại trừ profile/2FA-setup/logout — tránh redirect loop vô hạn. */
     private const EXEMPT_ROUTE_PATTERNS = ['auth.profile', 'two-factor.*', 'logout', 'user-profile-information.*', 'user-password.*'];

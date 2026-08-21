@@ -2,7 +2,6 @@
 
 namespace Modules\Assessment\Services;
 
-use App\Enums\AccountType;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
 use Carbon\Carbon;
@@ -35,14 +34,7 @@ class OrgMembershipService
                     'role_at_exit'        => $user->getRoleNames()->first(),
                 ]);
 
-            // 2. Thu hồi roles Spatie
             $user->syncRoles([]);
-
-            // 3. Cập nhật users
-            $user->update([
-                'account_type'   => AccountType::Free->value,
-                'current_org_id' => null,
-            ]);
         });
     }
 
@@ -93,12 +85,7 @@ class OrgMembershipService
                 'created_at'              => now(),
             ]);
 
-            // 4. Revoke access ngay
             $member->user->syncRoles([]);
-            $member->user->update([
-                'account_type'   => AccountType::Free->value,
-                'current_org_id' => null,
-            ]);
         });
     }
 
