@@ -12,7 +12,7 @@ class ListRoleProfilesQuery implements QueryInterface
         public readonly string $sortField = 'created_at',
         public readonly string $sortDir = 'desc',
         public readonly ?string $search = null,
-        public readonly ?int $organizationId = null,
+        public readonly ?string $organizationId = null,
         public readonly ?string $status = null,
     ) {}
 }

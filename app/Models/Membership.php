@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Enums\MembershipStatus;
 use App\Shared\Tenancy\Models\Organization;
-use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -12,7 +12,7 @@ use Spatie\Permission\Models\Role;
 
 class Membership extends Model
 {
-    use HasUlids;
+    use HasUuids;
     use SoftDeletes;
 
     protected $fillable = [

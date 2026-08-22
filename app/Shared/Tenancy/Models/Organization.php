@@ -6,6 +6,7 @@ use App\Enums\OrganizationType;
 use App\Models\User;
 use App\Shared\Tenancy\Enums\OrganizationStatus;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,7 @@ class Organization extends Model
     use HasFactory;
     use HasPlanSubscriptions;
     use SoftDeletes;
+    use HasUuids;
 
     /** Morph alias — ensures consistent subscriber_type regardless of subclass. */
     public function getMorphClass(): string
@@ -27,7 +29,6 @@ class Organization extends Model
     }
 
     protected $fillable = [
-        'uuid',
         'name',
         'slug',
         'status',
@@ -59,9 +60,6 @@ class Organization extends Model
         parent::boot();
 
         static::creating(function (Organization $org): void {
-            if (empty($org->uuid)) {
-                $org->uuid = (string) Str::uuid();
-            }
             if (empty($org->slug)) {
                 $org->slug = static::generateSlug($org->name);
             }

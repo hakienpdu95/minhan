@@ -3,6 +3,7 @@
 namespace Modules\Assessment\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Assessment\Contracts\ScoringSubjectInterface;
@@ -16,6 +17,8 @@ use Modules\Assessment\Engine\AnswerReader;
  */
 class SurveyResponse extends Model implements ScoringSubjectInterface
 {
+    use HasUuids;
+
     protected $table = 'survey_responses';
 
     protected function casts(): array

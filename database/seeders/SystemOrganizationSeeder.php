@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Đảm bảo tồn tại đúng 1 tổ chức hệ thống (is_system = true).
@@ -42,8 +43,8 @@ class SystemOrganizationSeeder extends Seeder
             // trong organization_settings (xem migrate_organizations_settings_json_to_table).
             $now = now();
             DB::table('organization_settings')->insert([
-                ['organization_id' => $org->id, 'key' => 'timezone', 'value' => 'Asia/Ho_Chi_Minh', 'type' => 'string', 'created_at' => $now, 'updated_at' => $now],
-                ['organization_id' => $org->id, 'key' => 'locale', 'value' => 'vi', 'type' => 'string', 'created_at' => $now, 'updated_at' => $now],
+                ['id' => (string) Str::uuid7(), 'organization_id' => $org->id, 'key' => 'timezone', 'value' => 'Asia/Ho_Chi_Minh', 'type' => 'string', 'created_at' => $now, 'updated_at' => $now],
+                ['id' => (string) Str::uuid7(), 'organization_id' => $org->id, 'key' => 'locale', 'value' => 'vi', 'type' => 'string', 'created_at' => $now, 'updated_at' => $now],
             ]);
         }
 

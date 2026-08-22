@@ -9,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('role_profile_competencies', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('role_profile_id')->constrained('role_profiles')->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('role_profile_id')->constrained('role_profiles')->cascadeOnDelete();
 
             $table->unsignedBigInteger('competency_id')->nullable();
             $table->string('competency_label');

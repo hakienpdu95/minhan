@@ -46,7 +46,7 @@ return new class extends Migration
                     }
 
                     $inserts[] = [
-                        'id'              => (string) Str::ulid(),
+                        'id'              => (string) Str::uuid7(),
                         'person_id'       => $row->person_id,
                         'organization_id' => $row->organization_id,
                         'role_id'         => $roleId,

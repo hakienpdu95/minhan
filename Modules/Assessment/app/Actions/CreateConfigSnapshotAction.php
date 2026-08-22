@@ -3,6 +3,7 @@
 namespace Modules\Assessment\Actions;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\Assessment\Models\Assessment;
 use Modules\Assessment\Models\AssessmentConfigSnapshot;
@@ -52,6 +53,7 @@ class CreateConfigSnapshotAction
         if ($domains->isNotEmpty()) {
             DB::table('snapshot_domains')->insert(
                 $domains->map(fn ($d) => [
+                    'id'          => (string) Str::uuid7(),
                     'snapshot_id' => $sid,
                     'domain_code' => $d->domain_code,
                     'label'       => $d->label,
@@ -68,6 +70,7 @@ class CreateConfigSnapshotAction
         if ($bands->isNotEmpty()) {
             DB::table('snapshot_bands')->insert(
                 $bands->map(fn ($b) => [
+                    'id'          => (string) Str::uuid7(),
                     'snapshot_id' => $sid,
                     'band_code'   => $b->band_code,
                     'label'       => $b->label,
@@ -85,7 +88,9 @@ class CreateConfigSnapshotAction
             ->get();
 
         foreach ($rules as $rule) {
-            $snapRuleId = DB::table('snapshot_rules')->insertGetId([
+            $snapRuleId = (string) Str::uuid7();
+            DB::table('snapshot_rules')->insert([
+                'id'                    => $snapRuleId,
                 'snapshot_id'           => $sid,
                 'field_key'             => $rule->field_key,
                 'domain_code'           => $rule->domain_code,
@@ -102,6 +107,7 @@ class CreateConfigSnapshotAction
             if ($rule->options->isNotEmpty()) {
                 DB::table('snapshot_rule_options')->insert(
                     $rule->options->map(fn ($o, $i) => [
+                        'id'               => (string) Str::uuid7(),
                         'snapshot_rule_id' => $snapRuleId,
                         'option_value'     => $o->option_value,
                         'option_label'     => $o->option_label,
@@ -115,6 +121,7 @@ class CreateConfigSnapshotAction
             if ($rule->numericRanges->isNotEmpty()) {
                 DB::table('snapshot_rule_ranges')->insert(
                     $rule->numericRanges->map(fn ($nr, $i) => [
+                        'id'               => (string) Str::uuid7(),
                         'snapshot_rule_id' => $snapRuleId,
                         'min_value'        => $nr->min_value,
                         'max_value'        => $nr->max_value,
@@ -132,7 +139,9 @@ class CreateConfigSnapshotAction
             ->get();
 
         foreach ($personas as $idx => $persona) {
-            $snapPersonaId = DB::table('snapshot_personas')->insertGetId([
+            $snapPersonaId = (string) Str::uuid7();
+            DB::table('snapshot_personas')->insert([
+                'id'           => $snapPersonaId,
                 'snapshot_id'  => $sid,
                 'persona_code' => $persona->persona_code,
                 'label'        => $persona->label,
@@ -143,6 +152,7 @@ class CreateConfigSnapshotAction
             if ($persona->conditions->isNotEmpty()) {
                 DB::table('snapshot_persona_conditions')->insert(
                     $persona->conditions->map(fn ($c, $i) => [
+                        'id'                  => (string) Str::uuid7(),
                         'snapshot_persona_id' => $snapPersonaId,
                         'target_type'         => $c->target_type,
                         'target_code'         => $c->target_code,
@@ -160,6 +170,7 @@ class CreateConfigSnapshotAction
         if ($painPoints->isNotEmpty()) {
             DB::table('snapshot_pain_points')->insert(
                 $painPoints->map(fn ($pp) => [
+                    'id'              => (string) Str::uuid7(),
                     'snapshot_id'     => $sid,
                     'pain_point_code' => $pp->pain_point_code,
                     'label'           => $pp->label,
@@ -173,6 +184,7 @@ class CreateConfigSnapshotAction
         if ($recs->isNotEmpty()) {
             DB::table('snapshot_recommendations')->insert(
                 $recs->map(fn ($r) => [
+                    'id'                  => (string) Str::uuid7(),
                     'snapshot_id'         => $sid,
                     'recommendation_code' => $r->recommendation_code,
                     'label'               => $r->label,
@@ -191,7 +203,9 @@ class CreateConfigSnapshotAction
             ->get();
 
         foreach ($phases as $phase) {
-            $snapPhaseId = DB::table('snapshot_roadmap_phases')->insertGetId([
+            $snapPhaseId = (string) Str::uuid7();
+            DB::table('snapshot_roadmap_phases')->insert([
+                'id'             => $snapPhaseId,
                 'snapshot_id'    => $sid,
                 'band_code'      => $phase->band_code,
                 'phase_code'     => $phase->phase_code,
@@ -204,6 +218,7 @@ class CreateConfigSnapshotAction
             if ($phase->milestones->isNotEmpty()) {
                 DB::table('snapshot_roadmap_milestones')->insert(
                     $phase->milestones->map(fn ($m, $i) => [
+                        'id'                => (string) Str::uuid7(),
                         'snapshot_phase_id' => $snapPhaseId,
                         'title'             => $m->title,
                         'sort_order'        => $m->sort_order ?? ($i + 1),

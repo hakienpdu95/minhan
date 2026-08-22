@@ -2,11 +2,14 @@
 
 namespace Modules\ActivityLog\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Modules\ActivityLog\Enums\HttpMethod;
 
 class ActivityLogHttp extends Model
 {
+    use HasUuids;
+
     public $timestamps = false;
 
     protected $table = 'activity_log_http';

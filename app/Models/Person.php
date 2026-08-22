@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Enums\MembershipStatus;
 use App\Observers\PersonObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
-use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[ObservedBy(PersonObserver::class)]
 class Person extends Model
 {
-    use HasUlids;
+    use HasUuids;
 
     protected $table = 'persons';
 

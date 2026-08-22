@@ -9,10 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('campaign_participants', function (Blueprint $table) {
-            $table->ulid('id')->primary();
-            $table->foreignId('campaign_id')->constrained('pilot_campaigns')->cascadeOnDelete();
-            $table->foreignUlid('person_id')->constrained('persons')->cascadeOnDelete();
-            $table->unsignedBigInteger('target_position_id')->nullable();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('campaign_id')->constrained('pilot_campaigns')->cascadeOnDelete();
+            $table->foreignUuid('person_id')->constrained('persons')->cascadeOnDelete();
+            $table->uuid('target_position_id')->nullable();
             $table->string('status', 20)->default('invited');
             $table->dateTime('invited_at');
             $table->dateTime('responded_at')->nullable();

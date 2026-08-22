@@ -3,6 +3,7 @@
 namespace Modules\Assessment\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +17,8 @@ use Modules\Assessment\Enums\FieldType;
  */
 class SurveyField extends Model
 {
+    use HasUuids;
+
     protected $table = 'survey_fields';
 
     protected function casts(): array

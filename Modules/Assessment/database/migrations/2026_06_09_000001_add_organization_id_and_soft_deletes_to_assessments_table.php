@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('assessments', function (Blueprint $table) {
             if (!Schema::hasColumn('assessments', 'organization_id')) {
-                $table->foreignId('organization_id')
+                $table->foreignUuid('organization_id')
                       ->nullable()
                       ->after('id')
                       ->constrained()

@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('job_positions', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('organization_id')->nullable()->constrained('organizations')->nullOnDelete();
-            $table->foreignId('job_category_id')->nullable()->constrained('job_categories')->nullOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('organization_id')->nullable()->constrained('organizations')->nullOnDelete();
+            $table->foreignUuid('job_category_id')->nullable()->constrained('job_categories')->nullOnDelete();
             $table->string('code')->nullable();
             $table->string('name');
             $table->string('status', 20)->default('active');

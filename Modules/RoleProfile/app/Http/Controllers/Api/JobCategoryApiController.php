@@ -26,7 +26,7 @@ class JobCategoryApiController extends Controller
         ]);
     }
 
-    private function buildTree(Collection $byParent, ?int $parentId): array
+    private function buildTree(Collection $byParent, ?string $parentId): array
     {
         return $byParent->get($parentId, collect())
             ->map(function ($category) use ($byParent) {

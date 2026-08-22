@@ -3,6 +3,7 @@
 namespace Modules\Assessment\Engine;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Modules\Assessment\Models\ResultClassification;
 use Modules\Assessment\Models\ResultDomainScore;
 use Modules\Assessment\Models\ResultPainPoint;
@@ -16,7 +17,7 @@ use Modules\Assessment\Models\AssessmentResult;
 
 class ResultPersister
 {
-    public function persist(int $subjectId, ScoringResult $result, string $subjectType = ''): AssessmentResult
+    public function persist(string $subjectId, ScoringResult $result, string $subjectType = ''): AssessmentResult
     {
         return DB::transaction(function () use ($subjectId, $subjectType, $result): AssessmentResult {
             // Xóa result cũ nếu có (force recalculate) — cascade sẽ xóa children
@@ -44,6 +45,7 @@ class ResultPersister
             $domainRows = [];
             foreach ($result->domainScores as $score) {
                 $domainRows[] = [
+                    'id'               => (string) Str::uuid7(),
                     'result_id'        => $resultId,
                     'domain_code'      => $score->domainCode,
                     'raw_score'        => $score->rawScore,
@@ -60,6 +62,7 @@ class ResultPersister
             $flagRows = [];
             foreach ($result->signalFlags as $code => $value) {
                 $flagRows[] = [
+                    'id'         => (string) Str::uuid7(),
                     'result_id'  => $resultId,
                     'flag_code'  => $code,
                     'flag_value' => $value ? 1 : 0,
@@ -75,6 +78,7 @@ class ResultPersister
             $painRows = [];
             foreach ($result->painPoints as $code) {
                 $painRows[] = [
+                    'id'              => (string) Str::uuid7(),
                     'result_id'       => $resultId,
                     'pain_point_code' => $code,
                     'created_at'      => now(),
@@ -89,6 +93,7 @@ class ResultPersister
             $recRows = [];
             foreach ($result->recommendations as $rec) {
                 $recRows[] = [
+                    'id'                  => (string) Str::uuid7(),
                     'result_id'           => $resultId,
                     'recommendation_code' => $rec->code,
                     'priority'            => $rec->priority,
@@ -104,6 +109,7 @@ class ResultPersister
             $qScoreRows = [];
             foreach ($result->questionScores as $qs) {
                 $qScoreRows[] = [
+                    'id'               => (string) Str::uuid7(),
                     'result_id'        => $resultId,
                     'question_code'    => $qs['question_code'],
                     'feature_code'     => $qs['feature_code'],
@@ -141,6 +147,7 @@ class ResultPersister
                     $phase = $phaseMap->get($phaseResult->phaseCode);
                     if ($phase) {
                         $roadmapRows[] = [
+                            'id'         => (string) Str::uuid7(),
                             'result_id'  => $resultId,
                             'phase_id'   => $phase->id,
                             'sort_order' => $i,

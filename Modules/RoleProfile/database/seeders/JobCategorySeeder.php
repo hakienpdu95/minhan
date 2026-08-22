@@ -4,6 +4,7 @@ namespace Modules\RoleProfile\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Modules\RoleProfile\Models\JobCategory;
 
 class JobCategorySeeder extends Seeder
@@ -30,6 +31,7 @@ class JobCategorySeeder extends Seeder
                     $parentCode = $r['level_depth'] > 1 ? substr($r['code'], 0, -1) : null;
 
                     return [
+                        'id'                         => (string) Str::uuid7(),
                         'parent_id'                  => $parentCode !== null ? $idsByCode[$parentCode] : null,
                         'level_depth'                => $r['level_depth'],
                         'code'                       => $r['code'],

@@ -124,7 +124,7 @@ class MediaMigrateService
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function buildMigrateQuery(string $fromDisk, ?string $collection = null, ?int $orgId = null)
+    public function buildMigrateQuery(string $fromDisk, ?string $collection = null, ?string $orgId = null)
     {
         $q = Media::withoutTenant()->where('disk', $fromDisk);
 
@@ -142,7 +142,7 @@ class MediaMigrateService
     /**
      * Partition a collection of files into batches of $size.
      */
-    public function chunkQuery(string $fromDisk, int $batchSize, ?string $collection, ?int $orgId): Collection
+    public function chunkQuery(string $fromDisk, int $batchSize, ?string $collection, ?string $orgId): Collection
     {
         return $this->buildMigrateQuery($fromDisk, $collection, $orgId)
             ->orderBy('id')

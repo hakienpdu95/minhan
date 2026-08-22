@@ -365,26 +365,15 @@ class GenerateMigration extends Command
             $fields[] = $this->buildColumn($colName, $colType, $colLen, $colNull, $colDefault, $colMod, $colComment);
         }
 
-        if ($pkType) {
-            // Bảng khai báo __pk (vd ulid) — PK tự thân đã là public identifier,
-            // không cần thêm cột uuid() riêng như trường hợp mặc định bên dưới.
-            array_unshift(
-                $fields,
-                "\$table->$pkType('id')->primary();",
-                "\$table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');"
-            );
-        } else {
-            // Luôn tự động prepend 3 cột đầu chuẩn Laravel 13 — không phụ thuộc JSON:
-            //   1. id()           — bigIncrements + primary key
-            //   2. uuid()         — public UUID để expose ra ngoài (không phải PK)
-            //   3. order_column   — Spatie Sortable / ORDER BY
-            array_unshift(
-                $fields,
-                '$table->id();',
-                "\$table->uuid()->nullable()->unique()->comment('Public UUID — expose ra ngoài, không phải PK');",
-                "\$table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');"
-            );
-        }
+        // PK mặc định của mọi bảng là uuid('id')->primary() (UUIDv7 qua HasUuids ở model) —
+        // PK tự thân đã là public identifier, không cần cột uuid() phụ như trước.
+        // __pk vẫn là escape-hatch nếu một bảng cụ thể cần kiểu PK khác (hiếm).
+        $pkType ??= 'uuid';
+        array_unshift(
+            $fields,
+            "\$table->$pkType('id')->primary();",
+            "\$table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');"
+        );
 
         if ($hasCreatedAt && $hasUpdatedAt) {
             $fields[] = '$table->timestamps();';

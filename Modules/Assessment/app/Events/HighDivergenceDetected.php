@@ -10,8 +10,8 @@ class HighDivergenceDetected
     use Dispatchable, SerializesModels;
 
     public function __construct(
-        public readonly int $responseId,
+        public readonly string $responseId,
         public readonly float $divergenceScore,
-        public readonly ?int $subjectUserId = null,
+        public readonly ?string $subjectUserId = null,
     ) {}
 }

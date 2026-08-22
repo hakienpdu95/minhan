@@ -41,7 +41,7 @@ return new class extends Migration
             Schema::create($tableNames['roles'], static function (Blueprint $table) use ($teams, $columnNames) {
                 $table->id(); // role id
                 if ($teams || config('permission.testing')) { // permission.testing is a fix for sqlite testing
-                    $table->unsignedBigInteger($columnNames['team_foreign_key'])->nullable(); // nullable = super-admin has null org scope
+                    $table->uuid($columnNames['team_foreign_key'])->nullable(); // nullable = super-admin has null org scope
                     $table->index($columnNames['team_foreign_key'], 'roles_team_foreign_key_index');
                 }
                 $table->string('name');
@@ -60,7 +60,7 @@ return new class extends Migration
                 $table->unsignedBigInteger($pivotPermission);
 
                 $table->string('model_type');
-                $table->unsignedBigInteger($columnNames['model_morph_key']);
+                $table->uuid($columnNames['model_morph_key']);
                 $table->index([$columnNames['model_morph_key'], 'model_type'], 'model_has_permissions_model_id_model_type_index');
 
                 $table->foreign($pivotPermission)
@@ -70,7 +70,7 @@ return new class extends Migration
                 if ($teams) {
                     // Nullable: super-admin/system roles have null team scope
                     // Use UNIQUE INDEX (not PRIMARY KEY) — MySQL PKs cannot contain NULL values
-                    $table->unsignedBigInteger($columnNames['team_foreign_key'])->nullable();
+                    $table->uuid($columnNames['team_foreign_key'])->nullable();
                     $table->index($columnNames['team_foreign_key'], 'model_has_permissions_team_foreign_key_index');
                     $table->unique([$columnNames['team_foreign_key'], $pivotPermission, $columnNames['model_morph_key'], 'model_type'],
                         'model_has_permissions_permission_model_type_primary');
@@ -86,7 +86,7 @@ return new class extends Migration
                 $table->unsignedBigInteger($pivotRole);
 
                 $table->string('model_type');
-                $table->unsignedBigInteger($columnNames['model_morph_key']);
+                $table->uuid($columnNames['model_morph_key']);
                 $table->index([$columnNames['model_morph_key'], 'model_type'], 'model_has_roles_model_id_model_type_index');
 
                 $table->foreign($pivotRole)
@@ -96,7 +96,7 @@ return new class extends Migration
                 if ($teams) {
                     // Nullable: super-admin/system roles have null team scope
                     // Use UNIQUE INDEX (not PRIMARY KEY) — MySQL PKs cannot contain NULL values
-                    $table->unsignedBigInteger($columnNames['team_foreign_key'])->nullable();
+                    $table->uuid($columnNames['team_foreign_key'])->nullable();
                     $table->index($columnNames['team_foreign_key'], 'model_has_roles_team_foreign_key_index');
                     $table->unique([$columnNames['team_foreign_key'], $pivotRole, $columnNames['model_morph_key'], 'model_type'],
                         'model_has_roles_role_model_type_primary');

@@ -2,12 +2,15 @@
 
 namespace Modules\Assessment\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Assessment\Models\AssessmentResult;
 
 class ResultClassification extends Model
 {
+    use HasUuids;
+
     protected $table = 'result_classifications';
 
     protected $fillable = [

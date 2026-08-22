@@ -14,7 +14,7 @@ return new class extends Migration
                 $table->string('org_type', 30)->nullable()->after('is_system');
             }
             if (! Schema::hasColumn('organizations', 'parent_id')) {
-                $table->foreignId('parent_id')->nullable()->after('id')->constrained('organizations')->nullOnDelete();
+                $table->foreignUuid('parent_id')->nullable()->after('id')->constrained('organizations')->nullOnDelete();
             }
         });
 

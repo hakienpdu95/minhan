@@ -3,6 +3,7 @@
 namespace Modules\RoleProfile\Models;
 
 use App\Shared\Tenancy\Models\Organization;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,8 @@ use Modules\RoleProfile\Enums\JobPositionStatus;
 
 class JobPosition extends Model
 {
+    use HasUuids;
+
     use SoftDeletes;
 
     protected $fillable = [

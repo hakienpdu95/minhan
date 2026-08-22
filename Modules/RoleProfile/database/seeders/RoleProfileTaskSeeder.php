@@ -61,6 +61,7 @@ class RoleProfileTaskSeeder extends Seeder
             ]);
 
             $rows = array_map(fn (string $task) => [
+                'id'              => (string) Str::uuid7(),
                 'role_profile_id' => $roleProfile->id,
                 'name'            => $this->fitName($task),
                 'description'     => Str::length($task) > self::MAX_NAME_LENGTH ? $task : null,

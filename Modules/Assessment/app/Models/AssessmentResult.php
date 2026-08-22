@@ -3,6 +3,7 @@
 namespace Modules\Assessment\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class AssessmentResult extends Model
 {
+    use HasUuids;
+
     protected $table = 'assessment_results';
 
     protected $fillable = [
@@ -88,7 +91,7 @@ class AssessmentResult extends Model
 
     // ── Scopes ────────────────────────────────────────────────────────
 
-    public static function forSubject(string $subjectType, int $subjectId): Builder
+    public static function forSubject(string $subjectType, string $subjectId): Builder
     {
         return static::query()
             ->where('subject_type', $subjectType)

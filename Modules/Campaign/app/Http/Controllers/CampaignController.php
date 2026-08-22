@@ -33,7 +33,7 @@ class CampaignController extends Controller
             sortField:      (string) $request->input('sort', 'created_at'),
             sortDir:        (string) $request->input('dir', 'desc'),
             search:         $request->input('search'),
-            organizationId: $isGlobalManager ? $request->integer('organization_id') ?: null : $request->user()->organization_id,
+            organizationId: $isGlobalManager ? ($request->input('organization_id') ?: null) : $request->user()->organization_id,
             status:         $request->input('status'),
         );
 

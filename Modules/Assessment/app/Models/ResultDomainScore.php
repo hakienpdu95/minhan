@@ -2,12 +2,15 @@
 
 namespace Modules\Assessment\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Assessment\Models\AssessmentResult;
 
 class ResultDomainScore extends Model
 {
+    use HasUuids;
+
     protected $table = 'result_domain_scores';
 
     protected $fillable = [

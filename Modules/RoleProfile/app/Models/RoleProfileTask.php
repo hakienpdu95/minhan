@@ -2,6 +2,7 @@
 
 namespace Modules\RoleProfile\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\RoleProfile\Enums\TaskComplexityLevel;
@@ -9,6 +10,8 @@ use Modules\RoleProfile\Enums\TaskRiskLevel;
 
 class RoleProfileTask extends Model
 {
+    use HasUuids;
+
     protected $fillable = [
         'role_profile_id',
         'name',

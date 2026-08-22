@@ -14,7 +14,7 @@ return new class extends Migration
             $now  = now();
             $rows = $users->filter(fn ($user) => ! isset($existingUserIds[$user->id]))
                 ->map(fn ($user) => [
-                    'id'             => (string) Str::ulid(),
+                    'id'             => (string) Str::uuid7(),
                     'user_id'        => $user->id,
                     'full_name'      => $user->name,
                     'is_independent' => $user->organization_id === null,

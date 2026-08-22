@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('role_profiles', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('organization_id')->constrained('organizations')->cascadeOnDelete();
-            $table->foreignId('job_position_id')->constrained('job_positions')->restrictOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('organization_id')->constrained('organizations')->cascadeOnDelete();
+            $table->foreignUuid('job_position_id')->constrained('job_positions')->restrictOnDelete();
             $table->string('version', 20);
             $table->string('status', 20)->default('draft');
             $table->dateTime('effective_from')->nullable();

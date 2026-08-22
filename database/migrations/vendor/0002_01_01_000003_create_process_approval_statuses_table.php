@@ -18,10 +18,10 @@ return new class extends Migration
 
         Schema::create('process_approval_statuses', static function (Blueprint $table) {
             $table->id();
-            $table->morphs('approvable');
+            $table->uuidMorphs('approvable');
             $table->json('steps')->nullable();
             $table->string('status', 10)->default(ApprovalStatusEnum::CREATED->value);
-            $table->foreignId('creator_id')->nullable();
+            $table->foreignUuid('creator_id')->nullable();
             $table->timestamps();
         });
     }

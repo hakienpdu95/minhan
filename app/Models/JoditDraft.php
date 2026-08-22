@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Foundation\Models\TenantAwareModel;
 use App\Traits\HasTenantMedia;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
@@ -18,6 +19,7 @@ use Spatie\MediaLibrary\HasMedia;
 class JoditDraft extends TenantAwareModel implements HasMedia
 {
     use HasTenantMedia;
+    use HasUuids;
 
     protected $table = 'jodit_drafts';
 

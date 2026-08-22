@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('campaign_target_positions', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('campaign_id')->constrained('pilot_campaigns')->cascadeOnDelete();
-            $table->unsignedBigInteger('position_id')->nullable();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('campaign_id')->constrained('pilot_campaigns')->cascadeOnDelete();
+            $table->uuid('position_id')->nullable();
             $table->unsignedInteger('target_quota')->nullable();
             $table->timestamps();
             $table->softDeletes();

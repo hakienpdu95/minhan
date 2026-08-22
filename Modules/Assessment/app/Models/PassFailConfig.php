@@ -2,10 +2,13 @@
 
 namespace Modules\Assessment\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 class PassFailConfig extends Model
 {
+    use HasUuids;
+
     protected $table = 'pass_fail_configs';
 
     protected $fillable = [

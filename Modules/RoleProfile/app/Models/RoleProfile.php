@@ -4,6 +4,7 @@ namespace Modules\RoleProfile\Models;
 
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,8 @@ use Modules\RoleProfile\Enums\RoleProfileStatus;
 
 class RoleProfile extends Model
 {
+    use HasUuids;
+
     use SoftDeletes;
 
     protected $table = 'role_profiles';

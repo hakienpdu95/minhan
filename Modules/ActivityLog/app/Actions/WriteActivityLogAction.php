@@ -4,6 +4,7 @@ namespace Modules\ActivityLog\Actions;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\ActivityLog\Data\LogEntryData;
 
@@ -64,6 +65,7 @@ class WriteActivityLogAction
         $cached = Cache::pull("actlog:http_ctx:{$entry->requestId}");
 
         DB::table('activity_log_http')->insert([
+            'id'          => (string) Str::uuid7(),
             'log_id'      => $logId,
             'http_method' => $entry->http->method->value,
             'url'         => $entry->http->url,
@@ -78,6 +80,7 @@ class WriteActivityLogAction
     private function buildContextRow(int $logId, string $key, mixed $value): array
     {
         $row = [
+            'id'           => (string) Str::uuid7(),
             'log_id'       => $logId,
             'key_name'     => substr($key, 0, 64),
             'value_type'   => 1,

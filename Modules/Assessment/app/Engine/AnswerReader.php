@@ -17,7 +17,7 @@ class AnswerReader
      *
      * @return array<string, array>
      */
-    public function read(int $responseId, int $surveyId): array
+    public function read(string $responseId, string $surveyId): array
     {
         // Một query duy nhất — join survey_answers → survey_fields → survey_field_options
         $rows = DB::table('survey_answers as sa')

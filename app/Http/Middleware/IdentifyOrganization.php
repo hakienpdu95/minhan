@@ -7,6 +7,7 @@ use App\Shared\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -78,11 +79,11 @@ class IdentifyOrganization
     {
         $orgId = $request->header('X-Organization-ID');
 
-        if (!$orgId || !is_numeric($orgId)) {
+        if (!$orgId || !Str::isUuid($orgId)) {
             return null;
         }
 
-        $org = $this->findById((int) $orgId);
+        $org = $this->findById($orgId);
 
         if (!$org) {
             return null;
@@ -125,7 +126,7 @@ class IdentifyOrganization
         return $orgId ? $this->findById($orgId) : null;
     }
 
-    private function resolveOrganizationIdViaMemberships($user): ?int
+    private function resolveOrganizationIdViaMemberships($user): ?string
     {
         if (array_key_exists($user->id, self::$membershipOrgIdMemo)) {
             return self::$membershipOrgIdMemo[$user->id];
@@ -151,7 +152,7 @@ class IdentifyOrganization
             return null;
         }
 
-        return $this->findById((int) $orgId);
+        return $this->findById($orgId);
     }
 
     /**
@@ -184,7 +185,7 @@ class IdentifyOrganization
         return $id ? Organization::find($id) : null;
     }
 
-    private function findById(int $id): ?Organization
+    private function findById(string $id): ?Organization
     {
         // Cache chỉ ID đã xác nhận tồn tại, KHÔNG cache full model.
         // Luôn load fresh model để isActive() phản ánh đúng trạng thái hiện tại.

@@ -9,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('campaign_eligibility_rules', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('campaign_id')->constrained('pilot_campaigns')->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('campaign_id')->constrained('pilot_campaigns')->cascadeOnDelete();
             $table->string('attribute_name', 100);
             $table->string('operator', 10);
             $table->string('attribute_value', 255);

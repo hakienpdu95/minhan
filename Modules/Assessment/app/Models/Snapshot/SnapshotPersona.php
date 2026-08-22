@@ -2,6 +2,7 @@
 
 namespace Modules\Assessment\Models\Snapshot;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,8 @@ use Modules\Assessment\Models\AssessmentConfigSnapshot;
 
 class SnapshotPersona extends Model
 {
+    use HasUuids;
+
     public $timestamps = false;
     protected $table = 'snapshot_personas';
 

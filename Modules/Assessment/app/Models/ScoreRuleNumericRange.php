@@ -2,11 +2,14 @@
 
 namespace Modules\Assessment\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ScoreRuleNumericRange extends Model
 {
+    use HasUuids;
+
     protected $table = 'score_rule_numeric_ranges';
 
     protected $fillable = [

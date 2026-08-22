@@ -52,7 +52,7 @@ class AssessmentController extends Controller
         $this->authorize('assessment.config');
 
         $data = $request->validate([
-            'organization_id'    => 'required|integer|exists:organizations,id',
+            'organization_id'    => 'required|uuid|exists:organizations,id',
             'name'               => 'required|string|max:255',
             'aggregation_model'  => 'required|in:weighted_domain,flat_sum,sectioned',
             'classification_type'=> 'required|in:score_band,pass_fail,persona_match,none',

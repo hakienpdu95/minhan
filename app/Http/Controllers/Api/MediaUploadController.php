@@ -170,7 +170,7 @@ class MediaUploadController extends Controller
 
         if ($contextType && $contextId && isset(self::ENTITY_MAP[$contextType])) {
             $class = self::ENTITY_MAP[$contextType];
-            $model = $class::query()->find((int) $contextId);
+            $model = $class::query()->find($contextId);
 
             if ($model instanceof HasMedia) {
                 return $model;

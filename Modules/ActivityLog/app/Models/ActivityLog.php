@@ -65,7 +65,7 @@ class ActivityLog extends Activity
 
     // ── Scopes ───────────────────────────────────────────────────
 
-    public function scopeForOrganization(Builder $q, int $orgId): Builder
+    public function scopeForOrganization(Builder $q, string $orgId): Builder
     {
         // Bao gồm cả rows không có org (system/legacy logs)
         return $q->where(fn ($q) => $q->where('organization_id', $orgId)->orWhereNull('organization_id'));

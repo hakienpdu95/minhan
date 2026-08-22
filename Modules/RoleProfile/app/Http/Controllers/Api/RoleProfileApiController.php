@@ -20,7 +20,7 @@ class RoleProfileApiController extends Controller
             'page'            => ['nullable', 'integer', 'min:1'],
             'size'            => ['nullable', 'integer', 'min:5', 'max:100'],
             'search'          => ['nullable', 'string', 'max:200'],
-            'organization_id' => ['nullable', 'integer'],
+            'organization_id' => ['nullable', 'uuid'],
             'status'          => ['nullable', 'string'],
         ]);
 

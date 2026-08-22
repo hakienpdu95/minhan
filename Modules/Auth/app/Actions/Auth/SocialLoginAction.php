@@ -22,7 +22,7 @@ class SocialLoginAction
      *                                          Dùng để abort TRƯỚC khi write DB nếu phát hiện conflict,
      *                                          tránh tạo ghost user.
      */
-    public function handle(string $provider, SocialUser $socialUser, ?int $authenticatedUserId = null): SocialLoginResult
+    public function handle(string $provider, SocialUser $socialUser, ?string $authenticatedUserId = null): SocialLoginResult
     {
         $this->assertProviderAllowed($provider);
 

@@ -2,11 +2,14 @@
 
 namespace Modules\Assessment\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PersonaCondition extends Model
 {
+    use HasUuids;
+
     protected $table = 'persona_conditions';
 
     protected $fillable = [

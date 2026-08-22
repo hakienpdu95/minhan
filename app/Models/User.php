@@ -8,6 +8,7 @@ use App\Shared\Tenancy\TenantContext;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\NotificationPreference;
 use App\Models\PushSubscription;
@@ -34,7 +35,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasRoles, LogsActivity;
+    use HasFactory, Notifiable, HasRoles, LogsActivity, HasUuids;
 
     protected function casts(): array
     {
@@ -108,7 +109,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     // ── Tenant Helpers ───────────────────────────────────────────────
 
-    public function getCurrentOrganizationIdAttribute(): ?int
+    public function getCurrentOrganizationIdAttribute(): ?string
     {
         if (TenantContext::isSet()) {
             return TenantContext::getOrganizationId();
@@ -126,7 +127,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return TenantContext::get() ?? $this->organization;
     }
 
-    public function belongsToOrganization(int $organizationId): bool
+    public function belongsToOrganization(string $organizationId): bool
     {
         return $this->organization_id === $organizationId;
     }

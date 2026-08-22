@@ -2,7 +2,7 @@
     [
         "organizations///add///settings///Thêm owner_id và các trường thông tin doanh nghiệp vào bảng organizations",
         "is_system///boolean///__///NOT_NULL///false///__///True = org hệ thống mặc định cho super-admin",
-        "owner_id///unsignedBigInteger///__///_NULL///NULL///->index()///ID người sở hữu — không có FK ở DB",
+        "owner_id///uuid///__///_NULL///NULL///->index()///ID người sở hữu — không có FK ở DB",
         "tax_code///string///20///_NULL///NULL///__///Mã số thuế doanh nghiệp",
         "phone///string///20///_NULL///NULL///__///Số điện thoại liên hệ",
         "email///string///255///_NULL///NULL///__///Email liên hệ của tổ chức",
@@ -20,17 +20,17 @@
         "__index///index///__///__///__///province_code,ward_code,status,created_at///Index cho column",
         "lead_assessment_code///string///64///_NULL///NULL///__///Assessment code dùng để chấm điểm lead sâu. NULL = tắt.",
         "source///string///50///_NULL///NULL///__///marketplace_signup | admin_created | etc.",
-        "approved_by///unsignedBigInteger///__///_NULL///NULL///__///__",
+        "approved_by///uuid///__///_NULL///NULL///__///__",
         "approved_at///timestamp///__///_NULL///NULL///__///__",
         "email_domain///string///100///_NULL///NULL///__///VD: company.com — dùng để phát hiện email tổ chức khi HR tạo tài khoản NV",
         "org_type///string///30///_NULL///NULL///__///__",
-        "parent_id///unsignedBigInteger///__///_NULL///NULL///->constrained('organizations')->onDelete('set null')///__",
+        "parent_id///foreignUuid///__///_NULL///NULL///->constrained('organizations')->onDelete('set null')///__",
         "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm",
         "__index///index///__///__///__///org_type|organizations_org_type_index///__"
     ],
     [
         "users///add///email///Thêm organization_id và các trường bổ sung vào bảng users",
-        "organization_id///unsignedBigInteger///__///_NULL///NULL///->constrained('organizations')->nullOnDelete()///Thuộc tổ chức nào — null nếu super-admin",
+        "organization_id///foreignUuid///__///_NULL///NULL///->constrained('organizations')->nullOnDelete()///Thuộc tổ chức nào — null nếu super-admin",
         "department///string///50///_NULL///NULL///->index()///Phòng ban: hr, sales, ops, marketing",
         "last_active_at///timestamp///__///_NULL///NULL///__///Lần hoạt động cuối cùng",
         "is_active///boolean///__///NOT_NULL///true///->index()///Trạng thái tài khoản",
@@ -49,7 +49,7 @@
     [
         "activity_log///add///__///",
         "level///unsignedTinyInteger///__///NOT_NULL///2///__///1=debug 2=info 3=warning 4=error 5=critical",
-        "organization_id///unsignedBigInteger///__///_NULL///NULL///__///Tenant context — NULL khi CLI/system job",
+        "organization_id///uuid///__///_NULL///NULL///__///Tenant context — NULL khi CLI/system job",
         "module///string///64///_NULL///NULL///__///__",
         "action///string///128///_NULL///NULL///__///__",
         "actor_name///string///255///_NULL///NULL///__///Snapshot tên actor tại thời điểm log",
@@ -67,7 +67,7 @@
         "assessment_code///string///50///_NULL///NULL///__///Mã định danh cho Scoring Engine — nullable nếu survey không có scoring",
         "lead_notify_email///string///255///_NULL///NULL///__///Email nhận alert khi hot lead nộp bài — để trống = không gửi",
         "allow_multiple_responses///boolean///__///NOT_NULL///true///__///__",
-        "organization_id///unsignedBigInteger///__///_NULL///NULL///->constrained()->onDelete('restrict')///__",
+        "organization_id///foreignUuid///__///_NULL///NULL///->constrained()->onDelete('restrict')///__",
         "specialized_set_code///string///50///_NULL///NULL///__///__",
         "__index///unique///__///__///__///assessment_code,specialized_set_code|surveys_assessment_specialized_unique///__",
         "description///text///__///_NULL///NULL///__///__"
@@ -82,7 +82,7 @@
         "question_scoring_type///string///30///_NULL///NULL///__///none | boolean | single_choice | multi_choice | numeric_range. NULL = dùng condition_type",
         "min_score_cap///integer///__///_NULL///NULL///__///multi_choice: chặn dưới tổng score",
         "max_score_cap///integer///__///_NULL///NULL///__///multi_choice: chặn trên tổng score",
-        "section_id///unsignedBigInteger///__///_NULL///NULL///->constrained('survey_sections')->onDelete('set null')///FK -> survey_sections, dùng cho sectioned aggregation",
+        "section_id///foreignUuid///__///_NULL///NULL///->constrained('survey_sections')->onDelete('set null')///FK -> survey_sections, dùng cho sectioned aggregation",
         "__index///unique///__///__///__///assessment_code,field_key,domain_code,condition_type|uq_score_rule_v2///__"
     ],
     [
@@ -111,7 +111,7 @@
     ],
     [
         "scoring_feedback///add///__///",
-        "submitted_by///unsignedBigInteger///__///_NULL///NULL///__///__",
+        "submitted_by///uuid///__///_NULL///NULL///__///__",
         "submitted_at///timestamp///__///_NULL///NULL///__///__"
     ],
     [
@@ -120,14 +120,14 @@
     ],
     [
         "assessments///add///__///",
-        "organization_id///unsignedBigInteger///__///_NULL///NULL///->constrained()->onDelete('restrict')///__",
+        "organization_id///foreignUuid///__///_NULL///NULL///->constrained()->onDelete('restrict')///__",
         "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm",
         "source_type///string///30///NOT_NULL///'standalone'///__///global_template|survey_linked|lead_scoring|standalone",
         "source_ref///string///255///_NULL///NULL///__///slug/code của entity nguồn — VD: survey slug nếu survey_linked"
     ],
     [
         "media///add///__///",
-        "organization_id///unsignedBigInteger///__///_NULL///NULL///__///__",
+        "organization_id///uuid///__///_NULL///NULL///__///__",
         "uploaded_at///timestamp///__///_NULL///NULL///__///Timestamp user thực sự upload — bảo toàn khi migrate từ bảng cũ",
         "last_touched_at///timestamp///__///_NULL///NULL///__///Jodit orphan TTL: update mỗi khi session active; NULL = không phải jodit orphan",
         "__index///index///__///__///__///model_type,model_id,collection_name|idx_media_polymorphic///__",
@@ -136,7 +136,7 @@
     ],
     [
         "notifications///add///__///",
-        "organization_id///unsignedBigInteger///__///_NULL///NULL///->index()///__"
+        "organization_id///uuid///__///_NULL///NULL///->index()///__"
     ],
     [
         "recommendation_rules///add///__///",
@@ -171,7 +171,7 @@
     ],
     [
         "memberships///add///__///",
-        "position_id///unsignedBigInteger///__///_NULL///NULL///->constrained('job_positions')->onDelete('set null')///__",
+        "position_id///foreignUuid///__///_NULL///NULL///->constrained('job_positions')->onDelete('set null')///__",
         "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm"
     ],
     [
@@ -185,7 +185,7 @@
     [
         "role_profiles///add///__///",
         "review_cycle_months///unsignedSmallInteger///__///_NULL///NULL///__///Chu kỳ rà soát hồ sơ (số tháng)",
-        "approver_id///unsignedBigInteger///__///_NULL///NULL///->constrained('users')->onDelete('set null')///Người phê duyệt phiên bản này"
+        "approver_id///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('set null')///Người phê duyệt phiên bản này"
     ],
     [
         "role_profile_tasks///add///__///",

@@ -13,6 +13,6 @@ class LowKpiAlert
         public readonly int $goalId,
         public readonly float $achievementPct,
         public readonly ?int $employeeId = null,
-        public readonly ?int $organizationId = null,
+        public readonly ?string $organizationId = null,
     ) {}
 }

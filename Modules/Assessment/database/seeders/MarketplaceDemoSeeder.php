@@ -60,6 +60,7 @@ class MarketplaceDemoSeeder extends Seeder
             if ($exists) continue;
 
             DB::table('users')->insert([
+                'id'                => (string) Str::uuid7(),
                 'name'              => $data['name'],
                 'email'             => $data['email'],
                 'password'          => Hash::make('Demo@123!'),

@@ -6,10 +6,13 @@ use App\Foundation\Models\TenantAwareModel;
 use App\Shared\Tenancy\OrganizationScope;
 use App\Shared\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Spatie\Activitylog\Support\LogOptions;
 
 class Assessment extends TenantAwareModel
 {
+    use HasUuids;
+
     protected $table = 'assessments';
 
     protected $fillable = [

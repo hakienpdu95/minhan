@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 return new class extends Migration
 {
@@ -36,10 +37,23 @@ return new class extends Migration
                                 $stored = (string) $value;
                             }
 
-                            DB::table('organization_settings')->updateOrInsert(
-                                ['organization_id' => $org->id, 'key' => $key],
-                                ['value' => $stored, 'type' => $type, 'created_at' => $now, 'updated_at' => $now]
-                            );
+                            $query = DB::table('organization_settings')
+                                ->where('organization_id', $org->id)
+                                ->where('key', $key);
+
+                            if ($query->exists()) {
+                                $query->update(['value' => $stored, 'type' => $type, 'updated_at' => $now]);
+                            } else {
+                                DB::table('organization_settings')->insert([
+                                    'id'              => (string) Str::uuid7(),
+                                    'organization_id' => $org->id,
+                                    'key'             => $key,
+                                    'value'           => $stored,
+                                    'type'            => $type,
+                                    'created_at'      => $now,
+                                    'updated_at'      => $now,
+                                ]);
+                            }
                         }
                     }
                 });

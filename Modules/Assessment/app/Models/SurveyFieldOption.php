@@ -3,6 +3,7 @@
 namespace Modules\Assessment\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class SurveyFieldOption extends Model
 {
+    use HasUuids;
+
     protected $table = 'survey_field_options';
 
     protected function casts(): array

@@ -3,6 +3,7 @@
 namespace Modules\Assessment\Models;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Assessment\Enums\VerificationMethod;
@@ -10,6 +11,8 @@ use Modules\Assessment\Enums\VerificationStatus;
 
 class IdentityVerification extends Model
 {
+    use HasUuids;
+
     protected $table = 'identity_verifications';
 
     protected $fillable = [

@@ -15,9 +15,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('organization_versions', function (Blueprint $table) {
-            $table->id();
-            $table->uuid('uuid')->unique();
-            $table->foreignId('organization_id')->constrained()->restrictOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('organization_id')->constrained()->restrictOnDelete();
 
             $table->unsignedInteger('version');
             $table->json('config_json');
@@ -26,8 +25,8 @@ return new class extends Migration
             $table->timestamp('effective_at')->nullable();
             $table->text('change_reason')->nullable();
 
-            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('approved_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('approved_at')->nullable();
 
             $table->timestamp('created_at')->useCurrent();

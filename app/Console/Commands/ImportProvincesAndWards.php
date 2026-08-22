@@ -86,7 +86,7 @@ class ImportProvincesAndWards extends Command
         $this->info('Importing ' . count($data) . ' regions...');
 
         $rows = array_map(fn($r) => [
-            'id'         => (int) $r['id'],
+            'id'         => $this->deterministicUuid('region:' . $r['id']),
             'name'       => $r['name'],
             'created_at' => $now,
             'updated_at' => $now,
@@ -116,16 +116,16 @@ class ImportProvincesAndWards extends Command
         $skipped = 0;
 
         foreach ($data as $item) {
-            $regionId = (int) $item['region_id'];
+            $regionId = $this->deterministicUuid('region:' . $item['region_id']);
 
             if (!array_key_exists($regionId, $validRegionIds)) {
-                $this->warn("  ⚠ Region {$regionId} không tồn tại — bỏ qua province '{$item['name']}'.");
+                $this->warn("  ⚠ Region {$item['region_id']} không tồn tại — bỏ qua province '{$item['name']}'.");
                 $skipped++;
                 continue;
             }
 
             $rows[] = [
-                'id'            => (int) $item['id'],
+                'id'            => $this->deterministicUuid('province:' . $item['id']),
                 'province_code' => $item['province_code'],
                 'name'          => $item['name'],
                 'short_name'    => $item['short_name'],
@@ -178,7 +178,7 @@ class ImportProvincesAndWards extends Command
             }
 
             $rows[] = [
-                'id'            => (int) $item['id'],
+                'id'            => $this->deterministicUuid('ward:' . $item['id']),
                 'ward_code'     => $item['ward_code'],
                 'name'          => $item['name'],
                 'place_type'    => $this->inferWardType($item['name']),
@@ -230,6 +230,21 @@ class ImportProvincesAndWards extends Command
         if (str_starts_with($name, 'Phường')) return 'phuong';
         if (str_starts_with($name, 'Xã'))    return 'xa';
         return 'dac-khu';
+    }
+
+    /** UUID hình thức hợp lệ, ổn định theo $seed — giữ import idempotent dù id nguồn (JSON) là số. */
+    private function deterministicUuid(string $seed): string
+    {
+        $hash = md5($seed);
+
+        return sprintf(
+            '%s-%s-5%s-%s-%s',
+            substr($hash, 0, 8),
+            substr($hash, 8, 4),
+            substr($hash, 13, 3),
+            substr($hash, 16, 4),
+            substr($hash, 20, 12)
+        );
     }
 
     private function disableForeignKeys(): void

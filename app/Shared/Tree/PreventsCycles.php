@@ -21,7 +21,7 @@ trait PreventsCycles
      * true nếu gán $newParentId làm cha của bản ghi hiện tại sẽ tạo cycle
      * (chính nó, hoặc bất kỳ node nào trong chuỗi cha hiện tại là con/cháu của nó).
      */
-    public function wouldCreateCycle(?int $newParentId): bool
+    public function wouldCreateCycle(int|string|null $newParentId): bool
     {
         if ($newParentId === null) {
             return false;

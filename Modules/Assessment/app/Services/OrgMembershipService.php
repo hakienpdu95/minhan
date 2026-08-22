@@ -107,7 +107,7 @@ class OrgMembershipService
 
     // ── Private helpers ──────────────────────────────────────────────
 
-    private function countLoginsInGap(int $userId, Carbon $from, Carbon $to): int
+    private function countLoginsInGap(string $userId, Carbon $from, Carbon $to): int
     {
         return (int) DB::table('sessions')
             ->where('user_id', $userId)
@@ -116,8 +116,8 @@ class OrgMembershipService
     }
 
     private function countSandboxSessionsInGap(
-        int    $orgId,
-        int    $userId,
+        string $orgId,
+        string $userId,
         Carbon $from,
         Carbon $to
     ): int {
@@ -143,7 +143,7 @@ class OrgMembershipService
         return (int) $query->count();
     }
 
-    private function getLastLoginInGap(int $userId, Carbon $from, Carbon $to): ?Carbon
+    private function getLastLoginInGap(string $userId, Carbon $from, Carbon $to): ?Carbon
     {
         $ts = DB::table('sessions')
             ->where('user_id', $userId)

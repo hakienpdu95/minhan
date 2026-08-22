@@ -3,7 +3,7 @@
 namespace Modules\Campaign\Models;
 
 use App\Models\Person;
-use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -11,7 +11,7 @@ use Modules\Campaign\Enums\ParticipantStatus;
 
 class CampaignParticipant extends Model
 {
-    use HasUlids;
+    use HasUuids;
     use SoftDeletes;
 
     protected $fillable = [

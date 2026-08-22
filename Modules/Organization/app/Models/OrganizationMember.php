@@ -5,6 +5,7 @@ namespace Modules\Organization\Models;
 use App\Foundation\Exceptions\ReadOnlyModelException;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -21,6 +22,8 @@ use Modules\Organization\Support\MembershipWriteGuard;
  */
 class OrganizationMember extends Model
 {
+    use HasUuids;
+
     protected $table = 'organization_members';
 
     protected $fillable = [

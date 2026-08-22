@@ -3,12 +3,15 @@
 namespace Modules\Assessment\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 
 class ScoreBand extends Model
 {
+    use HasUuids;
+
     use LogsActivity;
     protected $table = 'score_bands';
 
