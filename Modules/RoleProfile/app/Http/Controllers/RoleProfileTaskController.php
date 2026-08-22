@@ -17,7 +17,14 @@ class RoleProfileTaskController extends Controller
     {
         $this->authorize('update', $roleProfile);
 
-        $data = StoreRoleProfileTaskData::validateAndCreate($request->all());
+        $payload = $request->all();
+        foreach (['complexity_level', 'risk_level'] as $key) {
+            if (($payload[$key] ?? null) === '') {
+                $payload[$key] = null;
+            }
+        }
+
+        $data = StoreRoleProfileTaskData::validateAndCreate($payload);
         $action->handle($roleProfile, $data);
 
         return redirect()->route('backend.role-profiles.edit', $roleProfile)

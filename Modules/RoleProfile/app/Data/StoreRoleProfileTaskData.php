@@ -2,6 +2,8 @@
 
 namespace Modules\RoleProfile\Data;
 
+use Modules\RoleProfile\Enums\TaskComplexityLevel;
+use Modules\RoleProfile\Enums\TaskRiskLevel;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -19,5 +21,9 @@ class StoreRoleProfileTaskData extends Data
 
         #[Nullable, StringType]
         public readonly ?string $description,
+
+        public readonly ?TaskComplexityLevel $complexity_level = null,
+
+        public readonly ?TaskRiskLevel $risk_level = null,
     ) {}
 }

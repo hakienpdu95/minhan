@@ -2,6 +2,7 @@
 
 namespace Modules\RoleProfile\Models;
 
+use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,14 +25,17 @@ class RoleProfile extends Model
         'effective_to',
         'target_output',
         'responsibility_scope',
+        'review_cycle_months',
+        'approver_id',
     ];
 
     protected function casts(): array
     {
         return [
-            'status'         => RoleProfileStatus::class,
-            'effective_from' => 'datetime',
-            'effective_to'   => 'datetime',
+            'status'              => RoleProfileStatus::class,
+            'effective_from'      => 'datetime',
+            'effective_to'        => 'datetime',
+            'review_cycle_months' => 'integer',
         ];
     }
 
@@ -43,6 +47,11 @@ class RoleProfile extends Model
     public function jobPosition(): BelongsTo
     {
         return $this->belongsTo(JobPosition::class);
+    }
+
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approver_id');
     }
 
     public function tasks(): HasMany

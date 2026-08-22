@@ -55,6 +55,29 @@
             </div>
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="form-control">
+                <label class="label py-0 pb-1.5">
+                    <span class="label-text font-medium">Chu kỳ rà soát</span>
+                    <span class="label-text-alt text-xs text-base-content/40">Số tháng</span>
+                </label>
+                <input type="number" name="review_cycle_months" min="1" max="60"
+                       value="{{ old('review_cycle_months', $roleProfile->review_cycle_months) }}"
+                       class="input input-bordered input-sm w-full @error('review_cycle_months') input-error @enderror">
+                @error('review_cycle_months')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+            </div>
+            <div class="form-control">
+                <label class="label py-0 pb-1.5"><span class="label-text font-medium">Người phê duyệt</span></label>
+                <select name="approver_id" class="select select-bordered select-sm w-full @error('approver_id') select-error @enderror">
+                    <option value="">— Chưa chọn —</option>
+                    @foreach($approvers as $approver)
+                    <option value="{{ $approver->id }}" {{ old('approver_id', $roleProfile->approver_id) == $approver->id ? 'selected' : '' }}>{{ $approver->name }}</option>
+                    @endforeach
+                </select>
+                @error('approver_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+            </div>
+        </div>
+
         <div class="form-control">
             <label class="label py-0 pb-1.5"><span class="label-text font-medium">Trạng thái</span></label>
             <select name="status" class="select select-bordered select-sm w-full">
@@ -83,6 +106,8 @@
                         <th>Nhiệm vụ</th>
                         <th>Tần suất</th>
                         <th>Mô tả</th>
+                        <th>Độ phức tạp</th>
+                        <th>Độ rủi ro</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -92,6 +117,20 @@
                         <td class="font-medium">{{ $task->name }}</td>
                         <td class="text-xs">{{ $task->frequency ?? '—' }}</td>
                         <td class="text-xs">{{ $task->description ?? '—' }}</td>
+                        <td>
+                            @if($task->complexity_level)
+                            <span class="badge badge-sm {{ $task->complexity_level->badgeClass() }}">{{ $task->complexity_level->label() }}</span>
+                            @else
+                            <span class="text-base-content/30 text-xs">—</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if($task->risk_level)
+                            <span class="badge badge-sm {{ $task->risk_level->badgeClass() }}">{{ $task->risk_level->label() }}</span>
+                            @else
+                            <span class="text-base-content/30 text-xs">—</span>
+                            @endif
+                        </td>
                         <td class="text-right">
                             <form method="POST" action="{{ route('backend.role-profiles.tasks.destroy', [$roleProfile, $task]) }}"
                                   onsubmit="return confirm('Xóa nhiệm vụ này?');">
@@ -101,7 +140,7 @@
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="4" class="text-center text-base-content/40 py-4">Chưa có nhiệm vụ nào.</td></tr>
+                    <tr><td colspan="6" class="text-center text-base-content/40 py-4">Chưa có nhiệm vụ nào.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -117,11 +156,29 @@
                 <label class="label py-0 pb-1"><span class="label-text text-xs">Tần suất</span></label>
                 <input type="text" name="frequency" placeholder="VD: Hàng ngày" class="input input-bordered input-sm w-full">
             </div>
-            <button type="submit" class="btn btn-outline btn-sm">Thêm nhiệm vụ</button>
-            <div class="form-control sm:col-span-4">
+            <div class="form-control">
+                <label class="label py-0 pb-1"><span class="label-text text-xs">Độ phức tạp</span></label>
+                <select name="complexity_level" class="select select-bordered select-sm w-full">
+                    <option value="">— Không đặt —</option>
+                    @foreach(\Modules\RoleProfile\Enums\TaskComplexityLevel::cases() as $level)
+                    <option value="{{ $level->value }}">{{ $level->label() }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-control">
+                <label class="label py-0 pb-1"><span class="label-text text-xs">Độ rủi ro</span></label>
+                <select name="risk_level" class="select select-bordered select-sm w-full">
+                    <option value="">— Không đặt —</option>
+                    @foreach(\Modules\RoleProfile\Enums\TaskRiskLevel::cases() as $level)
+                    <option value="{{ $level->value }}">{{ $level->label() }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-control sm:col-span-3">
                 <label class="label py-0 pb-1"><span class="label-text text-xs">Mô tả</span></label>
                 <input type="text" name="description" class="input input-bordered input-sm w-full">
             </div>
+            <button type="submit" class="btn btn-outline btn-sm">Thêm nhiệm vụ</button>
         </form>
     </div>
 </div>

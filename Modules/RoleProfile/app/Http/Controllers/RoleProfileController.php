@@ -3,6 +3,7 @@
 namespace Modules\RoleProfile\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,14 +43,19 @@ class RoleProfileController extends Controller
                 ->where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $request->user()->organization_id))
                 ->orderBy('name')
                 ->get(['id', 'name']);
-        $statuses = collect(RoleProfileStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
+        $statuses  = collect(RoleProfileStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
+        $approvers = $isGlobalManager
+            ? User::orderBy('name')->get(['id', 'name'])
+            : User::where('organization_id', $request->user()->organization_id)->orderBy('name')->get(['id', 'name']);
 
-        return view('roleprofile::role-profiles.create', compact('organizations', 'jobPositions', 'statuses', 'isGlobalManager'));
+        return view('roleprofile::role-profiles.create', compact('organizations', 'jobPositions', 'statuses', 'approvers', 'isGlobalManager'));
     }
 
     public function store(Request $request, StoreRoleProfileAction $action): RedirectResponse
     {
-        $data = StoreRoleProfileData::validateAndCreate($request->all());
+        $data = StoreRoleProfileData::validateAndCreate(
+            $this->nullifyEmpty($request->all(), ['organization_id', 'review_cycle_months', 'approver_id'])
+        );
 
         if ($request->user()->can('cfm.full') && $data->organization_id === null) {
             throw ValidationException::withMessages([
@@ -65,15 +71,18 @@ class RoleProfileController extends Controller
 
     public function edit(RoleProfile $roleProfile)
     {
-        $roleProfile->load(['organization:id,name', 'jobPosition:id,name', 'tasks', 'competencies']);
-        $statuses = collect(RoleProfileStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
+        $roleProfile->load(['organization:id,name', 'jobPosition:id,name', 'approver:id,name', 'tasks', 'competencies']);
+        $statuses  = collect(RoleProfileStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
+        $approvers = User::where('organization_id', $roleProfile->organization_id)->orderBy('name')->get(['id', 'name']);
 
-        return view('roleprofile::role-profiles.edit', compact('roleProfile', 'statuses'));
+        return view('roleprofile::role-profiles.edit', compact('roleProfile', 'statuses', 'approvers'));
     }
 
     public function update(Request $request, RoleProfile $roleProfile, UpdateRoleProfileAction $action): RedirectResponse
     {
-        $data = UpdateRoleProfileData::validateAndCreate($request->all());
+        $data = UpdateRoleProfileData::validateAndCreate(
+            $this->nullifyEmpty($request->all(), ['review_cycle_months', 'approver_id'])
+        );
         $action->handle($roleProfile, $data);
 
         return redirect()->route('backend.role-profiles.edit', $roleProfile)
@@ -86,5 +95,16 @@ class RoleProfileController extends Controller
 
         return redirect()->route('backend.role-profiles.index')
             ->with('success', 'Đã xóa hồ sơ vị trí phiên bản "' . $version . '".');
+    }
+
+    private function nullifyEmpty(array $payload, array $keys): array
+    {
+        foreach ($keys as $key) {
+            if (($payload[$key] ?? null) === '') {
+                $payload[$key] = null;
+            }
+        }
+
+        return $payload;
     }
 }

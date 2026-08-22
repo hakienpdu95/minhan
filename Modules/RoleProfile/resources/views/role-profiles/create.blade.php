@@ -12,20 +12,28 @@
 </div>
 
 @if($errors->any())
-<div class="alert alert-error py-3 px-4 mb-5 text-sm">
-    <ul class="list-disc list-inside">
-        @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-    </ul>
+<div class="alert alert-error py-3 px-4 mb-5 flex items-start gap-3 text-sm">
+    <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+    </svg>
+    <div>
+        <p class="font-semibold">Có {{ $errors->count() }} lỗi cần kiểm tra:</p>
+        <ul class="mt-1.5 list-disc list-inside space-y-0.5 text-xs opacity-90">
+            @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+        </ul>
+    </div>
 </div>
 @endif
 
-<form method="POST" action="{{ route('backend.role-profiles.store') }}" class="card bg-base-100 shadow-sm border border-base-200">
+<form method="POST" action="{{ route('backend.role-profiles.store') }}" novalidate data-role-profile-form class="card bg-base-100 shadow-sm border border-base-200">
     @csrf
     <div class="card-body space-y-4">
 
         <div class="form-control">
             <label class="label py-0 pb-1.5"><span class="label-text font-medium">Vị trí việc làm <span class="text-error">*</span></span></label>
-            <select name="job_position_id" class="select select-bordered select-sm w-full @error('job_position_id') select-error @enderror">
+            <select id="ts-job_position_id" name="job_position_id" data-req="Vui lòng chọn vị trí việc làm"
+                    class="select select-bordered select-sm w-full ts-init @error('job_position_id') select-error @enderror"
+                    data-ts-placeholder="— Chọn vị trí —">
                 <option value="">— Chọn vị trí —</option>
                 @foreach($jobPositions as $position)
                 <option value="{{ $position->id }}" {{ old('job_position_id', request('job_position_id')) == $position->id ? 'selected' : '' }}>{{ $position->name }}</option>
@@ -37,14 +45,18 @@
 
         <div class="form-control">
             <label class="label py-0 pb-1.5"><span class="label-text font-medium">Phiên bản <span class="text-error">*</span></span></label>
-            <input type="text" name="version" value="{{ old('version', 'v1.0') }}" class="input input-bordered input-sm w-full @error('version') input-error @enderror">
+            <input type="text" name="version" value="{{ old('version', 'v1.0') }}"
+                   data-req="Vui lòng nhập phiên bản"
+                   class="input input-bordered input-sm w-full @error('version') input-error @enderror">
             @error('version')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
         </div>
 
         @if($isGlobalManager)
         <div class="form-control">
             <label class="label py-0 pb-1.5"><span class="label-text font-medium">Tổ chức <span class="text-error">*</span></span></label>
-            <select name="organization_id" required class="select select-bordered select-sm w-full @error('organization_id') select-error @enderror">
+            <select id="ts-organization_id" name="organization_id" required data-req="Vui lòng chọn tổ chức"
+                    class="select select-bordered select-sm w-full ts-init @error('organization_id') select-error @enderror"
+                    data-ts-placeholder="— Chọn tổ chức —">
                 <option value="">— Chọn tổ chức —</option>
                 @foreach($organizations as $org)
                 <option value="{{ $org->id }}" {{ old('organization_id') == $org->id ? 'selected' : '' }}>{{ $org->name }}</option>
@@ -77,9 +89,36 @@
             </div>
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="form-control">
+                <label class="label py-0 pb-1.5">
+                    <span class="label-text font-medium">Chu kỳ rà soát</span>
+                    <span class="label-text-alt text-xs text-base-content/40">Số tháng</span>
+                </label>
+                <input type="number" name="review_cycle_months" min="1" max="60" value="{{ old('review_cycle_months') }}"
+                       class="input input-bordered input-sm w-full @error('review_cycle_months') input-error @enderror"
+                       placeholder="VD: 12">
+                @error('review_cycle_months')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+            </div>
+            <div class="form-control">
+                <label class="label py-0 pb-1.5"><span class="label-text font-medium">Người phê duyệt</span></label>
+                <select id="ts-approver_id" name="approver_id"
+                        class="select select-bordered select-sm w-full ts-init @error('approver_id') select-error @enderror"
+                        data-ts-placeholder="— Chưa chọn —">
+                    <option value="">— Chưa chọn —</option>
+                    @foreach($approvers as $approver)
+                    <option value="{{ $approver->id }}" {{ old('approver_id') == $approver->id ? 'selected' : '' }}>{{ $approver->name }}</option>
+                    @endforeach
+                </select>
+                @error('approver_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+            </div>
+        </div>
+
         <div class="form-control">
             <label class="label py-0 pb-1.5"><span class="label-text font-medium">Trạng thái</span></label>
-            <select name="status" class="select select-bordered select-sm w-full">
+            <select id="ts-status" name="status"
+                    class="select select-bordered select-sm w-full ts-init"
+                    data-ts-placeholder="— Chọn trạng thái —">
                 @foreach($statuses as $s)
                 <option value="{{ $s['value'] }}" {{ old('status', 'draft') === $s['value'] ? 'selected' : '' }}>{{ $s['text'] }}</option>
                 @endforeach
@@ -95,3 +134,14 @@
 </form>
 
 @endsection
+
+@push('styles')
+    @vite(['Modules/RoleProfile/resources/assets/sass/role-profile.scss'], 'build/backend')
+@endpush
+
+@push('scripts')
+    @vite([
+        'resources/js/modules/tom-select.js',
+        'Modules/RoleProfile/resources/assets/js/role-profile.js',
+    ], 'build/backend')
+@endpush

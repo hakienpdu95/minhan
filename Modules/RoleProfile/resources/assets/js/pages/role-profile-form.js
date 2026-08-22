@@ -1,3 +1,13 @@
+import { initAllTomSelects } from '@shared/tom-select-factory.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+    const roleProfileForm = document.querySelector('[data-role-profile-form]');
+    if (roleProfileForm) {
+        initFormValidation('[data-role-profile-form]');
+        initAllTomSelects(roleProfileForm);
+    }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('[data-competency-form]');
     if (!form) return;

@@ -18,6 +18,8 @@ class UpdateRoleProfileAction
             'effective_to'         => $data->effective_to,
             'target_output'        => $data->target_output,
             'responsibility_scope' => $data->responsibility_scope,
+            'review_cycle_months'  => $data->review_cycle_months,
+            'approver_id'          => $data->approver_id,
         ]);
 
         return $roleProfile;

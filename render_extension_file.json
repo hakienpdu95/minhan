@@ -181,5 +181,15 @@
     [
         "job_positions///add///__///",
         "sector_type///string///20///NOT_NULL///'common'///->index()///Phân loại môi trường: public_sector/private_sector/common"
+    ],
+    [
+        "role_profiles///add///__///",
+        "review_cycle_months///unsignedSmallInteger///__///_NULL///NULL///__///Chu kỳ rà soát hồ sơ (số tháng)",
+        "approver_id///unsignedBigInteger///__///_NULL///NULL///->constrained('users')->onDelete('set null')///Người phê duyệt phiên bản này"
+    ],
+    [
+        "role_profile_tasks///add///__///",
+        "complexity_level///string///20///_NULL///NULL///__///Độ phức tạp của nhiệm vụ",
+        "risk_level///string///20///_NULL///NULL///__///Độ rủi ro của nhiệm vụ"
     ]
 ]

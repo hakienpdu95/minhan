@@ -23,13 +23,17 @@ class CreateNewRoleProfileVersionAction
                 'effective_to'         => null,
                 'target_output'        => $roleProfile->target_output,
                 'responsibility_scope' => $roleProfile->responsibility_scope,
+                'review_cycle_months'  => $roleProfile->review_cycle_months,
+                'approver_id'          => null,
             ]);
 
             foreach ($roleProfile->tasks as $task) {
                 $newProfile->tasks()->create([
-                    'name'        => $task->name,
-                    'frequency'   => $task->frequency,
-                    'description' => $task->description,
+                    'name'             => $task->name,
+                    'frequency'        => $task->frequency,
+                    'description'      => $task->description,
+                    'complexity_level' => $task->complexity_level?->value,
+                    'risk_level'       => $task->risk_level?->value,
                 ]);
             }
 

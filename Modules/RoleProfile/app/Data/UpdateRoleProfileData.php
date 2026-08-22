@@ -4,6 +4,8 @@ namespace Modules\RoleProfile\Data;
 
 use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Spatie\LaravelData\Attributes\Validation\AfterOrEqual;
+use Spatie\LaravelData\Attributes\Validation\Between;
+use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\StringType;
@@ -24,6 +26,20 @@ class UpdateRoleProfileData extends Data
         #[Nullable, StringType]
         public readonly ?string $responsibility_scope,
 
+        #[Nullable, Between(1, 60)]
+        public readonly ?int $review_cycle_months,
+
+        #[Nullable, Exists('users', 'id')]
+        public readonly ?int $approver_id,
+
         public readonly RoleProfileStatus $status,
     ) {}
+
+    public static function messages(): array
+    {
+        return [
+            'review_cycle_months.between' => 'Chu kỳ rà soát phải từ :min đến :max tháng.',
+            'approver_id.exists'          => 'Người phê duyệt không hợp lệ.',
+        ];
+    }
 }

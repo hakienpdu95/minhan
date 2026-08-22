@@ -14,9 +14,11 @@ class StoreRoleProfileTaskAction
     public function handle(RoleProfile $roleProfile, StoreRoleProfileTaskData $data): RoleProfileTask
     {
         return $roleProfile->tasks()->create([
-            'name'        => $data->name,
-            'frequency'   => $data->frequency,
-            'description' => $data->description,
+            'name'             => $data->name,
+            'frequency'        => $data->frequency,
+            'description'      => $data->description,
+            'complexity_level' => $data->complexity_level?->value,
+            'risk_level'       => $data->risk_level?->value,
         ]);
     }
 }

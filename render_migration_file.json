@@ -789,6 +789,8 @@
         "effective_to///dateTime///__///_NULL///NULL///__///__",
         "target_output///string///__///_NULL///NULL///__///__",
         "responsibility_scope///text///__///_NULL///NULL///__///__",
+        "review_cycle_months///unsignedSmallInteger///__///_NULL///NULL///__///Chu kỳ rà soát hồ sơ (số tháng)",
+        "approver_id///unsignedBigInteger///__///_NULL///NULL///->constrained('users')->onDelete('set null')///Người phê duyệt phiên bản này",
         "__index///unique///__///__///__///job_position_id,version///__",
         "__index///index///__///__///__///organization_id,status///__",
         "__index///index///__///__///__///job_position_id,status///__",
@@ -802,6 +804,8 @@
         "name///string///__///NOT_NULL///__///__///__",
         "frequency///string///__///_NULL///NULL///__///__",
         "description///text///__///_NULL///NULL///__///__",
+        "complexity_level///string///20///_NULL///NULL///__///Độ phức tạp của nhiệm vụ",
+        "risk_level///string///20///_NULL///NULL///__///Độ rủi ro của nhiệm vụ",
         "__index///index///__///__///__///role_profile_id///__",
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
