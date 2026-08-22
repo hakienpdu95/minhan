@@ -57,9 +57,9 @@ Feature modules live in `Modules/`. 37 modules are implemented (not stubs — th
 The blueprint document defines the vision/methodology/architecture (Khung năng lực, Bản sao số năng lực, TOS/TIE/TIC layers, 9-stage consulting delivery). Terminology differs between the doc and the code — this maps them.
 
 **Core modules matching a blueprint concept** (keep, terminology differs from doc):
-- `Assessment` → Khung năng lực (ch.8) + Bản sao số năng lực (ch.9), via `WorkforceProfile`/Passport models
+- `Assessment` → Khảo sát/chấm điểm trưởng thành doanh nghiệp (5 trụ cột, TDWCF) — KHÔNG có `WorkforceProfile`/Passport models như dòng này từng ghi; đó là năng lực cá nhân (ch.8-9), khác bản chất. Xem `docs/phan-he-ho-so-vi-tri-v2.md` §1.1.
 - `Survey` → Khảo sát & chẩn đoán doanh nghiệp (ch.7)
-- `JobTitle` → "Vị trí việc làm" (ch.8, Tầng 1)
+- `RoleProfile` (`job_categories`/`job_positions`/`role_profiles`, mới xây theo `mvp.md` Module 2 CFM) → "Vị trí việc làm" (ch.8, Tầng 1) + Lớp hồ sơ vị trí. Thay thế `JobTitle` (đã xóa — thư mục rỗng, không phải module thật). Xem `docs/phan-he-ho-so-vi-tri-v2.md`.
 - `BusinessProject` → quy trình triển khai 9 giai đoạn (Phần IV), via its 8-workspace engine
 - `BusinessBlueprint`, `BusinessSolution`, `OrganizationSolution`, `SolutionCatalog` → mô hình "một phương pháp – nhiều giải pháp theo lĩnh vực" (ch.20)
 - `Sop`, `WorkflowAutomation` → TOS, hệ điều hành nội bộ (ch.15)

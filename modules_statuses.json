@@ -4,5 +4,6 @@
     "User": true,
     "ActivityLog": true,
     "Assessment": true,
-    "Campaign": true
+    "Campaign": true,
+    "RoleProfile": true
 }

@@ -1,0 +1,36 @@
+<?php
+
+namespace Modules\RoleProfile\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Modules\RoleProfile\Actions\DestroyRoleProfileTaskAction;
+use Modules\RoleProfile\Actions\StoreRoleProfileTaskAction;
+use Modules\RoleProfile\Data\StoreRoleProfileTaskData;
+use Modules\RoleProfile\Models\RoleProfile;
+use Modules\RoleProfile\Models\RoleProfileTask;
+
+class RoleProfileTaskController extends Controller
+{
+    public function store(Request $request, RoleProfile $roleProfile, StoreRoleProfileTaskAction $action): RedirectResponse
+    {
+        $this->authorize('update', $roleProfile);
+
+        $data = StoreRoleProfileTaskData::validateAndCreate($request->all());
+        $action->handle($roleProfile, $data);
+
+        return redirect()->route('backend.role-profiles.edit', $roleProfile)
+            ->with('success', 'Đã thêm nhiệm vụ.');
+    }
+
+    public function destroy(RoleProfile $roleProfile, RoleProfileTask $task, DestroyRoleProfileTaskAction $action): RedirectResponse
+    {
+        $this->authorize('update', $roleProfile);
+
+        $action->handle($task);
+
+        return redirect()->route('backend.role-profiles.edit', $roleProfile)
+            ->with('success', 'Đã xóa nhiệm vụ.');
+    }
+}

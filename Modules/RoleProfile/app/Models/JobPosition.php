@@ -1,0 +1,50 @@
+<?php
+
+namespace Modules\RoleProfile\Models;
+
+use App\Shared\Tenancy\Models\Organization;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\RoleProfile\Enums\JobPositionStatus;
+
+class JobPosition extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'organization_id',
+        'job_category_id',
+        'code',
+        'name',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => JobPositionStatus::class,
+        ];
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function jobCategory(): BelongsTo
+    {
+        return $this->belongsTo(JobCategory::class);
+    }
+
+    public function roleProfiles(): HasMany
+    {
+        return $this->hasMany(RoleProfile::class);
+    }
+
+    public function isGlobal(): bool
+    {
+        return $this->organization_id === null;
+    }
+}

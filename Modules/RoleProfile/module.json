@@ -1,0 +1,11 @@
+{
+    "name": "RoleProfile",
+    "alias": "roleprofile",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\RoleProfile\\Providers\\RoleProfileServiceProvider"
+    ],
+    "files": []
+}

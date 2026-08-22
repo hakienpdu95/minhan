@@ -1,0 +1,34 @@
+<?php
+
+namespace Modules\RoleProfile\Actions;
+
+use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\RoleProfile\Data\UpdateJobPositionData;
+use Modules\RoleProfile\Models\JobCategory;
+use Modules\RoleProfile\Models\JobPosition;
+
+class UpdateJobPositionAction
+{
+    use AsAction;
+
+    public function handle(JobPosition $jobPosition, UpdateJobPositionData $data): JobPosition
+    {
+        $jobPosition->update([
+            'job_category_id' => $this->resolveJobCategoryId($data->job_category_code),
+            'code'             => $data->code,
+            'name'             => $data->name,
+            'status'           => $data->status->value,
+        ]);
+
+        return $jobPosition;
+    }
+
+    private function resolveJobCategoryId(?string $code): ?int
+    {
+        if ($code === null) {
+            return null;
+        }
+
+        return JobCategory::where('code', $code)->value('id');
+    }
+}

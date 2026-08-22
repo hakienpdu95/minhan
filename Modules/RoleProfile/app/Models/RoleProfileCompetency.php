@@ -1,0 +1,32 @@
+<?php
+
+namespace Modules\RoleProfile\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class RoleProfileCompetency extends Model
+{
+    protected $fillable = [
+        'role_profile_id',
+        'competency_id',
+        'competency_label',
+        'min_level',
+        'target_level',
+        'is_mandatory',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'min_level'    => 'integer',
+            'target_level' => 'integer',
+            'is_mandatory' => 'boolean',
+        ];
+    }
+
+    public function roleProfile(): BelongsTo
+    {
+        return $this->belongsTo(RoleProfile::class);
+    }
+}

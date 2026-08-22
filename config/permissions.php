@@ -23,6 +23,7 @@ return [
         P::GAP_DEV_MANAGE->value,
         P::CEO_DASH_FULL->value,
         P::CAMPAIGN_MANAGE_OWN->value,
+        P::ROLE_PROFILE_MANAGE_OWN->value,
     ],
 
     R::TrainingCenter->value => [

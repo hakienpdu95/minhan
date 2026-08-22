@@ -68,6 +68,47 @@
 
         </div>
 
+        <p class="section-title" style="margin-top:16px;">Module 2: CFM — Khung năng lực</p>
+        <div class="nav-group">
+
+            @if(auth()->user()?->hasAnyPermission(['cfm.full', 'role_profile.manage_own']))
+            <a href="{{ route('backend.job-categories.index') }}"
+               class="nav-link {{ request()->routeIs('backend.job-categories.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <span class="nav-label">Danh mục nghề nghiệp</span>
+            </a>
+            @endif
+
+            @can('viewAny', \Modules\RoleProfile\Models\JobPosition::class)
+            <details {{ request()->routeIs('backend.job-positions.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.job-positions.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m-4 6h16v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6z"/></svg>
+                    <span class="nav-label">Vị trí việc làm</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.job-positions.index') }}" class="sub-link {{ request()->routeIs('backend.job-positions.index') ? 'active' : '' }}">Danh sách vị trí</a>
+                    <a href="{{ route('backend.job-positions.create') }}" class="sub-link {{ request()->routeIs('backend.job-positions.create') ? 'active' : '' }}">Thêm vị trí</a>
+                </div>
+            </details>
+            @endcan
+
+            @can('viewAny', \Modules\RoleProfile\Models\RoleProfile::class)
+            <details {{ request()->routeIs('backend.role-profiles.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.role-profiles.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="nav-label">Hồ sơ vị trí</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.role-profiles.index') }}" class="sub-link {{ request()->routeIs('backend.role-profiles.index') ? 'active' : '' }}">Danh sách hồ sơ vị trí</a>
+                    <a href="{{ route('backend.role-profiles.create') }}" class="sub-link {{ request()->routeIs('backend.role-profiles.create') ? 'active' : '' }}">Tạo hồ sơ vị trí</a>
+                </div>
+            </details>
+            @endcan
+
+        </div>
+
         <p class="section-title" style="margin-top:16px;">Hệ thống</p>
         <div class="nav-group">
 

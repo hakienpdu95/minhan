@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/roleprofile",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\RoleProfile\\": "app/",
+            "Modules\\RoleProfile\\Database\\Factories\\": "database/factories/",
+            "Modules\\RoleProfile\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\RoleProfile\\Tests\\": "tests/"
+        }
+    }
+}

@@ -29,6 +29,7 @@ enum PermissionEnum: string
     case CLARIFICATION_REQUEST = 'clarification.request';
 
     case CFM_FULL = 'cfm.full';
+    case ROLE_PROFILE_MANAGE_OWN = 'role_profile.manage_own';
     case RULES_MANAGE = 'rules.manage';
     case CAMPAIGN_MANAGE = 'campaign.manage';
     case CAMPAIGN_MANAGE_OWN = 'campaign.manage_own';
@@ -68,6 +69,7 @@ enum PermissionEnum: string
             self::RESTRICTED_EVIDENCE_VIEW => 'Xem minh chứng được phân công (giới hạn)',
             self::CLARIFICATION_REQUEST => 'Gửi yêu cầu làm rõ minh chứng',
             self::CFM_FULL => 'Quản trị Khung năng lực (CFM)',
+            self::ROLE_PROFILE_MANAGE_OWN => 'Quản lý Hồ sơ vị trí nội bộ tổ chức',
             self::RULES_MANAGE => 'Cấu hình quy tắc tính điểm & trọng số',
             self::CAMPAIGN_MANAGE => 'Quản lý chiến dịch Pilot',
             self::CAMPAIGN_MANAGE_OWN => 'Quản lý chiến dịch Pilot nội bộ tổ chức',
@@ -92,7 +94,7 @@ enum PermissionEnum: string
             self::USERS_VIEW, self::USERS_HR, self::USERS_MANAGE, self::IAM_FULL => 'Tài khoản (IAM)',
             self::ASSESSMENT_VIEW, self::ASSESSMENT_CONFIG, self::ASSESSMENT_RESULTS,
             self::ASSESSMENT_REPROCESS, self::ASSESSMENT_MANAGE, self::ASSESSMENT_EXECUTE,
-            self::CFM_FULL, self::RULES_MANAGE => 'Khung năng lực (CFM)',
+            self::CFM_FULL, self::ROLE_PROFILE_MANAGE_OWN, self::RULES_MANAGE => 'Khung năng lực (CFM)',
             self::GAP_DEV_MANAGE, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
             self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',

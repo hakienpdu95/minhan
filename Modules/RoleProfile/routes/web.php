@@ -1,0 +1,30 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Modules\RoleProfile\Http\Controllers\JobCategoryController;
+use Modules\RoleProfile\Http\Controllers\JobPositionController;
+use Modules\RoleProfile\Http\Controllers\RoleProfileCompetencyController;
+use Modules\RoleProfile\Http\Controllers\RoleProfileController;
+use Modules\RoleProfile\Http\Controllers\RoleProfileTaskController;
+use Modules\RoleProfile\Http\Controllers\RoleProfileVersionController;
+
+Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
+    Route::get('job-categories', [JobCategoryController::class, 'index'])->name('job-categories.index');
+
+    Route::resource('job-positions', JobPositionController::class)->except('show');
+
+    Route::resource('role-profiles', RoleProfileController::class)->except('show');
+
+    Route::post('role-profiles/{role_profile}/new-version', [RoleProfileVersionController::class, 'store'])
+        ->name('role-profiles.new-version');
+
+    Route::post('role-profiles/{role_profile}/tasks', [RoleProfileTaskController::class, 'store'])
+        ->name('role-profiles.tasks.store');
+    Route::delete('role-profiles/{role_profile}/tasks/{task}', [RoleProfileTaskController::class, 'destroy'])
+        ->name('role-profiles.tasks.destroy');
+
+    Route::post('role-profiles/{role_profile}/competencies', [RoleProfileCompetencyController::class, 'store'])
+        ->name('role-profiles.competencies.store');
+    Route::delete('role-profiles/{role_profile}/competencies/{competency}', [RoleProfileCompetencyController::class, 'destroy'])
+        ->name('role-profiles.competencies.destroy');
+});
