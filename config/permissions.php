@@ -37,6 +37,7 @@ return [
         P::ASSESSMENT_RESULTS->value,
         P::RESTRICTED_EVIDENCE_VIEW->value,
         P::CLARIFICATION_REQUEST->value,
+        P::EVIDENCE_VERIFY->value,
     ],
 
     R::BusinessAdmin->value => [

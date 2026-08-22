@@ -1,0 +1,135 @@
+<?php
+
+namespace Modules\Evidence\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Modules\Assessment\Services\MembershipSyncService;
+use Modules\Evidence\Actions\DestroyEvidenceAction;
+use Modules\Evidence\Actions\UploadEvidenceFileAction;
+use Modules\Evidence\Data\UploadEvidenceFileData;
+use Modules\Evidence\Enums\EvidenceCategory;
+use Modules\Evidence\Enums\EvidenceSourceCategory;
+use Modules\Evidence\Models\Evidence;
+use Modules\Evidence\Models\EvidenceFile;
+use Modules\Evidence\Queries\ListEvidencesHandler;
+use Modules\Evidence\Queries\ListEvidencesQuery;
+
+class EvidenceController extends Controller
+{
+    public function __construct(private readonly MembershipSyncService $membershipSyncService)
+    {
+        $this->authorizeResource(Evidence::class, 'evidence');
+    }
+
+    public function index(Request $request, ListEvidencesHandler $handler)
+    {
+        $person = $this->membershipSyncService->ensurePerson($request->user());
+
+        $evidences = $handler->handle(new ListEvidencesQuery(
+            personId: $person->id,
+            page: max(1, (int) $request->integer('page', 1)),
+        ));
+
+        return view('evidence::evidences.index', compact('evidences'));
+    }
+
+    public function show(Evidence $evidence)
+    {
+        $evidence->load([
+            'files',
+            'source',
+            'person',
+            'verification',
+            'stateTransitions' => fn ($q) => $q->latest('transitioned_at'),
+            'stateTransitions.transitionedByUser',
+            'clarificationRequests' => fn ($q) => $q->latest('created_at'),
+            'clarificationRequests.replies.attachedFile',
+            'criterionMappings.criterion.proficiencyLevel.competency',
+            'resubmittedFrom',
+            'resubmissions',
+        ]);
+
+        return view('evidence::evidences.show', compact('evidence'));
+    }
+
+    public function create(Request $request)
+    {
+        $sourceCategories = collect(EvidenceSourceCategory::cases())
+            ->map(fn ($c) => ['value' => $c->value, 'text' => $c->label()])
+            ->all();
+
+        $evidenceCategories = collect(EvidenceCategory::cases())
+            ->map(fn ($c) => ['value' => $c->value, 'text' => $c->label()])
+            ->all();
+
+        $resubmitOf = null;
+        if ($request->filled('resubmit_of')) {
+            $resubmitOf = Evidence::with('verification')
+                ->where('id', $request->string('resubmit_of'))
+                ->where('person_id', $request->user()->person?->id)
+                ->first();
+
+            $rejectable = ['rejected', 'revoked'];
+            if (! $resubmitOf || ! $resubmitOf->verification || ! in_array($resubmitOf->verification->verification_status->value, $rejectable, true)) {
+                abort(403, 'Minh chứng gốc không hợp lệ để nộp lại.');
+            }
+        }
+
+        return view('evidence::evidences.create', compact('sourceCategories', 'evidenceCategories', 'resubmitOf'));
+    }
+
+    public function store(Request $request, UploadEvidenceFileAction $action): RedirectResponse
+    {
+        $person = $this->membershipSyncService->ensurePerson($request->user());
+
+        $data = UploadEvidenceFileData::validateAndCreate($request->all());
+
+        $evidence = $action->handle($person, $data);
+        $fileCount = $evidence->files()->count();
+
+        return redirect()->route('backend.evidences.index')
+            ->with('success', 'Đã tải lên minh chứng "' . $evidence->title . '" (' . $fileCount . ' tệp), đang chờ kiểm tra định dạng.');
+    }
+
+    public function download(Evidence $evidence, EvidenceFile $file)
+    {
+        $this->authorize('view', $evidence);
+
+        abort_unless($file->evidence_id === $evidence->id, 404);
+        abort_unless($file->isValid(), 404);
+
+        return Storage::disk($file->storage_disk)->download($file->file_path, $file->original_file_name);
+    }
+
+    public function downloadAll(Evidence $evidence)
+    {
+        $this->authorize('view', $evidence);
+
+        $files = $evidence->files()->get()->filter(fn (EvidenceFile $f) => $f->isValid());
+
+        abort_if($files->isEmpty(), 404);
+
+        $zipPath = tempnam(sys_get_temp_dir(), 'evidence_') . '.zip';
+
+        $zip = new \ZipArchive();
+        $zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        foreach ($files as $file) {
+            $zip->addFromString($file->original_file_name, Storage::disk($file->storage_disk)->get($file->file_path));
+        }
+        $zip->close();
+
+        return response()->download($zipPath, Str::slug($evidence->title) . '.zip')->deleteFileAfterSend(true);
+    }
+
+    public function destroy(Evidence $evidence, DestroyEvidenceAction $action): RedirectResponse
+    {
+        $title = $action->handle($evidence);
+
+        return redirect()->route('backend.evidences.index')
+            ->with('success', 'Đã xóa minh chứng "' . $title . '".');
+    }
+}

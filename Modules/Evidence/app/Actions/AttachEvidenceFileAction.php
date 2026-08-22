@@ -1,0 +1,31 @@
+<?php
+
+namespace Modules\Evidence\Actions;
+
+use Illuminate\Http\UploadedFile;
+use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\Evidence\Jobs\ScanEvidenceFileJob;
+use Modules\Evidence\Models\Evidence;
+use Modules\Evidence\Models\EvidenceFile;
+
+class AttachEvidenceFileAction
+{
+    use AsAction;
+
+    public function handle(Evidence $evidence, UploadedFile $upload): EvidenceFile
+    {
+        $path = $upload->store("evidence-quarantine/{$evidence->id}", 'local');
+
+        $file = EvidenceFile::create([
+            'evidence_id'        => $evidence->id,
+            'original_file_name' => $upload->getClientOriginalName(),
+            'storage_disk'       => 'local',
+            'file_path'          => $path,
+            'file_size_bytes'    => $upload->getSize(),
+        ]);
+
+        ScanEvidenceFileJob::dispatch($file);
+
+        return $file;
+    }
+}

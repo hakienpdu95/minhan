@@ -1,0 +1,11 @@
+{
+    "name": "Evidence",
+    "alias": "evidence",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Evidence\\Providers\\EvidenceServiceProvider"
+    ],
+    "files": []
+}

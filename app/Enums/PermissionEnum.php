@@ -27,6 +27,7 @@ enum PermissionEnum: string
 
     case RESTRICTED_EVIDENCE_VIEW = 'evidence.restricted_view';
     case CLARIFICATION_REQUEST = 'clarification.request';
+    case EVIDENCE_VERIFY = 'evidence.verify';
 
     case CFM_FULL = 'cfm.full';
     case ROLE_PROFILE_MANAGE_OWN = 'role_profile.manage_own';
@@ -68,6 +69,7 @@ enum PermissionEnum: string
             self::INTERVENTION_RESULT_VIEW => 'Xem kết quả trước–sau đào tạo',
             self::RESTRICTED_EVIDENCE_VIEW => 'Xem minh chứng được phân công (giới hạn)',
             self::CLARIFICATION_REQUEST => 'Gửi yêu cầu làm rõ minh chứng',
+            self::EVIDENCE_VERIFY => 'Xác minh/thẩm định minh chứng',
             self::CFM_FULL => 'Quản trị Khung năng lực (CFM)',
             self::ROLE_PROFILE_MANAGE_OWN => 'Quản lý Hồ sơ vị trí nội bộ tổ chức',
             self::RULES_MANAGE => 'Cấu hình quy tắc tính điểm & trọng số',
@@ -88,7 +90,7 @@ enum PermissionEnum: string
     {
         return match ($this) {
             self::PROFILE_MANAGE => 'Hồ sơ cá nhân',
-            self::EVIDENCE_CRUD, self::RESTRICTED_EVIDENCE_VIEW => 'Minh chứng (EVM)',
+            self::EVIDENCE_CRUD, self::RESTRICTED_EVIDENCE_VIEW, self::EVIDENCE_VERIFY => 'Minh chứng (EVM)',
             self::TWIN_VIEW => 'Bản sao số (TWE)',
             self::CONSENT_MANAGE => 'Quyền riêng tư (PRV)',
             self::USERS_VIEW, self::USERS_HR, self::USERS_MANAGE, self::IAM_FULL => 'Tài khoản (IAM)',

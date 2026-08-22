@@ -1,0 +1,53 @@
+<?php
+
+namespace Modules\Evidence\Policies;
+
+use App\Enums\PermissionEnum as P;
+use App\Models\User;
+use Modules\Evidence\Models\Evidence;
+
+class EvidencePolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->can(P::EVIDENCE_CRUD->value) || $user->can(P::RESTRICTED_EVIDENCE_VIEW->value);
+    }
+
+    public function view(User $user, Evidence $evidence): bool
+    {
+        if ($user->can(P::EVIDENCE_CRUD->value) && $user->person?->id === $evidence->person_id) {
+            return true;
+        }
+
+        return $user->can(P::RESTRICTED_EVIDENCE_VIEW->value);
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->can(P::EVIDENCE_CRUD->value);
+    }
+
+    public function delete(User $user, Evidence $evidence): bool
+    {
+        return $user->can(P::EVIDENCE_CRUD->value) && $user->person?->id === $evidence->person_id;
+    }
+
+    public function verify(User $user, Evidence $evidence): bool
+    {
+        return $user->can(P::EVIDENCE_VERIFY->value);
+    }
+
+    public function requestClarification(User $user, Evidence $evidence): bool
+    {
+        return $user->can(P::CLARIFICATION_REQUEST->value);
+    }
+
+    public function mapToCriteria(User $user, Evidence $evidence): bool
+    {
+        if ($user->can(P::EVIDENCE_CRUD->value) && $user->person?->id === $evidence->person_id) {
+            return true;
+        }
+
+        return $user->can(P::EVIDENCE_VERIFY->value);
+    }
+}

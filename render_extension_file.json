@@ -191,5 +191,9 @@
         "role_profile_tasks///add///__///",
         "complexity_level///string///20///_NULL///NULL///__///Độ phức tạp của nhiệm vụ",
         "risk_level///string///20///_NULL///NULL///__///Độ rủi ro của nhiệm vụ"
+    ],
+    [
+        "evidences///add///__///Liên kết bản ghi nộp lại — giữ nguyên bản gốc bị từ chối, tuân thủ bất biến lịch sử",
+        "resubmitted_from_evidence_id///foreignUuid///__///_NULL///NULL///->constrained('evidences')->onDelete('set null')///Trỏ về minh chứng gốc bị từ chối nếu đây là bản nộp lại"
     ]
 ]

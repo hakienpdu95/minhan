@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/evidence",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Evidence\\": "app/",
+            "Modules\\Evidence\\Database\\Factories\\": "database/factories/",
+            "Modules\\Evidence\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Evidence\\Tests\\": "tests/"
+        }
+    }
+}

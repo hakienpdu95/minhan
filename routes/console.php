@@ -35,6 +35,11 @@ Schedule::command('memberships:verify-sync')
     ->dailyAt('02:00')
     ->onOneServer();
 
+Schedule::command('evidence:expire-verifications')
+    ->name('evidence:expire-verifications')
+    ->dailyAt('01:00')
+    ->onOneServer();
+
 // Social Auth: xóa token đã hết hạn > 30 ngày (giảm dữ liệu nhạy cảm lưu trữ)
 Schedule::call(function () {
     SocialAccount::where('token_expires_at', '<', now()->subDays(30))->update([

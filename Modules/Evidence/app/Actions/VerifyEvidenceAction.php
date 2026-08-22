@@ -1,0 +1,43 @@
+<?php
+
+namespace Modules\Evidence\Actions;
+
+use App\Models\Person;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\Evidence\Data\VerifyEvidenceData;
+use Modules\Evidence\Models\Evidence;
+use Modules\Evidence\Models\EvidenceVerification;
+
+class VerifyEvidenceAction
+{
+    use AsAction;
+
+    public function handle(Evidence $evidence, Person $verifier, User $actor, VerifyEvidenceData $data): EvidenceVerification
+    {
+        return DB::transaction(function () use ($evidence, $verifier, $actor, $data) {
+            $verification = $evidence->verification;
+            $fromStatus   = $verification?->verification_status?->value;
+
+            $verification = $evidence->verification()->updateOrCreate([], [
+                'verifier_person_id'   => $verifier->id,
+                'verification_method'  => $data->verification_method,
+                'verification_status'  => $data->verification_status,
+                'verified_at'          => now(),
+                'expiry_date'          => $data->expiry_date,
+                'internal_notes'       => $data->internal_notes,
+            ]);
+
+            $evidence->stateTransitions()->create([
+                'from_status'       => $fromStatus,
+                'to_status'         => $data->verification_status,
+                'transitioned_by'   => $actor->id,
+                'transition_reason' => $data->transition_reason,
+                'transitioned_at'   => now(),
+            ]);
+
+            return $verification;
+        });
+    }
+}

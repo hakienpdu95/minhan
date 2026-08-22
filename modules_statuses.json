@@ -7,5 +7,6 @@
     "Campaign": true,
     "RoleProfile": true,
     "CompetencyFramework": true,
-    "RulesEngine": true
+    "RulesEngine": true,
+    "Evidence": true
 }

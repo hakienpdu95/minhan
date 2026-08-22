@@ -125,6 +125,27 @@
 
         </div>
 
+        <p class="section-title" style="margin-top:16px;">Module 3: EVM — Minh chứng</p>
+        <div class="nav-group">
+
+            @can('viewAny', \Modules\Evidence\Models\Evidence::class)
+            <a href="{{ route('backend.evidences.index') }}"
+               class="nav-link {{ request()->routeIs('backend.evidences.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h3m-7 5h10a2 2 0 002-2V7.414a1 1 0 00-.293-.707l-3.414-3.414A1 1 0 0012.586 3H6a2 2 0 00-2 2v13a2 2 0 002 2z"/></svg>
+                <span class="nav-label">Minh chứng</span>
+            </a>
+            @endcan
+
+            @can('evidence.verify')
+            <a href="{{ route('backend.evidence-verifications.index') }}"
+               class="nav-link {{ request()->routeIs('backend.evidence-verifications.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="nav-label">Hàng chờ xác minh</span>
+            </a>
+            @endcan
+
+        </div>
+
         <p class="section-title" style="margin-top:16px;">Hệ thống</p>
         <div class="nav-group">
 

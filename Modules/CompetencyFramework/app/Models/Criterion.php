@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Evidence\Models\EvidenceCriterionMapping;
 
 class Criterion extends Model
 {
@@ -39,5 +40,10 @@ class Criterion extends Model
     public function baselineEvidenceRules(): HasMany
     {
         return $this->hasMany(BaselineEvidenceRule::class, 'criterion_id');
+    }
+
+    public function evidenceMappings(): HasMany
+    {
+        return $this->hasMany(EvidenceCriterionMapping::class);
     }
 }

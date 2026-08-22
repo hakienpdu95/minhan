@@ -2,20 +2,17 @@
 
 namespace Modules\RulesEngine\Models;
 
+use App\Foundation\Models\TenantAwareModel;
 use App\Models\Person;
-use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\CompetencyFramework\Models\Competency;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 
-class EvidenceMapping extends Model
+class EvidenceMapping extends TenantAwareModel
 {
     use HasUuids;
-    use SoftDeletes;
 
     protected $fillable = [
         'person_id',
@@ -51,11 +48,6 @@ class EvidenceMapping extends Model
     public function frameworkVersion(): BelongsTo
     {
         return $this->belongsTo(CompetencyFramework::class, 'framework_version_id');
-    }
-
-    public function organization(): BelongsTo
-    {
-        return $this->belongsTo(Organization::class);
     }
 
     public function params(): HasMany
