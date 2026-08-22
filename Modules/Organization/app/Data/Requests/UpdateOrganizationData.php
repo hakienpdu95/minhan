@@ -30,7 +30,7 @@ class UpdateOrganizationData extends Data
         public readonly ?OrganizationType $org_type,
 
         #[Nullable, Exists('organizations', 'id')]
-        public readonly ?int $parent_id,
+        public readonly ?string $parent_id,
 
         #[Required, StringType, Max(20)]
         public readonly string $tax_code,
@@ -85,7 +85,7 @@ class UpdateOrganizationData extends Data
                 Rule::unique('organizations', 'slug')->ignore($currentId),
             ],
             'parent_id' => [
-                'nullable', 'integer',
+                'nullable', 'uuid',
                 Rule::notIn([$currentId]),
             ],
         ];

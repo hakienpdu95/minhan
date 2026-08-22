@@ -15,6 +15,6 @@ class InviteParticipantData extends Data
         public readonly string $email,
 
         #[Nullable]
-        public readonly ?int $target_position_id,
+        public readonly ?string $target_position_id,
     ) {}
 }

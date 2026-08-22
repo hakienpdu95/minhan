@@ -1,0 +1,11 @@
+{
+    "name": "CompetencyFramework",
+    "alias": "competencyframework",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\CompetencyFramework\\Providers\\CompetencyFrameworkServiceProvider"
+    ],
+    "files": []
+}

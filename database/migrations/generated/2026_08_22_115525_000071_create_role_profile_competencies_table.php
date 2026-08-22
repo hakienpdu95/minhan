@@ -19,7 +19,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
             $table->foreignUuid('role_profile_id')->constrained('role_profiles')->cascadeOnDelete();
-            $table->unsignedBigInteger('competency_id')->nullable();
+            $table->foreignUuid('competency_id')->nullable()->constrained('competencies')->nullOnDelete();
             $table->string('competency_label');
             $table->unsignedTinyInteger('min_level');
             $table->unsignedTinyInteger('target_level');
@@ -29,7 +29,6 @@ return new class extends Migration
 
             // Indexes
             $table->index('role_profile_id');
-            $table->index('competency_id');
         });
 
         

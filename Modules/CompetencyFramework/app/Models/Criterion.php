@@ -1,0 +1,43 @@
+<?php
+
+namespace Modules\CompetencyFramework\Models;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Criterion extends Model
+{
+    use HasUuids;
+    use SoftDeletes;
+
+    protected $table = 'criteria';
+
+    protected $fillable = [
+        'proficiency_level_id',
+        'name',
+        'description',
+        'is_critical',
+        'sort_order',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_critical' => 'boolean',
+            'sort_order'  => 'integer',
+        ];
+    }
+
+    public function proficiencyLevel(): BelongsTo
+    {
+        return $this->belongsTo(ProficiencyLevel::class, 'proficiency_level_id');
+    }
+
+    public function baselineEvidenceRules(): HasMany
+    {
+        return $this->hasMany(BaselineEvidenceRule::class, 'criterion_id');
+    }
+}

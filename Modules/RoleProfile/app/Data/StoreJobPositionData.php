@@ -24,7 +24,7 @@ class StoreJobPositionData extends Data
         public readonly ?string $job_category_code,
 
         #[Nullable, Exists('organizations', 'id')]
-        public readonly ?int $organization_id,
+        public readonly ?string $organization_id,
 
         public readonly JobPositionSectorType $sector_type = JobPositionSectorType::Common,
         public readonly JobPositionStatus $status = JobPositionStatus::Active,

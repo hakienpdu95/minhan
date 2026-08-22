@@ -16,13 +16,13 @@ class StoreRoleProfileData extends Data
 {
     public function __construct(
         #[Required, Exists('job_positions', 'id')]
-        public readonly int $job_position_id,
+        public readonly string $job_position_id,
 
         #[Required, StringType, Max(20)]
         public readonly string $version,
 
         #[Nullable, Exists('organizations', 'id')]
-        public readonly ?int $organization_id,
+        public readonly ?string $organization_id,
 
         #[Nullable]
         public readonly ?string $effective_from,
@@ -40,7 +40,7 @@ class StoreRoleProfileData extends Data
         public readonly ?int $review_cycle_months,
 
         #[Nullable, Exists('users', 'id')]
-        public readonly ?int $approver_id,
+        public readonly ?string $approver_id,
 
         public readonly RoleProfileStatus $status = RoleProfileStatus::Draft,
     ) {}

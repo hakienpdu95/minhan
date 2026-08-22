@@ -30,7 +30,7 @@ class UpdateRoleProfileData extends Data
         public readonly ?int $review_cycle_months,
 
         #[Nullable, Exists('users', 'id')]
-        public readonly ?int $approver_id,
+        public readonly ?string $approver_id,
 
         public readonly RoleProfileStatus $status,
     ) {}

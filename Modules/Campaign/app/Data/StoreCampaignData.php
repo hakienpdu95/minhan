@@ -21,7 +21,7 @@ class StoreCampaignData extends Data
         public readonly ?string $description,
 
         #[Nullable, Exists('organizations', 'id')]
-        public readonly ?int $organization_id,
+        public readonly ?string $organization_id,
 
         #[Required]
         public readonly string $start_date,

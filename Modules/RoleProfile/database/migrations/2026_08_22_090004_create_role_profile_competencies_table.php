@@ -12,7 +12,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('role_profile_id')->constrained('role_profiles')->cascadeOnDelete();
 
-            $table->unsignedBigInteger('competency_id')->nullable();
+            $table->foreignUuid('competency_id')->nullable()->constrained('competencies')->nullOnDelete();
             $table->string('competency_label');
 
             $table->unsignedTinyInteger('min_level');

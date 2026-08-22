@@ -24,7 +24,7 @@ class UpdateUserData extends Data
         public readonly ?string $password,
 
         // nullable — Individual/SystemAdmin không thuộc tổ chức nào
-        public readonly ?int $organization_id,
+        public readonly ?string $organization_id,
 
         // Cấp bậc nội bộ tổ chức (owner/admin/manager/member) — bắt buộc khi có organization_id
         public readonly ?string $org_role,

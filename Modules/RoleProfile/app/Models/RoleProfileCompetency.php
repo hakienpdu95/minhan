@@ -5,6 +5,7 @@ namespace Modules\RoleProfile\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\CompetencyFramework\Models\Competency;
 
 class RoleProfileCompetency extends Model
 {
@@ -31,5 +32,10 @@ class RoleProfileCompetency extends Model
     public function roleProfile(): BelongsTo
     {
         return $this->belongsTo(RoleProfile::class);
+    }
+
+    public function competency(): BelongsTo
+    {
+        return $this->belongsTo(Competency::class, 'competency_id');
     }
 }
