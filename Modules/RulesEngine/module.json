@@ -1,0 +1,11 @@
+{
+    "name": "RulesEngine",
+    "alias": "rulesengine",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\RulesEngine\\Providers\\RulesEngineServiceProvider"
+    ],
+    "files": []
+}

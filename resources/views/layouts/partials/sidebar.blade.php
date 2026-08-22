@@ -79,14 +79,6 @@
             </a>
             @endif
 
-            @can('viewAny', \Modules\CompetencyFramework\Models\CompetencyFramework::class)
-            <a href="{{ route('backend.competency-frameworks.index') }}"
-               class="nav-link {{ request()->routeIs('backend.competency-frameworks.*') ? 'active' : '' }}">
-                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s4.332.477 5.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                <span class="nav-label">Từ điển năng lực</span>
-            </a>
-            @endcan
-
             @can('viewAny', \Modules\RoleProfile\Models\JobPosition::class)
             <details {{ request()->routeIs('backend.job-positions.*') ? 'open' : '' }}>
                 <summary class="nav-summary {{ request()->routeIs('backend.job-positions.*') ? 'active' : '' }}">
@@ -101,6 +93,14 @@
             </details>
             @endcan
 
+            @can('viewAny', \Modules\CompetencyFramework\Models\CompetencyFramework::class)
+            <a href="{{ route('backend.competency-frameworks.index') }}"
+               class="nav-link {{ request()->routeIs('backend.competency-frameworks.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s4.332.477 5.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <span class="nav-label">Từ điển năng lực</span>
+            </a>
+            @endcan
+
             @can('viewAny', \Modules\RoleProfile\Models\RoleProfile::class)
             <details {{ request()->routeIs('backend.role-profiles.*') ? 'open' : '' }}>
                 <summary class="nav-summary {{ request()->routeIs('backend.role-profiles.*') ? 'active' : '' }}">
@@ -113,6 +113,14 @@
                     <a href="{{ route('backend.role-profiles.create') }}" class="sub-link {{ request()->routeIs('backend.role-profiles.create') ? 'active' : '' }}">Tạo hồ sơ vị trí</a>
                 </div>
             </details>
+            @endcan
+
+            @can('viewAny', \Modules\RulesEngine\Models\ScoringRuleFamily::class)
+            <a href="{{ route('backend.scoring-rule-families.index') }}"
+               class="nav-link {{ request()->routeIs('backend.scoring-rule-families.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/></svg>
+                <span class="nav-label">Phiên bản & Quy tắc</span>
+            </a>
             @endcan
 
         </div>

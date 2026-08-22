@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/rulesengine",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\RulesEngine\\": "app/",
+            "Modules\\RulesEngine\\Database\\Factories\\": "database/factories/",
+            "Modules\\RulesEngine\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\RulesEngine\\Tests\\": "tests/"
+        }
+    }
+}

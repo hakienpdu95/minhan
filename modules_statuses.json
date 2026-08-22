@@ -6,5 +6,6 @@
     "Assessment": true,
     "Campaign": true,
     "RoleProfile": true,
-    "CompetencyFramework": true
+    "CompetencyFramework": true,
+    "RulesEngine": true
 }

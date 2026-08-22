@@ -921,5 +921,64 @@
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm",
         "__index///index///__///__///__///criterion_id///__"
+    ],
+    [
+        "scoring_rule_families///__///__///Họ quy tắc tính điểm minh chứng năng lực (Module Rules Engine)",
+        "code///string///50///NOT_NULL///__///->unique()///Mã họ quy tắc (VD: RULE-AVG-WEIGHTED)",
+        "name///string///255///NOT_NULL///__///__///Tên quy tắc",
+        "description///string///255///_NULL///NULL///__///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm"
+    ],
+    [
+        "scoring_rule_versions///__///__///Phiên bản quy tắc — bất biến, gắn với 1 rule_template_code lập trình sẵn",
+        "rule_family_id///foreignUuid///__///NOT_NULL///__///->constrained('scoring_rule_families')->onDelete('cascade')///__",
+        "version_number///string///20///NOT_NULL///__///__///VD: v1.0, v1.1",
+        "rule_template_code///string///50///NOT_NULL///__///__///Mã công thức lập trình sẵn trong RulesEngine (VD: weighted_average, simple_average) — KHONG phai chuoi cong thuc tu do",
+        "status///string///20///NOT_NULL///'draft'///__///draft|review|active|retired",
+        "effective_from///dateTime///__///_NULL///NULL///__///__",
+        "effective_to///dateTime///__///_NULL///NULL///__///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm",
+        "__index///unique///__///__///__///rule_family_id,version_number///__"
+    ],
+    [
+        "rule_version_definitions///__///__///Định nghĩa biến số mà 1 phiên bản quy tắc cần nhận (thay JSON)",
+        "rule_version_id///foreignUuid///__///NOT_NULL///__///->constrained('scoring_rule_versions')->onDelete('cascade')///__",
+        "variable_code///string///20///NOT_NULL///__///__///VD: w, c, q_i",
+        "variable_name///string///255///NOT_NULL///__///__///VD: Trọng số ánh xạ, Độ tin cậy minh chứng",
+        "data_type///string///20///NOT_NULL///__///__///integer|decimal|boolean",
+        "is_required///boolean///__///NOT_NULL///true///__///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///rule_version_id,variable_code///__"
+    ],
+    [
+        "evidence_mappings///__///__///Bản ghi ánh xạ cốt lõi — nối Minh chứng/Năng lực/Quy tắc/Từ điển tại thời điểm chấm điểm",
+        "person_id///foreignUuid///__///NOT_NULL///__///->constrained('persons')->onDelete('cascade')///__",
+        "evidence_id///uuid///__///_NULL///NULL///__///Treo — chờ bảng minh chứng thật ở Module 3 EVM, chưa FK",
+        "competency_id///foreignUuid///__///NOT_NULL///__///->constrained('competencies')->onDelete('cascade')///__",
+        "rule_family_id///foreignUuid///__///NOT_NULL///__///->constrained('scoring_rule_families')->onDelete('restrict')///__",
+        "rule_version_id///foreignUuid///__///NOT_NULL///__///->constrained('scoring_rule_versions')->onDelete('restrict')///__",
+        "framework_version_id///foreignUuid///__///NOT_NULL///__///->constrained('competency_frameworks')->onDelete('restrict')///__",
+        "organization_id///foreignUuid///__///_NULL///NULL///->constrained('organizations')->onDelete('set null')///Denormalized — toi uu bao cao/RLS theo to chuc, tranh JOIN qua memberships",
+        "status///string///20///NOT_NULL///'active'///__///active|superseded|retired",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm",
+        "__index///index///__///__///__///person_id,competency_id///__",
+        "__index///index///__///__///__///rule_version_id///__",
+        "__index///index///__///__///__///organization_id///__"
+    ],
+    [
+        "evidence_mapping_params///__///__///Tham số ánh xạ chi tiết — thay JSON lưu trọng số/hệ số cho từng phép ánh xạ",
+        "mapping_id///foreignUuid///__///NOT_NULL///__///->constrained('evidence_mappings')->onDelete('cascade')///__",
+        "rule_variable_code///string///20///NOT_NULL///__///__///Mã biến số — gọi từ rule_version_definitions.variable_code",
+        "param_value///decimal///10,4///NOT_NULL///__///__///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///mapping_id,rule_variable_code///__"
     ]
 ]
