@@ -2,9 +2,10 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 return new class extends Migration
 {
@@ -16,28 +17,16 @@ return new class extends Migration
 
         Schema::create('persons', function (Blueprint $table) {
             $table->ulid('id')->primary();
+            $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
             $table->foreignId('user_id')->unique()->constrained('users')->cascadeOnDelete();
             $table->string('full_name');
             $table->string('avatar_url')->nullable();
             $table->boolean('is_independent')->default(true);
             $table->timestamps();
+            
         });
 
-        DB::table('users')->orderBy('id')->chunkById(500, function ($users) {
-            $now = now();
-            $rows = $users->map(fn ($user) => [
-                'id'             => (string) Str::ulid(),
-                'user_id'        => $user->id,
-                'full_name'      => $user->name,
-                'is_independent' => $user->organization_id === null,
-                'created_at'     => $now,
-                'updated_at'     => $now,
-            ])->all();
-
-            if (! empty($rows)) {
-                DB::table('persons')->insert($rows);
-            }
-        });
+        
     }
 
     public function down(): void

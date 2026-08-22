@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\RoleProfile\Http\Controllers\Api\JobCategoryApiController;
 use Modules\RoleProfile\Http\Controllers\JobCategoryController;
 use Modules\RoleProfile\Http\Controllers\JobPositionController;
 use Modules\RoleProfile\Http\Controllers\RoleProfileCompetencyController;
@@ -27,4 +28,9 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         ->name('role-profiles.competencies.store');
     Route::delete('role-profiles/{role_profile}/competencies/{competency}', [RoleProfileCompetencyController::class, 'destroy'])
         ->name('role-profiles.competencies.destroy');
+});
+
+Route::middleware(['auth'])->prefix('backend/api')->name('backend.api.')->group(function () {
+    Route::get('job-categories', [JobCategoryApiController::class, 'index'])
+        ->name('job-categories');
 });

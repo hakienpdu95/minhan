@@ -2,71 +2,58 @@
 @section('title', 'Danh mục nghề nghiệp')
 
 @section('content')
+<div x-data="jobCategoryListPage({{ Js::from([
+    'apiUrl' => route('backend.api.job-categories'),
+]) }})">
 
-<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-    <div>
-        <h1 class="text-2xl font-bold text-base-content">Danh mục nghề nghiệp Việt Nam</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">Quyết định 34/2020/QĐ-TTg — 1503 mã, 5 cấp, chỉ đọc</p>
-    </div>
-</div>
-
-<form method="GET" class="card bg-base-100 shadow-sm border border-base-200 mb-5">
-    <div class="card-body p-4">
-        <div class="flex gap-3">
-            <input type="text" name="search" value="{{ $search }}" placeholder="Tìm theo mã hoặc tên nghề..."
-                   class="input input-bordered input-sm w-full">
-            <button type="submit" class="btn btn-outline btn-sm">Tìm</button>
-            @if($search)
-            <a href="{{ route('backend.job-categories.index') }}" class="btn btn-ghost btn-sm">Xóa tìm kiếm</a>
-            @endif
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+            <h1 class="text-2xl font-bold text-base-content">Danh mục nghề nghiệp Việt Nam</h1>
+            <p class="text-sm text-base-content/50 mt-0.5">Quyết định 34/2020/QĐ-TTg — 1503 mã, 5 cấp, chỉ đọc</p>
         </div>
     </div>
-</form>
 
-@if(!$search)
-<div class="text-xs text-base-content/50 mb-3 flex flex-wrap items-center gap-1">
-    <a href="{{ route('backend.job-categories.index') }}" class="link link-hover">Gốc</a>
-    @foreach($breadcrumbs as $crumb)
-    <span>/</span>
-    <a href="{{ route('backend.job-categories.index', ['parent' => $crumb->id]) }}" class="link link-hover">{{ $crumb->code }} — {{ $crumb->name }}</a>
-    @endforeach
-</div>
-@endif
-
-<div class="card bg-base-100 shadow-sm border border-base-200">
-    <div class="overflow-x-auto">
-        <table class="table table-sm">
-            <thead>
-                <tr>
-                    <th>Mã</th>
-                    <th>Tên nghề</th>
-                    @if($search)<th>Cấp</th>@endif
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($items as $item)
-                <tr>
-                    <td class="font-mono text-xs">{{ $item->code }}</td>
-                    <td>{{ $item->name }}</td>
-                    @if($search)<td class="text-xs">Cấp {{ $item->level_depth }}</td>@endif
-                    <td class="text-right whitespace-nowrap">
-                        @if($item->children_count > 0)
-                        <a href="{{ route('backend.job-categories.index', ['parent' => $item->id]) }}" class="btn btn-ghost btn-xs">
-                            Xem {{ $item->children_count }} mục con →
-                        </a>
-                        @endif
-                        <a href="{{ route('backend.job-positions.create', ['job_category_code' => $item->code]) }}" class="btn btn-ghost btn-xs">
-                            Tạo vị trí từ mã này
-                        </a>
-                    </td>
-                </tr>
-                @empty
-                <tr><td colspan="{{ $search ? 4 : 3 }}" class="text-center text-base-content/40 py-6">Không có mục nào.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+    <div class="card bg-base-100 shadow-sm border border-base-200 mb-4">
+        <div class="card-body py-3 px-4">
+            <div class="form-control max-w-md">
+                <label class="label py-0.5">
+                    <span class="label-text text-xs font-medium">Tìm kiếm</span>
+                    <span class="label-text-alt text-xs text-base-content/40">Mã hoặc tên nghề — tìm toàn bộ danh mục</span>
+                </label>
+                <div class="input input-sm input-bordered flex items-center gap-2 bg-base-100">
+                    <svg class="w-3.5 h-3.5 text-base-content/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" x-model="filters.search" @input.debounce.250ms="applyFilter()"
+                           placeholder="Nhập mã hoặc tên nghề..."
+                           class="grow bg-transparent outline-none text-sm"/>
+                    <button x-show="filters.search" @click="clearSearch()"
+                            class="text-base-content/30 hover:text-base-content transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
 
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body p-0 overflow-hidden rounded-2xl tabulator-daisy">
+            <div id="job-category-table"></div>
+        </div>
+    </div>
+
+</div>
 @endsection
+
+@push('styles')
+    <x-tabulator-theme />
+@endpush
+
+@push('scripts')
+    @vite([
+        'resources/js/modules/tabulator.js',
+        'Modules/RoleProfile/resources/assets/js/role-profile.js',
+    ], 'build/backend')
+@endpush

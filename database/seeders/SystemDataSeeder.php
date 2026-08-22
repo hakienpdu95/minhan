@@ -7,6 +7,7 @@ use Modules\ActivityLog\Database\Seeders\ActivityLogPermissionsSeeder;
 use Modules\Assessment\Database\Seeders\AssessmentDatabaseSeeder;
 use Modules\Auth\Database\Seeders\AuthDatabaseSeeder;
 use Modules\Organization\Database\Seeders\OrganizationRolePermissionSeeder;
+use Modules\RoleProfile\Database\Seeders\JobCategorySeeder;
 
 /**
  * Master Seeder — điểm khởi chạy duy nhất cho toàn bộ dữ liệu mặc định hệ thống.
@@ -59,6 +60,9 @@ class SystemDataSeeder extends Seeder
 
             // ── 8. Assessment: TDWCF, 5-Pillar ────────────────────────────
             AssessmentDatabaseSeeder::class,
+
+            // ── 9. Danh mục nghề nghiệp Việt Nam (Quyết định 34/2020/QĐ-TTg) ──
+            JobCategorySeeder::class,
         ]);
 
         $this->command->newLine();

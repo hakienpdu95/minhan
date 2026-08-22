@@ -71,6 +71,7 @@ const JS_OUTPUT = {
   'organization':         'assets/modules/organization.[hash].js',
   'assessment':           'assets/modules/assessment.[hash].js',
   'activity-log':           'assets/modules/activity-log.[hash].js',
+  'role-profile':         'assets/modules/role-profile.[hash].js',
 };
 
 /** CSS asset name → output path.
@@ -112,6 +113,8 @@ const MODULE_ENTRIES = [
   // ActivityLog
   'Modules/ActivityLog/resources/assets/sass/activity-log.scss',
   'Modules/ActivityLog/resources/assets/js/activity-log.js',
+  // RoleProfile
+  'Modules/RoleProfile/resources/assets/js/role-profile.js',
 ];
 
 // ─────────────────────────────────────────────────────────────────────

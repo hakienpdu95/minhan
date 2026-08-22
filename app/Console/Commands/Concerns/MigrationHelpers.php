@@ -19,7 +19,7 @@ trait MigrationHelpers
         'tinyInteger', 'smallInteger', 'mediumInteger', 'integer', 'bigInteger',
         'unsignedTinyInteger', 'unsignedSmallInteger', 'unsignedMediumInteger',
         'unsignedInteger', 'unsignedBigInteger',
-        'uuid', 'ulid',
+        'uuid', 'ulid', 'foreignUuid', 'foreignUlid',
         'float', 'double', 'decimal',
         'string', 'char', 'binary',
         'text', 'mediumText', 'longText', 'tinyText',
@@ -31,15 +31,22 @@ trait MigrationHelpers
     private const NO_LENGTH_TYPES = [
         'boolean', 'text', 'mediumText', 'longText', 'tinyText',
         'date', 'dateTime', 'timestamp', 'time', 'year',
-        'json', 'jsonb', 'ip', 'uuid', 'ulid',
+        'json', 'jsonb', 'ip', 'uuid', 'ulid', 'foreignUuid', 'foreignUlid',
         'unsignedBigInteger', 'unsignedInteger', 'unsignedSmallInteger',
         'unsignedMediumInteger', 'unsignedTinyInteger',
         'bigInteger', 'integer', 'mediumInteger',
         'increments', 'bigIncrements',
     ];
 
+    // Cột foreignId-shorthand → tên method Blueprint tương ứng (dùng chung create/alter)
+    private const FOREIGN_ID_METHODS = [
+        'unsignedBigInteger' => 'foreignId',
+        'foreignUlid'        => 'foreignUlid',
+        'foreignUuid'        => 'foreignUuid',
+    ];
+
     // Các directive đặc biệt trong JSON — không phải cột thật
-    private const SPECIAL_DIRECTIVES = ['__index', '__primary', '__initial_data', '__fk'];
+    private const SPECIAL_DIRECTIVES = ['__index', '__primary', '__pk', '__initial_data', '__fk'];
 
     // ──────────────────────────────────────────────────────────────
     // JSON SANITIZE — best-of-both từ GenerateMigration + GenerateExtension

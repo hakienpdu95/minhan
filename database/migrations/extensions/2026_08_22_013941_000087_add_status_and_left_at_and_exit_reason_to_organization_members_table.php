@@ -59,13 +59,16 @@ return new class extends Migration {
             if (!Schema::hasIndex('organization_members', 'om_left_at_index')) {
                 $table->index('left_at', 'om_left_at_index');
             }
+            if (!Schema::hasColumn('organization_members', 'department')) {
+                $table->string('department', 50)->nullable()->after('late_offboard_gap_days');
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('organization_members', function (Blueprint $table) {
-            $cols = array_filter(['status', 'left_at', 'exit_reason', 'exit_initiated_by', 'job_title_at_exit', 'department_at_exit', 'role_at_exit', 'account_was_org_created', 'contract_end_date', 'auto_suspended_at', 'last_active_at', 'effective_left_at', 'offboarded_at', 'late_offboard_gap_days'], fn($c) => Schema::hasColumn('organization_members', $c));
+            $cols = array_filter(['status', 'left_at', 'exit_reason', 'exit_initiated_by', 'job_title_at_exit', 'department_at_exit', 'role_at_exit', 'account_was_org_created', 'contract_end_date', 'auto_suspended_at', 'last_active_at', 'effective_left_at', 'offboarded_at', 'late_offboard_gap_days', 'department'], fn($c) => Schema::hasColumn('organization_members', $c));
             if (!empty($cols)) $table->dropColumn(array_values($cols));
         });
     }

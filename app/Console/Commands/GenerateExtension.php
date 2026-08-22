@@ -355,13 +355,13 @@ class GenerateExtension extends Command
         $nullable = $colNull === '_NULL' || $colNull === 'NULL';
         $noLen    = in_array($colType, self::NO_LENGTH_TYPES);
 
-        // foreignId shorthand
-        if ($colType === 'unsignedBigInteger'
+        // foreignId shorthand (foreignId/foreignUlid/foreignUuid)
+        if (isset(self::FOREIGN_ID_METHODS[$colType])
             && $colMod !== '__'
             && str_contains($colMod, 'constrained')
             && !str_contains($colMod, 'references(')
         ) {
-            $def = "\$table->foreignId('$colName')";
+            $def = "\$table->" . self::FOREIGN_ID_METHODS[$colType] . "('$colName')";
             if ($nullable)       $def .= '->nullable()';
             $def .= $this->normalizeOnDelete($colMod);
             $def .= $afterClause;
@@ -431,7 +431,7 @@ class GenerateExtension extends Command
 
     private function isForeignKey(string $type, string $mod): bool
     {
-        return ($type === 'unsignedBigInteger' && str_contains($mod, 'constrained'))
+        return (isset(self::FOREIGN_ID_METHODS[$type]) && str_contains($mod, 'constrained'))
             || (in_array($type, ['char', 'string', 'uuid']) && str_contains($mod, 'references('));
     }
 

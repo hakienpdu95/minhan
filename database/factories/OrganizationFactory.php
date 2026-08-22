@@ -20,7 +20,6 @@ class OrganizationFactory extends Factory
             'name'     => $name,
             'status'   => 'active',
             'owner_id' => User::factory(),
-            'settings' => null,
         ];
     }
 }

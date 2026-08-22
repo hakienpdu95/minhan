@@ -22,7 +22,11 @@
         "source///string///50///_NULL///NULL///__///marketplace_signup | admin_created | etc.",
         "approved_by///unsignedBigInteger///__///_NULL///NULL///__///__",
         "approved_at///timestamp///__///_NULL///NULL///__///__",
-        "email_domain///string///100///_NULL///NULL///__///VD: company.com — dùng để phát hiện email tổ chức khi HR tạo tài khoản NV"
+        "email_domain///string///100///_NULL///NULL///__///VD: company.com — dùng để phát hiện email tổ chức khi HR tạo tài khoản NV",
+        "org_type///string///30///_NULL///NULL///__///__",
+        "parent_id///unsignedBigInteger///__///_NULL///NULL///->constrained('organizations')->onDelete('set null')///__",
+        "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm",
+        "__index///index///__///__///__///org_type|organizations_org_type_index///__"
     ],
     [
         "users///add///email///Thêm organization_id và các trường bổ sung vào bảng users",
@@ -38,7 +42,9 @@
         "trust_level///unsignedTinyInteger///__///NOT_NULL///0///__///0=unverified, 1=email, 3=cccd, 4=cccd_biometric",
         "national_id_hash///string///64///_NULL///NULL///->unique()///SHA-256(số_CCCD) — check uniqueness, không lưu số thật",
         "__index///index///__///__///__///account_type|users_account_type_index///__",
-        "__index///index///__///__///__///trust_level|users_trust_level_index///__"
+        "__index///index///__///__///__///trust_level|users_trust_level_index///__",
+        "status///string///20///NOT_NULL///'active'///__///__",
+        "__index///index///__///__///__///status|users_status_index///__"
     ],
     [
         "activity_log///add///__///",
@@ -155,11 +161,17 @@
         "offboarded_at///timestamp///__///_NULL///NULL///__///Ngày HR click offboard trên hệ thống",
         "late_offboard_gap_days///unsignedSmallInteger///__///_NULL///NULL///__///Số ngày gap giữa effective_left_at và offboarded_at — 0 nếu offboard đúng hạn",
         "__index///index///__///__///__///status|om_status_index///__",
-        "__index///index///__///__///__///left_at|om_left_at_index///__"
+        "__index///index///__///__///__///left_at|om_left_at_index///__",
+        "department///string///50///_NULL///NULL///__///__"
     ],
     [
         "identity_verifications///add///__///",
         "issuing_province_code///char///2///_NULL///NULL///__///2-char province code từ provinces.province_code — derived từ 3 chữ số đầu CCCD",
         "email_candidate///string///255///_NULL///NULL///__///Email address captured at send time; compared on confirm to detect mid-flight email changes"
+    ],
+    [
+        "memberships///add///__///",
+        "position_id///unsignedBigInteger///__///_NULL///NULL///->constrained('job_positions')->onDelete('set null')///__",
+        "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm"
     ]
 ]

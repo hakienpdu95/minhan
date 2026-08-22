@@ -50,6 +50,12 @@ return new class extends Migration {
             if (!Schema::hasIndex('users', 'users_trust_level_index')) {
                 $table->index('trust_level', 'users_trust_level_index');
             }
+            if (!Schema::hasColumn('users', 'status')) {
+                $table->string('status', 20)->default('active')->after('national_id_hash');
+            }
+            if (!Schema::hasIndex('users', 'users_status_index')) {
+                $table->index('status', 'users_status_index');
+            }
         });
     }
 
@@ -57,7 +63,7 @@ return new class extends Migration {
     {
         Schema::table('users', function (Blueprint $table) {
             if (Schema::hasColumn('users', 'organization_id')) $table->dropForeign(['organization_id']);
-            $cols = array_filter(['organization_id', 'department', 'last_active_at', 'is_active', 'branch_id', 'department_id', 'account_type', 'current_org_id', 'trust_level', 'national_id_hash'], fn($c) => Schema::hasColumn('users', $c));
+            $cols = array_filter(['organization_id', 'department', 'last_active_at', 'is_active', 'branch_id', 'department_id', 'account_type', 'current_org_id', 'trust_level', 'national_id_hash', 'status'], fn($c) => Schema::hasColumn('users', $c));
             if (!empty($cols)) $table->dropColumn(array_values($cols));
         });
     }

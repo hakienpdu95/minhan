@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Đảm bảo tồn tại đúng 1 tổ chức hệ thống (is_system = true).
@@ -29,15 +30,19 @@ class SystemOrganizationSeeder extends Seeder
             // Đảm bảo org đã có đúng is_system = true (trường hợp migrate lại)
             $org->update(['is_system' => true]);
         } else {
-            Organization::create([
+            $org = Organization::create([
                 'name'      => '#Doanh nghiệp chưa xác định / xác thực#',
                 'slug'      => 'system',
                 'status'    => 'active',
                 'is_system' => true,
-                'settings'  => [
-                    'timezone' => 'Asia/Ho_Chi_Minh',
-                    'locale'   => 'vi',
-                ],
+            ]);
+
+            // settings không còn là cột JSON trên organizations — lưu key-value
+            // trong organization_settings (xem migrate_organizations_settings_json_to_table).
+            $now = now();
+            DB::table('organization_settings')->insert([
+                ['organization_id' => $org->id, 'key' => 'timezone', 'value' => 'Asia/Ho_Chi_Minh', 'type' => 'string', 'created_at' => $now, 'updated_at' => $now],
+                ['organization_id' => $org->id, 'key' => 'locale', 'value' => 'vi', 'type' => 'string', 'created_at' => $now, 'updated_at' => $now],
             ]);
         }
 

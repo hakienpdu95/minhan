@@ -326,6 +326,7 @@ class GenerateMigration extends Command
         $hasCreatedAt  = false;
         $hasUpdatedAt  = false;
         $hasSoftDelete = false;
+        $pkType        = null;
 
         foreach ($rows as $row) {
             $p = explode('///', $row);
@@ -339,6 +340,12 @@ class GenerateMigration extends Command
             if ($colName === '__primary') {
                 $cols = array_map(fn($c) => "'" . trim($c) . "'", explode(',', $colMod));
                 $fields[] = '$table->primary([' . implode(', ', $cols) . ']);';
+                continue;
+            }
+            // Override PK mặc định (bigIncrements) — vd bảng cần ulid('id')->primary()
+            // để làm FK target cho foreignUlid ở bảng khác (xem persons/campaign_participants).
+            if ($colName === '__pk') {
+                $pkType = trim($colType) ?: 'ulid';
                 continue;
             }
             if ($colName === '__initial_data') {
@@ -358,16 +365,26 @@ class GenerateMigration extends Command
             $fields[] = $this->buildColumn($colName, $colType, $colLen, $colNull, $colDefault, $colMod, $colComment);
         }
 
-        // Luôn tự động prepend 3 cột đầu chuẩn Laravel 13 — không phụ thuộc JSON:
-        //   1. id()           — bigIncrements + primary key
-        //   2. uuid()         — public UUID để expose ra ngoài (không phải PK)
-        //   3. order_column   — Spatie Sortable / ORDER BY
-        array_unshift(
-            $fields,
-            '$table->id();',
-            "\$table->uuid()->nullable()->unique()->comment('Public UUID — expose ra ngoài, không phải PK');",
-            "\$table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');"
-        );
+        if ($pkType) {
+            // Bảng khai báo __pk (vd ulid) — PK tự thân đã là public identifier,
+            // không cần thêm cột uuid() riêng như trường hợp mặc định bên dưới.
+            array_unshift(
+                $fields,
+                "\$table->$pkType('id')->primary();",
+                "\$table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');"
+            );
+        } else {
+            // Luôn tự động prepend 3 cột đầu chuẩn Laravel 13 — không phụ thuộc JSON:
+            //   1. id()           — bigIncrements + primary key
+            //   2. uuid()         — public UUID để expose ra ngoài (không phải PK)
+            //   3. order_column   — Spatie Sortable / ORDER BY
+            array_unshift(
+                $fields,
+                '$table->id();',
+                "\$table->uuid()->nullable()->unique()->comment('Public UUID — expose ra ngoài, không phải PK');",
+                "\$table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');"
+            );
+        }
 
         if ($hasCreatedAt && $hasUpdatedAt) {
             $fields[] = '$table->timestamps();';
@@ -395,12 +412,12 @@ class GenerateMigration extends Command
         $nullable = $null === '_NULL' || $null === 'NULL';
         $noLen    = in_array($type, self::NO_LENGTH_TYPES);
 
-        if ($type === 'unsignedBigInteger'
+        if (isset(self::FOREIGN_ID_METHODS[$type])
             && $mod !== '__'
             && str_contains($mod, 'constrained')
             && !str_contains($mod, 'references(')
         ) {
-            return $this->buildForeignId($name, $nullable, $mod, $comment);
+            return $this->buildForeignId($name, $nullable, $mod, $comment, self::FOREIGN_ID_METHODS[$type]);
         }
 
         if (in_array($type, ['char', 'string', 'uuid'])
@@ -446,9 +463,9 @@ class GenerateMigration extends Command
         return $def . ';';
     }
 
-    private function buildForeignId(string $name, bool $nullable, string $mod, string $comment): string
+    private function buildForeignId(string $name, bool $nullable, string $mod, string $comment, string $method = 'foreignId'): string
     {
-        $def = "\$table->foreignId('$name')";
+        $def = "\$table->$method('$name')";
         if ($nullable) $def .= '->nullable()';
         $def .= $this->normalizeOnDelete($mod);
         if ($comment !== '__') $def .= "->comment('" . addslashes($comment) . "')";

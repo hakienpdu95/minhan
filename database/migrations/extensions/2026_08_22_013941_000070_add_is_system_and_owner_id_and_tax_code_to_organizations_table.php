@@ -79,6 +79,18 @@ return new class extends Migration {
             if (!Schema::hasColumn('organizations', 'email_domain')) {
                 $table->string('email_domain', 100)->nullable()->after('approved_at')->comment('VD: company.com — dùng để phát hiện email tổ chức khi HR tạo tài khoản NV');
             }
+            if (!Schema::hasColumn('organizations', 'org_type')) {
+                $table->string('org_type', 30)->nullable()->after('email_domain');
+            }
+            if (!Schema::hasColumn('organizations', 'parent_id')) {
+                $table->foreignId('parent_id')->nullable()->constrained('organizations')->nullOnDelete()->after('org_type');
+            }
+            if (!Schema::hasColumn('organizations', 'deleted_at')) {
+                $table->timestamp('deleted_at')->nullable()->after('parent_id')->comment('Thời gian xóa mềm');
+            }
+            if (!Schema::hasIndex('organizations', 'organizations_org_type_index')) {
+                $table->index('org_type', 'organizations_org_type_index');
+            }
         });
     }
 
@@ -87,7 +99,8 @@ return new class extends Migration {
         Schema::table('organizations', function (Blueprint $table) {
             if (Schema::hasColumn('organizations', 'province_code')) $table->dropForeign(['province_code']);
             if (Schema::hasColumn('organizations', 'ward_code')) $table->dropForeign(['ward_code']);
-            $cols = array_filter(['is_system', 'owner_id', 'tax_code', 'phone', 'email', 'website', 'industry', 'address', 'city', 'country', 'postal_code', 'description', 'logo_path', 'province_code', 'ward_code', 'full_address', 'lead_assessment_code', 'source', 'approved_by', 'approved_at', 'email_domain'], fn($c) => Schema::hasColumn('organizations', $c));
+            if (Schema::hasColumn('organizations', 'parent_id')) $table->dropForeign(['parent_id']);
+            $cols = array_filter(['is_system', 'owner_id', 'tax_code', 'phone', 'email', 'website', 'industry', 'address', 'city', 'country', 'postal_code', 'description', 'logo_path', 'province_code', 'ward_code', 'full_address', 'lead_assessment_code', 'source', 'approved_by', 'approved_at', 'email_domain', 'org_type', 'parent_id', 'deleted_at'], fn($c) => Schema::hasColumn('organizations', $c));
             if (!empty($cols)) $table->dropColumn(array_values($cols));
         });
     }
