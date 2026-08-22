@@ -11,26 +11,25 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('job_positions')) {
+        if (Schema::hasTable('role_profile_tasks')) {
             return;
         }
 
-        Schema::create('job_positions', function (Blueprint $table) {
+        Schema::create('role_profile_tasks', function (Blueprint $table) {
             $table->id();
             $table->uuid()->nullable()->unique()->comment('Public UUID — expose ra ngoài, không phải PK');
             $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
-            $table->foreignId('organization_id')->nullable()->constrained('organizations')->nullOnDelete();
-            $table->foreignId('job_category_id')->nullable()->constrained('job_categories')->nullOnDelete();
-            $table->string('code')->nullable();
+            $table->foreignId('role_profile_id')->constrained('role_profiles')->cascadeOnDelete();
             $table->string('name');
-            $table->string('status', 20)->default('active');
+            $table->string('frequency')->nullable();
+            $table->text('description')->nullable();
+            $table->string('complexity_level', 20)->nullable()->comment('Độ phức tạp của nhiệm vụ');
+            $table->string('risk_level', 20)->nullable()->comment('Độ rủi ro của nhiệm vụ');
             $table->timestamps();
-            $table->softDeletes();
             
 
             // Indexes
-            $table->unique(['organization_id', 'code']);
-            $table->index(['organization_id', 'status']);
+            $table->index('role_profile_id');
         });
 
         
@@ -38,6 +37,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('job_positions');
+        Schema::dropIfExists('role_profile_tasks');
     }
 };

@@ -23,6 +23,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('level_depth');
             $table->string('code')->unique();
             $table->string('name');
+            $table->string('administrative_skill_level', 20)->nullable()->comment('Cấp độ trình độ học vấn/chuyên môn theo QĐ 34/2020/QĐ-TTg — KHÔNG PHẢI thang thành thạo M1-M5');
             $table->timestamps();
             $table->softDeletes();
             
