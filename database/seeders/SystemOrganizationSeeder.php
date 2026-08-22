@@ -28,13 +28,14 @@ class SystemOrganizationSeeder extends Seeder
 
         if ($org) {
             // Đảm bảo org đã có đúng is_system = true (trường hợp migrate lại)
-            $org->update(['is_system' => true]);
+            $org->update(['is_system' => true, 'org_type' => 'system_admin']);
         } else {
             $org = Organization::create([
                 'name'      => '#Doanh nghiệp chưa xác định / xác thực#',
                 'slug'      => 'system',
                 'status'    => 'active',
                 'is_system' => true,
+                'org_type'  => 'system_admin',
             ]);
 
             // settings không còn là cột JSON trên organizations — lưu key-value

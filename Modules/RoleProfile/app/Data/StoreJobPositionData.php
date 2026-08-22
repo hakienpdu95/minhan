@@ -2,6 +2,7 @@
 
 namespace Modules\RoleProfile\Data;
 
+use Modules\RoleProfile\Enums\JobPositionSectorType;
 use Modules\RoleProfile\Enums\JobPositionStatus;
 use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -25,6 +26,18 @@ class StoreJobPositionData extends Data
         #[Nullable, Exists('organizations', 'id')]
         public readonly ?int $organization_id,
 
+        public readonly JobPositionSectorType $sector_type = JobPositionSectorType::Common,
         public readonly JobPositionStatus $status = JobPositionStatus::Active,
     ) {}
+
+    public static function messages(): array
+    {
+        return [
+            'name.required'             => 'Vui lòng nhập tên vị trí.',
+            'name.max'                  => 'Tên vị trí không được vượt quá :max ký tự.',
+            'code.max'                  => 'Mã nội bộ không được vượt quá :max ký tự.',
+            'job_category_code.exists' => 'Mã nhóm nghề quốc gia không hợp lệ.',
+            'organization_id.exists'    => 'Tổ chức được chọn không hợp lệ.',
+        ];
+    }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Modules\RoleProfile\Actions\DestroyRoleProfileAction;
 use Modules\RoleProfile\Actions\StoreRoleProfileAction;
 use Modules\RoleProfile\Actions\UpdateRoleProfileAction;
@@ -14,8 +15,6 @@ use Modules\RoleProfile\Data\UpdateRoleProfileData;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\JobPosition;
 use Modules\RoleProfile\Models\RoleProfile;
-use Modules\RoleProfile\Queries\ListRoleProfilesHandler;
-use Modules\RoleProfile\Queries\ListRoleProfilesQuery;
 
 class RoleProfileController extends Controller
 {
@@ -24,24 +23,13 @@ class RoleProfileController extends Controller
         $this->authorizeResource(RoleProfile::class, 'role_profile');
     }
 
-    public function index(Request $request, ListRoleProfilesHandler $handler)
+    public function index(Request $request)
     {
         $isGlobalManager = $request->user()->can('cfm.full');
+        $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
+        $statuses        = collect(RoleProfileStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
 
-        $query = new ListRoleProfilesQuery(
-            page:           max(1, $request->integer('page', 1)),
-            perPage:        min(100, max(5, $request->integer('size', 25))),
-            sortField:      (string) $request->input('sort', 'created_at'),
-            sortDir:        (string) $request->input('dir', 'desc'),
-            search:         $request->input('search'),
-            organizationId: $isGlobalManager ? $request->integer('organization_id') ?: null : $request->user()->organization_id,
-            status:         $request->input('status'),
-        );
-
-        $roleProfiles = $handler->handle($query);
-        $statuses     = collect(RoleProfileStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
-
-        return view('roleprofile::role-profiles.index', compact('roleProfiles', 'statuses', 'isGlobalManager'));
+        return view('roleprofile::role-profiles.index', compact('statuses', 'organizations', 'isGlobalManager'));
     }
 
     public function create(Request $request)
@@ -61,7 +49,14 @@ class RoleProfileController extends Controller
 
     public function store(Request $request, StoreRoleProfileAction $action): RedirectResponse
     {
-        $data        = StoreRoleProfileData::validateAndCreate($request->all());
+        $data = StoreRoleProfileData::validateAndCreate($request->all());
+
+        if ($request->user()->can('cfm.full') && $data->organization_id === null) {
+            throw ValidationException::withMessages([
+                'organization_id' => 'Vui lòng chọn tổ chức.',
+            ]);
+        }
+
         $roleProfile = $action->handle($request->user(), $data);
 
         return redirect()->route('backend.role-profiles.edit', $roleProfile)

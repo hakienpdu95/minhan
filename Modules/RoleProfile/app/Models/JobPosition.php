@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\RoleProfile\Enums\JobPositionSectorType;
 use Modules\RoleProfile\Enums\JobPositionStatus;
 
 class JobPosition extends Model
@@ -18,13 +19,15 @@ class JobPosition extends Model
         'job_category_id',
         'code',
         'name',
+        'sector_type',
         'status',
     ];
 
     protected function casts(): array
     {
         return [
-            'status' => JobPositionStatus::class,
+            'status'      => JobPositionStatus::class,
+            'sector_type' => JobPositionSectorType::class,
         ];
     }
 

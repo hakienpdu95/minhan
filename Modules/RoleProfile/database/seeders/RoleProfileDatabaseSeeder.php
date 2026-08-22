@@ -10,6 +10,7 @@ class RoleProfileDatabaseSeeder extends Seeder
     {
         $this->call([
             JobCategorySeeder::class,
+            RoleProfileTaskSeeder::class,
         ]);
     }
 }

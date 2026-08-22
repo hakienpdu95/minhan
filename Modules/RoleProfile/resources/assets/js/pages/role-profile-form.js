@@ -1,0 +1,29 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('[data-competency-form]');
+    if (!form) return;
+
+    const minEl    = form.querySelector('#min_level');
+    const targetEl = form.querySelector('#target_level');
+    const errorEl  = form.querySelector('#competency-level-error');
+
+    function isValid() {
+        return Number(targetEl.value) >= Number(minEl.value);
+    }
+
+    function toggleError(show) {
+        errorEl.classList.toggle('hidden', !show);
+        targetEl.classList.toggle('input-error', show);
+    }
+
+    form.addEventListener('submit', (e) => {
+        if (!minEl.value || !targetEl.value) return;
+        if (!isValid()) {
+            e.preventDefault();
+            toggleError(true);
+        }
+    });
+
+    [minEl, targetEl].forEach(el => el.addEventListener('input', () => {
+        if (minEl.value && targetEl.value) toggleError(!isValid());
+    }));
+});

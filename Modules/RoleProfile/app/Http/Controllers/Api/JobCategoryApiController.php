@@ -31,11 +31,13 @@ class JobCategoryApiController extends Controller
         return $byParent->get($parentId, collect())
             ->map(function ($category) use ($byParent) {
                 $node = [
-                    'id'                   => $category->id,
-                    'code'                 => $category->code,
-                    'name'                 => $category->name,
-                    'level_depth'          => $category->level_depth,
-                    'create_position_url'  => route('backend.job-positions.create', ['job_category_code' => $category->code]),
+                    'id'                             => $category->id,
+                    'code'                           => $category->code,
+                    'name'                           => $category->name,
+                    'level_depth'                    => $category->level_depth,
+                    'admin_skill_level_label'        => $category->administrativeSkillLevelShortLabel(),
+                    'admin_skill_level_descriptions' => $category->administrativeSkillLevelDescriptions(),
+                    'create_position_url'            => route('backend.job-positions.create', ['job_category_code' => $category->code]),
                 ];
 
                 $children = $this->buildTree($byParent, $category->id);

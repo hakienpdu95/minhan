@@ -28,7 +28,7 @@
             <select name="job_position_id" class="select select-bordered select-sm w-full @error('job_position_id') select-error @enderror">
                 <option value="">— Chọn vị trí —</option>
                 @foreach($jobPositions as $position)
-                <option value="{{ $position->id }}" {{ old('job_position_id') == $position->id ? 'selected' : '' }}>{{ $position->name }}</option>
+                <option value="{{ $position->id }}" {{ old('job_position_id', request('job_position_id')) == $position->id ? 'selected' : '' }}>{{ $position->name }}</option>
                 @endforeach
             </select>
             @error('job_position_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
@@ -44,7 +44,7 @@
         @if($isGlobalManager)
         <div class="form-control">
             <label class="label py-0 pb-1.5"><span class="label-text font-medium">Tổ chức <span class="text-error">*</span></span></label>
-            <select name="organization_id" class="select select-bordered select-sm w-full @error('organization_id') select-error @enderror">
+            <select name="organization_id" required class="select select-bordered select-sm w-full @error('organization_id') select-error @enderror">
                 <option value="">— Chọn tổ chức —</option>
                 @foreach($organizations as $org)
                 <option value="{{ $org->id }}" {{ old('organization_id') == $org->id ? 'selected' : '' }}>{{ $org->name }}</option>

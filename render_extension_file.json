@@ -173,5 +173,13 @@
         "memberships///add///__///",
         "position_id///unsignedBigInteger///__///_NULL///NULL///->constrained('job_positions')->onDelete('set null')///__",
         "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm"
+    ],
+    [
+        "job_categories///add///__///",
+        "administrative_skill_level///string///20///_NULL///NULL///__///Cấp độ trình độ học vấn/chuyên môn theo QĐ 34/2020/QĐ-TTg — KHÔNG PHẢI thang thành thạo M1-M5"
+    ],
+    [
+        "job_positions///add///__///",
+        "sector_type///string///20///NOT_NULL///'common'///->index()///Phân loại môi trường: public_sector/private_sector/common"
     ]
 ]

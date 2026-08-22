@@ -13,12 +13,18 @@ class UpdateJobPositionAction
 
     public function handle(JobPosition $jobPosition, UpdateJobPositionData $data): JobPosition
     {
-        $jobPosition->update([
+        $attributes = [
             'job_category_id' => $this->resolveJobCategoryId($data->job_category_code),
             'code'             => $data->code,
             'name'             => $data->name,
             'status'           => $data->status->value,
-        ]);
+        ];
+
+        if ($data->sector_type !== null) {
+            $attributes['sector_type'] = $data->sector_type->value;
+        }
+
+        $jobPosition->update($attributes);
 
         return $jobPosition;
     }

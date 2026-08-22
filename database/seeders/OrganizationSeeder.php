@@ -13,9 +13,10 @@ class OrganizationSeeder extends Seeder
         $org = Organization::firstOrCreate(
             ['slug' => 'demo'],
             [
-                'name'   => 'Demo Organization',
-                'slug'   => 'demo',
-                'status' => 'active',
+                'name'     => 'Demo Organization',
+                'slug'     => 'demo',
+                'status'   => 'active',
+                'org_type' => 'enterprise',
             ]
         );
 

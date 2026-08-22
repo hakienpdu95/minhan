@@ -14,8 +14,6 @@ use Modules\RoleProfile\Data\UpdateJobPositionData;
 use Modules\RoleProfile\Enums\JobPositionStatus;
 use Modules\RoleProfile\Models\JobCategory;
 use Modules\RoleProfile\Models\JobPosition;
-use Modules\RoleProfile\Queries\ListJobPositionsHandler;
-use Modules\RoleProfile\Queries\ListJobPositionsQuery;
 
 class JobPositionController extends Controller
 {
@@ -24,24 +22,13 @@ class JobPositionController extends Controller
         $this->authorizeResource(JobPosition::class, 'job_position');
     }
 
-    public function index(Request $request, ListJobPositionsHandler $handler)
+    public function index(Request $request)
     {
         $isGlobalManager = $request->user()->can('cfm.full');
+        $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
+        $statuses        = collect(JobPositionStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
 
-        $query = new ListJobPositionsQuery(
-            page:           max(1, $request->integer('page', 1)),
-            perPage:        min(100, max(5, $request->integer('size', 25))),
-            sortField:      (string) $request->input('sort', 'created_at'),
-            sortDir:        (string) $request->input('dir', 'desc'),
-            search:         $request->input('search'),
-            organizationId: $isGlobalManager ? $request->integer('organization_id') ?: null : $request->user()->organization_id,
-            status:         $request->input('status'),
-        );
-
-        $jobPositions = $handler->handle($query);
-        $statuses     = collect(JobPositionStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
-
-        return view('roleprofile::job-positions.index', compact('jobPositions', 'statuses', 'isGlobalManager'));
+        return view('roleprofile::job-positions.index', compact('statuses', 'organizations', 'isGlobalManager'));
     }
 
     public function create(Request $request)
@@ -49,7 +36,7 @@ class JobPositionController extends Controller
         $isGlobalManager = $request->user()->can('cfm.full');
         $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
         $statuses        = collect(JobPositionStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
-        $jobCategories   = JobCategory::orderBy('code')->get(['code', 'name']);
+        $jobCategories   = JobCategory::orderBy('code')->get(['code', 'name', 'administrative_skill_level']);
 
         return view('roleprofile::job-positions.create', compact('organizations', 'statuses', 'isGlobalManager', 'jobCategories'));
     }
@@ -59,15 +46,15 @@ class JobPositionController extends Controller
         $data       = StoreJobPositionData::validateAndCreate($request->all());
         $jobPosition = $action->handle($request->user(), $data);
 
-        return redirect()->route('backend.job-positions.edit', $jobPosition)
-            ->with('success', 'Vị trí "' . $jobPosition->name . '" đã được tạo thành công.');
+        return redirect()->route('backend.role-profiles.create', ['job_position_id' => $jobPosition->id])
+            ->with('success', 'Vị trí "' . $jobPosition->name . '" đã được tạo thành công. Tiếp theo, thiết lập Hồ sơ vị trí cho chức danh này.');
     }
 
     public function edit(JobPosition $jobPosition)
     {
         $jobPosition->load(['organization:id,name', 'jobCategory:id,code,name']);
         $statuses      = collect(JobPositionStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
-        $jobCategories = JobCategory::orderBy('code')->get(['code', 'name']);
+        $jobCategories = JobCategory::orderBy('code')->get(['code', 'name', 'administrative_skill_level']);
 
         return view('roleprofile::job-positions.edit', compact('jobPosition', 'statuses', 'jobCategories'));
     }

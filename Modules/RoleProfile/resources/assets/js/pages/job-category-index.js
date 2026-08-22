@@ -25,6 +25,15 @@ function buildColumns() {
             },
         },
         {
+            title: 'Yêu cầu trình độ quốc gia (QĐ34)', field: 'admin_skill_level_label', minWidth: 200, headerSort: false,
+            formatter(cell) {
+                const d = cell.getRow().getData();
+                if (!d.admin_skill_level_label) return '<span class="text-base-content/25 text-xs">—</span>';
+                const tooltip = (d.admin_skill_level_descriptions || []).join('\n');
+                return '<span class="badge badge-ghost badge-sm" title="' + esc(tooltip) + '">' + esc(d.admin_skill_level_label) + '</span>';
+            },
+        },
+        {
             title: 'Thao tác', field: 'id', width: 170, hozAlign: 'right', headerSort: false,
             formatter(cell) {
                 const d = cell.getRow().getData();

@@ -170,7 +170,7 @@
             </table>
         </div>
 
-        <form method="POST" action="{{ route('backend.role-profiles.competencies.store', $roleProfile) }}" class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+        <form method="POST" action="{{ route('backend.role-profiles.competencies.store', $roleProfile) }}" data-competency-form class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
             @csrf
             <div class="form-control sm:col-span-2">
                 <label class="label py-0 pb-1"><span class="label-text text-xs">Tên năng lực</span></label>
@@ -178,11 +178,12 @@
             </div>
             <div class="form-control">
                 <label class="label py-0 pb-1"><span class="label-text text-xs">Mức tối thiểu (1–5)</span></label>
-                <input type="number" name="min_level" min="1" max="5" required class="input input-bordered input-sm w-full">
+                <input type="number" id="min_level" name="min_level" min="1" max="5" required class="input input-bordered input-sm w-full">
             </div>
             <div class="form-control">
                 <label class="label py-0 pb-1"><span class="label-text text-xs">Mức mục tiêu (1–5)</span></label>
-                <input type="number" name="target_level" min="1" max="5" required class="input input-bordered input-sm w-full">
+                <input type="number" id="target_level" name="target_level" min="1" max="5" required class="input input-bordered input-sm w-full">
+                <p id="competency-level-error" class="mt-1 text-xs text-error hidden">Mức mục tiêu phải ≥ Mức tối thiểu.</p>
             </div>
             <div class="form-control">
                 <label class="label cursor-pointer justify-start gap-2 py-0 pb-1">
@@ -220,3 +221,7 @@
 </form>
 
 @endsection
+
+@push('scripts')
+    @vite(['Modules/RoleProfile/resources/assets/js/role-profile.js'], 'build/backend')
+@endpush

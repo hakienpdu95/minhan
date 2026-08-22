@@ -93,6 +93,7 @@ const CSS_OUTPUT = {
   'organization.css':         'assets/modules/organization.[hash].css',
   'assessment.css':           'assets/modules/assessment.[hash].css',
   'activity-log.css':           'assets/modules/activity-log.[hash].css',
+  'role-profile.css':           'assets/modules/role-profile.[hash].css',
 };
 
 // ─── Module input entries ─────────────────────────────────────────────
@@ -114,6 +115,7 @@ const MODULE_ENTRIES = [
   'Modules/ActivityLog/resources/assets/sass/activity-log.scss',
   'Modules/ActivityLog/resources/assets/js/activity-log.js',
   // RoleProfile
+  'Modules/RoleProfile/resources/assets/sass/role-profile.scss',
   'Modules/RoleProfile/resources/assets/js/role-profile.js',
 ];
 

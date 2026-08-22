@@ -2,6 +2,7 @@
 
 namespace Modules\RoleProfile\Data;
 
+use Modules\RoleProfile\Enums\JobPositionSectorType;
 use Modules\RoleProfile\Enums\JobPositionStatus;
 use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -22,6 +23,17 @@ class UpdateJobPositionData extends Data
         #[Nullable, StringType, Exists('job_categories', 'code')]
         public readonly ?string $job_category_code,
 
+        public readonly ?JobPositionSectorType $sector_type,
         public readonly JobPositionStatus $status,
     ) {}
+
+    public static function messages(): array
+    {
+        return [
+            'name.required'             => 'Vui lòng nhập tên vị trí.',
+            'name.max'                  => 'Tên vị trí không được vượt quá :max ký tự.',
+            'code.max'                  => 'Mã nội bộ không được vượt quá :max ký tự.',
+            'job_category_code.exists' => 'Mã nhóm nghề quốc gia không hợp lệ.',
+        ];
+    }
 }

@@ -8,6 +8,7 @@ use Modules\Assessment\Database\Seeders\AssessmentDatabaseSeeder;
 use Modules\Auth\Database\Seeders\AuthDatabaseSeeder;
 use Modules\Organization\Database\Seeders\OrganizationRolePermissionSeeder;
 use Modules\RoleProfile\Database\Seeders\JobCategorySeeder;
+use Modules\RoleProfile\Database\Seeders\RoleProfileTaskSeeder;
 
 /**
  * Master Seeder — điểm khởi chạy duy nhất cho toàn bộ dữ liệu mặc định hệ thống.
@@ -63,6 +64,9 @@ class SystemDataSeeder extends Seeder
 
             // ── 9. Danh mục nghề nghiệp Việt Nam (Quyết định 34/2020/QĐ-TTg) ──
             JobCategorySeeder::class,
+
+            // ── 10. Hồ sơ vị trí mẫu + nhiệm vụ chuẩn quốc gia (từ Phần II Phụ lục II) ──
+            RoleProfileTaskSeeder::class,
         ]);
 
         $this->command->newLine();
