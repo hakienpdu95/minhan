@@ -14,6 +14,9 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     Route::get('appraisal-cycles/{appraisal_cycle}/resolve-subject', [AppraisalCycleController::class, 'resolveSubjectRoleProfile'])
         ->name('appraisal-cycles.resolve-subject');
 
+    Route::get('appraisal-cycles/{appraisal_cycle}/dashboard', [AppraisalCycleController::class, 'dashboard'])
+        ->name('appraisal-cycles.dashboard');
+
     Route::post('appraisal-cycles/{cycle}/assignments', [AppraisalAssignmentController::class, 'store'])
         ->name('appraisal-cycles.assignments.store');
     Route::delete('appraisal-cycles/{cycle}/assignments/{assignment}', [AppraisalAssignmentController::class, 'destroy'])

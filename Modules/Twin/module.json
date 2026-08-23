@@ -1,0 +1,11 @@
+{
+    "name": "Twin",
+    "alias": "twin",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Twin\\Providers\\TwinServiceProvider"
+    ],
+    "files": []
+}

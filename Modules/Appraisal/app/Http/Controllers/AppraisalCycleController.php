@@ -12,6 +12,8 @@ use Modules\Appraisal\Data\StoreAppraisalCycleData;
 use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\Appraisal\Queries\ListAppraisalCyclesHandler;
 use Modules\Appraisal\Queries\ListAppraisalCyclesQuery;
+use Modules\Appraisal\Queries\ListCycleDashboardHandler;
+use Modules\Appraisal\Queries\ListCycleDashboardQuery;
 use Modules\Appraisal\Queries\ListEligibleSubjectsHandler;
 use Modules\Appraisal\Queries\ListEligibleSubjectsQuery;
 use Modules\Appraisal\Queries\ResolveSubjectRoleProfileHandler;
@@ -102,6 +104,20 @@ class AppraisalCycleController extends Controller
             'eligibleSubjects' => $eligibleSubjects,
             'roleProfiles'     => $roleProfiles,
             'frameworks'       => $frameworks,
+        ]);
+    }
+
+    public function dashboard(AppraisalCycle $appraisal_cycle, ListCycleDashboardHandler $handler)
+    {
+        $this->authorize('view', $appraisal_cycle);
+
+        $data = $handler->handle(new ListCycleDashboardQuery($appraisal_cycle));
+
+        return view('appraisal::cycles.dashboard', [
+            'cycle'              => $appraisal_cycle,
+            'matrix'             => $data['matrix'],
+            'overdue'            => $data['overdue'],
+            'insufficientStats'  => $data['insufficient_stats'],
         ]);
     }
 

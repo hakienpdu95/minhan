@@ -13,6 +13,7 @@
     </div>
     <div class="flex gap-2">
         <a href="{{ route('backend.appraisal-cycles.index') }}" class="btn btn-ghost btn-sm">Quay lại</a>
+        <a href="{{ route('backend.appraisal-cycles.dashboard', $cycle) }}" class="btn btn-outline btn-sm">Giám sát</a>
         <button type="button" class="btn btn-primary btn-sm" onclick="assignment_modal.showModal()">+ Thêm phân công</button>
     </div>
 </div>

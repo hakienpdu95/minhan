@@ -71,6 +71,7 @@
                         @endif
                     </td>
                     <td class="text-right">
+                        <a href="{{ route('backend.appraisal-cycles.dashboard', $cycle) }}" class="btn btn-ghost btn-xs" onclick="event.stopPropagation()">Giám sát</a>
                         <a href="{{ route('backend.appraisal-cycles.edit', $cycle) }}" class="btn btn-ghost btn-xs" onclick="event.stopPropagation()">Quản lý</a>
                     </td>
                 </tr>

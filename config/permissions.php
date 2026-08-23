@@ -26,6 +26,7 @@ return [
         P::ROLE_PROFILE_MANAGE_OWN->value,
         P::APPRAISAL_MANAGE_OWN->value,
         P::APPRAISAL_SCORE->value,
+        P::TWIN_MANAGE_OWN->value,
     ],
 
     R::TrainingCenter->value => [
@@ -48,6 +49,7 @@ return [
         P::RULES_MANAGE->value,
         P::CAMPAIGN_MANAGE->value,
         P::APPRAISAL_MANAGE->value,
+        P::TWIN_MANAGE->value,
         P::PROMPT_MGMT->value,
         P::ASSESSMENT_VIEW->value,
         P::ASSESSMENT_CONFIG->value,

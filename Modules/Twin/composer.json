@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/twin",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Twin\\": "app/",
+            "Modules\\Twin\\Database\\Factories\\": "database/factories/",
+            "Modules\\Twin\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Twin\\Tests\\": "tests/"
+        }
+    }
+}

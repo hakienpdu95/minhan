@@ -9,5 +9,6 @@
     "CompetencyFramework": true,
     "RulesEngine": true,
     "Evidence": true,
-    "Appraisal": true
+    "Appraisal": true,
+    "Twin": true
 }

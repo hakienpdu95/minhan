@@ -6,6 +6,8 @@ enum PermissionEnum: string
     case PROFILE_MANAGE = 'profile.manage';
     case EVIDENCE_CRUD = 'evidence.crud';
     case TWIN_VIEW = 'twin.view';
+    case TWIN_MANAGE = 'twin.manage';
+    case TWIN_MANAGE_OWN = 'twin.manage_own';
     case CONSENT_MANAGE = 'consent.manage';
 
     case USERS_VIEW = 'users.view';
@@ -56,6 +58,8 @@ enum PermissionEnum: string
             self::PROFILE_MANAGE => 'Quản lý hồ sơ cá nhân',
             self::EVIDENCE_CRUD => 'Quản lý minh chứng của bản thân',
             self::TWIN_VIEW => 'Xem trạng thái Bản sao số năng lực',
+            self::TWIN_MANAGE => 'Xem mọi Bản sao số & kích hoạt tính lại thủ công',
+            self::TWIN_MANAGE_OWN => 'Xem Bản sao số nhân sự nội bộ tổ chức',
             self::CONSENT_MANAGE => 'Quản lý đồng ý chia sẻ dữ liệu',
             self::USERS_VIEW => 'Xem danh sách tài khoản',
             self::USERS_HR => 'Tạo tài khoản nội bộ (onboarding)',
@@ -97,7 +101,7 @@ enum PermissionEnum: string
         return match ($this) {
             self::PROFILE_MANAGE => 'Hồ sơ cá nhân',
             self::EVIDENCE_CRUD, self::RESTRICTED_EVIDENCE_VIEW, self::EVIDENCE_VERIFY => 'Minh chứng (EVM)',
-            self::TWIN_VIEW => 'Bản sao số (TWE)',
+            self::TWIN_VIEW, self::TWIN_MANAGE, self::TWIN_MANAGE_OWN => 'Bản sao số (TWE)',
             self::CONSENT_MANAGE => 'Quyền riêng tư (PRV)',
             self::USERS_VIEW, self::USERS_HR, self::USERS_MANAGE, self::IAM_FULL => 'Tài khoản (IAM)',
             self::ASSESSMENT_VIEW, self::ASSESSMENT_CONFIG, self::ASSESSMENT_RESULTS,

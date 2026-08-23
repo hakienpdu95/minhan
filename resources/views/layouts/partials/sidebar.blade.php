@@ -169,6 +169,22 @@
                 <span class="nav-label">Phiếu đánh giá của tôi</span>
             </a>
 
+            @can('viewSelf', \Modules\Twin\Models\TwinStateNode::class)
+            <a href="{{ route('backend.twin.my') }}"
+               class="nav-link {{ request()->routeIs('backend.twin.my') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span class="nav-label">Bản sao số của tôi</span>
+            </a>
+            @endcan
+
+            @can('viewAny', \Modules\Twin\Models\TwinStateNode::class)
+            <a href="{{ route('backend.twin.nodes.index') }}"
+               class="nav-link {{ request()->routeIs('backend.twin.nodes.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 3v18m6-18v18M3 9h18M3 15h18"/></svg>
+                <span class="nav-label">Bản sao số toàn hệ thống</span>
+            </a>
+            @endcan
+
         </div>
 
         <p class="section-title" style="margin-top:16px;">Hệ thống</p>
