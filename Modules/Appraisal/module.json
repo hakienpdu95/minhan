@@ -1,0 +1,11 @@
+{
+    "name": "Appraisal",
+    "alias": "appraisal",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Appraisal\\Providers\\AppraisalServiceProvider"
+    ],
+    "files": []
+}

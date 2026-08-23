@@ -8,5 +8,6 @@
     "RoleProfile": true,
     "CompetencyFramework": true,
     "RulesEngine": true,
-    "Evidence": true
+    "Evidence": true,
+    "Appraisal": true
 }

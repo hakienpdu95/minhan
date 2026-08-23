@@ -34,6 +34,9 @@ enum PermissionEnum: string
     case RULES_MANAGE = 'rules.manage';
     case CAMPAIGN_MANAGE = 'campaign.manage';
     case CAMPAIGN_MANAGE_OWN = 'campaign.manage_own';
+    case APPRAISAL_MANAGE = 'appraisal.manage';
+    case APPRAISAL_MANAGE_OWN = 'appraisal.manage_own';
+    case APPRAISAL_SCORE = 'appraisal.score';
     case PROMPT_MGMT = 'prompt.mgmt';
 
     case IAM_FULL = 'iam.full';
@@ -75,6 +78,9 @@ enum PermissionEnum: string
             self::RULES_MANAGE => 'Cấu hình quy tắc tính điểm & trọng số',
             self::CAMPAIGN_MANAGE => 'Quản lý chiến dịch Pilot',
             self::CAMPAIGN_MANAGE_OWN => 'Quản lý chiến dịch Pilot nội bộ tổ chức',
+            self::APPRAISAL_MANAGE => 'Quản lý đợt đánh giá năng lực',
+            self::APPRAISAL_MANAGE_OWN => 'Quản lý đợt đánh giá năng lực nội bộ tổ chức',
+            self::APPRAISAL_SCORE => 'Chấm điểm phiếu đánh giá năng lực',
             self::PROMPT_MGMT => 'Quản trị Model/Prompt AI',
             self::IAM_FULL => 'Toàn quyền Tài khoản & Phân quyền',
             self::SYS_CONFIG_MANAGE => 'Cấu hình hệ thống & Audit Log',
@@ -101,6 +107,7 @@ enum PermissionEnum: string
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
             self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',
             self::CAMPAIGN_MANAGE, self::CAMPAIGN_MANAGE_OWN => 'Chiến dịch Pilot',
+            self::APPRAISAL_MANAGE, self::APPRAISAL_MANAGE_OWN, self::APPRAISAL_SCORE => 'Đánh giá năng lực (TWE)',
             self::PROMPT_MGMT, self::AI_LIMITED_READ, self::AI_DRAFT_WRITE => 'Điều phối AI (AIM)',
             self::SYS_CONFIG_MANAGE => 'Hệ thống',
             self::SUBSCRIPTION_VIEW => 'Gói dịch vụ',

@@ -24,6 +24,8 @@ return [
         P::CEO_DASH_FULL->value,
         P::CAMPAIGN_MANAGE_OWN->value,
         P::ROLE_PROFILE_MANAGE_OWN->value,
+        P::APPRAISAL_MANAGE_OWN->value,
+        P::APPRAISAL_SCORE->value,
     ],
 
     R::TrainingCenter->value => [
@@ -38,12 +40,14 @@ return [
         P::RESTRICTED_EVIDENCE_VIEW->value,
         P::CLARIFICATION_REQUEST->value,
         P::EVIDENCE_VERIFY->value,
+        P::APPRAISAL_SCORE->value,
     ],
 
     R::BusinessAdmin->value => [
         P::CFM_FULL->value,
         P::RULES_MANAGE->value,
         P::CAMPAIGN_MANAGE->value,
+        P::APPRAISAL_MANAGE->value,
         P::PROMPT_MGMT->value,
         P::ASSESSMENT_VIEW->value,
         P::ASSESSMENT_CONFIG->value,

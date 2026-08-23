@@ -146,6 +146,31 @@
 
         </div>
 
+        <p class="section-title" style="margin-top:16px;">Module 4: TWE — Đánh giá năng lực</p>
+        <div class="nav-group">
+
+            @can('viewAny', \Modules\Appraisal\Models\AppraisalCycle::class)
+            <details {{ request()->routeIs('backend.appraisal-cycles.*') ? 'open' : '' }}>
+                <summary class="nav-summary {{ request()->routeIs('backend.appraisal-cycles.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                    <span class="nav-label">Đợt đánh giá</span>
+                    <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+                </summary>
+                <div class="sub-menu">
+                    <a href="{{ route('backend.appraisal-cycles.index') }}" class="sub-link {{ request()->routeIs('backend.appraisal-cycles.index') ? 'active' : '' }}">Danh sách đợt đánh giá</a>
+                    <a href="{{ route('backend.appraisal-cycles.create') }}" class="sub-link {{ request()->routeIs('backend.appraisal-cycles.create') ? 'active' : '' }}">Tạo đợt đánh giá</a>
+                </div>
+            </details>
+            @endcan
+
+            <a href="{{ route('backend.appraisal-forms.index') }}"
+               class="nav-link {{ request()->routeIs('backend.appraisal-forms.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h3m-7 5h10a2 2 0 002-2V7.414a1 1 0 00-.293-.707l-3.414-3.414A1 1 0 0012.586 3H6a2 2 0 00-2 2v13a2 2 0 002 2z"/></svg>
+                <span class="nav-label">Phiếu đánh giá của tôi</span>
+            </a>
+
+        </div>
+
         <p class="section-title" style="margin-top:16px;">Hệ thống</p>
         <div class="nav-group">
 

@@ -1,0 +1,29 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Modules\Appraisal\Http\Controllers\AppraisalAssignmentController;
+use Modules\Appraisal\Http\Controllers\AppraisalCycleController;
+use Modules\Appraisal\Http\Controllers\AppraisalFormController;
+
+Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
+    Route::resource('appraisal-cycles', AppraisalCycleController::class)->except(['show', 'update']);
+
+    Route::get('appraisal-cycles-campaigns', [AppraisalCycleController::class, 'campaignsForOrganization'])
+        ->name('appraisal-cycles.campaigns-for-organization');
+
+    Route::get('appraisal-cycles/{appraisal_cycle}/resolve-subject', [AppraisalCycleController::class, 'resolveSubjectRoleProfile'])
+        ->name('appraisal-cycles.resolve-subject');
+
+    Route::post('appraisal-cycles/{cycle}/assignments', [AppraisalAssignmentController::class, 'store'])
+        ->name('appraisal-cycles.assignments.store');
+    Route::delete('appraisal-cycles/{cycle}/assignments/{assignment}', [AppraisalAssignmentController::class, 'destroy'])
+        ->name('appraisal-cycles.assignments.destroy');
+
+    Route::get('appraisal-forms', [AppraisalFormController::class, 'index'])->name('appraisal-forms.index');
+    Route::get('appraisal-forms/{form}', [AppraisalFormController::class, 'show'])->name('appraisal-forms.show');
+    Route::post('appraisal-forms/{form}/criterion-results', [AppraisalFormController::class, 'storeCriterionResult'])
+        ->name('appraisal-forms.criterion-results.store');
+    Route::post('appraisal-forms/{form}/submit', [AppraisalFormController::class, 'submit'])->name('appraisal-forms.submit');
+    Route::post('appraisal-forms/{form}/complete', [AppraisalFormController::class, 'complete'])->name('appraisal-forms.complete');
+    Route::post('appraisal-forms/{form}/void', [AppraisalFormController::class, 'void'])->name('appraisal-forms.void');
+});
