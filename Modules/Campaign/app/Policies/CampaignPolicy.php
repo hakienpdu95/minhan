@@ -20,7 +20,7 @@ class CampaignPolicy
         }
 
         return $user->can(P::CAMPAIGN_MANAGE_OWN->value)
-            && $campaign->organization_id === $user->organization_id;
+            && $campaign->organization_id === $user->current_organization_id;
     }
 
     public function create(User $user): bool

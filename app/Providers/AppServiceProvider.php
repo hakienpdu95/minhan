@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Models\User;
 use App\Notifications\Channels\WebPushChannel;
 use App\Services\WebPushService;
+use App\Enums\AuditResult;
+use App\Support\BreakGlass;
+use App\Support\SensitiveDataAccess;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -12,7 +15,10 @@ use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Modules\ActivityLog\Core\ActivityLogger;
+use Modules\ActivityLog\Enums\LogLevel;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,15 +42,37 @@ class AppServiceProvider extends ServiceProvider
             DB::disableQueryLog();
         }
 
-        // super-admin bypass toàn bộ Gate checks
-        // RoleScope (Delegation/UserRoleScope/PermissionDefinition) đã bị gỡ
-        // (cleanup/remove-non-competency-modules) — bỏ nhánh honor Delegation.
-        Gate::before(function (User $user, string $ability): ?bool {
-            if ($user->hasRole('super-admin')) {
+        Gate::before(function (User $user, string $ability, array $arguments = []): ?bool {
+            if (!$user->hasRole('super-admin')) {
+                return null;
+            }
+
+            if (!SensitiveDataAccess::isSensitive($ability, $arguments)) {
                 return true;
             }
 
-            return null;
+            if (!BreakGlass::isActive()) {
+                return null;
+            }
+
+            $subject = collect($arguments)->first(fn ($argument) => is_object($argument));
+
+            ActivityLogger::log(
+                'security', $ability, $subject, ['actor_id' => $user->id],
+                LogLevel::Warning, null, BreakGlass::reason(), AuditResult::Allowed,
+            );
+
+            return true;
+        });
+
+        Gate::after(function (User $user, string $ability, ?bool $result, array $arguments = []): void {
+            if ($result === true || !SensitiveDataAccess::isSensitive($ability, $arguments)) {
+                return;
+            }
+
+            $subject = collect($arguments)->first(fn ($argument) => is_object($argument));
+
+            ActivityLogger::denied('security', $ability, $subject, ['actor_id' => $user->id]);
         });
 
         // Global API limiter — 120 req/min per authenticated user, 30/min for guests
@@ -65,5 +93,12 @@ class AppServiceProvider extends ServiceProvider
         // Register custom 'webpush' notification channel
         $this->app->make(ChannelManager::class)
             ->extend('webpush', fn ($app) => new WebPushChannel($app->make(WebPushService::class)));
+
+        View::composer('layouts.partials.header', function ($view) {
+            $person = auth()->user()?->person;
+
+            $view->with('activeMemberships', $person?->activeMemberships()->load(['organization', 'role']) ?? collect());
+            $view->with('actingMembership', \App\Shared\Tenancy\TenantContext::getMembership());
+        });
     }
 }

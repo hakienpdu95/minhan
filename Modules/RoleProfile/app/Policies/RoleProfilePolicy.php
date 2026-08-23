@@ -20,7 +20,7 @@ class RoleProfilePolicy
         }
 
         return $user->can(P::ROLE_PROFILE_MANAGE_OWN->value)
-            && $roleProfile->organization_id === $user->organization_id;
+            && $roleProfile->organization_id === $user->current_organization_id;
     }
 
     public function create(User $user): bool

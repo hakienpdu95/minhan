@@ -34,6 +34,10 @@ class EvidencePolicy
 
     public function verify(User $user, Evidence $evidence): bool
     {
+        if ($user->person !== null && $user->person->id === $evidence->person_id) {
+            return false;
+        }
+
         return $user->can(P::EVIDENCE_VERIFY->value);
     }
 

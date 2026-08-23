@@ -2,7 +2,6 @@
 
 namespace Modules\Twin\Queries;
 
-use App\Enums\MembershipStatus;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -25,8 +24,7 @@ class ListTwinNodesHandler implements QueryHandlerInterface
 
         if ($query->organizationId !== null) {
             $q->whereHas('person.memberships', function ($q2) use ($query) {
-                $q2->where('organization_id', $query->organizationId)
-                    ->where('status', MembershipStatus::Active->value);
+                $q2->where('organization_id', $query->organizationId)->activeNow();
             });
         }
 

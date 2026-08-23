@@ -16,10 +16,10 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     Route::get('evidences', [EvidenceController::class, 'index'])->name('evidences.index');
     Route::get('evidences/create', [EvidenceController::class, 'create'])->name('evidences.create');
     Route::post('evidences', [EvidenceController::class, 'store'])->name('evidences.store');
-    Route::get('evidences/{evidence}', [EvidenceController::class, 'show'])->name('evidences.show');
-    Route::get('evidences/{evidence}/files/{file}/download', [EvidenceController::class, 'download'])->name('evidences.files.download');
-    Route::get('evidences/{evidence}/files/{file}/preview', [EvidenceController::class, 'preview'])->name('evidences.files.preview');
-    Route::get('evidences/{evidence}/download-all', [EvidenceController::class, 'downloadAll'])->name('evidences.download-all');
+    Route::get('evidences/{evidence}', [EvidenceController::class, 'show'])->name('evidences.show')->middleware('breakglass');
+    Route::get('evidences/{evidence}/files/{file}/download', [EvidenceController::class, 'download'])->name('evidences.files.download')->middleware('breakglass');
+    Route::get('evidences/{evidence}/files/{file}/preview', [EvidenceController::class, 'preview'])->name('evidences.files.preview')->middleware('breakglass');
+    Route::get('evidences/{evidence}/download-all', [EvidenceController::class, 'downloadAll'])->name('evidences.download-all')->middleware('breakglass');
     Route::delete('evidences/{evidence}', [EvidenceController::class, 'destroy'])->name('evidences.destroy');
 
     Route::get('evidence-verifications', [EvidenceVerificationController::class, 'index'])->name('evidence-verifications.index');

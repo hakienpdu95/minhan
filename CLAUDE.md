@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Backend**: Laravel 13 (PHP 8.4), SQLite (dev) / configurable for production
 - **Frontend**: Vite 8, Tailwind CSS 4, DaisyUI 5, Alpine.js 3, jQuery
 - **Auth**: Laravel Fortify + Sanctum
-- **RBAC**: Spatie Laravel Permissions (roles + permissions)
+- **RBAC**: Spatie Laravel Permissions (roles + permissions, team-scoped by `organization_id`)
 - **Modules**: NWIDART Laravel Modules
 
 ## Common Commands
@@ -26,51 +26,117 @@ npx vite build --config vite.config.backend.js  # Backend module bundles
 php artisan migrate
 php artisan db:seed
 php artisan db:seed --class="Modules\Auth\Database\Seeders\AuthDatabaseSeeder"
-php artisan db:seed --class="Modules\BusinessProject\Database\Seeders\BcosDemoSeeder"  # demo data cho toàn bộ luồng BCOS (3 project, 8 workspace)
+php artisan db:seed --class="Modules\Twin\Database\Seeders\DigitalTwinAgricultureSeeder"   # demo data cho luồng Bản sao số năng lực (persons → evidence → snapshot)
+php artisan db:seed --class="Modules\Evidence\Database\Seeders\EVMWorkflowDemoSeeder"      # demo luồng thu thập/xác minh minh chứng
 
 # Module scaffolding
 php artisan module:make ModuleName
 php artisan migration:generate --fresh
 ```
 
+## Sản phẩm & tài liệu nguồn
+
+Đây **không còn** là hệ thống BCOS/CRM đa mục đích của các phiên bản trước. Dự án hiện tại xây dựng
+**"Bản sao số năng lực"** (competency digital twin) — biểu diễn số có cấu trúc, có phiên bản, không ghi đè
+lịch sử, về trạng thái năng lực của một cá nhân tại từng thời điểm (T0…Tn), dựa trên minh chứng truy xuất
+được nguồn gốc. Bối cảnh thử nghiệm ban đầu: phối hợp với Học viện Nông nghiệp Việt Nam (VNUA), quy mô
+100–200 hồ sơ, 5–10 vị trí, 18 tháng.
+
+- **`mvp.md`** (gốc repo) là bản thiết kế chủ — chia hệ thống thành 7 module nghiệp vụ: **IAM** (tài khoản
+  & tổ chức), **CFM** (khung năng lực), **EVM** (minh chứng), **TWE** (động cơ Bản sao số), **DEV** (phân
+  tích khoảng cách & phát triển), **AIM** (điều phối AI — *chưa triển khai*), **PRV** (quyền riêng tư &
+  báo cáo — *phần lớn chưa triển khai*, xem cảnh báo Consent bên dưới).
+- **`docs/phan-he-*.md`** là log đối chiếu "thiết kế mới vs. code hiện tại" cho từng phân hệ con, viết **trước
+  khi sửa** — mỗi file nêu vấn đề, đối chiếu hạ tầng có sẵn, thiết kế đề xuất, quyết định đã chốt và (nếu đã
+  code) log thực thi. **Luôn đọc file `phan-he-*` liên quan trước khi kết luận một bảng/field "còn thiếu"**
+  — phần lớn khoảng trống tưởng như bị bỏ sót thực ra đã được bàn và **hoãn có chủ đích** (ví dụ: `consents`
+  đầy đủ hoãn tới khi làm PRV, xem `phan-he-to-chuc-quan-he-v2.md` §5 và `phan-he-chien-dich-pilot-v2.md`
+  §3.4), không phải thiếu sót cần vá ngay.
+
 ## Architecture Overview
+
+### Định danh: `users` / `persons` / `memberships` / `organization_members`
+
+Bốn bảng này cùng trả lời các câu hỏi khác nhau về "một người là ai" — **không gộp, không dùng lẫn**:
+
+| Bảng | Vai trò | Ghi chú |
+|---|---|---|
+| `users` (`App\Models\User`) | Xác thực (auth-only): email, password, MFA, `status` (`AccountLifecycleStatus`) | PK `bigint`, giữ nguyên (không đổi UUID) |
+| `persons` (`App\Models\Person`) | Nhận diện/chủ thể năng lực, tách khỏi tài khoản đăng nhập để phục vụ pseudonymization | PK ULID/UUID; hiện tại 1-1 với `users` qua `user_id` (chưa hỗ trợ multi-account/person) |
+| `memberships` (`App\Models\Membership`) | **Nguồn sự thật duy nhất cho access-control**: person–organization–role–position có `effective_from/to` | `role_id` trỏ vào vocabulary cấp bậc nội bộ tổ chức (`owner/admin/manager/member`), KHÔNG phải 8 role hệ thống bên dưới |
+| `organization_members` (`Modules\Organization\Models\OrganizationMember`) | Vòng đời vận hành/HR (join → active → offboard, auto-suspend theo `contract_end_date`) | **Read-only ngoài `MembershipSyncService`** — model tự chặn `save()/delete()` trực tiếp để tránh split-brain với `memberships`. Hợp nhất 2 bảng là kế hoạch Phase 2 đã chốt hướng nhưng **chưa lên lịch** (xem `docs/phan-he-tai-khoan-v2.md` §2.4) |
+
+`persons.is_independent` do `MembershipSyncService` tự đồng bộ (true khi không có membership active) — đúng
+tinh thần "cá nhân độc lập không cần thuộc tổ chức nào".
 
 ### Multi-Tenancy
 
-All user data is scoped to an `Organization`. The `TenantContext` static singleton is hydrated by middleware (not the service container) and is read by all tenant-scoped queries. Organization is identified via a 4-layer detection: subdomain → header → authenticated user → session.
+Dữ liệu nghiệp vụ được scope theo `Organization`. `TenantContext` (`app/Shared/Tenancy/TenantContext.php`)
+là static singleton, được hydrate bởi middleware `IdentifyOrganization` (không phải service container), thứ
+tự resolve: subdomain → header `X-Organization-ID` → `auth()->user()` → session → fallback super-admin.
 
-Base classes enforce tenant isolation:
-- `app/Foundation/TenantAwareModel.php` — adds `organization_id` global scope
-- `app/Foundation/TenantAwareJob.php` — restores tenant context in queue workers
-- `app/Shared/Tenancy/` — TenantContext, Organization model, and traits
+- Đường đọc "user thuộc org nào" đang **chuyển tiếp**: mặc định vẫn đọc `users.organization_id`, nhưng có
+  thể chuyển sang tra `memberships` active theo `person_id` bằng feature flag
+  `config('tenancy.resolve_via_memberships')` (mặc định `false`) — xem `docs/phan-he-tai-khoan-v2.md` §4.
+- `app/Foundation/Models/TenantAwareModel.php` — base class cho model nghiệp vụ theo tenant (gộp sẵn
+  `SoftDeletes`, `BelongsToOrganization`, `LogsActivity`).
+- `app/Shared/Tenancy/OrganizationScope.php` — global scope fail-closed (`WHERE 0=1` nếu context chưa set).
+- Lưu ý: có **hai class `Organization`** — `App\Shared\Tenancy\Models\Organization` (gốc, tenant root) và
+  `Modules\Organization\Models\Organization extends ...` (mở rộng, dùng cho CRUD backend thật). Đây là chủ
+  đích (module mở rộng field nghiệp vụ), không phải trùng lặp cần gộp.
 
-### RBAC
+### RBAC — hai vocabulary vai trò độc lập, đừng nhầm
 
-Eight roles (CEO, Sales, Ops, Marketing, HR, AI_Operator, System_Admin, Viewer) with 40+ permissions across 11 domains. `config/permissions.php` maps roles to visible sidebar modules — the UI is rendered from this config, not hardcoded.
+1. **8 "loại tài khoản" cấp hệ thống** (`App\Enums\RoleEnum`: `Individual, OrgManager, TrainingCenter,
+   Assessor, BusinessAdmin, SystemAdmin, Regulator, AiAgent`) — gán cho `User` qua Spatie `HasRoles`, **team-
+   scoped theo `organization_id`** (`config/permission.php: 'teams' => true`). `config/permissions.php` map
+   role → permission (`App\Enums\PermissionEnum`, ~39 permission) — đây cũng là nguồn cấu hình sidebar/module
+   hiển thị theo role.
+2. **Cấp bậc nội bộ một tổ chức** (`Modules\Organization\Enums\MemberRole`: `owner/admin/manager/member`) —
+   trả lời "trong tổ chức X, người này giữ vai trò gì", lưu ở `memberships.role_id`. Không liên quan tới (1).
+
+Gán role hệ thống (1) hiện **không có `effective_from/to`** như `memberships` — nếu cần một vai trò (vd.
+`Assessor`) chỉ có hiệu lực trong một đợt/campaign nhất định, cơ chế thời hạn hiện chưa có ở tầng này.
 
 ### Module System (NWIDART)
 
-Feature modules live in `Modules/`. 37 modules are implemented (not stubs — this section used to say otherwise). Generate new modules with `php artisan module:make`.
+`Modules/` hiện có đúng **13 module** (`modules_statuses.json`), tất cả bật. Danh sách module thương mại đa
+ngành trước đây (BusinessProject, Lead, Customer, Employee, Department, Branch, OrgChart, JobTitle,
+Marketplace, Recruitment, Leave, Subscription…) **đã bị gỡ bỏ hoàn toàn** trong đợt "cleanup/remove-non-
+competency-modules" — nếu thấy tài liệu cũ hoặc code cũ nhắc tới các module này, coi là đã lỗi thời.
 
-### Module Mapping vs. `spec/nghiencuu/hesinhthai.docx` (THUCHOCVN Blueprint)
+| Module | Vai trò | Ánh xạ `mvp.md` |
+|---|---|---|
+| `Auth` | Đăng ký/đăng nhập, Fortify actions, social login | Module 1 – IAM/Tài khoản |
+| `User` | CRUD tài khoản, actions/queries cho `users` | Module 1 – IAM/Tài khoản |
+| `Organization` | CRUD tổ chức, `organization_members` (HR/offboarding), settings | Module 1 – IAM/Tổ chức & Quan hệ |
+| `Campaign` | `pilot_campaigns`, tiêu chí đủ điều kiện, `campaign_participants` (mời/ghi danh, consent tối giản) | Module 1 – IAM/Chiến dịch Pilot |
+| `RoleProfile` | `job_categories` (ISCO-08 phân cấp), `job_positions`, `role_profiles` (có version), `role_profile_tasks/competencies` | Module 2 – CFM/Hồ sơ vị trí |
+| `CompetencyFramework` | `competency_frameworks` (tự thân là bảng version), `competency_domains`, `competencies`, `proficiency_levels`, `criteria` | Module 2 – CFM/Cấu trúc năng lực |
+| `RulesEngine` | `scoring_rule_families/versions`, `evidence_mappings` — trọng số & công thức chấm điểm, có versioning | Module 2 – CFM/Phiên bản & Quy tắc |
+| `Evidence` | `evidences` + file/nguồn/xác minh/state machine/yêu cầu làm rõ/quét bảo mật | Module 3 – EVM (đầy đủ nhất trong toàn hệ thống) |
+| `Appraisal` | `appraisal_cycles/assignments/forms/criterion_results` — phiếu chấm điểm đa nguồn (tự đánh giá/quản lý/chuyên gia) theo từng tiêu chí | Module 4 – TWE/Phân hệ Đánh giá (đặt tên `Appraisal` **có chủ đích** để không đụng từ vựng với `Assessment`, xem dưới) |
+| `Twin` | `twin_state_nodes` (person+competency), `twin_snapshots` (**bất biến**, chuỗi version qua `predecessor_snapshot_id`), `twin_update_events` | Module 4 – TWE/Snapshot Bất biến |
+| `GapAnalysis` | `gap_analyses/items`, `gap_missing_requirements` — so sánh năng lực hiện tại vs `role_profiles` mục tiêu | Module 5 – DEV/Gap Analysis |
+| `ActivityLog` | Wrapper `spatie/laravel-activitylog`, mở rộng `organization_id/module/action/actor_ip/request_id` | Module 7 – PRV/Audit (một phần) |
+| `Assessment` | **Không thuộc mvp.md** — module cũ, khảo sát/chấm điểm mức trưởng thành doanh nghiệp (TDWCF, 5 trụ cột). Giữ lại vì đang chạy, không liên quan tới năng lực cá nhân | — |
 
-The blueprint document defines the vision/methodology/architecture (Khung năng lực, Bản sao số năng lực, TOS/TIE/TIC layers, 9-stage consulting delivery). Terminology differs between the doc and the code — this maps them.
+**Ba khái niệm "đánh giá" khác nhau — đừng gộp khi đọc/sửa code:**
+1. `Modules\Assessment` = khảo sát mức độ trưởng thành **của một tổ chức** (Survey/ScoreRule/Persona/
+   MaturityLevel) — sản phẩm cũ, độc lập hoàn toàn với Bản sao số năng lực.
+2. `Modules\Appraisal` = phiếu chấm điểm **năng lực cá nhân** theo tiêu chí, thu thập điểm thành phần
+   (chưa phải trạng thái cuối).
+3. `Evidence → RulesEngine → Twin` = pipeline biến minh chứng + điểm thành phần thành `TwinSnapshot` bất
+   biến (T0…Tn) — đây là lõi sản phẩm.
 
-**Core modules matching a blueprint concept** (keep, terminology differs from doc):
-- `Assessment` → Khảo sát/chấm điểm trưởng thành doanh nghiệp (5 trụ cột, TDWCF) — KHÔNG có `WorkforceProfile`/Passport models như dòng này từng ghi; đó là năng lực cá nhân (ch.8-9), khác bản chất. Xem `docs/phan-he-ho-so-vi-tri-v2.md` §1.1.
-- `Survey` → Khảo sát & chẩn đoán doanh nghiệp (ch.7)
-- `RoleProfile` (`job_categories`/`job_positions`/`role_profiles`, mới xây theo `mvp.md` Module 2 CFM) → "Vị trí việc làm" (ch.8, Tầng 1) + Lớp hồ sơ vị trí. Thay thế `JobTitle` (đã xóa — thư mục rỗng, không phải module thật). Xem `docs/phan-he-ho-so-vi-tri-v2.md`.
-- `BusinessProject` → quy trình triển khai 9 giai đoạn (Phần IV), via its 8-workspace engine
-- `BusinessBlueprint`, `BusinessSolution`, `OrganizationSolution`, `SolutionCatalog` → mô hình "một phương pháp – nhiều giải pháp theo lĩnh vực" (ch.20)
-- `Sop`, `WorkflowAutomation` → TOS, hệ điều hành nội bộ (ch.15)
-- `KcCategory`, `KcItem` → quản trị tri thức (ch.15 #4)
-- `AiCopilot` → hệ sinh thái AI (ch.18) — doc describes 6 specialized assistants, code has one shared copilot
-- `Report`, `ActivityLog` → điều phối & hỗ trợ ra quyết định (ch.12)
-- `Project`, `Task` → quản trị dự án (ch.15 #2)
-- `Deployment` → nhân bản giải pháp theo lĩnh vực (ch.20)
-- `Employee`, `Department`, `Branch`, `OrgChart`, `RoleScope` → mô hình tổ chức (7.4.2)
-- `PerformanceReview`, `KpiGoal` → đánh giá hiệu quả làm việc (7.4.7, 8.8)
+### Khoảng trống đã biết, có chủ đích (không phải TODO ngầm)
 
-**Modules with no counterpart in the blueprint** (likely a separate commercial product line, not core THUCHOCVN Blueprint — confirm scope before extending): `Lead`, `LeadSource`, `LeadPipelineStage` (sales CRM), `Customer`, `Marketplace`, `JobPosting`, `Recruitment` (job marketplace), `Leave` (HR ops), `Subscription` (SaaS billing).
-
-**Blueprint concepts with no module yet**: explicit TOS/TIE/TIC architecture layer boundaries (logic currently spread across modules with no namespace separation); multi-assistant AI split (ch.18); "GPHI" IP asset (line ~2401); standardized external-system integration layer (ch.19); "cơ sở giáo dục"/"cơ quan quản lý" as ecosystem roles (only 8 internal roles exist today).
+- **Consent đầy đủ** (`consents`/`consent_scopes`/`share_grants`) chưa tồn tại — hiện chỉ có
+  `consented_at`/`consent_version` tối giản trên `campaign_participants`, có sẵn kế hoạch di dời khi module
+  PRV được xây (`docs/phan-he-chien-dich-pilot-v2.md` §3.4).
+- **Cohort đa tổ chức**: `pilot_campaigns.organization_id` chỉ nhận một tổ chức chủ trì (hoặc `null` = toàn
+  hệ thống) — chưa có bảng nối kiểu `campaign_organizations` cho một đợt có nhiều đơn vị phối hợp cùng lúc.
+- **AI Orchestrator (Module 6 – AIM)**: chưa có module nào triển khai (OCR minh chứng, gợi ý ánh xạ, kill-
+  switch, human-in-the-loop review).
+- **Portal/Dashboard riêng theo vai trò** (Module 7 – PRV) và audit đạt chuẩn "actor + acting_role + purpose
+  + result" đầy đủ: `ActivityLog` mới có actor/org/module/action, chưa có `purpose`/`result` tường minh.

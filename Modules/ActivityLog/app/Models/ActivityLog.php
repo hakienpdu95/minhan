@@ -2,6 +2,7 @@
 
 namespace Modules\ActivityLog\Models;
 
+use App\Enums\AuditResult;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Modules\ActivityLog\Enums\LogLevel;
@@ -13,6 +14,7 @@ class ActivityLog extends Activity
 
     protected $casts = [
         'level'      => LogLevel::class,
+        'result'     => AuditResult::class,
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -84,6 +86,11 @@ class ActivityLog extends Activity
     public function scopeLevel(Builder $q, int $min): Builder
     {
         return $q->where('level', '>=', $min);
+    }
+
+    public function scopeResult(Builder $q, AuditResult $result): Builder
+    {
+        return $q->where('result', $result->value);
     }
 
     /**

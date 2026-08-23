@@ -2,7 +2,6 @@
 
 namespace Modules\Appraisal\Queries;
 
-use App\Enums\MembershipStatus;
 use App\Models\Membership;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
@@ -69,7 +68,7 @@ class ResolveSubjectRoleProfileHandler implements QueryHandlerInterface
         $positionId = Membership::query()
             ->where('organization_id', $cycle->organization_id)
             ->where('person_id', $personId)
-            ->where('status', MembershipStatus::Active->value)
+            ->activeNow()
             ->whereNotNull('position_id')
             ->value('position_id');
 

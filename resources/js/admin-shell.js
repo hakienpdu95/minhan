@@ -105,6 +105,9 @@ function initDropdowns() {
     document.getElementById('userBtn')
         ?.addEventListener('click',  e => { e.stopPropagation(); toggleDD('userPanel'); });
 
+    document.getElementById('workspaceBtn')
+        ?.addEventListener('click',  e => { e.stopPropagation(); toggleDD('workspacePanel'); });
+
     // Đóng khi click ra ngoài
     document.addEventListener('click', () =>
         document.querySelectorAll('.dd-panel').forEach(p => p.classList.remove('open'))

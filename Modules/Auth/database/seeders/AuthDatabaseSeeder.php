@@ -3,6 +3,7 @@
 namespace Modules\Auth\Database\Seeders;
 
 use App\Models\User;
+use App\Support\SensitiveDataAccess;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
@@ -14,8 +15,9 @@ use Spatie\Permission\PermissionRegistrar;
  *
  * super-admin:
  *  - Không thuộc bất kỳ Organization nào (organization_id = null)
- *  - Bypass toàn bộ Gate checks (xem AppServiceProvider::Gate::before)
- *  - Có tất cả permissions hiện tại
+ *  - Bypass Gate checks cho quyền hệ thống (xem AppServiceProvider::Gate::before)
+ *  - Có tất cả permissions hiện tại, TRỪ các permission nhạy cảm (SensitiveDataAccess) —
+ *    truy cập dữ liệu chuyên môn nhạy cảm phải qua luồng break-glass, không mặc nhiên có.
  *
  * Tài khoản mặc định:
  *  admin@system.local        / Admin@123!
@@ -45,8 +47,10 @@ class AuthDatabaseSeeder extends Seeder
             'guard_name' => 'web',
         ]);
 
-        // Sync toàn bộ permissions hiện có vào super-admin
-        $role->syncPermissions(Permission::all());
+        // Sync toàn bộ permissions hiện có vào super-admin, trừ permission nhạy cảm
+        $role->syncPermissions(
+            Permission::whereNotIn('name', SensitiveDataAccess::sensitivePermissionNames())->get()
+        );
 
         return $role;
     }

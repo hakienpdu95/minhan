@@ -2,7 +2,6 @@
 
 namespace Modules\Appraisal\Queries;
 
-use App\Enums\MembershipStatus;
 use App\Models\Membership;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
@@ -31,7 +30,7 @@ class ListEligibleSubjectsHandler implements QueryHandlerInterface
 
         return Membership::query()
             ->where('organization_id', $query->cycle->organization_id)
-            ->where('status', MembershipStatus::Active->value)
+            ->activeNow()
             ->with('person')
             ->get()
             ->map(fn (Membership $m) => [

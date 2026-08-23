@@ -2,7 +2,6 @@
 
 namespace Modules\GapAnalysis\Queries;
 
-use App\Enums\MembershipStatus;
 use App\Models\Membership;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
@@ -31,7 +30,7 @@ class ResolvePersonRoleProfileHandler implements QueryHandlerInterface
 
         $positionId = Membership::query()
             ->where('person_id', $query->personId)
-            ->where('status', MembershipStatus::Active->value)
+            ->activeNow()
             ->whereNotNull('position_id')
             ->value('position_id');
 

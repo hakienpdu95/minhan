@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use App\Enums\MembershipStatus;
 use App\Observers\PersonObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 #[ObservedBy(PersonObserver::class)]
 class Person extends Model
@@ -44,8 +44,15 @@ class Person extends Model
     public function activeMembership(): ?Membership
     {
         return $this->memberships()
-            ->where('status', MembershipStatus::Active->value)
+            ->activeNow()
             ->latest('effective_from')
             ->first();
+    }
+
+    public function activeMemberships(): Collection
+    {
+        return $this->memberships()
+            ->activeNow()
+            ->get();
     }
 }

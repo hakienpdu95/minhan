@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Enums\MembershipStatus;
 use App\Shared\Tenancy\Models\Organization;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Permission\Models\Role;
 
@@ -49,8 +51,22 @@ class Membership extends Model
         return $this->belongsTo(Role::class);
     }
 
+    public function hrDetail(): HasOne
+    {
+        return $this->hasOne(MembershipHrDetail::class);
+    }
+
     public function isActive(): bool
     {
-        return $this->status === MembershipStatus::Active;
+        return $this->status === MembershipStatus::Active
+            && ($this->effective_to === null || $this->effective_to->gte(now()));
+    }
+
+    public function scopeActiveNow(Builder $query): Builder
+    {
+        return $query->where('status', MembershipStatus::Active->value)
+            ->where(function (Builder $q) {
+                $q->whereNull('effective_to')->orWhere('effective_to', '>=', now());
+            });
     }
 }

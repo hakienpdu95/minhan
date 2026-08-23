@@ -6,9 +6,21 @@ use App\Http\Controllers\Backend\Api\DashboardChartController;
 use App\Http\Controllers\Backend\DashboardController;
 use App\Http\Controllers\Backend\NotificationCenterController;
 use App\Http\Controllers\Backend\NotificationPreferenceController;
+use App\Http\Controllers\BreakGlassController;
+use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('backend.dashboard'));
+
+Route::middleware(['auth'])->prefix('workspace')->name('workspace.')->group(function () {
+    Route::get('select', [WorkspaceController::class, 'select'])->name('select');
+    Route::post('select', [WorkspaceController::class, 'store'])->name('select.store');
+});
+
+Route::middleware(['auth'])->prefix('break-glass')->name('break-glass.')->group(function () {
+    Route::get('/', [BreakGlassController::class, 'create'])->name('create');
+    Route::post('/', [BreakGlassController::class, 'store'])->name('store');
+});
 
 /*
 |--------------------------------------------------------------------------

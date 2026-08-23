@@ -2,6 +2,7 @@
 
 namespace Modules\ActivityLog\Data;
 
+use App\Enums\AuditResult;
 use Modules\ActivityLog\Enums\ActorType;
 use Modules\ActivityLog\Enums\LogLevel;
 use Spatie\LaravelData\Attributes\WithCast;
@@ -20,6 +21,7 @@ class LogEntryData extends Data
         public readonly ActorType $actorType,
         public readonly string    $actorName,
         public readonly ?string   $actorIp,
+        public readonly ?string   $actingRole,
 
         // Action
         public readonly string   $module,
@@ -36,6 +38,9 @@ class LogEntryData extends Data
         public readonly ?string $description,
         public readonly string  $requestId,
         public readonly ?string $sessionId,
+        public readonly ?string $purpose,
+        #[WithCast(EnumCast::class)]
+        public readonly AuditResult $result,
 
         // Typed context
         public readonly array $context,

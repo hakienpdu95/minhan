@@ -3,6 +3,7 @@
 namespace App\Shared\Tenancy;
 
 use App\Foundation\Exceptions\TenantNotSetException;
+use App\Models\Membership;
 use App\Shared\Tenancy\Models\Organization;
 
 /**
@@ -14,9 +15,31 @@ final class TenantContext
 {
     private static ?Organization $organization = null;
 
+    private static ?Membership $membership = null;
+
     public static function set(Organization $organization): void
     {
         static::$organization = $organization;
+    }
+
+    public static function setMembership(?Membership $membership): void
+    {
+        static::$membership = $membership;
+    }
+
+    public static function getMembership(): ?Membership
+    {
+        return static::$membership;
+    }
+
+    public static function getMembershipId(): ?string
+    {
+        return static::$membership?->id;
+    }
+
+    public static function getActingRoleId(): ?int
+    {
+        return static::$membership?->role_id;
     }
 
     public static function get(): ?Organization
@@ -48,6 +71,7 @@ final class TenantContext
     public static function flush(): void
     {
         static::$organization = null;
+        static::$membership = null;
     }
 
     /**

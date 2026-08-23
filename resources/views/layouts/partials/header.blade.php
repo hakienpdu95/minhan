@@ -24,6 +24,27 @@
             <svg id="iconMoon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" style="display:none"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
         </button>
 
+        @if (isset($activeMemberships) && $activeMemberships->count() >= 2)
+        <div class="dd-wrap">
+            <button class="icon-btn" id="workspaceBtn" title="Đổi không gian làm việc">
+                <span class="av-name">{{ $actingMembership?->organization?->name ?? 'Chọn workspace' }}</span>
+                <svg class="av-chevron" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="dd-panel user-panel" id="workspacePanel">
+                @foreach ($activeMemberships as $membership)
+                    <form method="POST" action="{{ route('workspace.select.store') }}">
+                        @csrf
+                        <input type="hidden" name="membership_id" value="{{ $membership->id }}">
+                        <button type="submit" class="u-item" {{ $actingMembership?->id === $membership->id ? 'disabled' : '' }}>
+                            {{ $membership->organization->name }}
+                            <small>{{ $membership->role->name }}</small>
+                        </button>
+                    </form>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
         {{-- Bell Dropdown — Alpine component --}}
         <div x-data="notifBell()" @click.outside="open = false" class="dd-wrap">
 

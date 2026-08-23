@@ -5,6 +5,7 @@ namespace Modules\Assessment\Services;
 use App\Enums\MembershipStatus;
 use App\Enums\RoleEnum;
 use App\Models\Membership;
+use App\Models\MembershipHrDetail;
 use App\Models\Person;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
@@ -36,7 +37,18 @@ class MembershipSyncService extends OrgMembershipService
                 $person = $this->ensurePerson($user);
                 $person->update(['is_independent' => false]);
 
-                $this->upsertMembership($person, $organization, $orgRole, $member->joined_at ?? now(), $options['position_id'] ?? null);
+                $membership = $this->upsertMembership($person, $organization, $orgRole, $member->joined_at ?? now(), $options['position_id'] ?? null);
+
+                MembershipHrDetail::updateOrCreate(
+                    ['membership_id' => $membership->id],
+                    [
+                        'hr_status'  => MemberStatus::Active->value,
+                        'department' => $options['department'] ?? null,
+                        'left_at' => null, 'exit_reason' => null, 'exit_initiated_by' => null,
+                        'effective_left_at' => null, 'offboarded_at' => null, 'late_offboard_gap_days' => null,
+                        'auto_suspended_at' => null,
+                    ]
+                );
 
                 $this->reconcileIndividualRole($user, $organization);
 
@@ -55,19 +67,42 @@ class MembershipSyncService extends OrgMembershipService
 
     public function deactivate(User $user, Organization $org, array $options = []): void
     {
+        $roleAtExit = $user->getRoleNames()->first();
+
         MembershipWriteGuard::runUnguarded(fn () => parent::deactivate($user, $org, $options));
 
-        $this->closeMembership($user, $org, MembershipStatus::Terminated);
+        $this->closeMembership($user, $org, MembershipStatus::Terminated, [
+            'hr_status'         => MemberStatus::Inactive->value,
+            'left_at'           => now(),
+            'effective_left_at' => now(),
+            'offboarded_at'     => now(),
+            'late_offboard_gap_days' => 0,
+            'exit_reason'       => $options['reason'] ?? 'resigned',
+            'exit_initiated_by' => $options['initiated_by'] ?? 'hr',
+            'role_at_exit'      => $roleAtExit,
+        ]);
     }
 
     public function deactivateLate(OrganizationMember $member, Carbon $effectiveLeftAt, string $exitReason = 'resigned'): void
     {
         $user = $member->user;
         $organization = $member->organization;
+        $roleAtExit = $user->getRoleNames()->first();
+        $offboardedAt = now();
+        $gapDays = (int) $effectiveLeftAt->diffInDays($offboardedAt);
 
         MembershipWriteGuard::runUnguarded(fn () => parent::deactivateLate($member, $effectiveLeftAt, $exitReason));
 
-        $this->closeMembership($user, $organization, MembershipStatus::Terminated);
+        $this->closeMembership($user, $organization, MembershipStatus::Terminated, [
+            'hr_status'              => MemberStatus::Inactive->value,
+            'left_at'                => $effectiveLeftAt,
+            'effective_left_at'      => $effectiveLeftAt,
+            'offboarded_at'          => $offboardedAt,
+            'late_offboard_gap_days' => $gapDays,
+            'exit_reason'            => $exitReason,
+            'exit_initiated_by'      => 'hr',
+            'role_at_exit'           => $roleAtExit,
+        ]);
     }
 
     public function suspend(OrganizationMember $member): void
@@ -77,7 +112,10 @@ class MembershipSyncService extends OrgMembershipService
 
         MembershipWriteGuard::runUnguarded(fn () => parent::suspend($member));
 
-        $this->closeMembership($user, $organization, MembershipStatus::Expired);
+        $this->closeMembership($user, $organization, MembershipStatus::Expired, [
+            'hr_status'         => MemberStatus::Suspended->value,
+            'auto_suspended_at' => now(),
+        ]);
     }
 
     private function upsertMembership(
@@ -106,7 +144,7 @@ class MembershipSyncService extends OrgMembershipService
         );
     }
 
-    private function closeMembership(User $user, Organization $organization, MembershipStatus $status): void
+    private function closeMembership(User $user, Organization $organization, MembershipStatus $status, array $hrFields = []): void
     {
         $person = Person::where('user_id', $user->id)->first();
 
@@ -114,10 +152,18 @@ class MembershipSyncService extends OrgMembershipService
             return;
         }
 
-        Membership::where('person_id', $person->id)
+        $memberships = Membership::where('person_id', $person->id)
             ->where('organization_id', $organization->id)
             ->where('status', MembershipStatus::Active->value)
-            ->update(['status' => $status->value, 'effective_to' => now()]);
+            ->get();
+
+        foreach ($memberships as $membership) {
+            $membership->update(['status' => $status->value, 'effective_to' => now()]);
+
+            if (! empty($hrFields)) {
+                MembershipHrDetail::updateOrCreate(['membership_id' => $membership->id], $hrFields);
+            }
+        }
 
         $stillActive = Membership::where('person_id', $person->id)
             ->where('status', MembershipStatus::Active->value)

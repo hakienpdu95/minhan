@@ -23,7 +23,7 @@ class GapAnalysisPolicy
 
             $organizationId = $analysis->person->activeMembership()?->organization_id;
 
-            return $organizationId !== null && $organizationId === $user->organization_id;
+            return $organizationId !== null && $organizationId === $user->current_organization_id;
         }
 
         return $user->can(P::GAP_DEV_VIEW_OWN->value)

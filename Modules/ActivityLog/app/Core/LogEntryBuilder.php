@@ -2,6 +2,7 @@
 
 namespace Modules\ActivityLog\Core;
 
+use App\Enums\AuditResult;
 use App\Shared\Tenancy\TenantContext;
 use Modules\ActivityLog\Data\HttpSnapshotData;
 use Modules\ActivityLog\Data\LogEntryData;
@@ -16,12 +17,14 @@ final class LogEntryBuilder
     ];
 
     public function build(
-        string   $module,
-        string   $action,
-        mixed    $subject,
-        array    $context,
-        LogLevel $level,
-        ?string  $description,
+        string      $module,
+        string      $action,
+        mixed       $subject,
+        array       $context,
+        LogLevel    $level,
+        ?string     $description,
+        ?string     $purpose = null,
+        AuditResult $result = AuditResult::Allowed,
     ): LogEntryData {
         return new LogEntryData(
             organizationId: $this->organizationId(),
@@ -29,6 +32,7 @@ final class LogEntryBuilder
             actorType:      $this->actorType(),
             actorName:      $this->actorName(),
             actorIp:        $this->actorIp(),
+            actingRole:     $this->actingRole(),
             module:         $module,
             action:         $action,
             level:          $level,
@@ -38,10 +42,21 @@ final class LogEntryBuilder
             description:    $description ? substr($description, 0, 500) : null,
             requestId:      request()->header('X-Request-Id', (string) \Str::uuid()),
             sessionId:      $this->sessionId(),
+            purpose:        $purpose,
+            result:         $result,
             context:        $this->sanitize($context),
             http:           app()->runningInConsole() ? null : HttpSnapshotData::fromRequest(request()),
             loggedAt:       new \DateTimeImmutable(),
         );
+    }
+
+    private function actingRole(): ?string
+    {
+        if (app()->runningInConsole() || !auth()->check()) {
+            return null;
+        }
+
+        return auth()->user()->getRoleNames()->first();
     }
 
     private function organizationId(): ?string

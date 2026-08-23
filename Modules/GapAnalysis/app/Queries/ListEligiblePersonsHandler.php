@@ -2,7 +2,6 @@
 
 namespace Modules\GapAnalysis\Queries;
 
-use App\Enums\MembershipStatus;
 use App\Models\Membership;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
@@ -15,7 +14,7 @@ class ListEligiblePersonsHandler implements QueryHandlerInterface
         /** @var ListEligiblePersonsQuery $query */
 
         return Membership::query()
-            ->where('status', MembershipStatus::Active->value)
+            ->activeNow()
             ->when($query->organizationId !== null, fn ($q) => $q->where('organization_id', $query->organizationId))
             ->with('person')
             ->get()

@@ -22,7 +22,7 @@ class UserPolicy
         }
 
         if ($actor->can(P::USERS_VIEW->value) || $actor->can(P::USERS_MANAGE->value) || $actor->can(P::USERS_HR->value)) {
-            return $actor->organization_id === $target->organization_id;
+            return $actor->current_organization_id === $target->organization_id;
         }
 
         return false;
@@ -44,7 +44,7 @@ class UserPolicy
         }
 
         if ($actor->can(P::USERS_MANAGE->value)) {
-            return $actor->organization_id === $target->organization_id;
+            return $actor->current_organization_id === $target->organization_id;
         }
 
         return false;

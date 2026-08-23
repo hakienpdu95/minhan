@@ -16,7 +16,7 @@ class AppraisalFormPolicy
         }
 
         if ($user->can(P::APPRAISAL_MANAGE_OWN->value)
-            && $form->assignment->cycle->organization_id === $user->organization_id) {
+            && $form->assignment->cycle->organization_id === $user->current_organization_id) {
             return true;
         }
 

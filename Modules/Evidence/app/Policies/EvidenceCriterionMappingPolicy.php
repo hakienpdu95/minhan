@@ -10,6 +10,10 @@ class EvidenceCriterionMappingPolicy
 {
     public function updateStatus(User $user, EvidenceCriterionMapping $mapping): bool
     {
+        if ($user->person !== null && $user->person->id === $mapping->evidence->person_id) {
+            return false;
+        }
+
         return $user->can(P::EVIDENCE_VERIFY->value);
     }
 

@@ -20,7 +20,7 @@ class AppraisalCyclePolicy
         }
 
         return $user->can(P::APPRAISAL_MANAGE_OWN->value)
-            && $cycle->organization_id === $user->organization_id;
+            && $cycle->organization_id === $user->current_organization_id;
     }
 
     public function create(User $user): bool

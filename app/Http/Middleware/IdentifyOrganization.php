@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Membership;
 use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
 use Closure;
@@ -24,11 +25,11 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class IdentifyOrganization
 {
-    private static array $membershipOrgIdMemo = [];
+    private static array $actingMembershipMemo = [];
 
     public function handle(Request $request, Closure $next): Response
     {
-        self::$membershipOrgIdMemo = [];
+        self::$actingMembershipMemo = [];
 
         $organization = $this->resolveFromSubdomain($request)
             ?? $this->resolveFromHeader($request)
@@ -39,6 +40,10 @@ class IdentifyOrganization
         if ($organization?->isActive()) {
             TenantContext::set($organization);
             $request->session()->put('organization_id', $organization->id);
+
+            if (TenantContext::getMembership() !== null) {
+                $request->session()->put('acting_membership_id', TenantContext::getMembership()->id);
+            }
         }
 
         // Spatie Permission dùng Teams (team_foreign_key = organization_id). Team id phải
@@ -96,10 +101,18 @@ class IdentifyOrganization
             return $org;
         }
 
-        if ($user && \Modules\Organization\Models\OrganizationMember::where('organization_id', $org->id)
-                ->where('user_id', $user->id)
-                ->exists()) {
-            return $org;
+        if ($user) {
+            $membership = Membership::query()
+                ->where('organization_id', $org->id)
+                ->activeNow()
+                ->whereHas('person', fn ($q) => $q->where('user_id', $user->id))
+                ->first();
+
+            if ($membership !== null) {
+                TenantContext::setMembership($membership);
+
+                return $org;
+            }
         }
 
         return null;
@@ -121,23 +134,46 @@ class IdentifyOrganization
             return null;
         }
 
-        $orgId = $this->resolveOrganizationIdViaMemberships($user);
+        $membership = $this->resolveActingMembership($request, $user);
 
-        return $orgId ? $this->findById($orgId) : null;
-    }
-
-    private function resolveOrganizationIdViaMemberships($user): ?string
-    {
-        if (array_key_exists($user->id, self::$membershipOrgIdMemo)) {
-            return self::$membershipOrgIdMemo[$user->id];
+        if ($membership === null) {
+            return null;
         }
 
-        $orgId = \App\Models\Membership::query()
-            ->whereHas('person', fn ($q) => $q->where('user_id', $user->id))
-            ->where('status', \App\Enums\MembershipStatus::Active->value)
-            ->value('organization_id');
+        TenantContext::setMembership($membership);
 
-        return self::$membershipOrgIdMemo[$user->id] = $orgId;
+        return $membership->organization;
+    }
+
+    private function resolveActingMembership(Request $request, $user): ?Membership
+    {
+        if (array_key_exists($user->id, self::$actingMembershipMemo)) {
+            return self::$actingMembershipMemo[$user->id];
+        }
+
+        $person = $user->person;
+
+        if ($person === null) {
+            return self::$actingMembershipMemo[$user->id] = null;
+        }
+
+        $activeMemberships = $person->activeMemberships();
+
+        if ($activeMemberships->count() === 1) {
+            return self::$actingMembershipMemo[$user->id] = $activeMemberships->first();
+        }
+
+        if ($activeMemberships->isEmpty()) {
+            return self::$actingMembershipMemo[$user->id] = null;
+        }
+
+        $actingMembershipId = $request->hasSession() ? $request->session()->get('acting_membership_id') : null;
+
+        $selected = $actingMembershipId
+            ? $activeMemberships->firstWhere('id', $actingMembershipId)
+            : null;
+
+        return self::$actingMembershipMemo[$user->id] = $selected;
     }
 
     private function resolveFromSession(Request $request): ?Organization
