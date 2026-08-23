@@ -16,7 +16,7 @@
             </a>
         </div>
 
-        <p class="section-title" style="margin-top:16px;">Module 1: IAM &amp; Tổ chức</p>
+        <p class="section-title" style="margin-top:16px;">MODULE 1: IAM — TÀI KHOẢN &amp; TỔ CHỨC</p>
         <div class="nav-group">
 
             @can('viewAny', \App\Models\User::class)
@@ -47,6 +47,23 @@
             </details>
             @endcan
 
+            <a href="{{ route('backend.notifications.index') }}"
+               class="nav-link {{ request()->routeIs('backend.notifications.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <span class="nav-label">Thông báo</span>
+            </a>
+
+        </div>
+
+        @php
+            $canViewCampaign = auth()->user()?->can('viewAny', \Modules\Campaign\Models\PilotCampaign::class);
+        @endphp
+        @if($canViewCampaign)
+        <p class="section-title" style="margin-top:16px;">CHIẾN DỊCH &amp; THỬ NGHIỆM</p>
+        <div class="nav-group">
+
             @can('viewAny', \Modules\Campaign\Models\PilotCampaign::class)
             <details {{ request()->routeIs('backend.campaigns.*') || request()->routeIs('backend.campaign-invitations.*') ? 'open' : '' }}>
                 <summary class="nav-summary {{ request()->routeIs('backend.campaigns.*') || request()->routeIs('backend.campaign-invitations.*') ? 'active' : '' }}">
@@ -62,15 +79,8 @@
             </details>
             @endcan
 
-            <a href="{{ route('backend.notifications.index') }}"
-               class="nav-link {{ request()->routeIs('backend.notifications.*') ? 'active' : '' }}">
-                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                </svg>
-                <span class="nav-label">Thông báo</span>
-            </a>
-
         </div>
+        @endif
 
         @php
             $canViewModule2 = auth()->user()?->hasAnyPermission(['cfm.full', 'role_profile.manage_own'])
@@ -80,7 +90,7 @@
                 || auth()->user()?->can('viewAny', \Modules\RulesEngine\Models\ScoringRuleFamily::class);
         @endphp
         @if($canViewModule2)
-        <p class="section-title" style="margin-top:16px;">Module 2: CFM — Khung năng lực</p>
+        <p class="section-title" style="margin-top:16px;">MODULE 2: TỪ ĐIỂN, KHUNG &amp; VỊ TRÍ</p>
         <div class="nav-group">
 
             @if(auth()->user()?->hasAnyPermission(['cfm.full', 'role_profile.manage_own']))
@@ -165,7 +175,7 @@
         </div>
         @endif
 
-        <p class="section-title" style="margin-top:16px;">Module 4: TWE — Đánh giá năng lực</p>
+        <p class="section-title" style="margin-top:16px;">MODULE 4: APPRAISAL — ĐÁNH GIÁ ĐA NGUỒN</p>
         <div class="nav-group">
 
             @can('viewAny', \Modules\Appraisal\Models\AppraisalCycle::class)
@@ -188,6 +198,16 @@
                 <span class="nav-label">Phiếu đánh giá của tôi</span>
             </a>
 
+        </div>
+
+        @php
+            $canViewModule5Twin = auth()->user()?->can('viewSelf', \Modules\Twin\Models\TwinStateNode::class)
+                || auth()->user()?->can('viewAny', \Modules\Twin\Models\TwinStateNode::class);
+        @endphp
+        @if($canViewModule5Twin)
+        <p class="section-title" style="margin-top:16px;">MODULE 5: TWE — BẢN SAO SỐ NĂNG LỰC</p>
+        <div class="nav-group">
+
             @can('viewSelf', \Modules\Twin\Models\TwinStateNode::class)
             <a href="{{ route('backend.twin.my') }}"
                class="nav-link {{ request()->routeIs('backend.twin.my') ? 'active' : '' }}">
@@ -205,12 +225,13 @@
             @endcan
 
         </div>
+        @endif
 
         @php
-            $canViewModule5 = auth()->user()?->can('viewAny', \Modules\GapAnalysis\Models\GapAnalysis::class);
+            $canViewModule6 = auth()->user()?->can('viewAny', \Modules\GapAnalysis\Models\GapAnalysis::class);
         @endphp
-        @if($canViewModule5)
-        <p class="section-title" style="margin-top:16px;">Module 5: DEV — Khoảng cách năng lực</p>
+        @if($canViewModule6)
+        <p class="section-title" style="margin-top:16px;">MODULE 6: DEV — PHÁT TRIỂN &amp; KHOẢNG CÁCH</p>
         <div class="nav-group">
 
             @can('viewAny', \Modules\GapAnalysis\Models\GapAnalysis::class)
