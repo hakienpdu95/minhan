@@ -31,6 +31,8 @@ class StoreUserData extends Data
         #[Nullable, StringType, Max(50)]
         public readonly ?string $department,
 
+        public readonly ?string $position_id,
+
         // system_role validated via rules()
         public readonly string $system_role,
 
@@ -56,6 +58,7 @@ class StoreUserData extends Data
             'system_role'      => ['required', 'string', "in:$allowedRoles"],
             'organization_id'  => ["required_unless:system_role,$orgOptionalFor", 'nullable', 'exists:organizations,id'],
             'org_role'         => ['required_with:organization_id', 'nullable', Rule::in(MemberRole::values())],
+            'position_id'      => ['nullable', 'exists:job_positions,id'],
         ];
     }
 

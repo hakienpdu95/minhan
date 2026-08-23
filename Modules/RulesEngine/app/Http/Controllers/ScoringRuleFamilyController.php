@@ -11,8 +11,7 @@ use Modules\RulesEngine\Data\StoreScoringRuleFamilyData;
 use Modules\RulesEngine\Enums\RuleTemplateCode;
 use Modules\RulesEngine\Enums\ScoringRuleVersionStatus;
 use Modules\RulesEngine\Models\ScoringRuleFamily;
-use Modules\RulesEngine\Queries\ListScoringRuleFamiliesHandler;
-use Modules\RulesEngine\Queries\ListScoringRuleFamiliesQuery;
+use Modules\RulesEngine\Models\ScoringRuleVersion;
 
 class ScoringRuleFamilyController extends Controller
 {
@@ -21,14 +20,12 @@ class ScoringRuleFamilyController extends Controller
         $this->authorizeResource(ScoringRuleFamily::class, 'scoring_rule_family');
     }
 
-    public function index(Request $request, ListScoringRuleFamiliesHandler $handler)
+    public function index()
     {
-        $families = $handler->handle(new ListScoringRuleFamiliesQuery(
-            page: max(1, (int) $request->integer('page', 1)),
-            search: $request->string('search')->toString() ?: null,
-        ));
+        $totalAll      = ScoringRuleFamily::query()->count();
+        $totalVersions = ScoringRuleVersion::query()->count();
 
-        return view('rulesengine::scoring-rule-families.index', compact('families'));
+        return view('rulesengine::scoring-rule-families.index', compact('totalAll', 'totalVersions'));
     }
 
     public function create()

@@ -8,9 +8,11 @@
     'roles'         => $roles,
     'orgRoles'      => $orgRoles,
     'matrix'        => $matrix,
+    'jobPositions'  => $jobPositions,
     'oldOrg'        => old('organization_id', ''),
     'oldOrgRole'    => old('org_role', ''),
     'oldDepartment' => old('department', ''),
+    'oldPosition'   => old('position_id', ''),
     'oldRole'       => old('system_role', ''),
     'oldName'       => old('name', ''),
     'oldEmail'      => old('email', ''),
@@ -338,6 +340,16 @@
                                class="input input-bordered input-sm w-full @error('department') input-error @enderror"
                                placeholder="VD: Kinh doanh, IT, HR...">
                         @error('department')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="form-control mt-5" x-show="orgRequired && selectedOrg" x-transition>
+                        <label class="label py-0 pb-1.5">
+                            <span class="label-text font-medium">Vị trí công việc</span>
+                            <span class="label-text-alt text-xs text-base-content/40">Không bắt buộc</span>
+                        </label>
+                        <select id="position-select" name="position_id"
+                                class="select select-bordered select-sm w-full @error('position_id') select-error @enderror"></select>
+                        @error('position_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                     </div>
 
                 </div>

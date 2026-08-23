@@ -14,10 +14,9 @@ use Modules\Evidence\Data\UploadEvidenceFileData;
 use Modules\Evidence\Enums\EvidenceCategory;
 use Modules\Evidence\Enums\EvidenceSourceCategory;
 use Modules\Evidence\Enums\EvidenceVerificationStatus;
+use Modules\Evidence\Enums\EvidenceIntakeStatus;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceFile;
-use Modules\Evidence\Queries\ListEvidencesHandler;
-use Modules\Evidence\Queries\ListEvidencesQuery;
 
 class EvidenceController extends Controller
 {
@@ -26,14 +25,9 @@ class EvidenceController extends Controller
         $this->authorizeResource(Evidence::class, 'evidence');
     }
 
-    public function index(Request $request, ListEvidencesHandler $handler)
+    public function index(Request $request)
     {
         $person = $this->membershipSyncService->ensurePerson($request->user());
-
-        $evidences = $handler->handle(new ListEvidencesQuery(
-            personId: $person->id,
-            page: max(1, (int) $request->integer('page', 1)),
-        ));
 
         $verificationCounts = Evidence::query()
             ->where('person_id', $person->id)
@@ -55,7 +49,15 @@ class EvidenceController extends Controller
                 ->sum('file_size_bytes'),
         ];
 
-        return view('evidence::evidences.index', compact('evidences', 'stats'));
+        $intakeStatuses = collect(EvidenceIntakeStatus::cases())
+            ->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])
+            ->all();
+
+        $verificationStatuses = collect(EvidenceVerificationStatus::cases())
+            ->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])
+            ->all();
+
+        return view('evidence::evidences.index', compact('stats', 'intakeStatuses', 'verificationStatuses'));
     }
 
     public function show(Evidence $evidence)

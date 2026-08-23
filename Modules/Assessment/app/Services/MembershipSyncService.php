@@ -36,7 +36,7 @@ class MembershipSyncService extends OrgMembershipService
                 $person = $this->ensurePerson($user);
                 $person->update(['is_independent' => false]);
 
-                $this->upsertMembership($person, $organization, $orgRole, $member->joined_at ?? now());
+                $this->upsertMembership($person, $organization, $orgRole, $member->joined_at ?? now(), $options['position_id'] ?? null);
 
                 $this->reconcileIndividualRole($user, $organization);
 
@@ -84,18 +84,25 @@ class MembershipSyncService extends OrgMembershipService
         Person $person,
         Organization $organization,
         MemberRole $orgRole,
-        Carbon|string $effectiveFrom
+        Carbon|string $effectiveFrom,
+        ?string $positionId = null,
     ): Membership {
         $roleId = Role::whereNull('organization_id')->where('name', $orgRole->value)->value('id');
 
+        $attributes = [
+            'role_id'        => $roleId,
+            'effective_from' => $effectiveFrom,
+            'effective_to'   => null,
+            'status'         => MembershipStatus::Active->value,
+        ];
+
+        if ($positionId !== null) {
+            $attributes['position_id'] = $positionId;
+        }
+
         return Membership::updateOrCreate(
             ['person_id' => $person->id, 'organization_id' => $organization->id],
-            [
-                'role_id'        => $roleId,
-                'effective_from' => $effectiveFrom,
-                'effective_to'   => null,
-                'status'         => MembershipStatus::Active->value,
-            ]
+            $attributes
         );
     }
 

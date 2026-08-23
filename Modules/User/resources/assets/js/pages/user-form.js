@@ -115,6 +115,32 @@ function _setupRoleTs(selector, roles, initial, onChange) {
     });
 }
 
+function _setupPositionTs(selector, positions, onChange) {
+    return new window.TomSelect(selector, {
+        dropdownParent: 'body',
+        placeholder:    'Chọn vị trí công việc...',
+        maxOptions:     null,
+        searchField:    ['text'],
+        options:        [],
+        render: { no_results: () => '<div class="p-3 text-sm opacity-50">Không tìm thấy</div>' },
+        onChange,
+    });
+}
+
+function _refreshPositionOptions(inst, positions, orgId, desired) {
+    if (!inst) return;
+    const want = desired !== undefined ? desired : inst.getValue();
+    inst.clearOptions();
+    positions
+        .filter(p => String(p.organization_id) === String(orgId) || p.organization_id === null)
+        .forEach(p => inst.addOption({ value: String(p.id), text: p.name }));
+    if (want && positions.some(p => String(p.id) === String(want) && (String(p.organization_id) === String(orgId) || p.organization_id === null))) {
+        inst.setValue(String(want), true);
+    } else {
+        inst.clear(true);
+    }
+}
+
 function _setupOrgRoleTs(selector, orgRoles, initial, onChange) {
     return new window.TomSelect(selector, {
         dropdownParent: 'body',
@@ -130,10 +156,11 @@ function _setupOrgRoleTs(selector, orgRoles, initial, onChange) {
 document.addEventListener('alpine:init', () => {
 
     Alpine.data('createUserPage', (sd) => {
-        const { organizations, roles, orgRoles, matrix } = sd;
+        const { organizations, roles, orgRoles, matrix, jobPositions } = sd;
         const filteredPresets = ALL_PRESETS.filter(p => roles.some(r => r.value === p.role));
         let roleTsInst = null;
         let orgRoleTsInst = null;
+        let positionTsInst = null;
 
         return {
             name:             sd.oldName  || '',
@@ -231,6 +258,7 @@ document.addEventListener('alpine:init', () => {
                     this.selectedOrg = '';
                     this.selectedOrgRole = '';
                     this.department = '';
+                    positionTsInst?.clear();
                 }
             },
 
@@ -247,10 +275,13 @@ document.addEventListener('alpine:init', () => {
                 _setupOrgTs('#org-select', organizations, sd.oldOrg, val => {
                     this.selectedOrg = val || '';
                     this.touched.organization_id = true;
+                    _refreshPositionOptions(positionTsInst, jobPositions, val);
                 });
                 orgRoleTsInst = _setupOrgRoleTs('#org-role-select', orgRoles, sd.oldOrgRole, val => {
                     this.selectedOrgRole = val || '';
                 });
+                positionTsInst = _setupPositionTs('#position-select', jobPositions, () => {});
+                if (sd.oldOrg) _refreshPositionOptions(positionTsInst, jobPositions, sd.oldOrg, sd.oldPosition);
                 roleTsInst = _setupRoleTs('#role-select', roles, sd.oldRole, val => {
                     this.selectedRole = val || '';
                     this.touched.system_role = true;
@@ -262,6 +293,7 @@ document.addEventListener('alpine:init', () => {
                         this.department = '';
                         document.getElementById('org-select')?.tomselect?.clear();
                         orgRoleTsInst?.clear();
+                        positionTsInst?.clear();
                     }
                 });
             },
@@ -269,10 +301,11 @@ document.addEventListener('alpine:init', () => {
     });
 
     Alpine.data('editUserPage', (sd) => {
-        const { organizations, roles, orgRoles, matrix } = sd;
+        const { organizations, roles, orgRoles, matrix, jobPositions } = sd;
         const filteredPresets = ALL_PRESETS.filter(p => roles.some(r => r.value === p.role));
         let roleTsInst = null;
         let orgRoleTsInst = null;
+        let positionTsInst = null;
 
         return {
             password:          '',
@@ -315,10 +348,13 @@ document.addEventListener('alpine:init', () => {
             _setup() {
                 _setupOrgTs('#org-select', organizations, sd.oldOrg, val => {
                     this.selectedOrg = val || '';
+                    _refreshPositionOptions(positionTsInst, jobPositions, val);
                 });
                 orgRoleTsInst = _setupOrgRoleTs('#org-role-select', orgRoles, sd.oldOrgRole, val => {
                     this.selectedOrgRole = val || '';
                 });
+                positionTsInst = _setupPositionTs('#position-select', jobPositions, () => {});
+                if (sd.oldOrg) _refreshPositionOptions(positionTsInst, jobPositions, sd.oldOrg, sd.oldPosition);
                 roleTsInst = _setupRoleTs('#role-select', roles, sd.oldRole, val => {
                     this.selectedRole = val || '';
                     const found = roles.find(r => r.value === val);
@@ -328,6 +364,7 @@ document.addEventListener('alpine:init', () => {
                         this.selectedOrgRole = '';
                         document.getElementById('org-select')?.tomselect?.clear();
                         orgRoleTsInst?.clear();
+                        positionTsInst?.clear();
                     }
                 });
             },

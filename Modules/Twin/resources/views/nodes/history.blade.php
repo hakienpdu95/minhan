@@ -37,15 +37,27 @@
                 <tr>
                     <td class="font-medium">{{ $row['competency']->name ?? '—' }}</td>
                     @foreach($row['scores'] as $snapshot)
+                    @php
+                        $contextLabel = null;
+                        if ($snapshot !== null) {
+                            $org = $snapshot->snapshotContext?->membership?->organization;
+                            $contextLabel = $org !== null ? 'Tại ' . $org->name : ($snapshot->snapshotContext !== null ? 'Cá nhân độc lập' : null);
+                        }
+                    @endphp
                     <td class="text-center">
                         @if($snapshot === null)
                         <span class="text-base-content/20 text-xs">—</span>
-                        @elseif($snapshot->has_invalidated_inputs)
-                        <span class="badge badge-sm badge-warning">Cần chấm lại</span>
-                        @elseif($snapshot->proficiencyLevel === null)
-                        <span class="badge badge-sm badge-ghost">M0</span>
                         @else
-                        <span class="badge badge-sm badge-success">{{ $snapshot->proficiencyLevel->level_code }}</span>
+                            @if($snapshot->has_invalidated_inputs)
+                            <span class="badge badge-sm badge-warning">Cần chấm lại</span>
+                            @elseif($snapshot->proficiencyLevel === null)
+                            <span class="badge badge-sm badge-ghost">M0</span>
+                            @else
+                            <span class="badge badge-sm badge-success">{{ $snapshot->proficiencyLevel->level_code }}</span>
+                            @endif
+                            @if($contextLabel)
+                            <div class="text-[10px] text-base-content/40 mt-0.5">{{ $contextLabel }}</div>
+                            @endif
                         @endif
                     </td>
                     @endforeach

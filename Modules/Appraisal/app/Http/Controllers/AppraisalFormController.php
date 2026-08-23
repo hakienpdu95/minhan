@@ -10,23 +10,20 @@ use Modules\Appraisal\Actions\StoreAppraisalCriterionResultAction;
 use Modules\Appraisal\Actions\SubmitAppraisalFormAction;
 use Modules\Appraisal\Actions\VoidAppraisalFormAction;
 use Modules\Appraisal\Data\StoreAppraisalCriterionResultData;
+use Modules\Appraisal\Enums\AppraisalFormStatus;
+use Modules\Appraisal\Enums\AssessmentMethod;
 use Modules\Appraisal\Models\AppraisalForm;
 use Modules\Appraisal\Queries\ListAssignmentCriteriaHandler;
 use Modules\Appraisal\Queries\ListAssignmentCriteriaQuery;
-use Modules\Appraisal\Queries\ListMyAppraisalFormsHandler;
-use Modules\Appraisal\Queries\ListMyAppraisalFormsQuery;
 
 class AppraisalFormController extends Controller
 {
-    public function index(Request $request, ListMyAppraisalFormsHandler $handler)
+    public function index()
     {
-        $person = $request->user()->person;
+        $statuses = collect(AppraisalFormStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
+        $methods  = collect(AssessmentMethod::cases())->map(fn ($m) => ['value' => $m->value, 'text' => $m->label()])->all();
 
-        $forms = $person
-            ? $handler->handle(new ListMyAppraisalFormsQuery($person->id))
-            : collect();
-
-        return view('appraisal::forms.index', compact('forms'));
+        return view('appraisal::forms.index', compact('statuses', 'methods'));
     }
 
     public function show(AppraisalForm $form, ListAssignmentCriteriaHandler $handler)

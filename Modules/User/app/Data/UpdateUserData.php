@@ -32,6 +32,8 @@ class UpdateUserData extends Data
         #[Nullable, StringType, Max(50)]
         public readonly ?string $department,
 
+        public readonly ?string $position_id,
+
         public readonly string $system_role,
 
         public readonly bool $is_active = false,
@@ -58,6 +60,7 @@ class UpdateUserData extends Data
             'system_role'      => ['required', 'string', "in:$allowedRoles"],
             'organization_id'  => ["required_unless:system_role,$orgOptionalFor", 'nullable', 'exists:organizations,id'],
             'org_role'         => ['required_with:organization_id', 'nullable', Rule::in(MemberRole::values())],
+            'position_id'      => ['nullable', 'exists:job_positions,id'],
         ];
     }
 

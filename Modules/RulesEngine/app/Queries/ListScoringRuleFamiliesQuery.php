@@ -10,5 +10,7 @@ class ListScoringRuleFamiliesQuery implements QueryInterface
         public readonly int $page = 1,
         public readonly int $perPage = 25,
         public readonly ?string $search = null,
+        public readonly string $sortField = 'code',
+        public readonly string $sortDir = 'asc',
     ) {}
 }

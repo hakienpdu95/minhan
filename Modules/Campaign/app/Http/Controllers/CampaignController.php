@@ -13,8 +13,6 @@ use Modules\Campaign\Data\StoreCampaignData;
 use Modules\Campaign\Data\UpdateCampaignData;
 use Modules\Campaign\Enums\CampaignStatus;
 use Modules\Campaign\Models\PilotCampaign;
-use Modules\Campaign\Queries\ListCampaignsHandler;
-use Modules\Campaign\Queries\ListCampaignsQuery;
 
 class CampaignController extends Controller
 {
@@ -23,24 +21,32 @@ class CampaignController extends Controller
         $this->authorizeResource(PilotCampaign::class, 'campaign');
     }
 
-    public function index(Request $request, ListCampaignsHandler $handler)
+    public function index(Request $request)
     {
         $isGlobalManager = $request->user()->can('campaign.manage');
 
-        $query = new ListCampaignsQuery(
-            page:           max(1, $request->integer('page', 1)),
-            perPage:        min(100, max(5, $request->integer('size', 25))),
-            sortField:      (string) $request->input('sort', 'created_at'),
-            sortDir:        (string) $request->input('dir', 'desc'),
-            search:         $request->input('search'),
-            organizationId: $isGlobalManager ? ($request->input('organization_id') ?: null) : $request->user()->organization_id,
-            status:         $request->input('status'),
-        );
+        $countQuery = PilotCampaign::query();
+        if (! $isGlobalManager) {
+            $countQuery->where('organization_id', $request->user()->organization_id);
+        }
 
-        $campaigns = $handler->handle($query);
-        $statuses  = collect(CampaignStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
+        $counts = $countQuery->selectRaw(
+            'COUNT(*) as total_all,
+             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as total_active,
+             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as total_completed',
+            [CampaignStatus::Active->value, CampaignStatus::Completed->value]
+        )->first();
 
-        return view('campaign::index', compact('campaigns', 'statuses', 'isGlobalManager'));
+        $totalAll       = (int) ($counts->total_all ?? 0);
+        $totalActive    = (int) ($counts->total_active ?? 0);
+        $totalCompleted = (int) ($counts->total_completed ?? 0);
+
+        $organizations = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
+        $statuses      = collect(CampaignStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
+
+        return view('campaign::index', compact(
+            'totalAll', 'totalActive', 'totalCompleted', 'organizations', 'statuses', 'isGlobalManager'
+        ));
     }
 
     public function create(Request $request)

@@ -10,11 +10,16 @@ use Modules\Appraisal\Models\AppraisalCycle;
 
 class ListAppraisalCyclesHandler implements QueryHandlerInterface
 {
+    private const SORTABLE = ['name', 'start_date', 'end_date', 'status', 'created_at'];
+
     public function handle(QueryInterface $query): LengthAwarePaginator
     {
         /** @var ListAppraisalCyclesQuery $query */
 
-        $q = AppraisalCycle::query()->with('campaign')->withCount([
+        $sortField = in_array($query->sortField, self::SORTABLE, true) ? $query->sortField : 'start_date';
+        $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
+
+        $q = AppraisalCycle::query()->with(['campaign', 'organization'])->withCount([
             'assignments',
             'assignments as submitted_assignments_count' => fn ($builder) => $builder->whereIn('status', [
                 AppraisalAssignmentStatus::Submitted->value,
@@ -29,7 +34,11 @@ class ListAppraisalCyclesHandler implements QueryHandlerInterface
             $q->where('name', 'like', '%' . $query->search . '%');
         }
 
-        $q->orderByDesc('start_date');
+        if ($query->status !== null && $query->status !== '') {
+            $q->where('status', $query->status);
+        }
+
+        $q->orderBy($sortField, $sortDir);
 
         return $q->paginate($query->perPage, ['*'], 'page', $query->page);
     }

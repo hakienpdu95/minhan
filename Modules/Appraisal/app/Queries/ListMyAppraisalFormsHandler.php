@@ -4,19 +4,42 @@ namespace Modules\Appraisal\Queries;
 
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\Appraisal\Models\AppraisalForm;
 
 class ListMyAppraisalFormsHandler implements QueryHandlerInterface
 {
-    public function handle(QueryInterface $query): Collection
+    private const SORTABLE = ['status', 'created_at', 'submitted_at'];
+
+    public function handle(QueryInterface $query): LengthAwarePaginator
     {
         /** @var ListMyAppraisalFormsQuery $query */
 
-        return AppraisalForm::query()
-            ->whereHas('assignment', fn ($q) => $q->where('assessor_person_id', $query->assessorPersonId))
-            ->with(['assignment.subject', 'assignment.cycle'])
-            ->orderByDesc('created_at')
-            ->get();
+        $sortField = in_array($query->sortField, self::SORTABLE, true) ? $query->sortField : 'created_at';
+        $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
+
+        $q = AppraisalForm::query()
+            ->whereHas('assignment', fn ($a) => $a->where('assessor_person_id', $query->assessorPersonId))
+            ->with(['assignment.subject', 'assignment.cycle']);
+
+        if ($query->search !== null && $query->search !== '') {
+            $term = '%' . $query->search . '%';
+            $q->whereHas('assignment', function ($a) use ($term) {
+                $a->whereHas('subject', fn ($s) => $s->where('full_name', 'like', $term))
+                    ->orWhereHas('cycle', fn ($c) => $c->where('name', 'like', $term));
+            });
+        }
+
+        if ($query->status !== null && $query->status !== '') {
+            $q->where('status', $query->status);
+        }
+
+        if ($query->assessmentMethod !== null && $query->assessmentMethod !== '') {
+            $q->whereHas('assignment', fn ($a) => $a->where('assessment_method', $query->assessmentMethod));
+        }
+
+        $q->orderBy($sortField, $sortDir);
+
+        return $q->paginate($query->perPage, ['*'], 'page', $query->page);
     }
 }

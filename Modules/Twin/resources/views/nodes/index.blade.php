@@ -2,54 +2,126 @@
 @section('title', 'Bản sao số năng lực')
 
 @section('content')
+<div x-data="twinNodeListPage({{ Js::from([
+    'apiUrl'        => route('backend.api.twin.nodes'),
+    'organizations' => $organizations,
+    'canViewAll'    => $canViewAll,
+]) }})">
 
-<div class="mb-6">
-    <h1 class="text-2xl font-bold text-base-content">Bản sao số năng lực</h1>
-    <p class="text-sm text-base-content/50 mt-0.5">Trạng thái năng lực hiện hành của toàn bộ nhân sự</p>
-</div>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+            <h1 class="text-2xl font-bold text-base-content">Bản sao số năng lực</h1>
+            <p class="text-sm text-base-content/50 mt-0.5">Trạng thái năng lực hiện hành của toàn bộ nhân sự</p>
+        </div>
 
-<div class="card bg-base-100 shadow-sm border border-base-200">
-    <div class="overflow-x-auto">
-        <table class="table table-sm">
-            <thead>
-                <tr>
-                    <th>Nhân sự</th>
-                    <th>Năng lực</th>
-                    <th>Mức hiện hành</th>
-                    <th>Điểm số</th>
-                    <th>Độ tin cậy</th>
-                    <th>Cập nhật</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($nodes as $node)
-                <tr class="hover cursor-pointer" onclick="window.location='{{ route('backend.twin.nodes.show', $node) }}'">
-                    <td class="font-medium">{{ $node->person->full_name }}</td>
-                    <td>{{ $node->competency->name }}</td>
-                    <td>
-                        @if($node->currentSnapshot?->proficiencyLevel)
-                        <span class="badge badge-sm badge-success">{{ $node->currentSnapshot->proficiencyLevel->level_code }}</span>
-                        @else
-                        <span class="badge badge-sm badge-neutral">M0</span>
-                        @endif
-                        @if($node->currentSnapshot?->has_invalidated_inputs)
-                        <span class="tooltip" data-tip="Chứa minh chứng đã bị thu hồi/hết hạn"><span class="badge badge-error badge-sm">⚠️</span></span>
-                        @endif
-                    </td>
-                    <td class="text-xs">{{ $node->currentSnapshot?->numeric_score ?? '—' }}</td>
-                    <td class="text-xs">{{ $node->currentSnapshot?->confidence_level ? 'C' . $node->currentSnapshot->confidence_level : '—' }}</td>
-                    <td class="text-xs">{{ $node->currentSnapshot?->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                    <td class="text-right">
-                        <a href="{{ route('backend.twin.nodes.show', $node) }}" class="btn btn-ghost btn-xs">Xem trục thời gian</a>
-                    </td>
-                </tr>
-                @empty
-                <tr><td colspan="7" class="text-center text-base-content/40 py-6">Chưa có Bản sao số nào.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="dropdown dropdown-end">
+            <label tabindex="0" class="btn btn-ghost btn-sm gap-1.5">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/>
+                </svg>
+                Cột
+            </label>
+            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box shadow-lg border border-base-200 w-48 z-50 p-2">
+                <template x-for="col in toggleableCols" :key="col.field">
+                    <li>
+                        <label class="flex items-center gap-2 cursor-pointer py-1.5 px-2 rounded-lg hover:bg-base-200">
+                            <input type="checkbox" class="checkbox checkbox-xs"
+                                   :checked="!hiddenCols.includes(col.field)"
+                                   @change="toggleCol(col.field)"/>
+                            <span x-text="col.title" class="text-sm"></span>
+                        </label>
+                    </li>
+                </template>
+            </ul>
+        </div>
     </div>
-</div>
 
+    <div class="card bg-base-100 shadow-sm border border-base-200 mb-4">
+        <div class="card-body py-3 px-4 space-y-3">
+
+            <div class="flex flex-wrap gap-3 items-end">
+
+                <div class="form-control flex-1 min-w-52">
+                    <label class="label py-0.5">
+                        <span class="label-text text-xs font-medium">Tìm kiếm</span>
+                        <span class="label-text-alt text-xs text-base-content/40">Nhân sự, năng lực</span>
+                    </label>
+                    <div class="input input-sm input-bordered flex items-center gap-2 bg-base-100">
+                        <svg class="w-3.5 h-3.5 text-base-content/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input id="filter-search" type="text"
+                               x-model="filters.search"
+                               @input.debounce.350ms="onFilterChange()"
+                               placeholder="Nhập từ khóa..."
+                               class="grow bg-transparent outline-none text-sm"/>
+                        <button x-show="filters.search" @click="clearSearch()"
+                                class="text-base-content/30 hover:text-base-content transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                @if($canViewAll)
+                <div class="form-control w-64">
+                    <label class="label py-0.5">
+                        <span class="label-text text-xs font-medium">Tổ chức</span>
+                    </label>
+                    <select id="filter-organization" class="select select-sm select-bordered w-full"></select>
+                </div>
+                @endif
+
+                <div class="form-control ml-auto">
+                    <label class="label py-0.5 invisible"><span class="label-text text-xs">.</span></label>
+                    <button @click="reset()" x-show="hasFilters" x-transition
+                            class="btn btn-ghost btn-sm gap-1.5 text-error">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Đặt lại
+                    </button>
+                </div>
+
+            </div>
+
+            <div x-show="activeChips.length > 0" x-transition
+                 class="flex flex-wrap gap-2 pt-1 border-t border-base-200">
+                <span class="text-xs text-base-content/40 self-center">Đang lọc:</span>
+                <template x-for="chip in activeChips" :key="chip.key">
+                    <span class="badge badge-sm gap-1 cursor-pointer hover:badge-error transition-colors"
+                          @click="removeChip(chip.key)">
+                        <span x-text="chip.label"></span>
+                        <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </span>
+                </template>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body p-0 overflow-hidden rounded-2xl tabulator-daisy">
+            <div id="twin-node-table"></div>
+        </div>
+    </div>
+
+</div>
 @endsection
+
+@push('styles')
+    <x-tabulator-theme />
+    @vite(['Modules/Twin/resources/assets/sass/twin.scss'], 'build/backend')
+@endpush
+
+@push('scripts')
+    @vite([
+        'resources/js/modules/tabulator.js',
+        'resources/js/modules/tom-select.js',
+        'Modules/Twin/resources/assets/js/twin.js',
+    ], 'build/backend')
+@endpush

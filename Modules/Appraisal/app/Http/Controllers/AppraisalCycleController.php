@@ -9,9 +9,8 @@ use Illuminate\Http\Request;
 use Modules\Appraisal\Actions\DestroyAppraisalCycleAction;
 use Modules\Appraisal\Actions\StoreAppraisalCycleAction;
 use Modules\Appraisal\Data\StoreAppraisalCycleData;
+use Modules\Appraisal\Enums\AppraisalCycleStatus;
 use Modules\Appraisal\Models\AppraisalCycle;
-use Modules\Appraisal\Queries\ListAppraisalCyclesHandler;
-use Modules\Appraisal\Queries\ListAppraisalCyclesQuery;
 use Modules\Appraisal\Queries\ListCycleDashboardHandler;
 use Modules\Appraisal\Queries\ListCycleDashboardQuery;
 use Modules\Appraisal\Queries\GetSubjectCycleScoreMatrixHandler;
@@ -33,17 +32,32 @@ class AppraisalCycleController extends Controller
         $this->authorizeResource(AppraisalCycle::class, 'appraisal_cycle');
     }
 
-    public function index(Request $request, ListAppraisalCyclesHandler $handler)
+    public function index(Request $request)
     {
         $canManageAll = $request->user()->can('appraisal.manage');
 
-        $cycles = $handler->handle(new ListAppraisalCyclesQuery(
-            organizationId: $canManageAll ? null : $request->user()->organization_id,
-            page: max(1, (int) $request->integer('page', 1)),
-            search: $request->string('search')->toString() ?: null,
-        ));
+        $countQuery = AppraisalCycle::query();
+        if (! $canManageAll) {
+            $countQuery->where('organization_id', $request->user()->organization_id);
+        }
 
-        return view('appraisal::cycles.index', compact('cycles'));
+        $counts = $countQuery->selectRaw(
+            'COUNT(*) as total_all,
+             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as total_active,
+             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as total_completed',
+            [AppraisalCycleStatus::Active->value, AppraisalCycleStatus::Completed->value]
+        )->first();
+
+        $totalAll       = (int) ($counts->total_all ?? 0);
+        $totalActive    = (int) ($counts->total_active ?? 0);
+        $totalCompleted = (int) ($counts->total_completed ?? 0);
+
+        $organizations = $canManageAll ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
+        $statuses      = collect(AppraisalCycleStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
+
+        return view('appraisal::cycles.index', compact(
+            'totalAll', 'totalActive', 'totalCompleted', 'organizations', 'statuses', 'canManageAll'
+        ));
     }
 
     public function create(Request $request)

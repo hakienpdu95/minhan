@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\CompetencyFramework\Models\ProficiencyLevel;
@@ -99,5 +100,10 @@ class TwinSnapshot extends Model
     public function inputs(): HasMany
     {
         return $this->hasMany(TwinSnapshotInput::class, 'snapshot_id');
+    }
+
+    public function snapshotContext(): HasOne
+    {
+        return $this->hasOne(TwinSnapshotContext::class, 'snapshot_id');
     }
 }

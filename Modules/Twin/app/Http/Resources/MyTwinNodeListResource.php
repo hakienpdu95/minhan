@@ -1,0 +1,27 @@
+<?php
+
+namespace Modules\Twin\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class MyTwinNodeListResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $snapshot = $this->currentSnapshot;
+        $level    = $snapshot?->proficiencyLevel;
+
+        return [
+            'id'               => $this->id,
+            'competency_name'  => $this->competency->name,
+
+            'level_code'       => $level?->level_code,
+            'has_invalidated'  => (bool) $snapshot?->has_invalidated_inputs,
+            'numeric_score'    => $snapshot?->numeric_score,
+            'confidence_level' => $snapshot?->confidence_level,
+
+            'show_url' => route('backend.twin.nodes.show', $this->resource),
+        ];
+    }
+}

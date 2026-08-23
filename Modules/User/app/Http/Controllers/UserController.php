@@ -11,6 +11,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Organization\Enums\MemberRole;
 use Modules\Organization\Models\Organization;
+use Modules\RoleProfile\Enums\JobPositionStatus;
+use Modules\RoleProfile\Models\JobPosition;
 use Modules\User\Actions\DestroyUserAction;
 use Modules\User\Actions\StoreUserAction;
 use Modules\User\Actions\UpdateUserAction;
@@ -64,8 +66,9 @@ class UserController extends Controller
         $roles         = $this->buildRolesFor($request->user());
         $orgRoles      = $this->orgRoles();
         $matrix        = $this->permissionMatrix();
+        $jobPositions  = $this->jobPositionsFor();
 
-        return view('user::create', compact('organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin'));
+        return view('user::create', compact('organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'jobPositions'));
     }
 
     public function store(Request $request, StoreUserAction $action): RedirectResponse
@@ -92,16 +95,19 @@ class UserController extends Controller
         $isAdmin     = $request->user()->can(P::IAM_FULL->value);
         $currentRole = $this->resolveUserRole($user);
 
-        $user->load(['organization', 'organizationMembership']);
+        $user->load(['organization', 'organizationMembership', 'person']);
 
-        $organizations  = $this->getOrganizationsFor($request->user());
-        $roles          = $this->buildRolesFor($request->user());
-        $orgRoles       = $this->orgRoles();
-        $currentOrgRole = $user->organizationMembership?->role?->value;
-        $matrix         = $this->permissionMatrix();
+        $organizations   = $this->getOrganizationsFor($request->user());
+        $roles           = $this->buildRolesFor($request->user());
+        $orgRoles        = $this->orgRoles();
+        $currentOrgRole  = $user->organizationMembership?->role?->value;
+        $matrix          = $this->permissionMatrix();
+        $jobPositions    = $this->jobPositionsFor();
+        $currentPosition = $user->person?->activeMembership()?->position_id;
 
         return view('user::edit', compact(
-            'user', 'organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'currentRole', 'currentOrgRole'
+            'user', 'organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'currentRole', 'currentOrgRole',
+            'jobPositions', 'currentPosition'
         ));
     }
 
@@ -194,6 +200,16 @@ class UserController extends Controller
     {
         return collect(MemberRole::cases())
             ->map(fn ($r) => ['value' => $r->value, 'label' => $r->label()])
+            ->all();
+    }
+
+    private function jobPositionsFor(): array
+    {
+        return JobPosition::query()
+            ->where('status', JobPositionStatus::Active->value)
+            ->orderBy('name')
+            ->get(['id', 'organization_id', 'name'])
+            ->map(fn ($p) => ['id' => $p->id, 'organization_id' => $p->organization_id, 'name' => $p->name])
             ->all();
     }
 

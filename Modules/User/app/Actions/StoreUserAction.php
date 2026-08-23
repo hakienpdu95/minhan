@@ -51,7 +51,7 @@ class StoreUserAction
                     $user,
                     $organization,
                     $orgRole,
-                    ['department' => $data->department]
+                    ['department' => $data->department, 'position_id' => $data->position_id]
                 );
             } else {
                 $this->membershipSyncService->ensurePerson($user);

@@ -9,14 +9,33 @@ use Modules\Evidence\Models\Evidence;
 
 class ListEvidencesHandler implements QueryHandlerInterface
 {
+    private const SORTABLE = ['title', 'evidence_category', 'intake_status', 'received_at'];
+
     public function handle(QueryInterface $query): LengthAwarePaginator
     {
         /** @var ListEvidencesQuery $query */
 
-        return Evidence::query()
-            ->with(['files.scans', 'source', 'verification'])
-            ->where('person_id', $query->personId)
-            ->latest('received_at')
-            ->paginate($query->perPage, ['*'], 'page', $query->page);
+        $sortField = in_array($query->sortField, self::SORTABLE, true) ? $query->sortField : 'received_at';
+        $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
+
+        $q = Evidence::query()
+            ->with(['files', 'source', 'verification'])
+            ->where('person_id', $query->personId);
+
+        if ($query->search !== null && $query->search !== '') {
+            $q->where('title', 'like', '%' . $query->search . '%');
+        }
+
+        if ($query->intakeStatus !== null && $query->intakeStatus !== '') {
+            $q->where('intake_status', $query->intakeStatus);
+        }
+
+        if ($query->verificationStatus !== null && $query->verificationStatus !== '') {
+            $q->whereHas('verification', fn ($v) => $v->where('verification_status', $query->verificationStatus));
+        }
+
+        $q->orderBy($sortField, $sortDir);
+
+        return $q->paginate($query->perPage, ['*'], 'page', $query->page);
     }
 }

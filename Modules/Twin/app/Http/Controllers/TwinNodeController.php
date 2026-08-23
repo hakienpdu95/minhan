@@ -3,6 +3,7 @@
 namespace Modules\Twin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Http\Request;
 use Modules\Twin\Actions\VerifySnapshotHashAction;
 use Modules\Twin\Models\TwinSnapshot;
@@ -13,24 +14,14 @@ use Modules\Twin\Queries\GetTwinHistoryMatrixHandler;
 use Modules\Twin\Queries\GetTwinHistoryMatrixQuery;
 use Modules\Twin\Queries\GetTwinNodeTimelineHandler;
 use Modules\Twin\Queries\GetTwinNodeTimelineQuery;
-use Modules\Twin\Queries\ListMyTwinNodesHandler;
-use Modules\Twin\Queries\ListMyTwinNodesQuery;
-use Modules\Twin\Queries\ListTwinNodesHandler;
-use Modules\Twin\Queries\ListTwinNodesQuery;
 
 class TwinNodeController extends Controller
 {
-    public function myTwin(Request $request, ListMyTwinNodesHandler $handler)
+    public function myTwin()
     {
         $this->authorize('viewSelf', TwinStateNode::class);
 
-        $person = $request->user()->person;
-
-        $nodes = $person
-            ? $handler->handle(new ListMyTwinNodesQuery($person->id))
-            : collect();
-
-        return view('twin::nodes.my', compact('nodes'));
+        return view('twin::nodes.my');
     }
 
     public function history(Request $request, GetTwinHistoryMatrixHandler $handler)
@@ -50,17 +41,15 @@ class TwinNodeController extends Controller
         ]);
     }
 
-    public function index(Request $request, ListTwinNodesHandler $handler)
+    public function index(Request $request)
     {
         $this->authorize('viewAny', TwinStateNode::class);
 
         $canViewAll = $request->user()->can('twin.manage');
 
-        $nodes = $handler->handle(new ListTwinNodesQuery(
-            $canViewAll ? null : $request->user()->organization_id,
-        ));
+        $organizations = $canViewAll ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
 
-        return view('twin::nodes.index', compact('nodes'));
+        return view('twin::nodes.index', compact('organizations', 'canViewAll'));
     }
 
     public function show(Request $request, TwinStateNode $node, GetTwinNodeTimelineHandler $handler, GetTargetLevelHandler $targetHandler)

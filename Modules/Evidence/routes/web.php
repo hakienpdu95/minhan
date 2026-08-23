@@ -1,11 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Evidence\Http\Controllers\Api\EvidenceApiController;
 use Modules\Evidence\Http\Controllers\EvidenceClarificationReplyController;
 use Modules\Evidence\Http\Controllers\EvidenceClarificationRequestController;
 use Modules\Evidence\Http\Controllers\EvidenceController;
 use Modules\Evidence\Http\Controllers\EvidenceCriterionMappingController;
 use Modules\Evidence\Http\Controllers\EvidenceVerificationController;
+
+Route::middleware(['auth'])->prefix('backend/api')->name('backend.api.')->group(function () {
+    Route::get('evidences', [EvidenceApiController::class, 'index'])->name('evidences');
+});
 
 Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
     Route::get('evidences', [EvidenceController::class, 'index'])->name('evidences.index');

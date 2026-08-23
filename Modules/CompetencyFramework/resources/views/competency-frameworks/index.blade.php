@@ -2,64 +2,171 @@
 @section('title', 'Khung năng lực')
 
 @section('content')
+<div x-data="cfmListPage({{ Js::from([
+    'apiUrl'    => route('backend.api.competency-frameworks'),
+    'statuses'  => $statuses,
+    'canDelete' => auth()->user()->can('delete', new \Modules\CompetencyFramework\Models\CompetencyFramework),
+]) }})">
 
-<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-    <div>
-        <h1 class="text-2xl font-bold text-base-content">Từ điển năng lực (CFM)</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">Khung → Miền → Năng lực → Mức thành thạo (M1–M5) → Tiêu chí</p>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+            <h1 class="text-2xl font-bold text-base-content">Từ điển năng lực (CFM)</h1>
+            <p class="text-sm text-base-content/50 mt-0.5">Khung → Miền → Năng lực → Mức thành thạo (M1–M5) → Tiêu chí</p>
+        </div>
+        <div class="flex items-center gap-2">
+
+            <div class="dropdown dropdown-end">
+                <label tabindex="0" class="btn btn-ghost btn-sm gap-1.5">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/>
+                    </svg>
+                    Cột
+                </label>
+                <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box shadow-lg border border-base-200 w-48 z-50 p-2">
+                    <template x-for="col in toggleableCols" :key="col.field">
+                        <li>
+                            <label class="flex items-center gap-2 cursor-pointer py-1.5 px-2 rounded-lg hover:bg-base-200">
+                                <input type="checkbox" class="checkbox checkbox-xs"
+                                       :checked="!hiddenCols.includes(col.field)"
+                                       @change="toggleCol(col.field)"/>
+                                <span x-text="col.title" class="text-sm"></span>
+                            </label>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+
+            @can('create', \Modules\CompetencyFramework\Models\CompetencyFramework::class)
+            <a href="{{ route('backend.competency-frameworks.create') }}" class="btn btn-primary btn-sm gap-1.5">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Tạo khung mới
+            </a>
+            @endcan
+
+        </div>
     </div>
-    @can('create', \Modules\CompetencyFramework\Models\CompetencyFramework::class)
-    <a href="{{ route('backend.competency-frameworks.create') }}" class="btn btn-primary btn-sm gap-1.5">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-        </svg>
-        Tạo khung mới
-    </a>
-    @endcan
+
+    @if(session('success'))
+    <div class="alert alert-success py-2 px-4 mb-4 text-sm">{{ session('success') }}</div>
+    @endif
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+        <div class="stat bg-base-100 border border-base-200 rounded-xl py-3 px-4 shadow-sm">
+            <div class="stat-title text-xs">Tổng khung năng lực</div>
+            <div class="stat-value text-2xl">{{ number_format($totalAll) }}</div>
+        </div>
+        <div class="stat bg-base-100 border border-base-200 rounded-xl py-3 px-4 shadow-sm">
+            <div class="stat-title text-xs">Đang hiệu lực</div>
+            <div class="stat-value text-2xl text-success">{{ number_format($totalActive) }}</div>
+        </div>
+        <div class="stat bg-base-100 border border-base-200 rounded-xl py-3 px-4 shadow-sm">
+            <div class="stat-title text-xs">Bản nháp</div>
+            <div class="stat-value text-2xl text-base-content/60">{{ number_format($totalDraft) }}</div>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-sm border border-base-200 mb-4">
+        <div class="card-body py-3 px-4 space-y-3">
+
+            <div class="flex flex-wrap gap-3 items-end">
+
+                <div class="form-control flex-1 min-w-52">
+                    <label class="label py-0.5">
+                        <span class="label-text text-xs font-medium">Tìm kiếm</span>
+                        <span class="label-text-alt text-xs text-base-content/40">Mã, tên khung</span>
+                    </label>
+                    <div class="input input-sm input-bordered flex items-center gap-2 bg-base-100">
+                        <svg class="w-3.5 h-3.5 text-base-content/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input id="filter-search" type="text"
+                               x-model="filters.search"
+                               @input.debounce.350ms="onFilterChange()"
+                               placeholder="Nhập từ khóa..."
+                               class="grow bg-transparent outline-none text-sm"/>
+                        <button x-show="filters.search" @click="clearSearch()"
+                                class="text-base-content/30 hover:text-base-content transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-control w-44">
+                    <label class="label py-0.5">
+                        <span class="label-text text-xs font-medium">Trạng thái</span>
+                    </label>
+                    <select id="filter-status" class="select select-sm select-bordered w-full"></select>
+                </div>
+
+                <div class="form-control ml-auto">
+                    <label class="label py-0.5 invisible"><span class="label-text text-xs">.</span></label>
+                    <button @click="reset()" x-show="hasFilters" x-transition
+                            class="btn btn-ghost btn-sm gap-1.5 text-error">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Đặt lại
+                    </button>
+                </div>
+
+            </div>
+
+            <div x-show="activeChips.length > 0" x-transition
+                 class="flex flex-wrap gap-2 pt-1 border-t border-base-200">
+                <span class="text-xs text-base-content/40 self-center">Đang lọc:</span>
+                <template x-for="chip in activeChips" :key="chip.key">
+                    <span class="badge badge-sm gap-1 cursor-pointer hover:badge-error transition-colors"
+                          @click="removeChip(chip.key)">
+                        <span x-text="chip.label"></span>
+                        <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </span>
+                </template>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body p-0 overflow-hidden rounded-2xl tabulator-daisy">
+            <div id="cfm-table"></div>
+        </div>
+    </div>
+
 </div>
 
-@if(session('success'))
-<div class="alert alert-success py-2 px-4 mb-4 text-sm">{{ session('success') }}</div>
-@endif
-
-<div class="card bg-base-100 shadow-sm border border-base-200">
-    <div class="card-body p-0 overflow-x-auto">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Mã</th>
-                    <th>Tên khung</th>
-                    <th>Phiên bản</th>
-                    <th>Trạng thái</th>
-                    <th class="text-center">Số miền</th>
-                    <th class="text-right">Hành động</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($frameworks as $framework)
-                <tr>
-                    <td class="font-mono text-sm">{{ $framework->code }}</td>
-                    <td>{{ $framework->name }}</td>
-                    <td>{{ $framework->version }}</td>
-                    <td><span class="badge badge-sm {{ $framework->status->badgeClass() }}">{{ $framework->status->label() }}</span></td>
-                    <td class="text-center">{{ $framework->domains_count }}</td>
-                    <td class="text-right">
-                        <a href="{{ route('backend.competency-frameworks.edit', $framework) }}" class="btn btn-ghost btn-xs">Mở</a>
-                        @can('delete', $framework)
-                        <form method="POST" action="{{ route('backend.competency-frameworks.destroy', $framework) }}"
-                              class="inline" onsubmit="return confirm('Xóa khung năng lực phiên bản &quot;{{ $framework->version }}&quot;?');">
-                            @csrf @method('DELETE')
-                            <button type="submit" class="btn btn-ghost btn-xs text-error">Xóa</button>
-                        </form>
-                        @endcan
-                    </td>
-                </tr>
-                @empty
-                <tr><td colspan="6" class="text-center text-base-content/50 py-8">Chưa có khung năng lực nào.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+<dialog id="deleteModal" class="modal">
+    <div class="modal-box max-w-sm">
+        <h3 class="font-bold text-lg text-error">Xác nhận xóa</h3>
+        <p class="py-3 text-sm text-base-content/70">
+            Bạn có chắc muốn xóa khung năng lực
+            <strong id="deleteItemName" class="text-base-content"></strong>?
+        </p>
+        <p class="text-xs text-error/70">Toàn bộ miền, năng lực và tiêu chí bên trong khung sẽ bị xóa theo.</p>
+        <div class="modal-action mt-4">
+            <button id="confirmDeleteBtn" class="btn btn-error btn-sm">Xóa</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteModal.close()">Hủy</button>
+        </div>
     </div>
-</div>
-
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
 @endsection
+
+@push('styles')
+    <x-tabulator-theme />
+    @vite(['Modules/CompetencyFramework/resources/assets/sass/competencyframework.scss'], 'build/backend')
+@endpush
+
+@push('scripts')
+    @vite([
+        'resources/js/modules/tabulator.js',
+        'resources/js/modules/tom-select.js',
+        'Modules/CompetencyFramework/resources/assets/js/competencyframework.js',
+    ], 'build/backend')
+@endpush

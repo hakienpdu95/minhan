@@ -1,9 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\RulesEngine\Http\Controllers\Api\ScoringRuleFamilyApiController;
 use Modules\RulesEngine\Http\Controllers\RuleVersionDefinitionController;
 use Modules\RulesEngine\Http\Controllers\ScoringRuleFamilyController;
 use Modules\RulesEngine\Http\Controllers\ScoringRuleVersionController;
+
+Route::middleware(['auth'])->prefix('backend/api')->name('backend.api.')->group(function () {
+    Route::get('scoring-rule-families', [ScoringRuleFamilyApiController::class, 'index'])->name('scoring-rule-families');
+});
 
 Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
     Route::resource('scoring-rule-families', ScoringRuleFamilyController::class)->except(['show', 'update']);

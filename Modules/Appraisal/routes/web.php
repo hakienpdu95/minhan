@@ -1,9 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Appraisal\Http\Controllers\Api\AppraisalCycleApiController;
+use Modules\Appraisal\Http\Controllers\Api\AppraisalFormApiController;
 use Modules\Appraisal\Http\Controllers\AppraisalAssignmentController;
 use Modules\Appraisal\Http\Controllers\AppraisalCycleController;
 use Modules\Appraisal\Http\Controllers\AppraisalFormController;
+
+Route::middleware(['auth'])->prefix('backend/api')->name('backend.api.')->group(function () {
+    Route::get('appraisal-cycles', [AppraisalCycleApiController::class, 'index'])->name('appraisal-cycles');
+    Route::get('appraisal-forms', [AppraisalFormApiController::class, 'index'])->name('appraisal-forms');
+});
 
 Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
     Route::resource('appraisal-cycles', AppraisalCycleController::class)->except(['show', 'update']);

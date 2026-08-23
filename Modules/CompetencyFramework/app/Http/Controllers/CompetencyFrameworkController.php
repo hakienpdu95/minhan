@@ -26,12 +26,24 @@ class CompetencyFrameworkController extends Controller
     {
         $this->authorize('viewAny', CompetencyFramework::class);
 
-        $frameworks = CompetencyFramework::withCount('domains')
-            ->orderBy('code')
-            ->orderByDesc('version')
-            ->get();
+        $counts = CompetencyFramework::query()->selectRaw(
+            'COUNT(*) as total_all,
+             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as total_active,
+             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as total_draft',
+            [CompetencyFrameworkStatus::Active->value, CompetencyFrameworkStatus::Draft->value]
+        )->first();
 
-        return view('competencyframework::competency-frameworks.index', compact('frameworks'));
+        $totalAll    = (int) ($counts->total_all ?? 0);
+        $totalActive = (int) ($counts->total_active ?? 0);
+        $totalDraft  = (int) ($counts->total_draft ?? 0);
+
+        $statuses = collect(CompetencyFrameworkStatus::cases())
+            ->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])
+            ->all();
+
+        return view('competencyframework::competency-frameworks.index', compact(
+            'totalAll', 'totalActive', 'totalDraft', 'statuses'
+        ));
     }
 
     public function create(): View

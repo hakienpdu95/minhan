@@ -15,7 +15,7 @@ class GetTwinHistoryMatrixHandler implements QueryHandlerInterface
             ->where('person_id', $query->personId)
             ->with([
                 'competency',
-                'snapshots' => fn ($q) => $q->orderBy('version_number')->with('proficiencyLevel'),
+                'snapshots' => fn ($q) => $q->orderBy('version_number')->with(['proficiencyLevel', 'snapshotContext.membership.organization']),
             ])
             ->get();
 

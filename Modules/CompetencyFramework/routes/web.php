@@ -1,7 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\CompetencyFramework\Http\Controllers\Api\CompetencyFrameworkApiController;
 use Modules\CompetencyFramework\Http\Controllers\CompetencyFrameworkController;
+
+Route::middleware(['auth'])->prefix('backend/api')->name('backend.api.')->group(function () {
+    Route::get('competency-frameworks', [CompetencyFrameworkApiController::class, 'index'])->name('competency-frameworks');
+});
 
 Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
     Route::resource('competency-frameworks', CompetencyFrameworkController::class)->except(['show', 'update']);

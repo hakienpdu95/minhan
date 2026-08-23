@@ -19,6 +19,7 @@
         <p class="section-title" style="margin-top:16px;">Module 1: IAM &amp; Tổ chức</p>
         <div class="nav-group">
 
+            @can('viewAny', \App\Models\User::class)
             <details {{ request()->routeIs('backend.users.*') ? 'open' : '' }}>
                 <summary class="nav-summary {{ request()->routeIs('backend.users.*') ? 'active' : '' }}">
                     <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -30,7 +31,9 @@
                     <a href="{{ route('backend.users.create') }}" class="sub-link {{ request()->routeIs('backend.users.create') ? 'active' : '' }}">Thêm tài khoản</a>
                 </div>
             </details>
+            @endcan
 
+            @can('viewAny', \Modules\Organization\Models\Organization::class)
             <details {{ request()->routeIs('backend.organizations.*') ? 'open' : '' }}>
                 <summary class="nav-summary {{ request()->routeIs('backend.organizations.*') ? 'active' : '' }}">
                     <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
@@ -42,6 +45,7 @@
                     <a href="{{ route('backend.organizations.create') }}" class="sub-link {{ request()->routeIs('backend.organizations.create') ? 'active' : '' }}">Thêm tổ chức</a>
                 </div>
             </details>
+            @endcan
 
             @can('viewAny', \Modules\Campaign\Models\PilotCampaign::class)
             <details {{ request()->routeIs('backend.campaigns.*') || request()->routeIs('backend.campaign-invitations.*') ? 'open' : '' }}>
@@ -68,6 +72,14 @@
 
         </div>
 
+        @php
+            $canViewModule2 = auth()->user()?->hasAnyPermission(['cfm.full', 'role_profile.manage_own'])
+                || auth()->user()?->can('viewAny', \Modules\RoleProfile\Models\JobPosition::class)
+                || auth()->user()?->can('viewAny', \Modules\CompetencyFramework\Models\CompetencyFramework::class)
+                || auth()->user()?->can('viewAny', \Modules\RoleProfile\Models\RoleProfile::class)
+                || auth()->user()?->can('viewAny', \Modules\RulesEngine\Models\ScoringRuleFamily::class);
+        @endphp
+        @if($canViewModule2)
         <p class="section-title" style="margin-top:16px;">Module 2: CFM — Khung năng lực</p>
         <div class="nav-group">
 
@@ -124,7 +136,13 @@
             @endcan
 
         </div>
+        @endif
 
+        @php
+            $canViewModule3 = auth()->user()?->can('viewAny', \Modules\Evidence\Models\Evidence::class)
+                || auth()->user()?->can('evidence.verify');
+        @endphp
+        @if($canViewModule3)
         <p class="section-title" style="margin-top:16px;">Module 3: EVM — Minh chứng</p>
         <div class="nav-group">
 
@@ -145,6 +163,7 @@
             @endcan
 
         </div>
+        @endif
 
         <p class="section-title" style="margin-top:16px;">Module 4: TWE — Đánh giá năng lực</p>
         <div class="nav-group">
@@ -187,6 +206,10 @@
 
         </div>
 
+        @php
+            $canViewModule5 = auth()->user()?->can('viewAny', \Modules\GapAnalysis\Models\GapAnalysis::class);
+        @endphp
+        @if($canViewModule5)
         <p class="section-title" style="margin-top:16px;">Module 5: DEV — Khoảng cách năng lực</p>
         <div class="nav-group">
 
@@ -199,7 +222,12 @@
             @endcan
 
         </div>
+        @endif
 
+        @php
+            $canViewHeThong = auth()->user()?->can('activitylog.view');
+        @endphp
+        @if($canViewHeThong)
         <p class="section-title" style="margin-top:16px;">Hệ thống</p>
         <div class="nav-group">
 
@@ -220,7 +248,12 @@
             @endcan
 
         </div>
+        @endif
 
+        @php
+            $canViewModuleKhac = auth()->user()?->hasAnyPermission(['assessment.view', 'assessment.config', 'assessment.results']);
+        @endphp
+        @if($canViewModuleKhac)
         <p class="section-title" style="margin-top:16px;">Module khác</p>
         <div class="nav-group">
 
@@ -249,6 +282,7 @@
             @endif
 
         </div>
+        @endif
 
     </nav>
 </aside>

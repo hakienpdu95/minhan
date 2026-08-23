@@ -13,6 +13,7 @@ use Modules\RulesEngine\Models\ScoringRuleVersion;
 use Modules\Twin\Enums\TwinSnapshotStatus;
 use Modules\Twin\Enums\TwinStateNodeStatus;
 use Modules\Twin\Models\TwinSnapshot;
+use Modules\Twin\Models\TwinSnapshotContext;
 use Modules\Twin\Models\TwinSnapshotInput;
 use Modules\Twin\Models\TwinStateNode;
 use Modules\Twin\Models\TwinUpdateEvent;
@@ -111,6 +112,11 @@ class RecalculateSnapshotAction
                     'contribution_weight'  => $weights[$row->id] ?? 0,
                 ]);
             }
+
+            TwinSnapshotContext::create([
+                'snapshot_id'                   => $snapshot->id,
+                'organization_relationship_id'  => $stateNode->person()->first()?->activeMembership()?->id,
+            ]);
 
             $currentActive?->update(['status' => TwinSnapshotStatus::Superseded->value]);
             $stateNode->update(['current_snapshot_id' => $snapshot->id]);
