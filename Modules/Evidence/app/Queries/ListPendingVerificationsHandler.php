@@ -23,7 +23,7 @@ class ListPendingVerificationsHandler implements QueryHandlerInterface
                 'verification',
                 'clarificationRequests' => fn ($q) => $q->latest('created_at'),
                 'clarificationRequests.replies.attachedFile',
-                'criterionMappings.criterion.proficiencyLevel.competency',
+                'criterionMappings.criterion.proficiencyLevel.competencyVersion.competency',
                 'stateTransitions' => fn ($q) => $q->latest('transitioned_at'),
                 'stateTransitions.transitionedByUser',
             ])

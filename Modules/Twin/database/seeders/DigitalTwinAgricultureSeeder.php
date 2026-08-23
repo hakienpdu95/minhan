@@ -127,13 +127,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
 
     private function seedCfm(): array
     {
-        $framework = CompetencyFramework::create([
-            'code' => 'AGRI-01', 'name' => 'Khung năng lực Nông nghiệp Công nghệ cao',
-            'version' => 'v1.0', 'status' => CompetencyFrameworkStatus::Active->value,
-            'effective_from' => now(),
-        ]);
-
-        $domain = $framework->domains()->create([
+        $domain = \Modules\CompetencyFramework\Models\CompetencyDomain::create([
             'code' => 'AGRI', 'name' => 'Miền Nông nghiệp Công nghệ cao',
             'focus_area' => 'Quản lý chất lượng và truy xuất nguồn gốc nông sản',
         ]);
@@ -141,6 +135,21 @@ class DigitalTwinAgricultureSeeder extends Seeder
         $competency = $domain->competencies()->create([
             'code' => 'AGRI-TRC', 'name' => 'Năng lực thiết lập hệ thống truy xuất nguồn gốc',
             'definition' => 'Thiết lập, vận hành hệ thống ghi chép và truy xuất nguồn gốc cho nông sản từ đồng ruộng đến người tiêu dùng.',
+        ]);
+
+        $competencyVersion = $competency->versions()->create([
+            'version_number' => '1.0', 'name' => $competency->name, 'definition' => $competency->definition,
+            'status' => 'active', 'effective_from' => now(),
+        ]);
+
+        $framework = CompetencyFramework::create([
+            'code' => 'AGRI-01', 'name' => 'Khung năng lực Nông nghiệp Công nghệ cao',
+            'version' => 'v1.0', 'status' => CompetencyFrameworkStatus::Active->value,
+            'effective_from' => now(),
+        ]);
+
+        $framework->frameworkCompetencies()->create([
+            'competency_version_id' => $competencyVersion->id, 'is_mandatory' => true,
         ]);
 
         $levelDefs = [
@@ -154,7 +163,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
         $levels = [];
         $criteria = [];
         foreach ($levelDefs as $value => [$code, $behavior, $autonomy]) {
-            $level = $competency->proficiencyLevels()->create([
+            $level = $competencyVersion->proficiencyLevels()->create([
                 'level_value' => $value, 'level_code' => $code,
                 'general_behavior' => $behavior, 'autonomy_responsibility' => $autonomy,
             ]);

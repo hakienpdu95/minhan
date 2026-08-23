@@ -10,7 +10,7 @@ use Modules\CompetencyFramework\Models\CompetencyFramework;
 
 class ListCompetencyFrameworksHandler implements QueryHandlerInterface
 {
-    private const SORTABLE = ['code', 'name', 'version', 'status', 'domains_count', 'created_at'];
+    private const SORTABLE = ['code', 'name', 'version', 'status', 'competencies_count', 'created_at'];
 
     public function handle(QueryInterface $query): LengthAwarePaginator
     {
@@ -19,7 +19,7 @@ class ListCompetencyFrameworksHandler implements QueryHandlerInterface
         $sortField = in_array($query->sortField, self::SORTABLE, true) ? $query->sortField : 'created_at';
         $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
 
-        $q = CompetencyFramework::query()->withCount('domains');
+        $q = CompetencyFramework::query()->withCount(['frameworkCompetencies as competencies_count']);
 
         if ($query->search !== null && $query->search !== '') {
             $term = '%' . $query->search . '%';

@@ -15,6 +15,7 @@ class Competency extends Model
 
     protected $fillable = [
         'domain_id',
+        'owner_org_id',
         'code',
         'name',
         'definition',
@@ -26,8 +27,13 @@ class Competency extends Model
         return $this->belongsTo(CompetencyDomain::class, 'domain_id');
     }
 
-    public function proficiencyLevels(): HasMany
+    public function versions(): HasMany
     {
-        return $this->hasMany(ProficiencyLevel::class, 'competency_id')->orderBy('level_value');
+        return $this->hasMany(CompetencyVersion::class)->orderByDesc('version_number');
+    }
+
+    public function currentVersion(): ?CompetencyVersion
+    {
+        return $this->versions()->where('status', 'active')->first();
     }
 }

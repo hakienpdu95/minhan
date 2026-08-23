@@ -16,7 +16,7 @@ class CompetencyFrameworkListResource extends JsonResource
             'code'          => $this->code,
             'name'          => $this->name,
             'version'       => $this->version,
-            'domains_count' => $this->domains_count,
+            'competencies_count' => $this->competencies_count,
 
             'status_value' => $status->value,
             'status_label' => $status->label(),

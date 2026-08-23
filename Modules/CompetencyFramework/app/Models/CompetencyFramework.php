@@ -32,8 +32,8 @@ class CompetencyFramework extends Model
         ];
     }
 
-    public function domains(): HasMany
+    public function frameworkCompetencies(): HasMany
     {
-        return $this->hasMany(CompetencyDomain::class, 'framework_id');
+        return $this->hasMany(FrameworkCompetency::class, 'framework_version_id');
     }
 }

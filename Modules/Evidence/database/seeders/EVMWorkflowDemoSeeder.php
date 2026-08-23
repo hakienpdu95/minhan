@@ -58,15 +58,7 @@ class EVMWorkflowDemoSeeder extends Seeder
         $user->syncRoles([RoleEnum::Individual->value]);
         setPermissionsTeamId(null);
 
-        $framework = CompetencyFramework::create([
-            'code'           => 'TECH-01',
-            'name'           => 'Khung năng lực Công nghệ',
-            'version'        => 'v1.0',
-            'status'         => CompetencyFrameworkStatus::Active->value,
-            'effective_from' => now(),
-        ]);
-
-        $domain = $framework->domains()->create([
+        $domain = \Modules\CompetencyFramework\Models\CompetencyDomain::create([
             'code'       => 'AI',
             'name'       => 'Miền AI',
             'focus_area' => 'Ứng dụng trí tuệ nhân tạo trong công việc',
@@ -78,11 +70,32 @@ class EVMWorkflowDemoSeeder extends Seeder
             'definition' => 'Ứng dụng công cụ AI để hỗ trợ, tăng hiệu quả công việc hàng ngày.',
         ]);
 
-        $competency->proficiencyLevels()->create([
+        $competencyVersion = $competency->versions()->create([
+            'version_number' => '1.0',
+            'name'           => $competency->name,
+            'definition'     => $competency->definition,
+            'status'         => 'active',
+            'effective_from' => now(),
+        ]);
+
+        $competencyVersion->proficiencyLevels()->create([
             'level_value'             => 3,
             'level_code'              => 'M3',
             'general_behavior'        => 'Chủ động ứng dụng AI vào công việc, tự đánh giá và điều chỉnh kết quả.',
             'autonomy_responsibility' => 'Tự chủ trong phạm vi công việc cá nhân.',
+        ]);
+
+        $framework = CompetencyFramework::create([
+            'code'           => 'TECH-01',
+            'name'           => 'Khung năng lực Công nghệ',
+            'version'        => 'v1.0',
+            'status'         => CompetencyFrameworkStatus::Active->value,
+            'effective_from' => now(),
+        ]);
+
+        $framework->frameworkCompetencies()->create([
+            'competency_version_id' => $competencyVersion->id,
+            'is_mandatory'          => true,
         ]);
 
         $jobCategory = JobCategory::where('name', 'like', '%cơ sở dữ liệu%')->first()

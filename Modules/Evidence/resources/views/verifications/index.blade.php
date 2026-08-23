@@ -46,8 +46,8 @@
                             <div class="flex flex-wrap items-center gap-1.5 text-xs">
                                 <span class="badge badge-xs {{ $mapping->status->badgeClass() }}">{{ $mapping->status->label() }}</span>
                                 <span class="font-medium">
-                                    {{ $mapping->criterion->proficiencyLevel->competency->name }}
-                                    ({{ $mapping->criterion->proficiencyLevel->competency->code }})
+                                    {{ $mapping->criterion->proficiencyLevel->competencyVersion->competency->name }}
+                                    ({{ $mapping->criterion->proficiencyLevel->competencyVersion->competency->code }})
                                     — Mức {{ $mapping->criterion->proficiencyLevel->level_code }}
                                 </span>
                                 <span class="text-base-content/50">— {{ $mapping->criterion->name ?: \Illuminate\Support\Str::limit($mapping->criterion->description, 30) }}</span>

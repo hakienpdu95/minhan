@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
+use Modules\CompetencyFramework\Models\FrameworkCompetency;
 use Modules\CompetencyFramework\Models\ProficiencyLevel;
 use Modules\RulesEngine\Engine\RuleExecutor;
 use Modules\RulesEngine\Enums\ScoringRuleVersionStatus;
@@ -67,7 +68,7 @@ class RecalculateSnapshotAction
                 'score' => (float) $r->numeric_score,
             ])->all());
 
-            $level = $this->roundDownToLevel($competencyId, $result['score']);
+            $level = $this->roundDownToLevel($frameworkVersionId, $competencyId, $result['score']);
 
             $candidate = [
                 'proficiency_level_id' => $level?->id,
@@ -125,10 +126,19 @@ class RecalculateSnapshotAction
         });
     }
 
-    private function roundDownToLevel(string $competencyId, float $score): ?ProficiencyLevel
+    private function roundDownToLevel(string $frameworkVersionId, string $competencyId, float $score): ?ProficiencyLevel
     {
+        $competencyVersionId = FrameworkCompetency::query()
+            ->where('framework_version_id', $frameworkVersionId)
+            ->whereHas('competencyVersion', fn ($q) => $q->where('competency_id', $competencyId))
+            ->value('competency_version_id');
+
+        if ($competencyVersionId === null) {
+            return null;
+        }
+
         return ProficiencyLevel::query()
-            ->where('competency_id', $competencyId)
+            ->where('competency_version_id', $competencyVersionId)
             ->where('level_value', '<=', (int) floor($score))
             ->orderByDesc('level_value')
             ->first();

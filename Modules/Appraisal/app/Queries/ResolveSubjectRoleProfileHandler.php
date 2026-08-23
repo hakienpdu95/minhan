@@ -27,7 +27,7 @@ class ResolveSubjectRoleProfileHandler implements QueryHandlerInterface
         $roleProfile = RoleProfile::query()
             ->where('job_position_id', $positionId)
             ->where('status', RoleProfileStatus::Active->value)
-            ->with(['jobPosition', 'competencies.competency.domain.framework'])
+            ->with(['jobPosition', 'competencies.competency.versions.frameworkCompetencies.framework'])
             ->latest('effective_from')
             ->first();
 
@@ -36,7 +36,9 @@ class ResolveSubjectRoleProfileHandler implements QueryHandlerInterface
         }
 
         $framework = $roleProfile->competencies
-            ->map(fn ($rpc) => $rpc->competency?->domain?->framework)
+            ->flatMap(fn ($rpc) => $rpc->competency?->versions ?? collect())
+            ->flatMap(fn ($version) => $version->frameworkCompetencies)
+            ->map(fn ($fc) => $fc->framework)
             ->filter()
             ->first();
 

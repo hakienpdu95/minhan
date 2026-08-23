@@ -38,7 +38,7 @@ class RunGapAnalysisAction
                 ->where('role_profile_id', $roleProfile->id)
                 ->where('is_mandatory', true)
                 ->whereNotNull('competency_id')
-                ->with('competency.proficiencyLevels.criteria')
+                ->with('competency.versions.proficiencyLevels.criteria')
                 ->get();
 
             foreach ($competencies as $rpc) {
@@ -93,8 +93,9 @@ class RunGapAnalysisAction
     private function attachMissingCriteria(GapAnalysisItem $item, RoleProfileCompetency $rpc, ?int $currentLevel): void
     {
         $floor = $currentLevel ?? 0;
+        $currentVersion = $rpc->competency->versions->firstWhere('status', 'active');
 
-        $entries = $rpc->competency->proficiencyLevels
+        $entries = ($currentVersion?->proficiencyLevels ?? collect())
             ->filter(fn ($level) => $level->level_value > $floor && $level->level_value <= $rpc->target_level)
             ->flatMap(fn ($level) => $level->criteria->map(fn ($c) => ['criterion' => $c, 'level' => $level]));
 

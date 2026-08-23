@@ -12,9 +12,9 @@ class ListMappableCriteriaHandler implements QueryHandlerInterface
     public function handle(QueryInterface $query): Collection
     {
         return Criterion::query()
-            ->with('proficiencyLevel.competency.domain')
+            ->with('proficiencyLevel.competencyVersion.competency.domain')
             ->get()
-            ->groupBy(fn (Criterion $c) => $c->proficiencyLevel->competency->code . ' — ' . $c->proficiencyLevel->competency->name)
+            ->groupBy(fn (Criterion $c) => $c->proficiencyLevel->competencyVersion->competency->code . ' — ' . $c->proficiencyLevel->competencyVersion->competency->name)
             ->map(fn (Collection $criteria) => $criteria->map(fn (Criterion $c) => [
                 'id'    => $c->id,
                 'label' => $c->proficiencyLevel->level_code . ' — ' . ($c->name ?: $c->description),

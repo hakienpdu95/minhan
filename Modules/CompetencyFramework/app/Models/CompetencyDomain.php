@@ -4,7 +4,6 @@ namespace Modules\CompetencyFramework\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -14,16 +13,11 @@ class CompetencyDomain extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'framework_id',
+        'owner_org_id',
         'code',
         'name',
         'focus_area',
     ];
-
-    public function framework(): BelongsTo
-    {
-        return $this->belongsTo(CompetencyFramework::class, 'framework_id');
-    }
 
     public function competencies(): HasMany
     {

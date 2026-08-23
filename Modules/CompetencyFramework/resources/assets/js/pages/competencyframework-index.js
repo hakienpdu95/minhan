@@ -31,7 +31,7 @@ function buildColumns(canDelete) {
             },
         },
         {
-            title: 'Số miền', field: 'domains_count', width: 110, hozAlign: 'center', sorter: 'number',
+            title: 'Số năng lực', field: 'competencies_count', width: 110, hozAlign: 'center', sorter: 'number',
             formatter(cell) {
                 return '<span class="badge badge-ghost badge-sm">' + esc(cell.getValue()) + '</span>';
             },

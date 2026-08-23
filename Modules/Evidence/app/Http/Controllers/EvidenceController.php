@@ -71,7 +71,7 @@ class EvidenceController extends Controller
             'stateTransitions.transitionedByUser',
             'clarificationRequests' => fn ($q) => $q->latest('created_at'),
             'clarificationRequests.replies.attachedFile',
-            'criterionMappings.criterion.proficiencyLevel.competency',
+            'criterionMappings.criterion.proficiencyLevel.competencyVersion.competency',
             'resubmittedFrom',
             'resubmissions',
         ]);

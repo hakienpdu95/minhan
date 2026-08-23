@@ -14,7 +14,7 @@ class ProficiencyLevel extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'competency_id',
+        'competency_version_id',
         'level_value',
         'level_code',
         'general_behavior',
@@ -28,9 +28,9 @@ class ProficiencyLevel extends Model
         ];
     }
 
-    public function competency(): BelongsTo
+    public function competencyVersion(): BelongsTo
     {
-        return $this->belongsTo(Competency::class, 'competency_id');
+        return $this->belongsTo(CompetencyVersion::class);
     }
 
     public function criteria(): HasMany

@@ -43,8 +43,8 @@ class StoreAppraisalCriterionResultAction
             }
         }
 
-        $criterion = Criterion::with('proficiencyLevel')->findOrFail($data->criterion_id);
-        $competencyId = $criterion->proficiencyLevel->competency_id;
+        $criterion = Criterion::with('proficiencyLevel.competencyVersion')->findOrFail($data->criterion_id);
+        $competencyId = $criterion->proficiencyLevel->competencyVersion->competency_id;
 
         return DB::transaction(function () use ($form, $data, $criterion, $competencyId, $mappingIds) {
             AppraisalCriterionResult::query()

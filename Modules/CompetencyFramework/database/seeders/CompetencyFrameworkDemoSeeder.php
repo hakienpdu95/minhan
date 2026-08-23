@@ -12,6 +12,9 @@ use Modules\CompetencyFramework\Models\CompetencyFramework;
  * theo ví dụ minh họa trong mvp.md (WSE, AIW, AIW-02...), nội dung criteria/evidence tự
  * soạn cho mục đích demo. Chạy thủ công, không nằm trong SystemDataSeeder mặc định —
  * đúng quy ước đã áp dụng cho OrganizationDemoSeeder.
+ *
+ * Kiến trúc: Từ điển (domains/competencies/versions/levels/criteria) độc lập với Khung —
+ * Khung chỉ liên kết tới Từ điển qua bảng cầu nối framework_competencies.
  */
 class CompetencyFrameworkDemoSeeder extends Seeder
 {
@@ -22,16 +25,7 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             return;
         }
 
-        $framework = CompetencyFramework::create([
-            'code'           => 'TCF-01',
-            'name'           => 'THUCHOCVN Competency Framework (demo)',
-            'version'        => 'v1.0',
-            'status'         => CompetencyFrameworkStatus::Active->value,
-            'effective_from' => now(),
-            'description'    => 'Dữ liệu mẫu để demo — không phải bản TCF v1.0 chính thức.',
-        ]);
-
-        $aiw = $framework->domains()->create([
+        $aiw = \Modules\CompetencyFramework\Models\CompetencyDomain::create([
             'code'       => 'AIW',
             'name'       => 'Năng lực số & AI trong công việc',
             'focus_area' => 'Ứng dụng AI vào quy trình làm việc hàng ngày',
@@ -44,14 +38,22 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'scope_and_exclusion' => 'Không bao gồm việc huấn luyện (fine-tune) mô hình AI.',
         ]);
 
-        $m0 = $aiw02->proficiencyLevels()->create([
+        $aiw02Version = $aiw02->versions()->create([
+            'version_number' => '1.0',
+            'name'           => $aiw02->name,
+            'definition'     => $aiw02->definition,
+            'status'         => 'active',
+            'effective_from' => now(),
+        ]);
+
+        $m0 = $aiw02Version->proficiencyLevels()->create([
             'level_value'             => 0,
             'level_code'              => 'M0',
             'general_behavior'        => 'Chưa đủ dữ liệu để đánh giá — chưa từng sử dụng công cụ AI trong công việc.',
             'autonomy_responsibility' => 'Không áp dụng.',
         ]);
 
-        $m1 = $aiw02->proficiencyLevels()->create([
+        $m1 = $aiw02Version->proficiencyLevels()->create([
             'level_value'             => 1,
             'level_code'              => 'M1',
             'general_behavior'        => 'Sử dụng AI cho các tác vụ đơn giản, lặp lại khi được hướng dẫn cụ thể.',
@@ -63,7 +65,7 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'sort_order'  => 1,
         ]);
 
-        $m3 = $aiw02->proficiencyLevels()->create([
+        $m3 = $aiw02Version->proficiencyLevels()->create([
             'level_value'             => 3,
             'level_code'              => 'M3',
             'general_behavior'        => 'Chủ động chọn công cụ AI phù hợp, viết prompt có ngữ cảnh rõ ràng, tự kiểm tra và chỉnh sửa kết quả.',
@@ -84,7 +86,7 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'description'   => 'Lịch sử chỉnh sửa prompt cho thấy quá trình tinh chỉnh',
         ]);
 
-        $m5 = $aiw02->proficiencyLevels()->create([
+        $m5 = $aiw02Version->proficiencyLevels()->create([
             'level_value'             => 5,
             'level_code'              => 'M5',
             'general_behavior'        => 'Thiết kế quy trình làm việc tích hợp AI cho cả nhóm/phòng ban, huấn luyện đồng nghiệp sử dụng AI an toàn, hiệu quả.',
@@ -105,7 +107,7 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'description'   => 'Phản hồi từ đồng nghiệp đã được đào tạo',
         ]);
 
-        $wse = $framework->domains()->create([
+        $wse = \Modules\CompetencyFramework\Models\CompetencyDomain::create([
             'code'       => 'WSE',
             'name'       => 'Làm việc và tự quản trị',
             'focus_area' => 'Thực hiện công việc, giải quyết vấn đề và tự tổ chức công việc cá nhân',
@@ -117,14 +119,22 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'definition' => 'Xác định, phân tích nguyên nhân và đề xuất giải pháp cho các vấn đề phát sinh trong công việc.',
         ]);
 
-        $wse01->proficiencyLevels()->create([
+        $wse01Version = $wse01->versions()->create([
+            'version_number' => '1.0',
+            'name'           => $wse01->name,
+            'definition'     => $wse01->definition,
+            'status'         => 'active',
+            'effective_from' => now(),
+        ]);
+
+        $wse01Version->proficiencyLevels()->create([
             'level_value'             => 1,
             'level_code'              => 'M1',
             'general_behavior'        => 'Nhận diện được vấn đề khi được chỉ ra, báo cáo lại cho cấp trên.',
             'autonomy_responsibility' => 'Không tự xử lý, cần hướng dẫn từng bước.',
         ]);
 
-        $wse01M3 = $wse01->proficiencyLevels()->create([
+        $wse01M3 = $wse01Version->proficiencyLevels()->create([
             'level_value'             => 3,
             'level_code'              => 'M3',
             'general_behavior'        => 'Tự phân tích nguyên nhân gốc rễ, so sánh nhiều phương án và chọn giải pháp phù hợp.',
@@ -137,6 +147,24 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'sort_order'  => 1,
         ]);
 
-        $this->command?->info('✓ Đã seed 1 framework demo (TCF-01 v1.0): 2 miền, 2 năng lực, 6 mức, 4 tiêu chí, 4 minh chứng cơ sở.');
+        $framework = CompetencyFramework::create([
+            'code'           => 'TCF-01',
+            'name'           => 'THUCHOCVN Competency Framework (demo)',
+            'version'        => 'v1.0',
+            'status'         => CompetencyFrameworkStatus::Active->value,
+            'effective_from' => now(),
+            'description'    => 'Dữ liệu mẫu để demo — không phải bản TCF v1.0 chính thức.',
+        ]);
+
+        $framework->frameworkCompetencies()->create([
+            'competency_version_id' => $aiw02Version->id,
+            'is_mandatory'          => true,
+        ]);
+        $framework->frameworkCompetencies()->create([
+            'competency_version_id' => $wse01Version->id,
+            'is_mandatory'          => true,
+        ]);
+
+        $this->command?->info('✓ Đã seed Từ điển (2 miền, 2 năng lực, 6 mức, 4 tiêu chí, 4 minh chứng cơ sở) và Khung TCF-01 v1.0 liên kết qua framework_competencies.');
     }
 }

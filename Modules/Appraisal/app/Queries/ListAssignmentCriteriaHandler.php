@@ -25,11 +25,12 @@ class ListAssignmentCriteriaHandler implements QueryHandlerInterface
         $roleProfileCompetencies = RoleProfileCompetency::query()
             ->where('role_profile_id', $assignment->role_profile_id)
             ->whereNotNull('competency_id')
-            ->with('competency.proficiencyLevels.criteria')
+            ->with('competency.versions.proficiencyLevels.criteria')
             ->get();
 
         return $roleProfileCompetencies->map(function (RoleProfileCompetency $rpc) use ($subjectEvidenceIds) {
-            $criteria = $rpc->competency->proficiencyLevels
+            $currentVersion = $rpc->competency->versions->firstWhere('status', 'active');
+            $criteria = ($currentVersion?->proficiencyLevels ?? collect())
                 ->flatMap(fn ($level) => $level->criteria->map(fn (Criterion $criterion) => [
                     'criterion' => $criterion,
                     'level'     => $level,

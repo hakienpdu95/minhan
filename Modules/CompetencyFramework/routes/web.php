@@ -19,4 +19,7 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
 
     Route::post('competency-frameworks/{competency_framework}/new-version', [CompetencyFrameworkController::class, 'newVersion'])
         ->name('competency-frameworks.new-version');
+
+    Route::get('competency-frameworks-available-competencies', [CompetencyFrameworkController::class, 'availableCompetencies'])
+        ->name('competency-frameworks.available-competencies');
 });
