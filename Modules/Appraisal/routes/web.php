@@ -14,6 +14,9 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     Route::get('appraisal-cycles/{appraisal_cycle}/resolve-subject', [AppraisalCycleController::class, 'resolveSubjectRoleProfile'])
         ->name('appraisal-cycles.resolve-subject');
 
+    Route::get('appraisal-cycles/{appraisal_cycle}/subjects/{person}', [AppraisalCycleController::class, 'subjectDashboard'])
+        ->name('appraisal-cycles.subjects.show');
+
     Route::get('appraisal-cycles/{appraisal_cycle}/dashboard', [AppraisalCycleController::class, 'dashboard'])
         ->name('appraisal-cycles.dashboard');
 

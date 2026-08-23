@@ -33,6 +33,9 @@
                         @else
                         <span class="badge badge-sm badge-neutral">M0</span>
                         @endif
+                        @if($node->currentSnapshot?->has_invalidated_inputs)
+                        <span class="tooltip" data-tip="Chứa minh chứng đã bị thu hồi/hết hạn"><span class="badge badge-error badge-sm">⚠️</span></span>
+                        @endif
                     </td>
                     <td class="text-xs">{{ $node->currentSnapshot?->numeric_score ?? '—' }}</td>
                     <td class="text-xs">{{ $node->currentSnapshot?->confidence_level ? 'C' . $node->currentSnapshot->confidence_level : '—' }}</td>

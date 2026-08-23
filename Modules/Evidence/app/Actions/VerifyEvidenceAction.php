@@ -9,10 +9,13 @@ use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\Evidence\Data\VerifyEvidenceData;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceVerification;
+use Modules\Twin\Actions\HandleEvidenceRevocationAction;
 
 class VerifyEvidenceAction
 {
     use AsAction;
+
+    private const INVALIDATING_STATUSES = ['revoked', 'expired'];
 
     public function handle(Evidence $evidence, Person $verifier, User $actor, VerifyEvidenceData $data): EvidenceVerification
     {
@@ -36,6 +39,11 @@ class VerifyEvidenceAction
                 'transition_reason' => $data->transition_reason,
                 'transitioned_at'   => now(),
             ]);
+
+            if (in_array($data->verification_status, self::INVALIDATING_STATUSES, true)
+                && ! in_array($fromStatus, self::INVALIDATING_STATUSES, true)) {
+                app(HandleEvidenceRevocationAction::class)->handle($evidence);
+            }
 
             return $verification;
         });

@@ -1,0 +1,11 @@
+{
+    "name": "GapAnalysis",
+    "alias": "gapanalysis",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\GapAnalysis\\Providers\\GapAnalysisServiceProvider"
+    ],
+    "files": []
+}

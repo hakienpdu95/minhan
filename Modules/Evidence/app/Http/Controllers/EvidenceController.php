@@ -13,6 +13,7 @@ use Modules\Evidence\Actions\UploadEvidenceFileAction;
 use Modules\Evidence\Data\UploadEvidenceFileData;
 use Modules\Evidence\Enums\EvidenceCategory;
 use Modules\Evidence\Enums\EvidenceSourceCategory;
+use Modules\Evidence\Enums\EvidenceVerificationStatus;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceFile;
 use Modules\Evidence\Queries\ListEvidencesHandler;
@@ -34,7 +35,27 @@ class EvidenceController extends Controller
             page: max(1, (int) $request->integer('page', 1)),
         ));
 
-        return view('evidence::evidences.index', compact('evidences'));
+        $verificationCounts = Evidence::query()
+            ->where('person_id', $person->id)
+            ->join('evidence_verifications', 'evidence_verifications.evidence_id', '=', 'evidences.id')
+            ->selectRaw('evidence_verifications.verification_status, count(*) as total')
+            ->groupBy('evidence_verifications.verification_status')
+            ->pluck('total', 'verification_status');
+
+        $stats = [
+            'total'    => Evidence::where('person_id', $person->id)->count(),
+            'verified' => (int) ($verificationCounts[EvidenceVerificationStatus::Verified->value] ?? 0)
+                + (int) ($verificationCounts[EvidenceVerificationStatus::PartiallyVerified->value] ?? 0),
+            'pending'  => (int) ($verificationCounts[EvidenceVerificationStatus::Pending->value] ?? 0),
+            'rejected' => (int) ($verificationCounts[EvidenceVerificationStatus::Rejected->value] ?? 0)
+                + (int) ($verificationCounts[EvidenceVerificationStatus::Revoked->value] ?? 0)
+                + (int) ($verificationCounts[EvidenceVerificationStatus::Expired->value] ?? 0),
+            'storage_used_bytes' => (int) EvidenceFile::query()
+                ->whereHas('evidence', fn ($q) => $q->where('person_id', $person->id))
+                ->sum('file_size_bytes'),
+        ];
+
+        return view('evidence::evidences.index', compact('evidences', 'stats'));
     }
 
     public function show(Evidence $evidence)
@@ -103,6 +124,18 @@ class EvidenceController extends Controller
         abort_unless($file->isValid(), 404);
 
         return Storage::disk($file->storage_disk)->download($file->file_path, $file->original_file_name);
+    }
+
+    public function preview(Evidence $evidence, EvidenceFile $file)
+    {
+        $this->authorize('view', $evidence);
+
+        abort_unless($file->evidence_id === $evidence->id, 404);
+        abort_unless($file->isValid(), 404);
+
+        return Storage::disk($file->storage_disk)->response($file->file_path, $file->original_file_name, [
+            'Content-Type' => $file->mime_type,
+        ]);
     }
 
     public function downloadAll(Evidence $evidence)

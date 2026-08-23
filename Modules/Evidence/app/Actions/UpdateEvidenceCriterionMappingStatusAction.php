@@ -2,9 +2,11 @@
 
 namespace Modules\Evidence\Actions;
 
+use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\Evidence\Enums\EvidenceCriterionMappingStatus;
 use Modules\Evidence\Models\EvidenceCriterionMapping;
+use Modules\Twin\Actions\HandleMappingInvalidationAction;
 
 class UpdateEvidenceCriterionMappingStatusAction
 {
@@ -12,10 +14,19 @@ class UpdateEvidenceCriterionMappingStatusAction
 
     public function handle(EvidenceCriterionMapping $mapping, EvidenceCriterionMappingStatus $status): EvidenceCriterionMapping
     {
-        $mapping->update([
-            'status' => $status->value,
-        ]);
+        return DB::transaction(function () use ($mapping, $status) {
+            $fromStatus = $mapping->status;
 
-        return $mapping;
+            $mapping->update([
+                'status' => $status->value,
+            ]);
+
+            if ($status === EvidenceCriterionMappingStatus::Rejected
+                && $fromStatus === EvidenceCriterionMappingStatus::Confirmed) {
+                app(HandleMappingInvalidationAction::class)->handle($mapping);
+            }
+
+            return $mapping;
+        });
     }
 }

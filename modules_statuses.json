@@ -10,5 +10,6 @@
     "RulesEngine": true,
     "Evidence": true,
     "Appraisal": true,
-    "Twin": true
+    "Twin": true,
+    "GapAnalysis": true
 }

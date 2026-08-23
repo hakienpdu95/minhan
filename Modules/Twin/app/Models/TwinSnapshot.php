@@ -28,6 +28,7 @@ class TwinSnapshot extends Model
         'numeric_score',
         'confidence_level',
         'snapshot_hash',
+        'has_invalidated_inputs',
     ];
 
     protected static function booted(): void
@@ -50,16 +51,18 @@ class TwinSnapshot extends Model
         'numeric_score',
         'confidence_level',
         'snapshot_hash',
+        'has_invalidated_inputs',
         'status',
     ];
 
     protected function casts(): array
     {
         return [
-            'version_number'    => 'integer',
-            'numeric_score'     => 'decimal:2',
-            'confidence_level'  => 'integer',
-            'status'            => TwinSnapshotStatus::class,
+            'version_number'           => 'integer',
+            'numeric_score'            => 'decimal:2',
+            'confidence_level'         => 'integer',
+            'has_invalidated_inputs'   => 'boolean',
+            'status'                   => TwinSnapshotStatus::class,
         ];
     }
 

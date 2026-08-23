@@ -9,6 +9,7 @@ return [
         P::EVIDENCE_CRUD->value,
         P::TWIN_VIEW->value,
         P::CONSENT_MANAGE->value,
+        P::GAP_DEV_VIEW_OWN->value,
     ],
 
     R::OrgManager->value => [
@@ -50,6 +51,7 @@ return [
         P::CAMPAIGN_MANAGE->value,
         P::APPRAISAL_MANAGE->value,
         P::TWIN_MANAGE->value,
+        P::GAP_DEV_MANAGE->value,
         P::PROMPT_MGMT->value,
         P::ASSESSMENT_VIEW->value,
         P::ASSESSMENT_CONFIG->value,

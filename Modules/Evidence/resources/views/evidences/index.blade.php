@@ -23,6 +23,37 @@
 <div class="alert alert-error py-2 px-4 mb-4 text-sm">{{ session('error') }}</div>
 @endif
 
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body p-4">
+            <span class="text-xs text-base-content/50">Tổng minh chứng</span>
+            <span class="text-2xl font-bold">{{ $stats['total'] }}</span>
+        </div>
+    </div>
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body p-4">
+            <span class="text-xs text-base-content/50">Đã xác minh</span>
+            <span class="text-2xl font-bold text-success">{{ $stats['verified'] }}</span>
+        </div>
+    </div>
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body p-4">
+            <span class="text-xs text-base-content/50">Chờ xác minh</span>
+            <span class="text-2xl font-bold text-warning">{{ $stats['pending'] }}</span>
+        </div>
+    </div>
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body p-4">
+            <span class="text-xs text-base-content/50">Từ chối / Thu hồi</span>
+            <span class="text-2xl font-bold text-error">{{ $stats['rejected'] }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="text-xs text-base-content/50 mb-5">
+    Dung lượng lưu trữ đã dùng: <span class="font-semibold text-base-content/70">{{ number_format($stats['storage_used_bytes'] / 1048576, 1) }} MB</span>
+</div>
+
 <div class="card bg-base-100 shadow-sm border border-base-200">
     <div class="card-body p-0 overflow-x-auto">
         <table class="table">
@@ -102,7 +133,18 @@
                             <tbody>
                                 @foreach($evidence->files as $file)
                                 <tr>
-                                    <td title="{{ $file->original_file_name }}">{{ \Illuminate\Support\Str::limit($file->original_file_name, 32) }}</td>
+                                    <td title="{{ $file->original_file_name }}">
+                                        @if($file->isValid())
+                                        <button type="button" class="link link-hover text-left evidence-preview-trigger"
+                                                data-name="{{ $file->original_file_name }}"
+                                                data-url="{{ route('backend.evidences.files.preview', [$evidence, $file]) }}"
+                                                data-mime="{{ $file->mime_type }}">
+                                            {{ \Illuminate\Support\Str::limit($file->original_file_name, 32) }}
+                                        </button>
+                                        @else
+                                        {{ \Illuminate\Support\Str::limit($file->original_file_name, 32) }}
+                                        @endif
+                                    </td>
                                     <td class="text-base-content/60">{{ number_format($file->file_size_bytes / 1024, 1) }} KB</td>
                                     <td>
                                         @if(!$file->isChecked())
@@ -157,5 +199,40 @@
 @if($evidences->hasPages())
 <div class="mt-4">{{ $evidences->links() }}</div>
 @endif
+
+<dialog id="evidence_preview_modal" class="modal">
+    <div class="modal-box max-w-3xl h-[80vh] flex flex-col">
+        <h3 id="evidence_preview_modal_title" class="font-semibold text-base mb-2 truncate"></h3>
+        <div id="evidence_preview_modal_body" class="flex-1 min-h-0 bg-base-200 rounded-lg overflow-hidden"></div>
+        <div class="modal-action">
+            <form method="dialog"><button class="btn btn-sm">Đóng</button></form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<script>
+(function () {
+    document.querySelectorAll('.evidence-preview-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const url = btn.dataset.url;
+            const mime = btn.dataset.mime || '';
+            const body = document.getElementById('evidence_preview_modal_body');
+
+            document.getElementById('evidence_preview_modal_title').textContent = btn.dataset.name;
+
+            if (mime.startsWith('image/')) {
+                body.innerHTML = '<img src="' + url + '" class="w-full h-full object-contain" alt="' + btn.dataset.name + '">';
+            } else if (mime === 'application/pdf') {
+                body.innerHTML = '<iframe src="' + url + '" class="w-full h-full border-0"></iframe>';
+            } else {
+                body.innerHTML = '<div class="flex items-center justify-center h-full text-sm text-base-content/50">Không thể xem trước loại tệp này — vui lòng tải xuống.</div>';
+            }
+
+            evidence_preview_modal.showModal();
+        });
+    });
+})();
+</script>
 
 @endsection

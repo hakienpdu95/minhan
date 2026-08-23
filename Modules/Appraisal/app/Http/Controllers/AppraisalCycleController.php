@@ -14,6 +14,8 @@ use Modules\Appraisal\Queries\ListAppraisalCyclesHandler;
 use Modules\Appraisal\Queries\ListAppraisalCyclesQuery;
 use Modules\Appraisal\Queries\ListCycleDashboardHandler;
 use Modules\Appraisal\Queries\ListCycleDashboardQuery;
+use Modules\Appraisal\Queries\GetSubjectCycleScoreMatrixHandler;
+use Modules\Appraisal\Queries\GetSubjectCycleScoreMatrixQuery;
 use Modules\Appraisal\Queries\ListEligibleSubjectsHandler;
 use Modules\Appraisal\Queries\ListEligibleSubjectsQuery;
 use Modules\Appraisal\Queries\ResolveSubjectRoleProfileHandler;
@@ -22,6 +24,7 @@ use Modules\Campaign\Enums\CampaignStatus;
 use Modules\Campaign\Models\PilotCampaign;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\RoleProfile\Models\RoleProfile;
+use App\Models\Person;
 
 class AppraisalCycleController extends Controller
 {
@@ -93,7 +96,7 @@ class AppraisalCycleController extends Controller
 
     public function edit(AppraisalCycle $appraisal_cycle, ListEligibleSubjectsHandler $handler)
     {
-        $appraisal_cycle->load(['assignments.subject', 'assignments.assessor', 'assignments.roleProfile.jobPosition', 'assignments.form']);
+        $appraisal_cycle->load(['campaign', 'assignments.subject', 'assignments.assessor', 'assignments.roleProfile.jobPosition', 'assignments.form']);
 
         $eligibleSubjects = $handler->handle(new ListEligibleSubjectsQuery($appraisal_cycle));
         $roleProfiles     = RoleProfile::query()->where('organization_id', $appraisal_cycle->organization_id)->with('jobPosition')->get();
@@ -118,6 +121,22 @@ class AppraisalCycleController extends Controller
             'matrix'             => $data['matrix'],
             'overdue'            => $data['overdue'],
             'insufficientStats'  => $data['insufficient_stats'],
+        ]);
+    }
+
+    public function subjectDashboard(AppraisalCycle $appraisal_cycle, Person $person, GetSubjectCycleScoreMatrixHandler $handler)
+    {
+        $this->authorize('view', $appraisal_cycle);
+
+        $data = $handler->handle(new GetSubjectCycleScoreMatrixQuery($appraisal_cycle, $person));
+
+        return view('appraisal::cycles.subject-dashboard', [
+            'cycle'         => $appraisal_cycle,
+            'person'        => $person,
+            'roleProfile'   => $data['roleProfile'],
+            'rows'          => $data['rows'],
+            'overallScore'  => $data['overallScore'],
+            'attainmentPct' => $data['attainmentPct'],
         ]);
     }
 

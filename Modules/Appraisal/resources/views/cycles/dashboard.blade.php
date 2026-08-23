@@ -52,7 +52,11 @@
                 <tbody>
                     @forelse($matrix as $row)
                     <tr>
-                        <td class="font-medium">{{ $row['subject']->full_name }}</td>
+                        <td class="font-medium">
+                            <a href="{{ route('backend.appraisal-cycles.subjects.show', [$cycle, $row['subject']]) }}" class="link link-hover">
+                                {{ $row['subject']->full_name }}
+                            </a>
+                        </td>
                         @foreach($methods as $method)
                         @php $assignment = $row['methods']->get($method->value); @endphp
                         <td>

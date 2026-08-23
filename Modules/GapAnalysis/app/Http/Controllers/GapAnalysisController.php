@@ -1,0 +1,78 @@
+<?php
+
+namespace Modules\GapAnalysis\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Modules\GapAnalysis\Actions\RunGapAnalysisAction;
+use Modules\GapAnalysis\Models\GapAnalysis;
+use Modules\GapAnalysis\Queries\ListEligiblePersonsHandler;
+use Modules\GapAnalysis\Queries\ListEligiblePersonsQuery;
+use Modules\GapAnalysis\Queries\ListGapAnalysesHandler;
+use Modules\GapAnalysis\Queries\ListGapAnalysesQuery;
+use Modules\GapAnalysis\Queries\ResolvePersonRoleProfileHandler;
+use Modules\GapAnalysis\Queries\ResolvePersonRoleProfileQuery;
+
+class GapAnalysisController extends Controller
+{
+    public function index(Request $request, ListGapAnalysesHandler $handler, ListEligiblePersonsHandler $personsHandler)
+    {
+        $this->authorize('viewAny', GapAnalysis::class);
+
+        $canViewAll = $request->user()->hasRole('business_admin');
+        $organizationId = $canViewAll ? null : $request->user()->organization_id;
+
+        $analyses = $handler->handle(new ListGapAnalysesQuery($organizationId));
+        $eligiblePersons = $personsHandler->handle(new ListEligiblePersonsQuery($organizationId));
+
+        return view('gapanalysis::reports.index', compact('analyses', 'eligiblePersons'));
+    }
+
+    public function run(
+        Request $request,
+        ResolvePersonRoleProfileHandler $resolveHandler,
+        RunGapAnalysisAction $action,
+    ): RedirectResponse {
+        $this->authorize('create', GapAnalysis::class);
+
+        $canManageAll = $request->user()->can('gap_dev.manage');
+        $personId = $canManageAll
+            ? (string) $request->input('person_id')
+            : $request->user()->person?->id;
+
+        if ($personId === null || $personId === '') {
+            return back()->withErrors(['error' => 'Không xác định được nhân sự để chạy phân tích.']);
+        }
+
+        $person = \App\Models\Person::find($personId);
+        $roleProfile = $person !== null ? $resolveHandler->handle(new ResolvePersonRoleProfileQuery($person->id)) : null;
+
+        if ($person === null || $roleProfile === null) {
+            return back()->withErrors(['error' => 'Không tự xác định được Hồ sơ vị trí đang hiệu lực cho nhân sự này — cần có Membership/Chiến dịch Pilot gán vị trí trước.']);
+        }
+
+        $analysis = $action->handle($person, $roleProfile);
+
+        return redirect()->route('backend.gap-analyses.show', $analysis)
+            ->with('success', 'Đã chạy phân tích khoảng cách năng lực.');
+    }
+
+    public function show(Request $request, GapAnalysis $gap_analysis)
+    {
+        $this->authorize('view', $gap_analysis);
+
+        $gap_analysis->load([
+            'person',
+            'roleProfile.jobPosition',
+            'items.roleProfileCompetency.competency',
+            'items.currentSnapshot.proficiencyLevel',
+            'items.missingRequirements.criterion',
+        ]);
+
+        $isSubjectViewer = $request->user()->person !== null
+            && $request->user()->person->id === $gap_analysis->person_id;
+
+        return view('gapanalysis::reports.show', ['analysis' => $gap_analysis, 'isSubjectViewer' => $isSubjectViewer]);
+    }
+}

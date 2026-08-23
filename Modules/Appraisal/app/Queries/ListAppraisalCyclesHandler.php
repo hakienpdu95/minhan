@@ -14,7 +14,7 @@ class ListAppraisalCyclesHandler implements QueryHandlerInterface
     {
         /** @var ListAppraisalCyclesQuery $query */
 
-        $q = AppraisalCycle::query()->withCount([
+        $q = AppraisalCycle::query()->with('campaign')->withCount([
             'assignments',
             'assignments as submitted_assignments_count' => fn ($builder) => $builder->whereIn('status', [
                 AppraisalAssignmentStatus::Submitted->value,

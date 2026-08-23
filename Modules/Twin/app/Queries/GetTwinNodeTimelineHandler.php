@@ -20,6 +20,7 @@ class GetTwinNodeTimelineHandler implements QueryHandlerInterface
                 'scoringRuleVersion',
                 'triggerEvent',
                 'inputs.criterionResult.form.assignment.assessor',
+                'inputs.criterionResult.resultEvidences.mapping.evidence',
             ])
             ->orderByDesc('version_number')
             ->get();

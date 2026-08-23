@@ -13,6 +13,7 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     Route::post('evidences', [EvidenceController::class, 'store'])->name('evidences.store');
     Route::get('evidences/{evidence}', [EvidenceController::class, 'show'])->name('evidences.show');
     Route::get('evidences/{evidence}/files/{file}/download', [EvidenceController::class, 'download'])->name('evidences.files.download');
+    Route::get('evidences/{evidence}/files/{file}/preview', [EvidenceController::class, 'preview'])->name('evidences.files.preview');
     Route::get('evidences/{evidence}/download-all', [EvidenceController::class, 'downloadAll'])->name('evidences.download-all');
     Route::delete('evidences/{evidence}', [EvidenceController::class, 'destroy'])->name('evidences.destroy');
 

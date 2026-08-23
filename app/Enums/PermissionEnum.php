@@ -22,6 +22,7 @@ enum PermissionEnum: string
     case ASSESSMENT_EXECUTE = 'assessment.execute';
 
     case GAP_DEV_MANAGE = 'gap_dev.manage';
+    case GAP_DEV_VIEW_OWN = 'gap_dev.view_own';
     case CEO_DASH_FULL = 'ceo_dashboard.full';
 
     case DEV_ACTIVITY_MANAGE = 'dev_activity.manage';
@@ -71,6 +72,7 @@ enum PermissionEnum: string
             self::ASSESSMENT_MANAGE => 'Tổ chức & xác nhận đợt đánh giá',
             self::ASSESSMENT_EXECUTE => 'Thực hiện chấm điểm/thẩm định',
             self::GAP_DEV_MANAGE => 'Phân tích khoảng cách & lộ trình phát triển',
+            self::GAP_DEV_VIEW_OWN => 'Xem phân tích khoảng cách năng lực của bản thân',
             self::CEO_DASH_FULL => 'Xem báo cáo tổng quan doanh nghiệp',
             self::DEV_ACTIVITY_MANAGE => 'Quản lý chương trình/khóa đào tạo',
             self::INTERVENTION_RESULT_VIEW => 'Xem kết quả trước–sau đào tạo',
@@ -107,7 +109,7 @@ enum PermissionEnum: string
             self::ASSESSMENT_VIEW, self::ASSESSMENT_CONFIG, self::ASSESSMENT_RESULTS,
             self::ASSESSMENT_REPROCESS, self::ASSESSMENT_MANAGE, self::ASSESSMENT_EXECUTE,
             self::CFM_FULL, self::ROLE_PROFILE_MANAGE_OWN, self::RULES_MANAGE => 'Khung năng lực (CFM)',
-            self::GAP_DEV_MANAGE, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW => 'Phát triển (DEV)',
+            self::GAP_DEV_MANAGE, self::GAP_DEV_VIEW_OWN, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
             self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',
             self::CAMPAIGN_MANAGE, self::CAMPAIGN_MANAGE_OWN => 'Chiến dịch Pilot',
