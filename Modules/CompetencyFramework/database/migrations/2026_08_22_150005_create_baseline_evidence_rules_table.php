@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('baseline_evidence_rules')) {
+            return;
+        }
+
         Schema::create('baseline_evidence_rules', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('criterion_id')->constrained('criteria')->cascadeOnDelete();

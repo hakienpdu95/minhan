@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('competencies')) {
+            return;
+        }
+
         Schema::create('competencies', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('domain_id')->constrained('competency_domains')->cascadeOnDelete();

@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('gap_analysis_items')) {
+            return;
+        }
+
         Schema::create('gap_analysis_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('gap_analysis_id')->constrained('gap_analyses')->cascadeOnDelete();

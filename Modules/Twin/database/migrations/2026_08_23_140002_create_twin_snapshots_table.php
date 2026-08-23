@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('twin_snapshots')) {
+            return;
+        }
+
         Schema::create('twin_snapshots', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('state_node_id')->constrained('twin_state_nodes')->cascadeOnDelete();

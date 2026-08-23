@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('framework_competencies')) {
+            return;
+        }
+
         Schema::create('framework_competencies', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('framework_version_id')->constrained('competency_frameworks')->cascadeOnDelete();

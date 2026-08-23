@@ -8,11 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('role_profile_competencies')) {
+            return;
+        }
+
         Schema::create('role_profile_competencies', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('role_profile_id')->constrained('role_profiles')->cascadeOnDelete();
 
-            $table->foreignUuid('competency_id')->nullable()->constrained('competencies')->nullOnDelete();
+            $table->foreignUuid('competency_id')->nullable();
             $table->string('competency_label');
 
             $table->unsignedTinyInteger('min_level');

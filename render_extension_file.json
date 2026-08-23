@@ -60,7 +60,11 @@
         "__index///index///__///__///__///organization_id,created_at|idx_org_created///__",
         "__index///index///__///__///__///level,created_at|idx_level///__",
         "__index///index///__///__///__///module,action,created_at|idx_module_action///__",
-        "__index///index///__///__///__///request_id|idx_request///__"
+        "__index///index///__///__///__///request_id|idx_request///__",
+        "acting_role///string///60///_NULL///NULL///__///__",
+        "purpose///string///255///_NULL///NULL///__///__",
+        "result///string///20///NOT_NULL///'ALLOWED'///__///__",
+        "__index///index///__///__///__///result///__"
     ],
     [
         "surveys///add///__///",
@@ -195,5 +199,18 @@
     [
         "evidences///add///__///Liên kết bản ghi nộp lại — giữ nguyên bản gốc bị từ chối, tuân thủ bất biến lịch sử",
         "resubmitted_from_evidence_id///foreignUuid///__///_NULL///NULL///->constrained('evidences')->onDelete('set null')///Trỏ về minh chứng gốc bị từ chối nếu đây là bản nộp lại"
+    ],
+    [
+        "competency_domains///add///__///",
+        "__index///unique///__///__///__///code///__"
+    ],
+    [
+        "proficiency_levels///add///__///",
+        "competency_version_id///foreignUuid///__///_NULL///NULL///__///__",
+        "__index///unique///__///__///__///competency_version_id,level_value///__"
+    ],
+    [
+        "twin_snapshots///add///__///",
+        "has_invalidated_inputs///boolean///__///NOT_NULL///false///__///__"
     ]
 ]

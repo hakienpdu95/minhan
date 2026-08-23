@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('assessments')) {
+            return;
+        }
+
         Schema::table('assessments', function (Blueprint $table) {
             if (!Schema::hasColumn('assessments', 'organization_id')) {
                 $table->foreignUuid('organization_id')

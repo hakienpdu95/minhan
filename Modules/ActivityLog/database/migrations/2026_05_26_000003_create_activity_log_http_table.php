@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('activity_log_http')) {
+            return;
+        }
+
         Schema::create('activity_log_http', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('log_id');

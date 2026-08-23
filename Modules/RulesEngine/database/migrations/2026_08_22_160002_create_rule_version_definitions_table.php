@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('rule_version_definitions')) {
+            return;
+        }
+
         Schema::create('rule_version_definitions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('rule_version_id')->constrained('scoring_rule_versions')->cascadeOnDelete();

@@ -50,13 +50,25 @@ return new class extends Migration {
             if (!Schema::hasIndex('activity_log', 'idx_request')) {
                 $table->index('request_id', 'idx_request');
             }
+            if (!Schema::hasColumn('activity_log', 'acting_role')) {
+                $table->string('acting_role', 60)->nullable()->after('subject_label');
+            }
+            if (!Schema::hasColumn('activity_log', 'purpose')) {
+                $table->string('purpose', 255)->nullable()->after('acting_role');
+            }
+            if (!Schema::hasColumn('activity_log', 'result')) {
+                $table->string('result', 20)->default('ALLOWED')->after('purpose');
+            }
+            if (!Schema::hasIndex('activity_log', 'activity_log_result_index')) {
+                $table->index('result');
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('activity_log', function (Blueprint $table) {
-            $cols = array_filter(['level', 'organization_id', 'module', 'action', 'actor_name', 'actor_ip', 'request_id', 'session_id', 'subject_label'], fn($c) => Schema::hasColumn('activity_log', $c));
+            $cols = array_filter(['level', 'organization_id', 'module', 'action', 'actor_name', 'actor_ip', 'request_id', 'session_id', 'subject_label', 'acting_role', 'purpose', 'result'], fn($c) => Schema::hasColumn('activity_log', $c));
             if (!empty($cols)) $table->dropColumn(array_values($cols));
         });
     }

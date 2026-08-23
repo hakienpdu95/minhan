@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('competency_frameworks')) {
+            return;
+        }
+
         Schema::create('competency_frameworks', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('code', 50);

@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('activity_log', 'acting_role')) {
+            return;
+        }
+
         Schema::table('activity_log', function (Blueprint $table) {
             $table->string('acting_role', 60)->nullable()->after('actor_ip');
             $table->string('purpose', 255)->nullable()->after('acting_role');

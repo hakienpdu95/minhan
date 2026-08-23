@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('scoring_rule_families')) {
+            return;
+        }
+
         Schema::create('scoring_rule_families', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('code', 50)->unique();

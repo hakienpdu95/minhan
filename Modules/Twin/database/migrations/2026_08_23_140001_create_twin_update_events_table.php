@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('twin_update_events')) {
+            return;
+        }
+
         Schema::create('twin_update_events', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('event_type', 30)->default('appraisal_form_completed');

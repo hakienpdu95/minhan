@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('campaign_target_positions')) {
+            return;
+        }
+
         Schema::create('campaign_target_positions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('campaign_id')->constrained('pilot_campaigns')->cascadeOnDelete();

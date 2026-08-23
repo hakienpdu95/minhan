@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('role_profile_tasks')) {
+            return;
+        }
+
         Schema::create('role_profile_tasks', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('role_profile_id')->constrained('role_profiles')->cascadeOnDelete();
