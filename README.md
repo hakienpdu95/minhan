@@ -77,7 +77,9 @@ php artisan queue:work --queue=high,default,low,workflows,webhooks,ai,actlog,pas
 php artisan migration:generate --fresh
 php artisan db:seed
 
+php artisan import:industry-sectors --force
 php artisan import:provinces-wards
+php artisan import:academic-majors
 
 php artisan module:make Auth
 
