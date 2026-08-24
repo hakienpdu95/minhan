@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\Province;
-use App\Models\Region;
 use App\Models\Ward;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
@@ -14,42 +13,40 @@ class ImportProvincesAndWards extends Command
 {
     protected $signature = 'import:provinces-wards
         {--chunk=500 : Số records mỗi lần bulk insert}
-        {--force : Truncate toàn bộ 3 bảng rồi import lại từ đầu}';
+        {--force : Truncate toàn bộ 2 bảng rồi import lại từ đầu}';
 
-    protected $description = 'Import regions, provinces, wards từ datafiles/provinces.json (idempotent)';
+    protected $description = 'Import provinces và wards từ datafiles/provinces.json và datafiles/wards.json (idempotent)';
 
     public function handle(): int
     {
-        // 1. Đọc + parse JSON
-        $jsonFile = base_path('datafiles/provinces.json');
-        if (!File::exists($jsonFile)) {
-            $this->error('File không tồn tại: datafiles/provinces.json');
+        // 1. Đọc + parse JSON từ 2 file riêng biệt
+        $provincesFile = base_path('datafiles/provinces.json');
+        $wardsFile     = base_path('datafiles/wards.json');
+
+        if (!File::exists($provincesFile) || !File::exists($wardsFile)) {
+            $this->error('File không tồn tại! Vui lòng kiểm tra lại thư mục datafiles.');
             return self::FAILURE;
         }
 
-        $jsonData = json_decode(File::get($jsonFile), true);
+        $provinces = json_decode(File::get($provincesFile), true);
+        $wards     = json_decode(File::get($wardsFile), true);
+
         if (json_last_error() !== JSON_ERROR_NONE) {
             $this->error('JSON không hợp lệ: ' . json_last_error_msg());
             return self::FAILURE;
         }
 
-        // Trích xuất dữ liệu 3 bảng từ JSON
-        $byName    = collect($jsonData)->where('type', 'table')->keyBy('name');
-        $regions   = $byName->get('regions')['data']   ?? [];
-        $provinces = $byName->get('provinces')['data'] ?? [];
-        $wards     = $byName->get('wards')['data']     ?? [];
-
-        if (!$regions || !$provinces || !$wards) {
-            $this->error('File JSON thiếu dữ liệu bảng regions / provinces / wards.');
+        if (empty($provinces) || empty($wards)) {
+            $this->error('File JSON rỗng hoặc thiếu dữ liệu.');
             return self::FAILURE;
         }
 
         $chunkSize = max(1, (int) $this->option('chunk'));
         $now       = Carbon::now();
 
-        // 2. --force: truncate toàn bộ rồi import lại
+        // 2. --force: truncate toàn bộ rồi import lại (bỏ regions)
         if ($this->option('force')) {
-            if (!$this->confirm('Sẽ xóa toàn bộ dữ liệu trong regions, provinces, wards. Tiếp tục?')) {
+            if (!$this->confirm('Sẽ xóa toàn bộ dữ liệu trong provinces và wards. Tiếp tục?')) {
                 $this->info('Đã hủy.');
                 return self::SUCCESS;
             }
@@ -57,14 +54,12 @@ class ImportProvincesAndWards extends Command
             $this->disableForeignKeys();
             Ward::truncate();
             Province::truncate();
-            Region::truncate();
             $this->enableForeignKeys();
-            $this->info('Đã truncate 3 bảng.');
+            $this->info('Đã truncate 2 bảng.');
         }
 
-        // 3. Import theo thứ tự dependency: regions → provinces → wards
+        // 3. Import theo thứ tự dependency: provinces → wards
         try {
-            $this->importRegions($regions, $chunkSize, $now);
             $this->importProvinces($provinces, $chunkSize, $now);
             $this->importWards($wards, $chunkSize, $now);
         } catch (\Throwable $e) {
@@ -78,30 +73,6 @@ class ImportProvincesAndWards extends Command
     }
 
     // ──────────────────────────────────────────────────────────────
-    // IMPORT REGIONS
-    // ──────────────────────────────────────────────────────────────
-
-    private function importRegions(array $data, int $chunkSize, Carbon $now): void
-    {
-        $this->info('Importing ' . count($data) . ' regions...');
-
-        $rows = array_map(fn($r) => [
-            'id'         => $this->deterministicUuid('region:' . $r['id']),
-            'name'       => $r['name'],
-            'created_at' => $now,
-            'updated_at' => $now,
-        ], $data);
-
-        DB::transaction(function () use ($rows, $chunkSize) {
-            foreach (array_chunk($rows, $chunkSize) as $chunk) {
-                Region::upsert($chunk, ['id'], ['name', 'updated_at']);
-            }
-        });
-
-        $this->line('  <fg=green>✓ ' . count($rows) . ' regions.</>');
-    }
-
-    // ──────────────────────────────────────────────────────────────
     // IMPORT PROVINCES
     // ──────────────────────────────────────────────────────────────
 
@@ -109,30 +80,18 @@ class ImportProvincesAndWards extends Command
     {
         $this->info('Importing ' . count($data) . ' provinces...');
 
-        // Cache region IDs để validate FK — tránh N+1
-        $validRegionIds = Region::pluck('id')->flip()->all(); // [id => index]
-
-        $rows    = [];
-        $skipped = 0;
+        $rows = [];
 
         foreach ($data as $item) {
-            $regionId = $this->deterministicUuid('region:' . $item['region_id']);
-
-            if (!array_key_exists($regionId, $validRegionIds)) {
-                $this->warn("  ⚠ Region {$item['region_id']} không tồn tại — bỏ qua province '{$item['name']}'.");
-                $skipped++;
-                continue;
-            }
-
             $rows[] = [
-                'id'            => $this->deterministicUuid('province:' . $item['id']),
+                // Dùng province_code làm seed cho UUID
+                'id'            => $this->deterministicUuid('province:' . $item['province_code']),
                 'province_code' => $item['province_code'],
                 'name'          => $item['name'],
-                'short_name'    => $item['short_name'],
-                'place_type'    => $this->mapProvinceType($item['place_type']),
-                'region_id'     => $regionId,
+                'short_name'    => $item['short_name'] ?? $item['name'],
+                'place_type'    => $item['place_type'] ?? 'tinh', // Giá trị từ file python xuất ra
                 'country'       => $item['country'] ?? 'VN',
-                'is_active'     => true,
+                'is_active'     => $item['is_active'] ?? true,
                 'created_at'    => $now,
                 'updated_at'    => $now,
             ];
@@ -140,17 +99,16 @@ class ImportProvincesAndWards extends Command
 
         DB::transaction(function () use ($rows, $chunkSize) {
             foreach (array_chunk($rows, $chunkSize) as $chunk) {
+                // Đã loại bỏ region_id
                 Province::upsert(
                     $chunk,
                     ['province_code'],
-                    ['name', 'short_name', 'place_type', 'region_id', 'country', 'is_active', 'updated_at']
+                    ['name', 'short_name', 'place_type', 'country', 'is_active', 'updated_at']
                 );
             }
         });
 
-        $msg = count($rows) . ' provinces';
-        if ($skipped) $msg .= " ($skipped skipped)";
-        $this->line("  <fg=green>✓ {$msg}.</>");
+        $this->line("  <fg=green>✓ " . count($rows) . " provinces.</>");
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -178,12 +136,13 @@ class ImportProvincesAndWards extends Command
             }
 
             $rows[] = [
-                'id'            => $this->deterministicUuid('ward:' . $item['id']),
+                // Dùng ward_code làm seed cho UUID
+                'id'            => $this->deterministicUuid('ward:' . $item['ward_code']),
                 'ward_code'     => $item['ward_code'],
                 'name'          => $item['name'],
-                'place_type'    => $this->inferWardType($item['name']),
+                'place_type'    => $item['place_type'] ?? 'xa', // Giá trị từ file python xuất ra
                 'province_code' => $code,
-                'is_active'     => true,
+                'is_active'     => $item['is_active'] ?? true,
                 'created_at'    => $now,
                 'updated_at'    => $now,
             ];
@@ -211,28 +170,7 @@ class ImportProvincesAndWards extends Command
     // HELPERS
     // ──────────────────────────────────────────────────────────────
 
-    /**
-     * Map place_type từ dữ liệu JSON sang enum DB.
-     * JSON: "Thành phố Trung Ương" | "Tỉnh"
-     * DB:   "thanh-pho"            | "tinh"
-     */
-    private function mapProvinceType(string $type): string
-    {
-        return $type === 'Tỉnh' ? 'tinh' : 'thanh-pho';
-    }
-
-    /**
-     * Suy luận place_type của phường/xã từ tiền tố tên.
-     * DB enum: phuong | xa | dac-khu
-     */
-    private function inferWardType(string $name): string
-    {
-        if (str_starts_with($name, 'Phường')) return 'phuong';
-        if (str_starts_with($name, 'Xã'))    return 'xa';
-        return 'dac-khu';
-    }
-
-    /** UUID hình thức hợp lệ, ổn định theo $seed — giữ import idempotent dù id nguồn (JSON) là số. */
+    /** UUID hình thức hợp lệ, ổn định theo $seed — giữ import idempotent. */
     private function deterministicUuid(string $seed): string
     {
         $hash = md5($seed);

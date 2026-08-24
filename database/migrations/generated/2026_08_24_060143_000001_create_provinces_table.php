@@ -23,7 +23,6 @@ return new class extends Migration
             $table->string('logo', 255)->nullable()->comment('Logo tỉnh');
             $table->char('province_code', 2)->unique()->index()->comment('Mã tỉnh/thành phố');
             $table->enum('place_type', ['thanh-pho', 'tinh'])->default('tinh')->index()->comment('Loại: Thành phố Trung Ương hoặc Tỉnh');
-            $table->foreignUuid('region_id')->constrained('regions')->cascadeOnDelete()->comment('Thuộc vùng — FK tới regions.id');
             $table->string('country', 2)->default('VN')->index()->comment('Mã quốc gia');
             $table->boolean('is_active')->default(true)->index()->comment('Trạng thái hoạt động');
             $table->timestamps();
@@ -31,7 +30,7 @@ return new class extends Migration
             
 
             // Indexes
-            $table->index('region_id');
+            $table->index('province_code');
         });
 
         

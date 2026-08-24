@@ -1,25 +1,17 @@
 [
     [
-        "regions///__///__///Bảng lưu thông tin vùng",
-        "name///string///255///NOT_NULL///__///->index()///Tên vùng",
-        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
-        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
-        "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm"
-    ],
-    [
         "provinces///__///__///Bảng lưu thông tin tỉnh/thành phố",
         "name///string///255///NOT_NULL///__///->index()///Tên tỉnh/thành phố",
         "short_name///string///255///NOT_NULL///__///__///Tên ngắn gọn của tỉnh/thành phố",
         "logo///string///255///_NULL///NULL///__///Logo tỉnh",
         "province_code///char///2///NOT_NULL///__///->unique()->index()///Mã tỉnh/thành phố",
         "place_type///enum///[thanh-pho,tinh]///NOT_NULL///'tinh'///->index()///Loại: Thành phố Trung Ương hoặc Tỉnh",
-        "region_id///foreignUuid///__///NOT_NULL///__///->constrained('regions')->onDelete('cascade')///Thuộc vùng — FK tới regions.id",
         "country///string///2///NOT_NULL///'VN'///->index()///Mã quốc gia",
         "is_active///boolean///__///NOT_NULL///true///->index()///Trạng thái hoạt động",
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm",
-        "__index///index///__///__///__///region_id///Index cho FK region_id"
+        "__index///index///__///__///__///province_code///Index cho FK province_code"
     ],
     [
         "wards///__///__///Bảng lưu thông tin phường/xã",
@@ -31,7 +23,7 @@
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm",
-        "__index///index///__///__///__///province_code///Index cho FK province_code"
+        "__index///index///__///__///__///province_code, ward_code///Index cho FK province_code"
     ],
     [
         "organization_members///__///__///Bảng thành viên của tổ chức",

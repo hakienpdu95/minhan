@@ -29,7 +29,7 @@ return new class extends Migration
             
 
             // Indexes
-            $table->index('province_code');
+            $table->index(['province_code', 'ward_code']);
         });
 
         

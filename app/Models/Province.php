@@ -16,18 +16,12 @@ class Province extends Model
 
     protected $fillable = [
         'name', 'short_name', 'logo',
-        'province_code', 'place_type',
-        'region_id', 'country', 'is_active',
+        'province_code', 'place_type', 'country', 'is_active',
     ];
 
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];
-    }
-
-    public function region(): BelongsTo
-    {
-        return $this->belongsTo(Region::class);
     }
 
     public function wards(): HasMany
