@@ -1,0 +1,1422 @@
+[
+  {
+    "code": "VNU",
+    "name": "ĐẠI HỌC Quốc gia Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "QHL",
+    "name": "Khoa Luật (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "QHQ",
+    "name": "Khoa Quốc tế (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "QHY",
+    "name": "Trường ĐẠI HỌC Y Dược (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "QHI",
+    "name": "Trường ĐẠI HỌC Công nghệ (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "QHE",
+    "name": "Trường ĐẠI HỌC Kinh tế (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "QHS",
+    "name": "Trường ĐH Giáo dục (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "QHT",
+    "name": "Trường ĐH Khoa học Tự nhiên (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "QHX",
+    "name": "Trường ĐH Khoa học Xã hội và Nhân văn (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "QHD",
+    "name": "Trường Quản trị và kinh doanh (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "QHF",
+    "name": "Trường ĐẠI HỌC Ngoại ngữ (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "VJU",
+    "name": "Trường ĐẠI HỌC Việt Nhật (ĐHQG Hà Nội)",
+    "is_active": true
+  },
+  {
+    "code": "NVH",
+    "name": "HỌC VIỆN Âm nhạc Quốc gia Việt Nam",
+    "is_active": true
+  },
+  {
+    "code": "HBT",
+    "name": "HỌC VIỆN Báo chí Tuyên truyền",
+    "is_active": true
+  },
+  {
+    "code": "HCP",
+    "name": "HỌC VIỆN Chính sách và Phát triển",
+    "is_active": true
+  },
+  {
+    "code": "BVH",
+    "name": "HỌC VIỆN Công nghệ Bưu chính Viễn thông",
+    "is_active": true
+  },
+  {
+    "code": "HCH",
+    "name": "HỌC VIỆN Hành chính Quốc gia",
+    "is_active": true
+  },
+  {
+    "code": "KMA",
+    "name": "HỌC VIỆN Kỹ thuật Mật mã",
+    "is_active": true
+  },
+  {
+    "code": "NHH",
+    "name": "HỌC VIỆN Ngân hàng",
+    "is_active": true
+  },
+  {
+    "code": "HQT",
+    "name": "HỌC VIỆN Ngoại giao",
+    "is_active": true
+  },
+  {
+    "code": "HVN",
+    "name": "HỌC VIỆN Nông nghiệp Việt Nam",
+    "is_active": true
+  },
+  {
+    "code": "HPN",
+    "name": "HỌC VIỆN Phụ nữ Việt Nam",
+    "is_active": true
+  },
+  {
+    "code": "HVQ",
+    "name": "HỌC VIỆN Quản lý Giáo dục",
+    "is_active": true
+  },
+  {
+    "code": "HTC",
+    "name": "HỌC VIỆN Tài chính",
+    "is_active": true
+  },
+  {
+    "code": "HTN",
+    "name": "HỌC VIỆN Thanh Thiếu niên Việt Nam",
+    "is_active": true
+  },
+  {
+    "code": "HTA",
+    "name": "HỌC VIỆN Tòa án",
+    "is_active": true
+  },
+  {
+    "code": "HYD",
+    "name": "HỌC VIỆN Y Dược học cổ truyền Việt Nam",
+    "is_active": true
+  },
+  {
+    "code": "BKA",
+    "name": "ĐẠI HỌC Bách khoa Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "LDA",
+    "name": "Trường ĐẠI HỌC Công đoàn",
+    "is_active": true
+  },
+  {
+    "code": "GTA",
+    "name": "Trường ĐẠI HỌC Công nghệ Giao thông vận tải",
+    "is_active": true
+  },
+  {
+    "code": "CCM",
+    "name": "Trường ĐẠI HỌC Công nghiệp Dệt may Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "DCN",
+    "name": "Trường ĐẠI HỌC Công nghiệp Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "VHD",
+    "name": "Trường ĐẠI HỌC Công nghiệp Việt Hung",
+    "is_active": true
+  },
+  {
+    "code": "DDN",
+    "name": "Trường ĐẠI HỌC Đại Nam (*)",
+    "is_active": true
+  },
+  {
+    "code": "DDL",
+    "name": "Trường ĐẠI HỌC Điện lực",
+    "is_active": true
+  },
+  {
+    "code": "DKH",
+    "name": "Trường ĐẠI HỌC Dược Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "FPT",
+    "name": "Trường ĐẠI HỌC FPT (*)",
+    "is_active": true
+  },
+  {
+    "code": "GHA",
+    "name": "Trường ĐẠI HỌC Giao thông vận tải",
+    "is_active": true
+  },
+  {
+    "code": "NHF",
+    "name": "Trường ĐẠI HỌC Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "ETU",
+    "name": "Trường ĐẠI HỌC Hòa Bình (*)",
+    "is_active": true
+  },
+  {
+    "code": "KCN",
+    "name": "Trường ĐẠI HỌC Khoa học và Công nghệ Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "DKS",
+    "name": "Trường ĐẠI HỌC Kiểm sát Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "KTA",
+    "name": "Trường ĐẠI HỌC Kiến trúc Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "DKK",
+    "name": "Trường ĐẠI HỌC Kinh tế Kỹ thuật Công nghiệp",
+    "is_active": true
+  },
+  {
+    "code": "KHA",
+    "name": "Trường ĐẠI HỌC Kinh tế Quốc dân",
+    "is_active": true
+  },
+  {
+    "code": "LNH",
+    "name": "Trường ĐẠI HỌC Lâm nghiệp",
+    "is_active": true
+  },
+  {
+    "code": "DLX",
+    "name": "Trường ĐẠI HỌC Lao động Xã hội",
+    "is_active": true
+  },
+  {
+    "code": "LPH",
+    "name": "Trường ĐẠI HỌC Luật Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "MDA",
+    "name": "Trường ĐẠI HỌC Mỏ Địa chất Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "MTC",
+    "name": "Trường ĐẠI HỌC Mỹ thuật Công nghiệp",
+    "is_active": true
+  },
+  {
+    "code": "MTH",
+    "name": "Trường ĐẠI HỌC Mỹ thuật Việt Nam",
+    "is_active": true
+  },
+  {
+    "code": "NTH",
+    "name": "Trường ĐẠI HỌC Ngoại thương",
+    "is_active": true
+  },
+  {
+    "code": "NTU",
+    "name": "Trường ĐẠI HỌC Nguyễn Trãi (*)",
+    "is_active": true
+  },
+  {
+    "code": "SKD",
+    "name": "Trường ĐẠI HỌC Sân khấu Điện ảnh",
+    "is_active": true
+  },
+  {
+    "code": "SPH",
+    "name": "Trường ĐẠI HỌC Sư phạm Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "GNT",
+    "name": "Trường ĐẠI HỌC Sư phạm Nghệ thuật Trung ương Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "TDH",
+    "name": "Trường ĐẠI HỌC Sư phạm Thể dục thể thao Hà nội",
+    "is_active": true
+  },
+  {
+    "code": "FBU",
+    "name": "Trường ĐẠI HỌC Tài chính Ngân hàng Hà Nội (*)",
+    "is_active": true
+  },
+  {
+    "code": "DMT",
+    "name": "Trường ĐẠI HỌC Tài nguyên và Môi trường Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "DTL",
+    "name": "Trường ĐẠI HỌC Thăng Long (*)",
+    "is_active": true
+  },
+  {
+    "code": "TDD",
+    "name": "Trường ĐẠI HỌC Thành Đô (*)",
+    "is_active": true
+  },
+  {
+    "code": "HNM",
+    "name": "Trường ĐẠI HỌC Thủ đô Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "TMU",
+    "name": "Trường ĐẠI HỌC Thương mại",
+    "is_active": true
+  },
+  {
+    "code": "TLA",
+    "name": "Trường ĐẠI HỌC Thủy lợi",
+    "is_active": true
+  },
+  {
+    "code": "VHH",
+    "name": "Trường ĐẠI HỌC Văn hóa Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "XDA",
+    "name": "Trường ĐẠI HỌC Xây dựng Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "YHB",
+    "name": "Trường ĐẠI HỌC Y Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "YTC",
+    "name": "Trường ĐẠI HỌC Y tế Công cộng",
+    "is_active": true
+  },
+  {
+    "code": "DCQ",
+    "name": "Trường ĐẠI HỌC Công nghệ và Quản lý Hữu nghị (*)",
+    "is_active": true
+  },
+  {
+    "code": "DDU",
+    "name": "Trường ĐẠI HỌC Đông Đô (*)",
+    "is_active": true
+  },
+  {
+    "code": "DQK",
+    "name": "Trường ĐẠI HỌC Kinh doanh và Công nghệ Hà Nội (*)",
+    "is_active": true
+  },
+  {
+    "code": "DPD",
+    "name": "Trường ĐẠI HỌC Phương Đông (*)",
+    "is_active": true
+  },
+  {
+    "code": "MHN",
+    "name": "Trường ĐẠI HỌC Mở Hà Nội",
+    "is_active": true
+  },
+  {
+    "code": "PKA",
+    "name": "Trường ĐẠI HỌC Phenikaa",
+    "is_active": true
+  },
+  {
+    "code": "CMC",
+    "name": "Trường ĐẠI HỌC CMC",
+    "is_active": true
+  },
+  {
+    "code": "VNU-HCM",
+    "name": "ĐẠI HỌC QUỐC GIA TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "QSY",
+    "name": "Khoa Y - ĐH Quốc gia TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "QSB",
+    "name": "Trường ĐẠI HỌC Bách Khoa - ĐHQG TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "QSC",
+    "name": "Trường ĐẠI HỌC Công nghệ Thông tin - ĐH Quốc gia TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "QST",
+    "name": "Trường ĐẠI HỌC Khoa học Tự nhiên - ĐHQG TPHCM",
+    "is_active": true
+  },
+  {
+    "code": "QSX",
+    "name": "Trường ĐẠI HỌC Khoa học xã hội và Nhân văn - ĐHQG TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "QSQ",
+    "name": "Trường ĐẠI HỌC Quốc tế - ĐH Quốc gia TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "QSK",
+    "name": "Trường ĐẠI HỌC Kinh tế - Luật (ĐH Quốc gia TP.HCM)",
+    "is_active": true
+  },
+  {
+    "code": "HVC",
+    "name": "HỌC VIỆN Cán bộ TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "BVS",
+    "name": "HỌC VIỆN Công nghệ Bưu chính Viễn thông – Cơ sở TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "HHK",
+    "name": "HỌC VIỆN Hàng không Việt Nam",
+    "is_active": true
+  },
+  {
+    "code": "NVS",
+    "name": "Nhạc viện TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "DCT",
+    "name": "Trường ĐẠI HỌC Công thương TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "IUH",
+    "name": "Trường ĐẠI HỌC Công nghiệp TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "GSA",
+    "name": "Trường ĐẠI HỌC Giao thông vận tải - Cơ sở 2",
+    "is_active": true
+  },
+  {
+    "code": "GTS",
+    "name": "Trường ĐẠI HỌC Giao thông vận tải TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "HSU",
+    "name": "Trường ĐẠI HỌC Hoa Sen (*)",
+    "is_active": true
+  },
+  {
+    "code": "KTS",
+    "name": "Trường ĐẠI HỌC Kiến trúc TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "UEF",
+    "name": "Trường ĐẠI HỌC Kinh tế - Tài chính TP.HCM (*)",
+    "is_active": true
+  },
+  {
+    "code": "KSA",
+    "name": "Trường ĐẠI HỌC Kinh tế TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "DLS",
+    "name": "Trường ĐẠI HỌC Lao động Xã hội – Cơ sở TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "LPS",
+    "name": "Trường ĐẠI HỌC Luật TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "MBS",
+    "name": "Trường ĐẠI HỌC Mở TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "MTS",
+    "name": "Trường ĐẠI HỌC Mỹ thuật TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "NHS",
+    "name": "Trường ĐẠI HỌC Ngân hàng TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "NTS",
+    "name": "Trường ĐẠI HỌC Ngoại thương – Cơ sở phía Nam",
+    "is_active": true
+  },
+  {
+    "code": "NTT",
+    "name": "Trường ĐẠI HỌC Nguyễn Tất Thành (*)",
+    "is_active": true
+  },
+  {
+    "code": "NLS",
+    "name": "Trường ĐẠI HỌC Nông Lâm TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "HIU",
+    "name": "Trường ĐẠI HỌC Quốc tế Hồng Bàng (*)",
+    "is_active": true
+  },
+  {
+    "code": "SGD",
+    "name": "Trường ĐẠI HỌC Sài Gòn",
+    "is_active": true
+  },
+  {
+    "code": "DSD",
+    "name": "Trường ĐẠI HỌC Sân khấu Điện ảnh TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "SPK",
+    "name": "Trường ĐẠI HỌC Sư phạm Kỹ thuật TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "SPS",
+    "name": "Trường ĐẠI HỌC Sư phạm TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "DMS",
+    "name": "Trường ĐẠI HỌC Tài chính - Marketing",
+    "is_active": true
+  },
+  {
+    "code": "DTM",
+    "name": "Trường ĐẠI HỌC Tài nguyên và Môi trường TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "TDS",
+    "name": "Trường ĐẠI HỌC Thể dục Thể thao TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "TLS",
+    "name": "Trường ĐẠI HỌC Thủy lợi – Cơ sở 2",
+    "is_active": true
+  },
+  {
+    "code": "DTT",
+    "name": "Trường ĐẠI HỌC Tôn Đức Thắng",
+    "is_active": true
+  },
+  {
+    "code": "VHS",
+    "name": "Trường ĐẠI HỌC Văn hóa TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "VGU",
+    "name": "Trường ĐẠI HỌC Việt - Đức",
+    "is_active": true
+  },
+  {
+    "code": "YDS",
+    "name": "Trường ĐẠI HỌC Y Dược TP.HCM",
+    "is_active": true
+  },
+  {
+    "code": "TYS",
+    "name": "Trường ĐẠI HỌC Y khoa Phạm Ngọc Thạch",
+    "is_active": true
+  },
+  {
+    "code": "DSG",
+    "name": "Trường ĐẠI HỌC Công nghệ Sài Gòn (*)",
+    "is_active": true
+  },
+  {
+    "code": "GDU",
+    "name": "Trường ĐẠI HỌC Gia Định (*)",
+    "is_active": true
+  },
+  {
+    "code": "DKC",
+    "name": "Trường ĐẠI HỌC Công nghệ TP.HCM (*)",
+    "is_active": true
+  },
+  {
+    "code": "DHV",
+    "name": "Trường ĐẠI HỌC Hùng Vương TPHCM (*)",
+    "is_active": true
+  },
+  {
+    "code": "SIU",
+    "name": "Trường ĐẠI HỌC Quốc tế Sài Gòn (*)",
+    "is_active": true
+  },
+  {
+    "code": "DVH",
+    "name": "Trường ĐẠI HỌC Văn Hiến (*)",
+    "is_active": true
+  },
+  {
+    "code": "DVL",
+    "name": "Trường ĐẠI HỌC Văn Lang (*)",
+    "is_active": true
+  },
+  {
+    "code": "STS",
+    "name": "Trường ĐẠI HỌC Sư phạm TDTT TP. HCM",
+    "is_active": true
+  },
+  {
+    "code": "DNT",
+    "name": "Trường ĐẠI HỌC Ngoại ngữ - Tin học TP.HCM (*)",
+    "is_active": true
+  },
+  {
+    "code": "UMT",
+    "name": "Trường ĐẠI HỌC Quản lý và công nghệ TPHCM",
+    "is_active": true
+  },
+  {
+    "code": "TNU",
+    "name": "ĐẠI HỌC Thái Nguyên",
+    "is_active": true
+  },
+  {
+    "code": "DTF",
+    "name": "Trường Ngoại ngữ (ĐH Thái Nguyên)",
+    "is_active": true
+  },
+  {
+    "code": "DTQ",
+    "name": "Khoa Quốc tế (ĐH Thái Nguyên)",
+    "is_active": true
+  },
+  {
+    "code": "DTP",
+    "name": "Phân hiệu ĐẠI HỌC Thái Nguyên tại Lào Cai",
+    "is_active": true
+  },
+  {
+    "code": "DTC",
+    "name": "Trường ĐẠI HỌC Công nghệ TT và Truyền thông (ĐH Thái Nguyên)",
+    "is_active": true
+  },
+  {
+    "code": "DTZ",
+    "name": "Trường ĐẠI HỌC Khoa học (ĐH Thái Nguyên)",
+    "is_active": true
+  },
+  {
+    "code": "DTE",
+    "name": "Trường ĐẠI HỌC Kinh tế - Quản trị kinh doanh (ĐH Thái Nguyên)",
+    "is_active": true
+  },
+  {
+    "code": "DTK",
+    "name": "Trường ĐẠI HỌC Kỹ thuật Công nghiệp (ĐH Thái Nguyên)",
+    "is_active": true
+  },
+  {
+    "code": "DTN",
+    "name": "Trường ĐẠI HỌC Nông lâm (ĐH Thái Nguyên)",
+    "is_active": true
+  },
+  {
+    "code": "DTS",
+    "name": "Trường ĐẠI HỌC Sư phạm (ĐH Thái Nguyên)",
+    "is_active": true
+  },
+  {
+    "code": "DTY",
+    "name": "Trường ĐẠI HỌC Y Dược (ĐH Thái Nguyên)",
+    "is_active": true
+  },
+  {
+    "code": "DCA",
+    "name": "Trường ĐẠI HỌC Chu Văn An (*)",
+    "is_active": true
+  },
+  {
+    "code": "DDA",
+    "name": "Trường ĐẠI HỌC Công nghệ Đông Á (*)",
+    "is_active": true
+  },
+  {
+    "code": "DDM",
+    "name": "Trường ĐẠI HỌC Công nghiệp Quảng Ninh",
+    "is_active": true
+  },
+  {
+    "code": "VUI",
+    "name": "Trường ĐẠI HỌC Công nghiệp Việt Trì",
+    "is_active": true
+  },
+  {
+    "code": "DHP",
+    "name": "Trường ĐẠI HỌC Quản lý và công nghệ Hải Phòng (*)",
+    "is_active": true
+  },
+  {
+    "code": "DTV",
+    "name": "Trường ĐẠI HỌC Lương Thế Vinh (*)",
+    "is_active": true
+  },
+  {
+    "code": "YDD",
+    "name": "Trường ĐẠI HỌC Điều dưỡng Nam Định",
+    "is_active": true
+  },
+  {
+    "code": "HLU",
+    "name": "Trường ĐẠI HỌC Hạ Long",
+    "is_active": true
+  },
+  {
+    "code": "DKT",
+    "name": "Trường ĐẠI HỌC Hải Dương",
+    "is_active": true
+  },
+  {
+    "code": "THP",
+    "name": "Trường ĐẠI HỌC Hải Phòng",
+    "is_active": true
+  },
+  {
+    "code": "HHA",
+    "name": "Trường ĐẠI HỌC Hàng hải",
+    "is_active": true
+  },
+  {
+    "code": "DNB",
+    "name": "Trường ĐẠI HỌC Hoa Lư",
+    "is_active": true
+  },
+  {
+    "code": "HDT",
+    "name": "Trường ĐẠI HỌC Hồng Đức",
+    "is_active": true
+  },
+  {
+    "code": "THV",
+    "name": "Trường ĐẠI HỌC Hùng Vương",
+    "is_active": true
+  },
+  {
+    "code": "UKB",
+    "name": "Trường ĐẠI HỌC Kinh Bắc (*)",
+    "is_active": true
+  },
+  {
+    "code": "DKY",
+    "name": "Trường ĐẠI HỌC Kỹ thuật Y tế Hải Dương",
+    "is_active": true
+  },
+  {
+    "code": "DBG",
+    "name": "Trường ĐẠI HỌC Nông Lâm Bắc Giang",
+    "is_active": true
+  },
+  {
+    "code": "DBH",
+    "name": "Trường ĐẠI HỌC Quốc tế Bắc Hà (*)",
+    "is_active": true
+  },
+  {
+    "code": "SDU",
+    "name": "Trường ĐẠI HỌC Sao Đỏ",
+    "is_active": true
+  },
+  {
+    "code": "SP2",
+    "name": "Trường ĐẠI HỌC Sư phạm Hà Nội 2",
+    "is_active": true
+  },
+  {
+    "code": "SKH",
+    "name": "Trường ĐẠI HỌC Sư phạm Kỹ thuật Hưng Yên",
+    "is_active": true
+  },
+  {
+    "code": "SKN",
+    "name": "Trường ĐẠI HỌC Sư phạm Kỹ thuật Nam Định",
+    "is_active": true
+  },
+  {
+    "code": "DFA",
+    "name": "Trường ĐẠI HỌC Tài chính - Quản trị kinh doanh",
+    "is_active": true
+  },
+  {
+    "code": "TQU",
+    "name": "Trường ĐẠI HỌC Tân Trào",
+    "is_active": true
+  },
+  {
+    "code": "TTB",
+    "name": "Trường ĐẠI HỌC Tây Bắc",
+    "is_active": true
+  },
+  {
+    "code": "DTB",
+    "name": "Trường ĐẠI HỌC Thái Bình",
+    "is_active": true
+  },
+  {
+    "code": "DDB",
+    "name": "Trường ĐẠI HỌC Thành Đông (*)",
+    "is_active": true
+  },
+  {
+    "code": "TDB",
+    "name": "Trường ĐẠI HỌC Thể dục Thể thao Bắc Ninh",
+    "is_active": true
+  },
+  {
+    "code": "DVP",
+    "name": "Trường ĐẠI HỌC Trưng Vương (*)",
+    "is_active": true
+  },
+  {
+    "code": "DVD",
+    "name": "Trường ĐẠI HỌC Văn hóa Thể thao và Du lịch Thanh Hóa",
+    "is_active": true
+  },
+  {
+    "code": "DVB",
+    "name": "Trường ĐẠI HỌC Việt Bắc",
+    "is_active": true
+  },
+  {
+    "code": "YPB",
+    "name": "Trường ĐẠI HỌC Y Dược Hải Phòng",
+    "is_active": true
+  },
+  {
+    "code": "YTB",
+    "name": "Trường ĐẠI HỌC Y Dược Thái Bình",
+    "is_active": true
+  },
+  {
+    "code": "THU",
+    "name": "Trường ĐẠI HỌC Y khoa Tokyo Việt Nam",
+    "is_active": true
+  },
+  {
+    "code": "TAG",
+    "name": "Trường ĐẠI HỌC An Giang (ĐHQG HCM)",
+    "is_active": true
+  },
+  {
+    "code": "BVU",
+    "name": "Trường ĐẠI HỌC Bà Rịa - Vũng Tàu (*)",
+    "is_active": true
+  },
+  {
+    "code": "DBL",
+    "name": "Trường ĐẠI HỌC Bạc Liêu",
+    "is_active": true
+  },
+  {
+    "code": "DBD",
+    "name": "Trường ĐẠI HỌC Bình Dương (*)",
+    "is_active": true
+  },
+  {
+    "code": "TCT",
+    "name": "Trường ĐẠI HỌC Cần Thơ",
+    "is_active": true
+  },
+  {
+    "code": "DCD",
+    "name": "Trường ĐẠI HỌC Công nghệ Đồng Nai (*)",
+    "is_active": true
+  },
+  {
+    "code": "MIT",
+    "name": "Trường ĐẠI HỌC Công nghệ Miền Đông (*)",
+    "is_active": true
+  },
+  {
+    "code": "DCL",
+    "name": "Trường ĐẠI HỌC Cửu Long (*)",
+    "is_active": true
+  },
+  {
+    "code": "DLH",
+    "name": "Trường ĐẠI HỌC Lạc Hồng (*)",
+    "is_active": true
+  },
+  {
+    "code": "PVU",
+    "name": "Trường ĐẠI HỌC Dầu khí Việt Nam",
+    "is_active": true
+  },
+  {
+    "code": "DNU",
+    "name": "Trường ĐẠI HỌC Đồng Nai",
+    "is_active": true
+  },
+  {
+    "code": "SPD",
+    "name": "Trường ĐẠI HỌC Đồng Tháp",
+    "is_active": true
+  },
+  {
+    "code": "TKG",
+    "name": "Trường ĐẠI HỌC Kiên Giang",
+    "is_active": true
+  },
+  {
+    "code": "DLA",
+    "name": "Trường ĐẠI HỌC Kinh tế Công nghiệp Long An (*)",
+    "is_active": true
+  },
+  {
+    "code": "DKB",
+    "name": "Trường ĐẠI HỌC Kinh tế Kỹ thuật Bình Dương (*)",
+    "is_active": true
+  },
+  {
+    "code": "KCC",
+    "name": "Trường ĐẠI HỌC Kỹ thuật Công nghệ Cần Thơ",
+    "is_active": true
+  },
+  {
+    "code": "LNS",
+    "name": "Trường ĐẠI HỌC Lâm nghiệp – Cơ sở 2",
+    "is_active": true
+  },
+  {
+    "code": "DNC",
+    "name": "Trường ĐẠI HỌC Nam Cần Thơ (*)",
+    "is_active": true
+  },
+  {
+    "code": "EIU",
+    "name": "Trường ĐẠI HỌC Quốc tế Miền Đông (*)",
+    "is_active": true
+  },
+  {
+    "code": "VLU",
+    "name": "Trường ĐẠI HỌC Sư phạm Kỹ thuật Vĩnh Long",
+    "is_active": true
+  },
+  {
+    "code": "TTU",
+    "name": "Trường ĐẠI HỌC Tân Tạo (*)",
+    "is_active": true
+  },
+  {
+    "code": "DTD",
+    "name": "Trường ĐẠI HỌC Tây Đô (*)",
+    "is_active": true
+  },
+  {
+    "code": "TDM",
+    "name": "Trường ĐẠI HỌC Thủ Dầu Một",
+    "is_active": true
+  },
+  {
+    "code": "TTG",
+    "name": "Trường ĐẠI HỌC Tiền Giang",
+    "is_active": true
+  },
+  {
+    "code": "DVT",
+    "name": "Trường ĐẠI HỌC Trà Vinh",
+    "is_active": true
+  },
+  {
+    "code": "VTT",
+    "name": "Trường ĐẠI HỌC Võ Trường Toản (*)",
+    "is_active": true
+  },
+  {
+    "code": "MTU",
+    "name": "Trường ĐẠI HỌC Xây dựng Miền Tây",
+    "is_active": true
+  },
+  {
+    "code": "YCT",
+    "name": "Trường ĐẠI HỌC Y Dược Cần Thơ",
+    "is_active": true
+  },
+  {
+    "code": "HueUni",
+    "name": "ĐẠI HỌC HUẾ",
+    "is_active": true
+  },
+  {
+    "code": "DHD",
+    "name": "Trường Du lịch - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHC",
+    "name": "Khoa Giáo dục Thể chất - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHT",
+    "name": "Trường ĐẠI HỌC Khoa học - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHK",
+    "name": "Trường ĐẠI HỌC Kinh tế - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHL",
+    "name": "Trường ĐẠI HỌC Nông Lâm - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHN",
+    "name": "Trường ĐẠI HỌC Nghệ thuật - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHA",
+    "name": "Trường ĐẠI HỌC Luật - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHF",
+    "name": "Trường ĐẠI HỌC Ngoại ngữ - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHS",
+    "name": "Trường ĐẠI HỌC Sư phạm - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHY",
+    "name": "Trường ĐẠI HỌC Y Dược - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHE",
+    "name": "Khoa Kỹ thuật và công nghệ - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHI",
+    "name": "Khoa Quốc tế - ĐH Huế",
+    "is_active": true
+  },
+  {
+    "code": "DHQ",
+    "name": "Phân hiệu ĐH Huế tại quảng Trị",
+    "is_active": true
+  },
+  {
+    "code": "UDN",
+    "name": "ĐẠI HỌC ĐÀ NẴNG",
+    "is_active": true
+  },
+  {
+    "code": "DDG",
+    "name": "Khoa Giáo dục Thể chất – ĐH Đà Nẵng",
+    "is_active": true
+  },
+  {
+    "code": "DDY",
+    "name": "Khoa Y Dược – ĐH Đà Nẵng",
+    "is_active": true
+  },
+  {
+    "code": "DDP",
+    "name": "Phân hiệu ĐẠI HỌC Đà Nẵng tại Kon Tum",
+    "is_active": true
+  },
+  {
+    "code": "DDK",
+    "name": "Trường ĐẠI HỌC Bách Khoa - ĐH Đà Nẵng",
+    "is_active": true
+  },
+  {
+    "code": "DDQ",
+    "name": "Trường ĐẠI HỌC Kinh tế - ĐH Đà Nẵng",
+    "is_active": true
+  },
+  {
+    "code": "DDF",
+    "name": "Trường ĐẠI HỌC Ngoại ngữ - ĐH Đà Nẵng",
+    "is_active": true
+  },
+  {
+    "code": "DDS",
+    "name": "Trường ĐẠI HỌC Sư phạm - ĐH Đà nẵng",
+    "is_active": true
+  },
+  {
+    "code": "DSK",
+    "name": "Trường ĐẠI HỌC Sư phạm Kỹ thuật – ĐH Đà Nẵng",
+    "is_active": true
+  },
+  {
+    "code": "DDV",
+    "name": "Viện nghiên cứu đào tạo Việt - Anh - ĐH Đà Nẵng",
+    "is_active": true
+  },
+  {
+    "code": "VKU",
+    "name": "Khoa Công nghệ thông tin và Truyền thông – ĐH Đà Nẵng",
+    "is_active": true
+  },
+  {
+    "code": "KTD",
+    "name": "Trường ĐẠI HỌC Kiến trúc Đà Nẵng (*)",
+    "is_active": true
+  },
+  {
+    "code": "BMU",
+    "name": "Trường ĐẠI HỌC Y dược Buôn Ma Thuột (*)",
+    "is_active": true
+  },
+  {
+    "code": "DVX",
+    "name": "Trường ĐẠI HỌC Công nghệ Vạn Xuân (*)",
+    "is_active": true
+  },
+  {
+    "code": "DCV",
+    "name": "Trường ĐẠI HỌC Công nghiệp Vinh (*)",
+    "is_active": true
+  },
+  {
+    "code": "TDL",
+    "name": "Trường ĐẠI HỌC Đà Lạt",
+    "is_active": true
+  },
+  {
+    "code": "DDT",
+    "name": "Trường ĐẠI HỌC Duy Tân (*)",
+    "is_active": true
+  },
+  {
+    "code": "DPX",
+    "name": "Trường ĐẠI HỌC Dân lập Phú Xuân (*)",
+    "is_active": true
+  },
+  {
+    "code": "DYD",
+    "name": "Trường ĐẠI HỌC Yersin Đà Lạt (*)",
+    "is_active": true
+  },
+  {
+    "code": "DAD",
+    "name": "Trường ĐẠI HỌC Đông Á (*)",
+    "is_active": true
+  },
+  {
+    "code": "HHT",
+    "name": "Trường ĐẠI HỌC Hà Tĩnh",
+    "is_active": true
+  },
+  {
+    "code": "UKH",
+    "name": "Trường ĐẠI HỌC Khánh Hòa",
+    "is_active": true
+  },
+  {
+    "code": "CEA",
+    "name": "Trường ĐẠI HỌC Kinh tế Nghệ An",
+    "is_active": true
+  },
+  {
+    "code": "YDN",
+    "name": "Trường ĐẠI HỌC Kỹ thuật Y Dược Đà Nẵng",
+    "is_active": true
+  },
+  {
+    "code": "HVA",
+    "name": "HỌC VIỆN Âm nhạc Huế",
+    "is_active": true
+  },
+  {
+    "code": "TSN",
+    "name": "Trường ĐẠI HỌC Nha Trang",
+    "is_active": true
+  },
+  {
+    "code": "DPQ",
+    "name": "Trường ĐẠI HỌC Phạm Văn Đồng",
+    "is_active": true
+  },
+  {
+    "code": "DPC",
+    "name": "Trường ĐẠI HỌC Phan Châu Trinh (*)",
+    "is_active": true
+  },
+  {
+    "code": "DPT",
+    "name": "Trường ĐẠI HỌC Phan Thiết (*)",
+    "is_active": true
+  },
+  {
+    "code": "DPY",
+    "name": "Trường ĐẠI HỌC Phú Yên",
+    "is_active": true
+  },
+  {
+    "code": "DQB",
+    "name": "Trường ĐẠI HỌC Quảng Bình",
+    "is_active": true
+  },
+  {
+    "code": "DQU",
+    "name": "Trường ĐẠI HỌC Quảng Nam",
+    "is_active": true
+  },
+  {
+    "code": "DQT",
+    "name": "Trường ĐẠI HỌC Quang Trung (*)",
+    "is_active": true
+  },
+  {
+    "code": "DQN",
+    "name": "Trường ĐẠI HỌC Quy Nhơn",
+    "is_active": true
+  },
+  {
+    "code": "SKV",
+    "name": "Trường ĐẠI HỌC Sư phạm Kỹ thuật Vinh",
+    "is_active": true
+  },
+  {
+    "code": "UFA",
+    "name": "Trường ĐẠI HỌC Tài chính Kế toán",
+    "is_active": true
+  },
+  {
+    "code": "TTN",
+    "name": "Trường ĐẠI HỌC Tây Nguyên",
+    "is_active": true
+  },
+  {
+    "code": "TBD",
+    "name": "Trường ĐẠI HỌC Thái Bình Dương (*)",
+    "is_active": true
+  },
+  {
+    "code": "TTD",
+    "name": "Trường ĐẠI HỌC Thể dục Thể thao Đà Nẵng",
+    "is_active": true
+  },
+  {
+    "code": "TDV",
+    "name": "Trường ĐẠI HỌC Vinh",
+    "is_active": true
+  },
+  {
+    "code": "XDT",
+    "name": "Trường ĐẠI HỌC Xây dựng Miền Trung",
+    "is_active": true
+  },
+  {
+    "code": "YKV",
+    "name": "Trường ĐẠI HỌC Y khoa Vinh",
+    "is_active": true
+  },
+  {
+    "code": "BPH",
+    "name": "HỌC VIỆN Biên phòng",
+    "is_active": true
+  },
+  {
+    "code": "HQH",
+    "name": "HỌC VIỆN Hải Quân",
+    "is_active": true
+  },
+  {
+    "code": "HEH",
+    "name": "HỌC VIỆN Hậu cần",
+    "is_active": true
+  },
+  {
+    "code": "NQH",
+    "name": "HỌC VIỆN Khoa học Quân sự",
+    "is_active": true
+  },
+  {
+    "code": "KQH",
+    "name": "HỌC VIỆN Kỹ thuật Quân sự",
+    "is_active": true
+  },
+  {
+    "code": "PKH",
+    "name": "HỌC VIỆN Phòng không - Không quân",
+    "is_active": true
+  },
+  {
+    "code": "YQH",
+    "name": "HỌC VIỆN Quân Y",
+    "is_active": true
+  },
+  {
+    "code": "LCH",
+    "name": "Trường ĐẠI HỌC Chính trị (Trường SĨ QUAN Chính trị)",
+    "is_active": true
+  },
+  {
+    "code": "ZNH",
+    "name": "Trường ĐẠI HỌC Văn hóa - Nghệ thuật Quân đội",
+    "is_active": true
+  },
+  {
+    "code": "SNH",
+    "name": "Trường SĨ QUAN Công binh",
+    "is_active": true
+  },
+  {
+    "code": "DCH",
+    "name": "Trường SĨ QUAN Đặc công",
+    "is_active": true
+  },
+  {
+    "code": "KGH",
+    "name": "Trường SĨ QUAN không quân",
+    "is_active": true
+  },
+  {
+    "code": "VPH",
+    "name": "Trường SĨ QUAN Kỹ thuật QS Vinhempich (ĐH Trần Đại Nghĩa)",
+    "is_active": true
+  },
+  {
+    "code": "LAH",
+    "name": "Trường SĨ QUAN Lục quân 1 (ĐH Trần Quốc Tuấn)",
+    "is_active": true
+  },
+  {
+    "code": "LBH",
+    "name": "Trường SĨ QUAN Lục quân 2 (ĐH Nguyễn Huệ)",
+    "is_active": true
+  },
+  {
+    "code": "PBH",
+    "name": "Trường SĨ QUAN Pháo binh",
+    "is_active": true
+  },
+  {
+    "code": "HGH",
+    "name": "Trường SĨ QUAN Phòng Hóa",
+    "is_active": true
+  },
+  {
+    "code": "TGH",
+    "name": "Trường SĨ QUAN Tăng - Thiết giáp",
+    "is_active": true
+  },
+  {
+    "code": "TTH",
+    "name": "Trường SĨ QUAN Thông tin",
+    "is_active": true
+  },
+  {
+    "code": "ANH",
+    "name": "HỌC VIỆN An ninh Nhân dân",
+    "is_active": true
+  },
+  {
+    "code": "CSH",
+    "name": "HỌC VIỆN Cảnh sát Nhân dân",
+    "is_active": true
+  },
+  {
+    "code": "HCA",
+    "name": "HỌC VIỆN Chính trị Công an Nhân dân",
+    "is_active": true
+  },
+  {
+    "code": "ANS",
+    "name": "Trường ĐẠI HỌC An ninh nhân dân",
+    "is_active": true
+  },
+  {
+    "code": "CSS",
+    "name": "Trường ĐẠI HỌC Cảnh sát nhân dân",
+    "is_active": true
+  },
+  {
+    "code": "HCB",
+    "name": "Trường ĐẠI HỌC Kỹ thuật - Hậu cần Công an nhân dân phía Bắc",
+    "is_active": true
+  },
+  {
+    "code": "HCN",
+    "name": "Trường ĐẠI HỌC Kỹ thuật - Hậu cần Công an nhân dân phía Nam",
+    "is_active": true
+  },
+  {
+    "code": "PCH",
+    "name": "Trường ĐẠI HỌC Phòng cháy chữa cháy phía Bắc",
+    "is_active": true
+  },
+  {
+    "code": "PCS",
+    "name": "Trường ĐẠI HỌC Phòng cháy chữa cháy phía Nam",
+    "is_active": true
+  }
+]

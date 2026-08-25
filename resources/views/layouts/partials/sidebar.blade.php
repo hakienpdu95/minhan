@@ -93,14 +93,6 @@
         <p class="section-title" style="margin-top:16px;">MODULE 2: TỪ ĐIỂN, KHUNG &amp; VỊ TRÍ</p>
         <div class="nav-group">
 
-            @if(auth()->user()?->hasAnyPermission(['cfm.full', 'role_profile.manage_own']))
-            <a href="{{ route('backend.job-categories.index') }}"
-               class="nav-link {{ request()->routeIs('backend.job-categories.*') ? 'active' : '' }}">
-                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                <span class="nav-label">Danh mục nghề nghiệp</span>
-            </a>
-            @endif
-
             @can('viewAny', \Modules\RoleProfile\Models\JobPosition::class)
             <details {{ request()->routeIs('backend.job-positions.*') ? 'open' : '' }}>
                 <summary class="nav-summary {{ request()->routeIs('backend.job-positions.*') ? 'active' : '' }}">
@@ -308,6 +300,14 @@
         <p class="section-title" style="margin-top:16px;">DANH MỤC DÙNG CHUNG</p>
         <div class="nav-group">
 
+            @if(auth()->user()?->hasAnyPermission(['cfm.full', 'role_profile.manage_own']))
+            <a href="{{ route('backend.job-categories.index') }}"
+               class="nav-link {{ request()->routeIs('backend.job-categories.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <span class="nav-label">Danh mục nghề nghiệp</span>
+            </a>
+            @endif
+
             <a href="{{ route('backend.industry-sectors.index') }}"
                class="nav-link {{ request()->routeIs('backend.industry-sectors.*') ? 'active' : '' }}">
                 <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
@@ -318,6 +318,12 @@
                class="nav-link {{ request()->routeIs('backend.academic-majors.*') ? 'active' : '' }}">
                 <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422A12.083 12.083 0 0121 15.5c0 .34-.03.673-.086 1M12 14l-6.16-3.422A12.083 12.083 0 003 15.5c0 3.038 4.03 5.5 9 5.5s9-2.462 9-5.5"/></svg>
                 <span class="nav-label">Ngành đào tạo</span>
+            </a>
+
+            <a href="{{ route('backend.universities.index') }}"
+               class="nav-link {{ request()->routeIs('backend.universities.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3L1 9l11 6 9-4.909V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+                <span class="nav-label">Trường đại học, cao đẳng</span>
             </a>
 
         </div>

@@ -93,6 +93,15 @@
         "__index///index///__///__///__///education_level, major_level///Index hỗ trợ lọc cây thư mục theo trình độ và cấp độ phân loại"
     ],
     [
+    "universities///__///__///Danh mục các trường Đại học, Cao đẳng toàn quốc",
+        "code///string///50///NOT_NULL///__///->unique()->index()///Mã trường (VD: VNU, QHL, QHQ)",
+        "name///string///255///NOT_NULL///__///__///Tên trường học",
+        "is_active///boolean///__///NOT_NULL///true///->index()///Trạng thái hoạt động",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///index///__///__///__///code, is_active///Index hỗ trợ tốc độ truy vấn danh sách"
+    ],
+    [
         "industry_sectors///__///__///Danh mục Hệ thống ngành kinh tế (Chuẩn 5 cấp)",
         "code///string///50///NOT_NULL///__///->unique()->index()///Mã ngành (VD: A, 01, 011...)",
         "name///string///255///NOT_NULL///__///__///Tên ngành kinh tế",

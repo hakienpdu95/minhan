@@ -5,11 +5,13 @@ use App\Http\Controllers\Api\MediaUploadController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
 use App\Http\Controllers\Backend\Api\DashboardChartController;
 use App\Http\Controllers\Backend\Api\IndustrySectorApiController;
+use App\Http\Controllers\Backend\Api\UniversityApiController;
 use App\Http\Controllers\Backend\AcademicMajorController;
 use App\Http\Controllers\Backend\DashboardController;
 use App\Http\Controllers\Backend\IndustrySectorController;
 use App\Http\Controllers\Backend\NotificationCenterController;
 use App\Http\Controllers\Backend\NotificationPreferenceController;
+use App\Http\Controllers\Backend\UniversityController;
 use App\Http\Controllers\BreakGlassController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
@@ -91,5 +93,8 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
 
     Route::get('academic-majors', [AcademicMajorController::class, 'index'])->name('academic-majors.index');
     Route::get('api/academic-majors', [AcademicMajorApiController::class, 'index'])->name('api.academic-majors');
+
+    Route::get('universities', [UniversityController::class, 'index'])->name('universities.index');
+    Route::get('api/universities', [UniversityApiController::class, 'index'])->name('api.universities');
 
 });
