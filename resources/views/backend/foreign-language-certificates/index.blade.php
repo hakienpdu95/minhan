@@ -1,0 +1,243 @@
+@extends('layouts.backend')
+@section('title', 'Danh mục chứng chỉ ngoại ngữ')
+
+@section('content')
+<div x-data="foreignLanguageCertificateListPage({{ Js::from([
+    'apiUrl' => route('backend.api.foreign-language-certificates'),
+]) }})">
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+            <h1 class="text-2xl font-bold text-base-content">Danh mục chứng chỉ ngoại ngữ</h1>
+            <p class="text-sm text-base-content/50 mt-0.5">Chứng chỉ ngoại ngữ theo từng môn — chỉ đọc</p>
+        </div>
+        <div class="flex items-center gap-2" x-show="!loading">
+            <span class="badge badge-ghost badge-lg gap-1.5">
+                <span class="font-semibold" x-text="totalCount"></span>
+                <span class="text-base-content/50">chứng chỉ</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-sm border border-base-200 mb-4">
+        <div class="card-body py-3 px-4">
+            <div class="form-control max-w-md">
+                <label class="label py-0.5">
+                    <span class="label-text text-xs font-medium">Tìm kiếm</span>
+                    <span class="label-text-alt text-xs text-base-content/40">Mã, tên chứng chỉ hoặc ngôn ngữ</span>
+                </label>
+                <div class="input input-sm input-bordered flex items-center gap-2 bg-base-100">
+                    <svg class="w-3.5 h-3.5 text-base-content/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" x-model="filters.search" @input.debounce.250ms="applyFilter()"
+                           placeholder="Nhập mã, tên chứng chỉ hoặc ngôn ngữ..."
+                           class="grow bg-transparent outline-none text-sm"/>
+                    <button x-show="filters.search" @click="clearSearch()"
+                            class="text-base-content/30 hover:text-base-content transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-sm border border-base-200 relative">
+        <div class="card-body p-0 overflow-hidden rounded-2xl tabulator-daisy">
+            <div id="foreign-language-certificate-table"></div>
+        </div>
+
+        <div x-show="loading" x-transition.opacity
+             class="absolute inset-0 flex items-center justify-center bg-base-100/70 rounded-2xl z-10">
+            <span class="loading loading-spinner loading-md text-base-content/40"></span>
+        </div>
+
+        <div x-show="error" x-cloak
+             class="absolute inset-0 flex items-center justify-center bg-base-100/90 rounded-2xl z-10">
+            <div class="text-center px-6">
+                <p class="text-sm text-error font-medium">Không tải được danh mục</p>
+                <button class="btn btn-xs btn-outline mt-2" @click="reload()">Thử lại</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+@endsection
+
+@push('styles')
+    <x-tabulator-theme />
+@endpush
+
+@push('scripts')
+    @vite(['resources/js/modules/tabulator.js'], 'build/backend')
+    <script>
+    function esc(v) {
+        if (v == null) return '';
+        return String(v)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function flattenCertificates(nodes, out) {
+        for (const node of nodes) {
+            const { _children, ...rest } = node;
+            out.push(rest);
+            if (_children && _children.length) flattenCertificates(_children, out);
+        }
+        return out;
+    }
+
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('foreignLanguageCertificateListPage', (serverData = {}) => {
+            const { apiUrl = '' } = serverData;
+            let tableInst = null;
+            let treeData  = [];
+            let flatData  = [];
+
+            const COLUMNS = [
+                {
+                    title: 'Mã', field: 'code', width: 130, minWidth: 90, resizable: false,
+                    sorter: 'string',
+                    formatter(cell) {
+                        const v = cell.getValue();
+                        if (!v) return '';
+                        return '<span class="font-mono text-xs font-medium bg-base-200 rounded px-1.5 py-0.5 whitespace-nowrap">'
+                            + esc(v) + '</span>';
+                    },
+                },
+                {
+                    title: 'Ngôn ngữ / Chứng chỉ', field: 'name', minWidth: 260, sorter: 'string',
+                    formatter(cell) {
+                        const d = cell.getRow().getData();
+                        const weight = d.level <= 1 ? 'font-semibold' : '';
+                        return '<span class="' + weight + '">' + esc(d.name) + '</span>';
+                    },
+                },
+                {
+                    title: 'Yêu cầu tối thiểu', field: 'minimum_requirement', minWidth: 200, headerSort: false,
+                    formatter(cell) {
+                        const v = cell.getValue();
+                        return v ? esc(v) : '<span class="text-base-content/25 text-xs">—</span>';
+                    },
+                },
+                {
+                    title: 'Đơn vị cấp', field: 'issuing_authority', minWidth: 220, headerSort: false,
+                    formatter(cell) {
+                        const v = cell.getValue();
+                        return v ? '<span class="text-xs text-base-content/70">' + esc(v) + '</span>' : '<span class="text-base-content/25 text-xs">—</span>';
+                    },
+                },
+                {
+                    title: 'Trạng thái', field: 'is_active', width: 130, hozAlign: 'center', headerSort: false,
+                    formatter(cell) {
+                        return cell.getValue()
+                            ? '<span class="badge badge-success badge-sm badge-outline">Đang dùng</span>'
+                            : '<span class="badge badge-ghost badge-sm">Ngừng dùng</span>';
+                    },
+                },
+            ];
+
+            return {
+                filters:    { search: '' },
+                loading:    true,
+                error:      false,
+                totalCount: 0,
+
+                init() {
+                    this.$nextTick(() => this._setup());
+                },
+
+                _setup() {
+                    tableInst = new window.Tabulator('#foreign-language-certificate-table', {
+                        data: [],
+                        index: 'id',
+
+                        dataTree:                true,
+                        dataTreeChildField:      '_children',
+                        dataTreeElementColumn:   'name',
+                        dataTreeStartExpanded:   true,
+                        dataTreeCollapseElement: false,
+                        dataTreeExpandElement:   false,
+                        dataTreeChildIndent:     16,
+
+                        pagination:             true,
+                        paginationSize:         25,
+                        paginationSizeSelector: [10, 25, 50, 100],
+                        paginationCounter:      'rows',
+
+                        height:           '68vh',
+                        layout:           'fitColumns',
+                        responsiveLayout: 'collapse',
+                        movableColumns:   false,
+
+                        locale: 'vi-VN',
+                        langs: {
+                            'vi-VN': {
+                                pagination: {
+                                    page_size: 'Dòng/trang', page_title: 'Trang',
+                                    first: '«', last: '»', prev: '‹', next: '›',
+                                    first_title: 'Trang đầu', last_title: 'Trang cuối',
+                                    prev_title: 'Trang trước', next_title: 'Trang sau',
+                                    counter: { showing: '', of: 'trong', rows: 'dòng', pages: 'trang' },
+                                },
+                            },
+                        },
+
+                        columns: COLUMNS,
+                        placeholder: '<div class="py-16 text-center opacity-40">'
+                            + '<p class="text-sm">Không có mục nào</p></div>',
+                    });
+
+                    this._load();
+                },
+
+                _load() {
+                    this.loading = true;
+                    this.error   = false;
+
+                    fetch(apiUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then(r => {
+                            if (!r.ok) throw new Error('HTTP ' + r.status);
+                            return r.json();
+                        })
+                        .then(res => {
+                            treeData        = res.data || [];
+                            flatData        = flattenCertificates(treeData, []);
+                            this.totalCount = flatData.filter(row => row.level === 2).length;
+                            tableInst.setData(treeData);
+                        })
+                        .catch(err => {
+                            console.error('[foreign-language-certificate] load failed', err);
+                            this.error = true;
+                        })
+                        .finally(() => { this.loading = false; });
+                },
+
+                reload() {
+                    this._load();
+                },
+
+                applyFilter() {
+                    const term = this.filters.search.trim().toLowerCase();
+                    if (!term) {
+                        tableInst.setData(treeData);
+                        return;
+                    }
+                    const matches = flatData.filter(row =>
+                        (row.code && row.code.toLowerCase().includes(term))
+                        || row.name.toLowerCase().includes(term)
+                    );
+                    tableInst.setData(matches);
+                },
+
+                clearSearch() {
+                    this.filters.search = '';
+                    this.applyFilter();
+                },
+            };
+        });
+    });
+    </script>
+@endpush

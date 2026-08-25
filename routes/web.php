@@ -4,10 +4,12 @@ use App\Http\Controllers\Api\MediaJoditUploadController;
 use App\Http\Controllers\Api\MediaUploadController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
 use App\Http\Controllers\Backend\Api\DashboardChartController;
+use App\Http\Controllers\Backend\Api\ForeignLanguageCertificateApiController;
 use App\Http\Controllers\Backend\Api\IndustrySectorApiController;
 use App\Http\Controllers\Backend\Api\UniversityApiController;
 use App\Http\Controllers\Backend\AcademicMajorController;
 use App\Http\Controllers\Backend\DashboardController;
+use App\Http\Controllers\Backend\ForeignLanguageCertificateController;
 use App\Http\Controllers\Backend\IndustrySectorController;
 use App\Http\Controllers\Backend\NotificationCenterController;
 use App\Http\Controllers\Backend\NotificationPreferenceController;
@@ -96,5 +98,8 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
 
     Route::get('universities', [UniversityController::class, 'index'])->name('universities.index');
     Route::get('api/universities', [UniversityApiController::class, 'index'])->name('api.universities');
+
+    Route::get('foreign-language-certificates', [ForeignLanguageCertificateController::class, 'index'])->name('foreign-language-certificates.index');
+    Route::get('api/foreign-language-certificates', [ForeignLanguageCertificateApiController::class, 'index'])->name('api.foreign-language-certificates');
 
 });

@@ -1,0 +1,170 @@
+[
+  {
+    "code": "TIENG_ANH_TOEFL_ITP",
+    "language": "Tiếng Anh",
+    "certificate_name": "TOEFL ITP",
+    "minimum_requirement": "450 điểm",
+    "issuing_authority": "Educational Testing Service (ETS)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_TOEFL_IBT",
+    "language": "Tiếng Anh",
+    "certificate_name": "TOEFL iBT",
+    "minimum_requirement": "45 điểm",
+    "issuing_authority": "Educational Testing Service (ETS)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_TOEIC_4_KY_NANG",
+    "language": "Tiếng Anh",
+    "certificate_name": "TOEIC (4 kỹ năng)",
+    "minimum_requirement": "Nghe: 275; Đọc: 275; Nói: 120; Viết: 120",
+    "issuing_authority": "Educational Testing Service (ETS)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_IELTS",
+    "language": "Tiếng Anh",
+    "certificate_name": "IELTS",
+    "minimum_requirement": "4.0 điểm",
+    "issuing_authority": "British Council (BC); International Development Program (IDP)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_B1_PRELIMINARY",
+    "language": "Tiếng Anh",
+    "certificate_name": "B1 Preliminary",
+    "minimum_requirement": "Đạt",
+    "issuing_authority": "Cambridge Assessment English; Cambridge University Press & Assessment",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_B1_BUSINESS_PRELIMINARY",
+    "language": "Tiếng Anh",
+    "certificate_name": "B1 Business Preliminary",
+    "minimum_requirement": "Đạt",
+    "issuing_authority": "Cambridge Assessment English; Cambridge University Press & Assessment",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_B1_LINGUASKILL",
+    "language": "Tiếng Anh",
+    "certificate_name": "B1 Linguaskill",
+    "minimum_requirement": "Đạt",
+    "issuing_authority": "Cambridge Assessment English; Cambridge University Press & Assessment",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_APTIS_ESOL_B1",
+    "language": "Tiếng Anh",
+    "certificate_name": "Aptis ESOL B1",
+    "minimum_requirement": "Đạt",
+    "issuing_authority": "British Council (BC)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_PEARSON_ENGLISH_INTERNATIONAL_CERTI",
+    "language": "Tiếng Anh",
+    "certificate_name": "Pearson English International Certificate (PEIC) Level 2",
+    "minimum_requirement": "Đạt",
+    "issuing_authority": "Pearson",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_PEARSON_TEST_OF_ENGLISH_ACADEMIC_PT",
+    "language": "Tiếng Anh",
+    "certificate_name": "Pearson Test of English Academic (PTE Academic)",
+    "minimum_requirement": "43 điểm",
+    "issuing_authority": "Pearson",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_VERSANT_ENGLISH_PLACEMENT_TEST_VEPT",
+    "language": "Tiếng Anh",
+    "certificate_name": "Versant English Placement Test (VEPT)",
+    "minimum_requirement": "43 điểm",
+    "issuing_authority": "Pearson",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_ANH_CHUNG_CHI_NGOAI_NGU_THEO_KHUNG_NANG",
+    "language": "Tiếng Anh",
+    "certificate_name": "Chứng chỉ ngoại ngữ theo Khung năng lực ngoại ngữ 6 bậc dùng cho Việt Nam",
+    "minimum_requirement": "đạt từ Bậc 3",
+    "issuing_authority": "Các đơn vị tổ chức thi theo quy chế thi đánh giá năng lực ngoại ngữ theo khung năng lực ngoại ngữ 6 bậc dùng cho Việt Nam hiện hành",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_PHAP_TCF",
+    "language": "Tiếng Pháp",
+    "certificate_name": "TCF",
+    "minimum_requirement": "300 điểm",
+    "issuing_authority": "Trung tâm Nghiên cứu Sư phạm quốc tế (Centre International d’Etudes Pédagogiques - CIEP); Cơ quan Giáo dục Quốc tế Pháp (France Education International - FEI)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_PHAP_DELF_B1",
+    "language": "Tiếng Pháp",
+    "certificate_name": "DELF B1",
+    "minimum_requirement": "Đạt",
+    "issuing_authority": "Trung tâm Nghiên cứu Sư phạm quốc tế (Centre International d’Etudes Pédagogiques - CIEP); Cơ quan Giáo dục Quốc tế Pháp (France Education International - FEI)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_TRUNG_QUOC_HSK",
+    "language": "Tiếng Trung Quốc",
+    "certificate_name": "HSK",
+    "minimum_requirement": "cấp độ 3",
+    "issuing_authority": "Văn phòng Hán ngữ đối ngoại Trung Quốc (Han ban); Ủy ban Khảo thí trình độ Hán ngữ quốc gia (The National Committee for the Test of Proficiency in Chinese); Tổng bộ Viện Khổng tử (Trung Quốc); Trung tâm hợp tác giao lưu ngôn ngữ giữa Trung Quốc và nước ngoài (Center for Language Education and Cooperation”)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_TRUNG_QUOC_TOCFL",
+    "language": "Tiếng Trung Quốc",
+    "certificate_name": "TOCFL",
+    "minimum_requirement": "cấp độ 3",
+    "issuing_authority": "Ủy ban công tác thúc đẩy Kỳ thi đánh giá năng lực Hoa ngữ quốc gia (Steering Committee for the Test of Proficiency - Huayu)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_UC_GOETHE_ZERTIFIKAT_B1",
+    "language": "Tiếng Đức",
+    "certificate_name": "Goethe-Zertifikat B1",
+    "minimum_requirement": "Đạt",
+    "issuing_authority": "Viện Goethe (Goethe-Institut)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_UC_DSD",
+    "language": "Tiếng Đức",
+    "certificate_name": "DSD",
+    "minimum_requirement": "cấp độ B1",
+    "issuing_authority": "Ủy ban giáo dục phổ thông Đức tại nước ngoài (ZfA)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_NHAT_JLPT",
+    "language": "Tiếng Nhật",
+    "certificate_name": "JLPT",
+    "minimum_requirement": "cấp độ N3",
+    "issuing_authority": "Quỹ Giao lưu quốc tế Nhật Bản (Japan Foundation)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_NHAT_J_TEST",
+    "language": "Tiếng Nhật",
+    "certificate_name": "J.TEST",
+    "minimum_requirement": "cấp độ D",
+    "issuing_authority": "Công ty TNHH Gobun Kenkyusya (Gobun Kenkyusya Co., Ltd)",
+    "is_active": true
+  },
+  {
+    "code": "TIENG_HAN_TOPIK",
+    "language": "Tiếng Hàn",
+    "certificate_name": "TOPIK",
+    "minimum_requirement": "cấp độ 3",
+    "issuing_authority": "Viện Giáo dục Quốc tế Quốc gia Hàn Quốc",
+    "is_active": true
+  }
+]

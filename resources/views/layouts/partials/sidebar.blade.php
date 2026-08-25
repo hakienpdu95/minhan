@@ -326,6 +326,12 @@
                 <span class="nav-label">Trường đại học, cao đẳng</span>
             </a>
 
+            <a href="{{ route('backend.foreign-language-certificates.index') }}"
+               class="nav-link {{ request()->routeIs('backend.foreign-language-certificates.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5h12M9 3v2m1.048 11.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                <span class="nav-label">Chứng chỉ ngoại ngữ</span>
+            </a>
+
         </div>
     </nav>
 </aside>

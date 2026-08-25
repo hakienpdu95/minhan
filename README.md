@@ -79,6 +79,7 @@ php artisan db:seed
 
 php artisan import:industry-sectors --force
 php artisan import:universities-simple --force
+php artisan import:language-certificates --force
 php artisan import:provinces-wards
 php artisan import:academic-majors
 

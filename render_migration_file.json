@@ -102,6 +102,18 @@
         "__index///index///__///__///__///code, is_active///Index hỗ trợ tốc độ truy vấn danh sách"
     ],
     [
+        "foreign_language_certificates///__///__///Bảng danh mục các chứng chỉ ngoại ngữ và chuẩn đầu ra",
+        "code///string///50///NOT_NULL///__///->unique()->index()///Mã chứng chỉ chuẩn hóa (VD: TIENG_ANH_TOEFL_ITP)",
+        "language///string///50///NOT_NULL///__///->index()///Môn Ngoại ngữ (VD: Tiếng Anh, Tiếng Pháp)",
+        "certificate_name///string///255///NOT_NULL///__///__///Tên chứng chỉ (VD: TOEFL ITP, IELTS)",
+        "minimum_requirement///string///255///_NULL///NULL///__///Yêu cầu điểm/bậc tối thiểu (VD: 450 điểm, 4.0 điểm, Đạt từ Bậc 3)",
+        "issuing_authority///string///500///_NULL///NULL///__///Đơn vị cấp chứng chỉ (Tổ chức khảo thí)",
+        "is_active///boolean///__///NOT_NULL///true///->index()///Trạng thái hoạt động",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///index///__///__///__///language, is_active///Index tối ưu tốc độ load danh sách chứng chỉ theo từng ngôn ngữ"
+    ],
+    [
         "industry_sectors///__///__///Danh mục Hệ thống ngành kinh tế (Chuẩn 5 cấp)",
         "code///string///50///NOT_NULL///__///->unique()->index()///Mã ngành (VD: A, 01, 011...)",
         "name///string///255///NOT_NULL///__///__///Tên ngành kinh tế",
