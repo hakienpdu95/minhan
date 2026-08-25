@@ -305,5 +305,21 @@
         </div>
         @endif
 
+        <p class="section-title" style="margin-top:16px;">DANH MỤC DÙNG CHUNG</p>
+        <div class="nav-group">
+
+            <a href="{{ route('backend.industry-sectors.index') }}"
+               class="nav-link {{ request()->routeIs('backend.industry-sectors.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                <span class="nav-label">Kinh tế ngành</span>
+            </a>
+
+            <a href="{{ route('backend.academic-majors.index') }}"
+               class="nav-link {{ request()->routeIs('backend.academic-majors.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422A12.083 12.083 0 0121 15.5c0 .34-.03.673-.086 1M12 14l-6.16-3.422A12.083 12.083 0 003 15.5c0 3.038 4.03 5.5 9 5.5s9-2.462 9-5.5"/></svg>
+                <span class="nav-label">Ngành đào tạo</span>
+            </a>
+
+        </div>
     </nav>
 </aside>

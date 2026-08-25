@@ -2,8 +2,12 @@
 
 use App\Http\Controllers\Api\MediaJoditUploadController;
 use App\Http\Controllers\Api\MediaUploadController;
+use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
 use App\Http\Controllers\Backend\Api\DashboardChartController;
+use App\Http\Controllers\Backend\Api\IndustrySectorApiController;
+use App\Http\Controllers\Backend\AcademicMajorController;
 use App\Http\Controllers\Backend\DashboardController;
+use App\Http\Controllers\Backend\IndustrySectorController;
 use App\Http\Controllers\Backend\NotificationCenterController;
 use App\Http\Controllers\Backend\NotificationPreferenceController;
 use App\Http\Controllers\BreakGlassController;
@@ -80,5 +84,12 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         Route::post('/read-all',    [NotificationCenterController::class,    'markAllRead']) ->name('read-all');
         Route::delete('/{uuid}',    [NotificationCenterController::class,    'destroy'])     ->name('destroy');
     });
+
+    // ── Danh mục dùng chung ─────────────────────────────────────────────
+    Route::get('industry-sectors', [IndustrySectorController::class, 'index'])->name('industry-sectors.index');
+    Route::get('api/industry-sectors', [IndustrySectorApiController::class, 'index'])->name('api.industry-sectors');
+
+    Route::get('academic-majors', [AcademicMajorController::class, 'index'])->name('academic-majors.index');
+    Route::get('api/academic-majors', [AcademicMajorApiController::class, 'index'])->name('api.academic-majors');
 
 });

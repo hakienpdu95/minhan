@@ -21,23 +21,9 @@
     "is_active": true
   },
   {
-    "code": "0111",
-    "name": "Trồng lúa",
-    "level": 4,
-    "parent_code": "011",
-    "is_active": true
-  },
-  {
     "code": "01110",
     "name": "Trồng lúa",
     "level": 5,
-    "parent_code": "0111",
-    "is_active": true
-  },
-  {
-    "code": "0112",
-    "name": "Trồng ngô và cây lương thực có hạt khác",
-    "level": 4,
     "parent_code": "011",
     "is_active": true
   },
@@ -45,13 +31,6 @@
     "code": "01120",
     "name": "Trồng ngô và cây lương thực có hạt khác",
     "level": 5,
-    "parent_code": "0112",
-    "is_active": true
-  },
-  {
-    "code": "0113",
-    "name": "Trồng cây lấy củ có chất bột",
-    "level": 4,
     "parent_code": "011",
     "is_active": true
   },
@@ -59,13 +38,6 @@
     "code": "01130",
     "name": "Trồng cây lấy củ có chất bột",
     "level": 5,
-    "parent_code": "0113",
-    "is_active": true
-  },
-  {
-    "code": "0114",
-    "name": "Trồng cây mía",
-    "level": 4,
     "parent_code": "011",
     "is_active": true
   },
@@ -73,13 +45,6 @@
     "code": "01140",
     "name": "Trồng cây mía",
     "level": 5,
-    "parent_code": "0114",
-    "is_active": true
-  },
-  {
-    "code": "0115",
-    "name": "Trồng cây thuốc lá, thuốc lào",
-    "level": 4,
     "parent_code": "011",
     "is_active": true
   },
@@ -87,13 +52,6 @@
     "code": "01150",
     "name": "Trồng cây thuốc lá, thuốc lào",
     "level": 5,
-    "parent_code": "0115",
-    "is_active": true
-  },
-  {
-    "code": "0116",
-    "name": "Trồng cây lấy sợi",
-    "level": 4,
     "parent_code": "011",
     "is_active": true
   },
@@ -101,13 +59,6 @@
     "code": "01160",
     "name": "Trồng cây lấy sợi",
     "level": 5,
-    "parent_code": "0116",
-    "is_active": true
-  },
-  {
-    "code": "0117",
-    "name": "Trồng cây cỏ hạt chứa dầu",
-    "level": 4,
     "parent_code": "011",
     "is_active": true
   },
@@ -115,7 +66,7 @@
     "code": "01170",
     "name": "Trồng cây cỏ hạt chứa dầu",
     "level": 5,
-    "parent_code": "0117",
+    "parent_code": "011",
     "is_active": true
   },
   {
@@ -231,23 +182,9 @@
     "is_active": true
   },
   {
-    "code": "0122",
-    "name": "Trồng cây lấy quả chứa dầu",
-    "level": 4,
-    "parent_code": "012",
-    "is_active": true
-  },
-  {
     "code": "01220",
     "name": "Trồng cây lấy quả chứa dầu",
     "level": 5,
-    "parent_code": "0122",
-    "is_active": true
-  },
-  {
-    "code": "0123",
-    "name": "Trồng cây điều",
-    "level": 4,
     "parent_code": "012",
     "is_active": true
   },
@@ -255,13 +192,6 @@
     "code": "01230",
     "name": "Trồng cây điều",
     "level": 5,
-    "parent_code": "0123",
-    "is_active": true
-  },
-  {
-    "code": "0124",
-    "name": "Trồng cây hồ tiêu",
-    "level": 4,
     "parent_code": "012",
     "is_active": true
   },
@@ -269,13 +199,6 @@
     "code": "01240",
     "name": "Trồng cây hồ tiêu",
     "level": 5,
-    "parent_code": "0124",
-    "is_active": true
-  },
-  {
-    "code": "0125",
-    "name": "Trồng cây cao su",
-    "level": 4,
     "parent_code": "012",
     "is_active": true
   },
@@ -283,13 +206,6 @@
     "code": "01250",
     "name": "Trồng cây cao su",
     "level": 5,
-    "parent_code": "0125",
-    "is_active": true
-  },
-  {
-    "code": "0126",
-    "name": "Trồng cây cà phê",
-    "level": 4,
     "parent_code": "012",
     "is_active": true
   },
@@ -297,13 +213,6 @@
     "code": "01260",
     "name": "Trồng cây cà phê",
     "level": 5,
-    "parent_code": "0126",
-    "is_active": true
-  },
-  {
-    "code": "0127",
-    "name": "Trồng cây chè",
-    "level": 4,
     "parent_code": "012",
     "is_active": true
   },
@@ -311,7 +220,7 @@
     "code": "01270",
     "name": "Trồng cây chè",
     "level": 5,
-    "parent_code": "0127",
+    "parent_code": "012",
     "is_active": true
   },
   {
@@ -357,17 +266,10 @@
     "is_active": true
   },
   {
-    "code": "013",
-    "name": "Nhân và chăm sóc cây giống nông nghiệp",
-    "level": 3,
-    "parent_code": "01",
-    "is_active": true
-  },
-  {
     "code": "0130",
     "name": "Nhân và chăm sóc cây giống nông nghiệp",
     "level": 4,
-    "parent_code": "013",
+    "parent_code": "01",
     "is_active": true
   },
   {
@@ -511,38 +413,17 @@
     "is_active": true
   },
   {
-    "code": "0149",
-    "name": "Chăn nuôi khác",
-    "level": 4,
-    "parent_code": "014",
-    "is_active": true
-  },
-  {
     "code": "01490",
     "name": "Chăn nuôi khác",
     "level": 5,
-    "parent_code": "0149",
-    "is_active": true
-  },
-  {
-    "code": "015",
-    "name": "Trồng trọt, chăn nuôi hỗn hợp",
-    "level": 3,
-    "parent_code": "01",
-    "is_active": true
-  },
-  {
-    "code": "0150",
-    "name": "Trồng trọt, chăn nuôi hỗn hợp",
-    "level": 4,
-    "parent_code": "015",
+    "parent_code": "014",
     "is_active": true
   },
   {
     "code": "01500",
     "name": "Trồng trọt, chăn nuôi hỗn hợp",
     "level": 5,
-    "parent_code": "0150",
+    "parent_code": "01",
     "is_active": true
   },
   {
@@ -553,23 +434,9 @@
     "is_active": true
   },
   {
-    "code": "0161",
-    "name": "Hoạt động dịch vụ trồng trọt",
-    "level": 4,
-    "parent_code": "016",
-    "is_active": true
-  },
-  {
     "code": "01610",
     "name": "Hoạt động dịch vụ trồng trọt",
     "level": 5,
-    "parent_code": "0161",
-    "is_active": true
-  },
-  {
-    "code": "0162",
-    "name": "Hoạt động dịch vụ chăn nuôi",
-    "level": 4,
     "parent_code": "016",
     "is_active": true
   },
@@ -577,13 +444,6 @@
     "code": "01620",
     "name": "Hoạt động dịch vụ chăn nuôi",
     "level": 5,
-    "parent_code": "0162",
-    "is_active": true
-  },
-  {
-    "code": "0163",
-    "name": "Hoạt động dịch vụ sau thu hoạch",
-    "level": 4,
     "parent_code": "016",
     "is_active": true
   },
@@ -591,13 +451,6 @@
     "code": "01630",
     "name": "Hoạt động dịch vụ sau thu hoạch",
     "level": 5,
-    "parent_code": "0163",
-    "is_active": true
-  },
-  {
-    "code": "0164",
-    "name": "Xử lý hạt giống để nhân giống",
-    "level": 4,
     "parent_code": "016",
     "is_active": true
   },
@@ -605,28 +458,14 @@
     "code": "01640",
     "name": "Xử lý hạt giống để nhân giống",
     "level": 5,
-    "parent_code": "0164",
-    "is_active": true
-  },
-  {
-    "code": "017",
-    "name": "Săn bắt, đánh bẫy và hoạt động dịch vụ có liên quan",
-    "level": 3,
-    "parent_code": "01",
-    "is_active": true
-  },
-  {
-    "code": "0170",
-    "name": "Săn bắt, đánh bẫy và hoạt động dịch vụ có liên quan",
-    "level": 4,
-    "parent_code": "017",
+    "parent_code": "016",
     "is_active": true
   },
   {
     "code": "01700",
     "name": "Săn bắt, đánh bẫy và hoạt động dịch vụ có liên quan",
     "level": 5,
-    "parent_code": "0170",
+    "parent_code": "01",
     "is_active": true
   },
   {
@@ -637,17 +476,10 @@
     "is_active": true
   },
   {
-    "code": "021",
-    "name": "Trồng rừng, chăm sóc rừng và ươm giống cây lâm nghiệp",
-    "level": 3,
-    "parent_code": "02",
-    "is_active": true
-  },
-  {
     "code": "0210",
     "name": "Trồng rừng, chăm sóc rừng và ươm giống cây lâm nghiệp",
     "level": 4,
-    "parent_code": "021",
+    "parent_code": "02",
     "is_active": true
   },
   {
@@ -679,30 +511,9 @@
     "is_active": true
   },
   {
-    "code": "022",
-    "name": "Khai thác gỗ",
-    "level": 3,
-    "parent_code": "02",
-    "is_active": true
-  },
-  {
-    "code": "0220",
-    "name": "Khai thác gỗ",
-    "level": 4,
-    "parent_code": "022",
-    "is_active": true
-  },
-  {
     "code": "02200",
     "name": "Khai thác gỗ",
     "level": 5,
-    "parent_code": "0220",
-    "is_active": true
-  },
-  {
-    "code": "023",
-    "name": "Khai thác, thu nhặt lâm sản trừ gỗ",
-    "level": 3,
     "parent_code": "02",
     "is_active": true
   },
@@ -710,7 +521,7 @@
     "code": "0230",
     "name": "Khai thác, thu nhặt lâm sản trừ gỗ",
     "level": 4,
-    "parent_code": "023",
+    "parent_code": "02",
     "is_active": true
   },
   {
@@ -728,24 +539,10 @@
     "is_active": true
   },
   {
-    "code": "024",
-    "name": "Hoạt động dịch vụ lâm nghiệp",
-    "level": 3,
-    "parent_code": "02",
-    "is_active": true
-  },
-  {
-    "code": "0240",
-    "name": "Hoạt động dịch vụ lâm nghiệp",
-    "level": 4,
-    "parent_code": "024",
-    "is_active": true
-  },
-  {
     "code": "02400",
     "name": "Hoạt động dịch vụ lâm nghiệp",
     "level": 5,
-    "parent_code": "0240",
+    "parent_code": "02",
     "is_active": true
   },
   {
@@ -763,23 +560,9 @@
     "is_active": true
   },
   {
-    "code": "0311",
-    "name": "Khai thác thủy sản biển",
-    "level": 4,
-    "parent_code": "031",
-    "is_active": true
-  },
-  {
     "code": "03110",
     "name": "Khai thác thủy sản biển",
     "level": 5,
-    "parent_code": "0311",
-    "is_active": true
-  },
-  {
-    "code": "0312",
-    "name": "Khai thác thủy sản nội địa",
-    "level": 4,
     "parent_code": "031",
     "is_active": true
   },
@@ -787,7 +570,7 @@
     "code": "03120",
     "name": "Khai thác thủy sản nội địa",
     "level": 5,
-    "parent_code": "0312",
+    "parent_code": "031",
     "is_active": true
   },
   {
@@ -875,23 +658,9 @@
     "is_active": true
   },
   {
-    "code": "0331",
-    "name": "Hoạt động dịch vụ hỗ trợ khai thác thủy sản",
-    "level": 4,
-    "parent_code": "033",
-    "is_active": true
-  },
-  {
     "code": "03310",
     "name": "Hoạt động dịch vụ hỗ trợ khai thác thủy sản",
     "level": 5,
-    "parent_code": "0331",
-    "is_active": true
-  },
-  {
-    "code": "0332",
-    "name": "Hoạt động dịch vụ hỗ trợ nuôi trồng thủy sản",
-    "level": 4,
     "parent_code": "033",
     "is_active": true
   },
@@ -899,7 +668,7 @@
     "code": "03320",
     "name": "Hoạt động dịch vụ hỗ trợ nuôi trồng thủy sản",
     "level": 5,
-    "parent_code": "0332",
+    "parent_code": "033",
     "is_active": true
   },
   {
@@ -917,45 +686,17 @@
     "is_active": true
   },
   {
-    "code": "051",
-    "name": "Khai thác và thu gom than cứng",
-    "level": 3,
-    "parent_code": "05",
-    "is_active": true
-  },
-  {
-    "code": "0510",
-    "name": "Khai thác và thu gom than cứng",
-    "level": 4,
-    "parent_code": "051",
-    "is_active": true
-  },
-  {
     "code": "05100",
     "name": "Khai thác và thu gom than cứng",
     "level": 5,
-    "parent_code": "0510",
-    "is_active": true
-  },
-  {
-    "code": "052",
-    "name": "Khai thác và thu gom than non",
-    "level": 3,
     "parent_code": "05",
-    "is_active": true
-  },
-  {
-    "code": "0520",
-    "name": "Khai thác và thu gom than non",
-    "level": 4,
-    "parent_code": "052",
     "is_active": true
   },
   {
     "code": "05200",
     "name": "Khai thác và thu gom than non",
     "level": 5,
-    "parent_code": "0520",
+    "parent_code": "05",
     "is_active": true
   },
   {
@@ -966,45 +707,17 @@
     "is_active": true
   },
   {
-    "code": "061",
-    "name": "Khai thác dầu thô",
-    "level": 3,
-    "parent_code": "06",
-    "is_active": true
-  },
-  {
-    "code": "0610",
-    "name": "Khai thác dầu thô",
-    "level": 4,
-    "parent_code": "061",
-    "is_active": true
-  },
-  {
     "code": "06100",
     "name": "Khai thác dầu thô",
     "level": 5,
-    "parent_code": "0610",
-    "is_active": true
-  },
-  {
-    "code": "062",
-    "name": "Khai thác khí đốt tự nhiên",
-    "level": 3,
     "parent_code": "06",
-    "is_active": true
-  },
-  {
-    "code": "0620",
-    "name": "Khai thác khí đốt tự nhiên",
-    "level": 4,
-    "parent_code": "062",
     "is_active": true
   },
   {
     "code": "06200",
     "name": "Khai thác khí đốt tự nhiên",
     "level": 5,
-    "parent_code": "0620",
+    "parent_code": "06",
     "is_active": true
   },
   {
@@ -1015,24 +728,10 @@
     "is_active": true
   },
   {
-    "code": "071",
-    "name": "Khai thác quặng sắt",
-    "level": 3,
-    "parent_code": "07",
-    "is_active": true
-  },
-  {
-    "code": "0710",
-    "name": "Khai thác quặng sắt",
-    "level": 4,
-    "parent_code": "071",
-    "is_active": true
-  },
-  {
     "code": "07100",
     "name": "Khai thác quặng sắt",
     "level": 5,
-    "parent_code": "0710",
+    "parent_code": "07",
     "is_active": true
   },
   {
@@ -1043,17 +742,10 @@
     "is_active": true
   },
   {
-    "code": "0721",
-    "name": "Khai thác quặng uranium và quặng thorium",
-    "level": 4,
-    "parent_code": "072",
-    "is_active": true
-  },
-  {
     "code": "07210",
     "name": "Khai thác quặng uranium và quặng thorium",
     "level": 5,
-    "parent_code": "0721",
+    "parent_code": "072",
     "is_active": true
   },
   {
@@ -1078,24 +770,10 @@
     "is_active": true
   },
   {
-    "code": "073",
-    "name": "Khai thác quặng kim loại quý hiếm",
-    "level": 3,
-    "parent_code": "07",
-    "is_active": true
-  },
-  {
-    "code": "0730",
-    "name": "Khai thác quặng kim loại quý hiếm",
-    "level": 4,
-    "parent_code": "073",
-    "is_active": true
-  },
-  {
     "code": "07300",
     "name": "Khai thác quặng kim loại quý hiếm",
     "level": 5,
-    "parent_code": "0730",
+    "parent_code": "07",
     "is_active": true
   },
   {
@@ -1106,17 +784,10 @@
     "is_active": true
   },
   {
-    "code": "081",
-    "name": "Khai thác đá, cát, sỏi, đất sét",
-    "level": 3,
-    "parent_code": "08",
-    "is_active": true
-  },
-  {
     "code": "0810",
     "name": "Khai thác đá, cát, sỏi, đất sét",
     "level": 4,
-    "parent_code": "081",
+    "parent_code": "08",
     "is_active": true
   },
   {
@@ -1155,23 +826,9 @@
     "is_active": true
   },
   {
-    "code": "0891",
-    "name": "Khai thác khoáng hóa chất và khoáng phân bón",
-    "level": 4,
-    "parent_code": "089",
-    "is_active": true
-  },
-  {
     "code": "08910",
     "name": "Khai thác khoáng hóa chất và khoáng phân bón",
     "level": 5,
-    "parent_code": "0891",
-    "is_active": true
-  },
-  {
-    "code": "0892",
-    "name": "Khai thác và thu gom than bùn",
-    "level": 4,
     "parent_code": "089",
     "is_active": true
   },
@@ -1179,13 +836,6 @@
     "code": "08920",
     "name": "Khai thác và thu gom than bùn",
     "level": 5,
-    "parent_code": "0892",
-    "is_active": true
-  },
-  {
-    "code": "0893",
-    "name": "Khai thác muối",
-    "level": 4,
     "parent_code": "089",
     "is_active": true
   },
@@ -1193,13 +843,6 @@
     "code": "08930",
     "name": "Khai thác muối",
     "level": 5,
-    "parent_code": "0893",
-    "is_active": true
-  },
-  {
-    "code": "0899",
-    "name": "Khai khoáng khác chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "089",
     "is_active": true
   },
@@ -1207,7 +850,7 @@
     "code": "08990",
     "name": "Khai khoáng khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "0899",
+    "parent_code": "089",
     "is_active": true
   },
   {
@@ -1218,45 +861,17 @@
     "is_active": true
   },
   {
-    "code": "091",
-    "name": "Hoạt động dịch vụ hỗ trợ khai thác dầu thô và khí tự nhiên",
-    "level": 3,
-    "parent_code": "09",
-    "is_active": true
-  },
-  {
-    "code": "0910",
-    "name": "Hoạt động dịch vụ hỗ trợ khai thác dầu thô và khí tự nhiên",
-    "level": 4,
-    "parent_code": "091",
-    "is_active": true
-  },
-  {
     "code": "09100",
     "name": "Hoạt động dịch vụ hỗ trợ khai thác dầu thô và khí tự nhiên",
     "level": 5,
-    "parent_code": "0910",
-    "is_active": true
-  },
-  {
-    "code": "099",
-    "name": "Hoạt động dịch vụ hỗ trợ khai khoáng khác",
-    "level": 3,
     "parent_code": "09",
-    "is_active": true
-  },
-  {
-    "code": "0990",
-    "name": "Hoạt động dịch vụ hỗ trợ khai khoáng khác",
-    "level": 4,
-    "parent_code": "099",
     "is_active": true
   },
   {
     "code": "09900",
     "name": "Hoạt động dịch vụ hỗ trợ khai khoáng khác",
     "level": 5,
-    "parent_code": "0990",
+    "parent_code": "09",
     "is_active": true
   },
   {
@@ -1274,17 +889,10 @@
     "is_active": true
   },
   {
-    "code": "101",
-    "name": "Chế biến, bảo quản thịt và các sản phẩm từ thịt",
-    "level": 3,
-    "parent_code": "10",
-    "is_active": true
-  },
-  {
     "code": "1010",
     "name": "Chế biến, bảo quản thịt và các sản phẩm từ thịt",
     "level": 4,
-    "parent_code": "101",
+    "parent_code": "10",
     "is_active": true
   },
   {
@@ -1309,17 +917,10 @@
     "is_active": true
   },
   {
-    "code": "102",
-    "name": "Chế biến, bảo quản thủy sản và các sản phẩm từ thủy sản",
-    "level": 3,
-    "parent_code": "10",
-    "is_active": true
-  },
-  {
     "code": "1020",
     "name": "Chế biến, bảo quản thủy sản và các sản phẩm từ thủy sản",
     "level": 4,
-    "parent_code": "102",
+    "parent_code": "10",
     "is_active": true
   },
   {
@@ -1351,17 +952,10 @@
     "is_active": true
   },
   {
-    "code": "103",
-    "name": "Chế biến và bảo quản rau quả",
-    "level": 3,
-    "parent_code": "10",
-    "is_active": true
-  },
-  {
     "code": "1030",
     "name": "Chế biến và bảo quản rau quả",
     "level": 4,
-    "parent_code": "103",
+    "parent_code": "10",
     "is_active": true
   },
   {
@@ -1379,17 +973,10 @@
     "is_active": true
   },
   {
-    "code": "104",
-    "name": "Sản xuất dầu, mỡ động, thực vật",
-    "level": 3,
-    "parent_code": "10",
-    "is_active": true
-  },
-  {
     "code": "1040",
     "name": "Sản xuất dầu, mỡ động, thực vật",
     "level": 4,
-    "parent_code": "104",
+    "parent_code": "10",
     "is_active": true
   },
   {
@@ -1407,24 +994,10 @@
     "is_active": true
   },
   {
-    "code": "105",
-    "name": "Chế biến sữa và các sản phẩm từ sữa",
-    "level": 3,
-    "parent_code": "10",
-    "is_active": true
-  },
-  {
-    "code": "1050",
-    "name": "Chế biến sữa và các sản phẩm từ sữa",
-    "level": 4,
-    "parent_code": "105",
-    "is_active": true
-  },
-  {
     "code": "10500",
     "name": "Chế biến sữa và các sản phẩm từ sữa",
     "level": 5,
-    "parent_code": "1050",
+    "parent_code": "10",
     "is_active": true
   },
   {
@@ -1456,17 +1029,10 @@
     "is_active": true
   },
   {
-    "code": "1062",
-    "name": "Sản xuất tinh bột và các sản phẩm từ tinh bột",
-    "level": 4,
-    "parent_code": "106",
-    "is_active": true
-  },
-  {
     "code": "10620",
     "name": "Sản xuất tinh bột và các sản phẩm từ tinh bột",
     "level": 5,
-    "parent_code": "1062",
+    "parent_code": "106",
     "is_active": true
   },
   {
@@ -1477,23 +1043,9 @@
     "is_active": true
   },
   {
-    "code": "1071",
-    "name": "Sản xuất các loại bánh từ bột",
-    "level": 4,
-    "parent_code": "107",
-    "is_active": true
-  },
-  {
     "code": "10710",
     "name": "Sản xuất các loại bánh từ bột",
     "level": 5,
-    "parent_code": "1071",
-    "is_active": true
-  },
-  {
-    "code": "1072",
-    "name": "Sản xuất đường",
-    "level": 4,
     "parent_code": "107",
     "is_active": true
   },
@@ -1501,13 +1053,6 @@
     "code": "10720",
     "name": "Sản xuất đường",
     "level": 5,
-    "parent_code": "1072",
-    "is_active": true
-  },
-  {
-    "code": "1073",
-    "name": "Sản xuất ca cao, sôcôla và bánh kẹo",
-    "level": 4,
     "parent_code": "107",
     "is_active": true
   },
@@ -1515,13 +1060,6 @@
     "code": "10730",
     "name": "Sản xuất ca cao, sôcôla và bánh kẹo",
     "level": 5,
-    "parent_code": "1073",
-    "is_active": true
-  },
-  {
-    "code": "1074",
-    "name": "Sản xuất mì ống, mỳ sợi và sản phẩm tương tự",
-    "level": 4,
     "parent_code": "107",
     "is_active": true
   },
@@ -1529,7 +1067,7 @@
     "code": "10740",
     "name": "Sản xuất mì ống, mỳ sợi và sản phẩm tương tự",
     "level": 5,
-    "parent_code": "1074",
+    "parent_code": "107",
     "is_active": true
   },
   {
@@ -1561,23 +1099,9 @@
     "is_active": true
   },
   {
-    "code": "1076",
-    "name": "Sản xuất chè",
-    "level": 4,
-    "parent_code": "107",
-    "is_active": true
-  },
-  {
     "code": "10760",
     "name": "Sản xuất chè",
     "level": 5,
-    "parent_code": "1076",
-    "is_active": true
-  },
-  {
-    "code": "1077",
-    "name": "Sản xuất cà phê",
-    "level": 4,
     "parent_code": "107",
     "is_active": true
   },
@@ -1585,13 +1109,6 @@
     "code": "10770",
     "name": "Sản xuất cà phê",
     "level": 5,
-    "parent_code": "1077",
-    "is_active": true
-  },
-  {
-    "code": "1079",
-    "name": "Sản xuất thực phẩm khác chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "107",
     "is_active": true
   },
@@ -1599,62 +1116,27 @@
     "code": "10790",
     "name": "Sản xuất thực phẩm khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "1079",
-    "is_active": true
-  },
-  {
-    "code": "108",
-    "name": "Sản xuất thức ăn gia súc, gia cầm và thủy sản",
-    "level": 3,
-    "parent_code": "10",
-    "is_active": true
-  },
-  {
-    "code": "1080",
-    "name": "Sản xuất thức ăn gia súc, gia cầm và thủy sản",
-    "level": 4,
-    "parent_code": "108",
+    "parent_code": "107",
     "is_active": true
   },
   {
     "code": "10800",
     "name": "Sản xuất thức ăn gia súc, gia cầm và thủy sản",
     "level": 5,
-    "parent_code": "1080",
-    "is_active": true
-  },
-  {
-    "code": "11",
-    "name": "Sản xuất đồ uống",
-    "level": 2,
-    "parent_code": "C",
+    "parent_code": "10",
     "is_active": true
   },
   {
     "code": "110",
     "name": "Sản xuất đồ uống",
     "level": 3,
-    "parent_code": "11",
-    "is_active": true
-  },
-  {
-    "code": "1101",
-    "name": "Chưng, tinh cất và pha chế các loại rượu mạnh",
-    "level": 4,
-    "parent_code": "110",
+    "parent_code": "C",
     "is_active": true
   },
   {
     "code": "11010",
     "name": "Chưng, tinh cất và pha chế các loại rượu mạnh",
     "level": 5,
-    "parent_code": "1101",
-    "is_active": true
-  },
-  {
-    "code": "1102",
-    "name": "Sản xuất rượu vang",
-    "level": 4,
     "parent_code": "110",
     "is_active": true
   },
@@ -1662,13 +1144,6 @@
     "code": "11020",
     "name": "Sản xuất rượu vang",
     "level": 5,
-    "parent_code": "1102",
-    "is_active": true
-  },
-  {
-    "code": "1103",
-    "name": "Sản xuất bia",
-    "level": 4,
     "parent_code": "110",
     "is_active": true
   },
@@ -1676,13 +1151,6 @@
     "code": "11030",
     "name": "Sản xuất bia",
     "level": 5,
-    "parent_code": "1103",
-    "is_active": true
-  },
-  {
-    "code": "1104",
-    "name": "Sản xuất mạch nha ủ men bia",
-    "level": 4,
     "parent_code": "110",
     "is_active": true
   },
@@ -1690,7 +1158,7 @@
     "code": "11040",
     "name": "Sản xuất mạch nha ủ men bia",
     "level": 5,
-    "parent_code": "1104",
+    "parent_code": "110",
     "is_active": true
   },
   {
@@ -1715,24 +1183,10 @@
     "is_active": true
   },
   {
-    "code": "12",
-    "name": "Sản xuất sản phẩm thuốc lá",
-    "level": 2,
-    "parent_code": "C",
-    "is_active": true
-  },
-  {
-    "code": "120",
-    "name": "Sản xuất sản phẩm thuốc lá",
-    "level": 3,
-    "parent_code": "12",
-    "is_active": true
-  },
-  {
     "code": "1200",
     "name": "Sản xuất sản phẩm thuốc lá",
     "level": 4,
-    "parent_code": "120",
+    "parent_code": "C",
     "is_active": true
   },
   {
@@ -1764,23 +1218,9 @@
     "is_active": true
   },
   {
-    "code": "1311",
-    "name": "Sản xuất sợi",
-    "level": 4,
-    "parent_code": "131",
-    "is_active": true
-  },
-  {
     "code": "13110",
     "name": "Sản xuất sợi",
     "level": 5,
-    "parent_code": "1311",
-    "is_active": true
-  },
-  {
-    "code": "1312",
-    "name": "Sản xuất vải dệt thoi",
-    "level": 4,
     "parent_code": "131",
     "is_active": true
   },
@@ -1788,13 +1228,6 @@
     "code": "13120",
     "name": "Sản xuất vải dệt thoi",
     "level": 5,
-    "parent_code": "1312",
-    "is_active": true
-  },
-  {
-    "code": "1313",
-    "name": "Hoàn thiện sản phẩm dệt",
-    "level": 4,
     "parent_code": "131",
     "is_active": true
   },
@@ -1802,7 +1235,7 @@
     "code": "13130",
     "name": "Hoàn thiện sản phẩm dệt",
     "level": 5,
-    "parent_code": "1313",
+    "parent_code": "131",
     "is_active": true
   },
   {
@@ -1813,23 +1246,9 @@
     "is_active": true
   },
   {
-    "code": "1391",
-    "name": "Sản xuất vải dệt kim, vải đan móc và vải không dệt khác",
-    "level": 4,
-    "parent_code": "139",
-    "is_active": true
-  },
-  {
     "code": "13910",
     "name": "Sản xuất vải dệt kim, vải đan móc và vải không dệt khác",
     "level": 5,
-    "parent_code": "1391",
-    "is_active": true
-  },
-  {
-    "code": "1392",
-    "name": "Sản xuất hàng dệt sẵn (trừ trang phục)",
-    "level": 4,
     "parent_code": "139",
     "is_active": true
   },
@@ -1837,13 +1256,6 @@
     "code": "13920",
     "name": "Sản xuất hàng dệt sẵn (trừ trang phục)",
     "level": 5,
-    "parent_code": "1392",
-    "is_active": true
-  },
-  {
-    "code": "1393",
-    "name": "Sản xuất thảm, chăn, đệm",
-    "level": 4,
     "parent_code": "139",
     "is_active": true
   },
@@ -1851,13 +1263,6 @@
     "code": "13930",
     "name": "Sản xuất thảm, chăn, đệm",
     "level": 5,
-    "parent_code": "1393",
-    "is_active": true
-  },
-  {
-    "code": "1394",
-    "name": "Sản xuất các loại dây bện và lưới",
-    "level": 4,
     "parent_code": "139",
     "is_active": true
   },
@@ -1865,13 +1270,6 @@
     "code": "13940",
     "name": "Sản xuất các loại dây bện và lưới",
     "level": 5,
-    "parent_code": "1394",
-    "is_active": true
-  },
-  {
-    "code": "1399",
-    "name": "Sản xuất các loại hàng dệt khác chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "139",
     "is_active": true
   },
@@ -1879,7 +1277,7 @@
     "code": "13990",
     "name": "Sản xuất các loại hàng dệt khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "1399",
+    "parent_code": "139",
     "is_active": true
   },
   {
@@ -1890,66 +1288,24 @@
     "is_active": true
   },
   {
-    "code": "141",
-    "name": "Sản xuất trang phục (trừ trang phục từ da lông thú)",
-    "level": 3,
-    "parent_code": "14",
-    "is_active": true
-  },
-  {
-    "code": "1410",
-    "name": "Sản xuất trang phục (trừ trang phục từ da lông thú)",
-    "level": 4,
-    "parent_code": "141",
-    "is_active": true
-  },
-  {
     "code": "14100",
     "name": "Sản xuất trang phục (trừ trang phục từ da lông thú)",
     "level": 5,
-    "parent_code": "1410",
-    "is_active": true
-  },
-  {
-    "code": "142",
-    "name": "Sản xuất sản phẩm từ da lông thú",
-    "level": 3,
     "parent_code": "14",
-    "is_active": true
-  },
-  {
-    "code": "1420",
-    "name": "Sản xuất sản phẩm từ da lông thú",
-    "level": 4,
-    "parent_code": "142",
     "is_active": true
   },
   {
     "code": "14200",
     "name": "Sản xuất sản phẩm từ da lông thú",
     "level": 5,
-    "parent_code": "1420",
-    "is_active": true
-  },
-  {
-    "code": "143",
-    "name": "Sản xuất trang phục đan móc",
-    "level": 3,
     "parent_code": "14",
-    "is_active": true
-  },
-  {
-    "code": "1430",
-    "name": "Sản xuất trang phục đan móc",
-    "level": 4,
-    "parent_code": "143",
     "is_active": true
   },
   {
     "code": "14300",
     "name": "Sản xuất trang phục đan móc",
     "level": 5,
-    "parent_code": "1430",
+    "parent_code": "14",
     "is_active": true
   },
   {
@@ -1967,23 +1323,9 @@
     "is_active": true
   },
   {
-    "code": "1511",
-    "name": "Thuộc, sơ chế da; sơ chế và nhuộm da lông thú",
-    "level": 4,
-    "parent_code": "151",
-    "is_active": true
-  },
-  {
     "code": "15110",
     "name": "Thuộc, sơ chế da; sơ chế và nhuộm da lông thú",
     "level": 5,
-    "parent_code": "1511",
-    "is_active": true
-  },
-  {
-    "code": "1512",
-    "name": "Sản xuất vali, túi xách và các loại tương tự, sản xuất yên đệm",
-    "level": 4,
     "parent_code": "151",
     "is_active": true
   },
@@ -1991,28 +1333,14 @@
     "code": "15120",
     "name": "Sản xuất vali, túi xách và các loại tương tự, sản xuất yên đệm",
     "level": 5,
-    "parent_code": "1512",
-    "is_active": true
-  },
-  {
-    "code": "152",
-    "name": "Sản xuất giày, dép",
-    "level": 3,
-    "parent_code": "15",
-    "is_active": true
-  },
-  {
-    "code": "1520",
-    "name": "Sản xuất giày, dép",
-    "level": 4,
-    "parent_code": "152",
+    "parent_code": "151",
     "is_active": true
   },
   {
     "code": "15200",
     "name": "Sản xuất giày, dép",
     "level": 5,
-    "parent_code": "1520",
+    "parent_code": "15",
     "is_active": true
   },
   {
@@ -2023,17 +1351,10 @@
     "is_active": true
   },
   {
-    "code": "161",
-    "name": "Cưa, xẻ, bào gỗ và bảo quản gỗ",
-    "level": 3,
-    "parent_code": "16",
-    "is_active": true
-  },
-  {
     "code": "1610",
     "name": "Cưa, xẻ, bào gỗ và bảo quản gỗ",
     "level": 4,
-    "parent_code": "161",
+    "parent_code": "16",
     "is_active": true
   },
   {
@@ -2058,23 +1379,9 @@
     "is_active": true
   },
   {
-    "code": "1621",
-    "name": "Sản xuất gỗ dán, gỗ lạng, ván ép và ván mỏng khác",
-    "level": 4,
-    "parent_code": "162",
-    "is_active": true
-  },
-  {
     "code": "16210",
     "name": "Sản xuất gỗ dán, gỗ lạng, ván ép và ván mỏng khác",
     "level": 5,
-    "parent_code": "1621",
-    "is_active": true
-  },
-  {
-    "code": "1622",
-    "name": "Sản xuất đồ gỗ xây dựng",
-    "level": 4,
     "parent_code": "162",
     "is_active": true
   },
@@ -2082,13 +1389,6 @@
     "code": "16220",
     "name": "Sản xuất đồ gỗ xây dựng",
     "level": 5,
-    "parent_code": "1622",
-    "is_active": true
-  },
-  {
-    "code": "1623",
-    "name": "Sản xuất bao bì bằng gỗ",
-    "level": 4,
     "parent_code": "162",
     "is_active": true
   },
@@ -2096,7 +1396,7 @@
     "code": "16230",
     "name": "Sản xuất bao bì bằng gỗ",
     "level": 5,
-    "parent_code": "1623",
+    "parent_code": "162",
     "is_active": true
   },
   {
@@ -2121,31 +1421,17 @@
     "is_active": true
   },
   {
-    "code": "17",
-    "name": "Sản xuất giấy và sản phẩm từ giấy",
-    "level": 2,
-    "parent_code": "C",
-    "is_active": true
-  },
-  {
     "code": "170",
     "name": "Sản xuất giấy và sản phẩm từ giấy",
     "level": 3,
-    "parent_code": "17",
-    "is_active": true
-  },
-  {
-    "code": "1701",
-    "name": "Sản xuất bột giấy, giấy và bìa",
-    "level": 4,
-    "parent_code": "170",
+    "parent_code": "C",
     "is_active": true
   },
   {
     "code": "17010",
     "name": "Sản xuất bột giấy, giấy và bìa",
     "level": 5,
-    "parent_code": "1701",
+    "parent_code": "170",
     "is_active": true
   },
   {
@@ -2170,17 +1456,10 @@
     "is_active": true
   },
   {
-    "code": "1709",
-    "name": "Sản xuất các sản phẩm khác từ giấy và bìa chưa được phân vào đâu",
-    "level": 4,
-    "parent_code": "170",
-    "is_active": true
-  },
-  {
     "code": "17090",
     "name": "Sản xuất các sản phẩm khác từ giấy và bìa chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "1709",
+    "parent_code": "170",
     "is_active": true
   },
   {
@@ -2198,23 +1477,9 @@
     "is_active": true
   },
   {
-    "code": "1811",
-    "name": "In ấn",
-    "level": 4,
-    "parent_code": "181",
-    "is_active": true
-  },
-  {
     "code": "18110",
     "name": "In ấn",
     "level": 5,
-    "parent_code": "1811",
-    "is_active": true
-  },
-  {
-    "code": "1812",
-    "name": "Dịch vụ liên quan đến in",
-    "level": 4,
     "parent_code": "181",
     "is_active": true
   },
@@ -2222,28 +1487,14 @@
     "code": "18120",
     "name": "Dịch vụ liên quan đến in",
     "level": 5,
-    "parent_code": "1812",
-    "is_active": true
-  },
-  {
-    "code": "182",
-    "name": "Sao chép bản ghi các loại",
-    "level": 3,
-    "parent_code": "18",
-    "is_active": true
-  },
-  {
-    "code": "1820",
-    "name": "Sao chép bản ghi các loại",
-    "level": 4,
-    "parent_code": "182",
+    "parent_code": "181",
     "is_active": true
   },
   {
     "code": "18200",
     "name": "Sao chép bản ghi các loại",
     "level": 5,
-    "parent_code": "1820",
+    "parent_code": "18",
     "is_active": true
   },
   {
@@ -2254,45 +1505,17 @@
     "is_active": true
   },
   {
-    "code": "191",
-    "name": "Sản xuất than cốc",
-    "level": 3,
-    "parent_code": "19",
-    "is_active": true
-  },
-  {
-    "code": "1910",
-    "name": "Sản xuất than cốc",
-    "level": 4,
-    "parent_code": "191",
-    "is_active": true
-  },
-  {
     "code": "19100",
     "name": "Sản xuất than cốc",
     "level": 5,
-    "parent_code": "1910",
-    "is_active": true
-  },
-  {
-    "code": "192",
-    "name": "Sản xuất sản phẩm dầu mỏ tinh chế; sản xuất sản phẩm nhiên liệu hóa thạch",
-    "level": 3,
     "parent_code": "19",
-    "is_active": true
-  },
-  {
-    "code": "1920",
-    "name": "Sản xuất sản phẩm dầu mỏ tinh chế; sản xuất sản phẩm nhiên liệu hóa thạch",
-    "level": 4,
-    "parent_code": "192",
     "is_active": true
   },
   {
     "code": "19200",
     "name": "Sản xuất sản phẩm dầu mỏ tinh chế; sản xuất sản phẩm nhiên liệu hóa thạch",
     "level": 5,
-    "parent_code": "1920",
+    "parent_code": "19",
     "is_active": true
   },
   {
@@ -2352,17 +1575,10 @@
     "is_active": true
   },
   {
-    "code": "2012",
-    "name": "Sản xuất phân bón và hợp chất ni tơ",
-    "level": 4,
-    "parent_code": "201",
-    "is_active": true
-  },
-  {
     "code": "20120",
     "name": "Sản xuất phân bón và hợp chất ni tơ",
     "level": 5,
-    "parent_code": "2012",
+    "parent_code": "201",
     "is_active": true
   },
   {
@@ -2394,17 +1610,10 @@
     "is_active": true
   },
   {
-    "code": "2021",
-    "name": "Sản xuất thuốc trừ sâu và sản phẩm hóa chất khác dùng trong nông nghiệp",
-    "level": 4,
-    "parent_code": "202",
-    "is_active": true
-  },
-  {
     "code": "20210",
     "name": "Sản xuất thuốc trừ sâu và sản phẩm hóa chất khác dùng trong nông nghiệp",
     "level": 5,
-    "parent_code": "2021",
+    "parent_code": "202",
     "is_active": true
   },
   {
@@ -2450,38 +1659,17 @@
     "is_active": true
   },
   {
-    "code": "2029",
-    "name": "Sản xuất sản phẩm hóa chất khác chưa được phân vào đâu",
-    "level": 4,
-    "parent_code": "202",
-    "is_active": true
-  },
-  {
     "code": "20290",
     "name": "Sản xuất sản phẩm hóa chất khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "2029",
-    "is_active": true
-  },
-  {
-    "code": "203",
-    "name": "Sản xuất sợi nhân tạo",
-    "level": 3,
-    "parent_code": "20",
-    "is_active": true
-  },
-  {
-    "code": "2030",
-    "name": "Sản xuất sợi nhân tạo",
-    "level": 4,
-    "parent_code": "203",
+    "parent_code": "202",
     "is_active": true
   },
   {
     "code": "20300",
     "name": "Sản xuất sợi nhân tạo",
     "level": 5,
-    "parent_code": "2030",
+    "parent_code": "20",
     "is_active": true
   },
   {
@@ -2492,17 +1680,10 @@
     "is_active": true
   },
   {
-    "code": "210",
-    "name": "Sản xuất thuốc, hóa dược và dược liệu",
-    "level": 3,
-    "parent_code": "21",
-    "is_active": true
-  },
-  {
     "code": "2100",
     "name": "Sản xuất thuốc, hóa dược và dược liệu",
     "level": 4,
-    "parent_code": "210",
+    "parent_code": "21",
     "is_active": true
   },
   {
@@ -2534,23 +1715,9 @@
     "is_active": true
   },
   {
-    "code": "2211",
-    "name": "Sản xuất săm, lốp cao su; đắp và tái chế lốp cao su",
-    "level": 4,
-    "parent_code": "221",
-    "is_active": true
-  },
-  {
     "code": "22110",
     "name": "Sản xuất săm, lốp cao su; đắp và tái chế lốp cao su",
     "level": 5,
-    "parent_code": "2211",
-    "is_active": true
-  },
-  {
-    "code": "2219",
-    "name": "Sản xuất sản phẩm khác từ cao su",
-    "level": 4,
     "parent_code": "221",
     "is_active": true
   },
@@ -2558,21 +1725,14 @@
     "code": "22190",
     "name": "Sản xuất sản phẩm khác từ cao su",
     "level": 5,
-    "parent_code": "2219",
-    "is_active": true
-  },
-  {
-    "code": "222",
-    "name": "Sản xuất sản phẩm từ plastic",
-    "level": 3,
-    "parent_code": "22",
+    "parent_code": "221",
     "is_active": true
   },
   {
     "code": "2220",
     "name": "Sản xuất sản phẩm từ plastic",
     "level": 4,
-    "parent_code": "222",
+    "parent_code": "22",
     "is_active": true
   },
   {
@@ -2597,17 +1757,10 @@
     "is_active": true
   },
   {
-    "code": "231",
-    "name": "Sản xuất thủy tinh và sản phẩm từ thủy tinh",
-    "level": 3,
-    "parent_code": "23",
-    "is_active": true
-  },
-  {
     "code": "2310",
     "name": "Sản xuất thủy tinh và sản phẩm từ thủy tinh",
     "level": 4,
-    "parent_code": "231",
+    "parent_code": "23",
     "is_active": true
   },
   {
@@ -2646,23 +1799,9 @@
     "is_active": true
   },
   {
-    "code": "2391",
-    "name": "Sản xuất sản phẩm chịu lửa",
-    "level": 4,
-    "parent_code": "239",
-    "is_active": true
-  },
-  {
     "code": "23910",
     "name": "Sản xuất sản phẩm chịu lửa",
     "level": 5,
-    "parent_code": "2391",
-    "is_active": true
-  },
-  {
-    "code": "2392",
-    "name": "Sản xuất vật liệu xây dựng từ đất sét",
-    "level": 4,
     "parent_code": "239",
     "is_active": true
   },
@@ -2670,13 +1809,6 @@
     "code": "23920",
     "name": "Sản xuất vật liệu xây dựng từ đất sét",
     "level": 5,
-    "parent_code": "2392",
-    "is_active": true
-  },
-  {
-    "code": "2393",
-    "name": "Sản xuất sản phẩm gốm sứ khác",
-    "level": 4,
     "parent_code": "239",
     "is_active": true
   },
@@ -2684,7 +1816,7 @@
     "code": "23930",
     "name": "Sản xuất sản phẩm gốm sứ khác",
     "level": 5,
-    "parent_code": "2393",
+    "parent_code": "239",
     "is_active": true
   },
   {
@@ -2716,23 +1848,9 @@
     "is_active": true
   },
   {
-    "code": "2395",
-    "name": "Sản xuất bê tông và các sản phẩm từ bê tông, xi măng và thạch cao",
-    "level": 4,
-    "parent_code": "239",
-    "is_active": true
-  },
-  {
     "code": "23950",
     "name": "Sản xuất bê tông và các sản phẩm từ bê tông, xi măng và thạch cao",
     "level": 5,
-    "parent_code": "2395",
-    "is_active": true
-  },
-  {
-    "code": "2396",
-    "name": "Cắt, tạo dáng và hoàn thiện đá",
-    "level": 4,
     "parent_code": "239",
     "is_active": true
   },
@@ -2740,13 +1858,6 @@
     "code": "23960",
     "name": "Cắt, tạo dáng và hoàn thiện đá",
     "level": 5,
-    "parent_code": "2396",
-    "is_active": true
-  },
-  {
-    "code": "2399",
-    "name": "Sản xuất sản phẩm từ chất khoáng phi kim loại khác chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "239",
     "is_active": true
   },
@@ -2754,7 +1865,7 @@
     "code": "23990",
     "name": "Sản xuất sản phẩm từ chất khoáng phi kim loại khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "2399",
+    "parent_code": "239",
     "is_active": true
   },
   {
@@ -2765,30 +1876,9 @@
     "is_active": true
   },
   {
-    "code": "241",
-    "name": "Sản xuất sắt, thép, gang",
-    "level": 3,
-    "parent_code": "24",
-    "is_active": true
-  },
-  {
-    "code": "2410",
-    "name": "Sản xuất sắt, thép, gang",
-    "level": 4,
-    "parent_code": "241",
-    "is_active": true
-  },
-  {
     "code": "24100",
     "name": "Sản xuất sắt, thép, gang",
     "level": 5,
-    "parent_code": "2410",
-    "is_active": true
-  },
-  {
-    "code": "242",
-    "name": "Sản xuất kim loại quý và kim loại màu",
-    "level": 3,
     "parent_code": "24",
     "is_active": true
   },
@@ -2796,7 +1886,7 @@
     "code": "2420",
     "name": "Sản xuất kim loại quý và kim loại màu",
     "level": 4,
-    "parent_code": "242",
+    "parent_code": "24",
     "is_active": true
   },
   {
@@ -2821,23 +1911,9 @@
     "is_active": true
   },
   {
-    "code": "2431",
-    "name": "Đúc sắt, thép",
-    "level": 4,
-    "parent_code": "243",
-    "is_active": true
-  },
-  {
     "code": "24310",
     "name": "Đúc sắt, thép",
     "level": 5,
-    "parent_code": "2431",
-    "is_active": true
-  },
-  {
-    "code": "2432",
-    "name": "Đúc kim loại màu",
-    "level": 4,
     "parent_code": "243",
     "is_active": true
   },
@@ -2845,7 +1921,7 @@
     "code": "24320",
     "name": "Đúc kim loại màu",
     "level": 5,
-    "parent_code": "2432",
+    "parent_code": "243",
     "is_active": true
   },
   {
@@ -2863,23 +1939,9 @@
     "is_active": true
   },
   {
-    "code": "2511",
-    "name": "Sản xuất các cấu kiện kim loại",
-    "level": 4,
-    "parent_code": "251",
-    "is_active": true
-  },
-  {
     "code": "25110",
     "name": "Sản xuất các cấu kiện kim loại",
     "level": 5,
-    "parent_code": "2511",
-    "is_active": true
-  },
-  {
-    "code": "2512",
-    "name": "Sản xuất thùng, bể chứa và dụng cụ chứa đựng bằng kim loại",
-    "level": 4,
     "parent_code": "251",
     "is_active": true
   },
@@ -2887,13 +1949,6 @@
     "code": "25120",
     "name": "Sản xuất thùng, bể chứa và dụng cụ chứa đựng bằng kim loại",
     "level": 5,
-    "parent_code": "2512",
-    "is_active": true
-  },
-  {
-    "code": "2513",
-    "name": "Sản xuất nồi hơi (trừ nồi hơi trung tâm)",
-    "level": 4,
     "parent_code": "251",
     "is_active": true
   },
@@ -2901,28 +1956,14 @@
     "code": "25130",
     "name": "Sản xuất nồi hơi (trừ nồi hơi trung tâm)",
     "level": 5,
-    "parent_code": "2513",
-    "is_active": true
-  },
-  {
-    "code": "252",
-    "name": "Sản xuất vũ khí và đạn dược",
-    "level": 3,
-    "parent_code": "25",
-    "is_active": true
-  },
-  {
-    "code": "2520",
-    "name": "Sản xuất vũ khí và đạn dược",
-    "level": 4,
-    "parent_code": "252",
+    "parent_code": "251",
     "is_active": true
   },
   {
     "code": "25200",
     "name": "Sản xuất vũ khí và đạn dược",
     "level": 5,
-    "parent_code": "2520",
+    "parent_code": "25",
     "is_active": true
   },
   {
@@ -2933,23 +1974,9 @@
     "is_active": true
   },
   {
-    "code": "2591",
-    "name": "Rèn, dập, ép và cán kim loại; luyện bột kim loại",
-    "level": 4,
-    "parent_code": "259",
-    "is_active": true
-  },
-  {
     "code": "25910",
     "name": "Rèn, dập, ép và cán kim loại; luyện bột kim loại",
     "level": 5,
-    "parent_code": "2591",
-    "is_active": true
-  },
-  {
-    "code": "2592",
-    "name": "Gia công cơ khí; xử lý và tráng phủ kim loại",
-    "level": 4,
     "parent_code": "259",
     "is_active": true
   },
@@ -2957,13 +1984,6 @@
     "code": "25920",
     "name": "Gia công cơ khí; xử lý và tráng phủ kim loại",
     "level": 5,
-    "parent_code": "2592",
-    "is_active": true
-  },
-  {
-    "code": "2593",
-    "name": "Sản xuất dao kéo. dụng cụ cầm tay và đồ kim loại thông dụng",
-    "level": 4,
     "parent_code": "259",
     "is_active": true
   },
@@ -2971,7 +1991,7 @@
     "code": "25930",
     "name": "Sản xuất dao kéo. dụng cụ cầm tay và đồ kim loại thông dụng",
     "level": 5,
-    "parent_code": "2593",
+    "parent_code": "259",
     "is_active": true
   },
   {
@@ -3010,23 +2030,9 @@
     "is_active": true
   },
   {
-    "code": "2611",
-    "name": "Sản xuất pin mặt trời, tấm pin mặt trời và bộ biến tần quang điện",
-    "level": 4,
-    "parent_code": "261",
-    "is_active": true
-  },
-  {
     "code": "26110",
     "name": "Sản xuất pin mặt trời, tấm pin mặt trời và bộ biến tần quang điện",
     "level": 5,
-    "parent_code": "2611",
-    "is_active": true
-  },
-  {
-    "code": "2619",
-    "name": "Sản xuất linh kiện điện tử khác",
-    "level": 4,
     "parent_code": "261",
     "is_active": true
   },
@@ -3034,70 +2040,28 @@
     "code": "26190",
     "name": "Sản xuất linh kiện điện tử khác",
     "level": 5,
-    "parent_code": "2619",
-    "is_active": true
-  },
-  {
-    "code": "262",
-    "name": "Sản xuất máy tính và thiết bị ngoại vi của máy tính",
-    "level": 3,
-    "parent_code": "26",
-    "is_active": true
-  },
-  {
-    "code": "2620",
-    "name": "Sản xuất máy tính và thiết bị ngoại vi của máy tính",
-    "level": 4,
-    "parent_code": "262",
+    "parent_code": "261",
     "is_active": true
   },
   {
     "code": "26200",
     "name": "Sản xuất máy tính và thiết bị ngoại vi của máy tính",
     "level": 5,
-    "parent_code": "2620",
-    "is_active": true
-  },
-  {
-    "code": "263",
-    "name": "Sản xuất thiết bị truyền thông",
-    "level": 3,
     "parent_code": "26",
-    "is_active": true
-  },
-  {
-    "code": "2630",
-    "name": "Sản xuất thiết bị truyền thông",
-    "level": 4,
-    "parent_code": "263",
     "is_active": true
   },
   {
     "code": "26300",
     "name": "Sản xuất thiết bị truyền thông",
     "level": 5,
-    "parent_code": "2630",
-    "is_active": true
-  },
-  {
-    "code": "264",
-    "name": "Sản xuất sản phẩm điện tử dân dụng",
-    "level": 3,
     "parent_code": "26",
-    "is_active": true
-  },
-  {
-    "code": "2640",
-    "name": "Sản xuất sản phẩm điện tử dân dụng",
-    "level": 4,
-    "parent_code": "264",
     "is_active": true
   },
   {
     "code": "26400",
     "name": "Sản xuất sản phẩm điện tử dân dụng",
     "level": 5,
-    "parent_code": "2640",
+    "parent_code": "26",
     "is_active": true
   },
   {
@@ -3108,23 +2072,9 @@
     "is_active": true
   },
   {
-    "code": "2651",
-    "name": "Sản xuất thiết bị đo lường, kiểm tra, định hướng và điều khiển",
-    "level": 4,
-    "parent_code": "265",
-    "is_active": true
-  },
-  {
     "code": "26510",
     "name": "Sản xuất thiết bị đo lường, kiểm tra, định hướng và điều khiển",
     "level": 5,
-    "parent_code": "2651",
-    "is_active": true
-  },
-  {
-    "code": "2652",
-    "name": "Sản xuất đồng hồ",
-    "level": 4,
     "parent_code": "265",
     "is_active": true
   },
@@ -3132,70 +2082,28 @@
     "code": "26520",
     "name": "Sản xuất đồng hồ",
     "level": 5,
-    "parent_code": "2652",
-    "is_active": true
-  },
-  {
-    "code": "266",
-    "name": "Sản xuất thiết bị bức xạ, thiết bị điện tử trong y học, điện liệu pháp",
-    "level": 3,
-    "parent_code": "26",
-    "is_active": true
-  },
-  {
-    "code": "2660",
-    "name": "Sản xuất thiết bị bức xạ, thiết bị điện tử trong y học, điện liệu pháp",
-    "level": 4,
-    "parent_code": "266",
+    "parent_code": "265",
     "is_active": true
   },
   {
     "code": "26600",
     "name": "Sản xuất thiết bị bức xạ, thiết bị điện tử trong y học, điện liệu pháp",
     "level": 5,
-    "parent_code": "2660",
-    "is_active": true
-  },
-  {
-    "code": "267",
-    "name": "Sản xuất thiết bị và dụng cụ quang học",
-    "level": 3,
     "parent_code": "26",
-    "is_active": true
-  },
-  {
-    "code": "2670",
-    "name": "Sản xuất thiết bị và dụng cụ quang học",
-    "level": 4,
-    "parent_code": "267",
     "is_active": true
   },
   {
     "code": "26700",
     "name": "Sản xuất thiết bị và dụng cụ quang học",
     "level": 5,
-    "parent_code": "2670",
-    "is_active": true
-  },
-  {
-    "code": "268",
-    "name": "Sản xuất băng, đĩa từ tính và quang học",
-    "level": 3,
     "parent_code": "26",
-    "is_active": true
-  },
-  {
-    "code": "2680",
-    "name": "Sản xuất băng, đĩa từ tính và quang học",
-    "level": 4,
-    "parent_code": "268",
     "is_active": true
   },
   {
     "code": "26800",
     "name": "Sản xuất băng, đĩa từ tính và quang học",
     "level": 5,
-    "parent_code": "2680",
+    "parent_code": "26",
     "is_active": true
   },
   {
@@ -3206,17 +2114,10 @@
     "is_active": true
   },
   {
-    "code": "271",
-    "name": "Sản xuất mô tơ, máy phát, biến thế điện, thiết bị phân phối và điều khiển điện",
-    "level": 3,
-    "parent_code": "27",
-    "is_active": true
-  },
-  {
     "code": "2710",
     "name": "Sản xuất mô tơ, máy phát, biến thế điện, thiết bị phân phối và điều khiển điện",
     "level": 4,
-    "parent_code": "271",
+    "parent_code": "27",
     "is_active": true
   },
   {
@@ -3234,24 +2135,10 @@
     "is_active": true
   },
   {
-    "code": "272",
-    "name": "Sản xuất pin và ắc quy",
-    "level": 3,
-    "parent_code": "27",
-    "is_active": true
-  },
-  {
-    "code": "2720",
-    "name": "Sản xuất pin và ắc quy",
-    "level": 4,
-    "parent_code": "272",
-    "is_active": true
-  },
-  {
     "code": "27200",
     "name": "Sản xuất pin và ắc quy",
     "level": 5,
-    "parent_code": "2720",
+    "parent_code": "27",
     "is_active": true
   },
   {
@@ -3262,23 +2149,9 @@
     "is_active": true
   },
   {
-    "code": "2731",
-    "name": "Sản xuất dây cáp, sợi cáp quang học",
-    "level": 4,
-    "parent_code": "273",
-    "is_active": true
-  },
-  {
     "code": "27310",
     "name": "Sản xuất dây cáp, sợi cáp quang học",
     "level": 5,
-    "parent_code": "2731",
-    "is_active": true
-  },
-  {
-    "code": "2732",
-    "name": "Sản xuất dây, cáp điện và điện tử khác",
-    "level": 4,
     "parent_code": "273",
     "is_active": true
   },
@@ -3286,13 +2159,6 @@
     "code": "27320",
     "name": "Sản xuất dây, cáp điện và điện tử khác",
     "level": 5,
-    "parent_code": "2732",
-    "is_active": true
-  },
-  {
-    "code": "2733",
-    "name": "Sản xuất thiết bị dây dẫn điện các loại",
-    "level": 4,
     "parent_code": "273",
     "is_active": true
   },
@@ -3300,70 +2166,28 @@
     "code": "27330",
     "name": "Sản xuất thiết bị dây dẫn điện các loại",
     "level": 5,
-    "parent_code": "2733",
-    "is_active": true
-  },
-  {
-    "code": "274",
-    "name": "Sản xuất thiết bị điện chiếu sáng",
-    "level": 3,
-    "parent_code": "27",
-    "is_active": true
-  },
-  {
-    "code": "2740",
-    "name": "Sản xuất thiết bị điện chiếu sáng",
-    "level": 4,
-    "parent_code": "274",
+    "parent_code": "273",
     "is_active": true
   },
   {
     "code": "27400",
     "name": "Sản xuất thiết bị điện chiếu sáng",
     "level": 5,
-    "parent_code": "2740",
-    "is_active": true
-  },
-  {
-    "code": "275",
-    "name": "Sản xuất đồ điện dân dụng",
-    "level": 3,
     "parent_code": "27",
-    "is_active": true
-  },
-  {
-    "code": "2750",
-    "name": "Sản xuất đồ điện dân dụng",
-    "level": 4,
-    "parent_code": "275",
     "is_active": true
   },
   {
     "code": "27500",
     "name": "Sản xuất đồ điện dân dụng",
     "level": 5,
-    "parent_code": "2750",
-    "is_active": true
-  },
-  {
-    "code": "279",
-    "name": "Sản xuất thiết bị điện khác",
-    "level": 3,
     "parent_code": "27",
-    "is_active": true
-  },
-  {
-    "code": "2790",
-    "name": "Sản xuất thiết bị điện khác",
-    "level": 4,
-    "parent_code": "279",
     "is_active": true
   },
   {
     "code": "27900",
     "name": "Sản xuất thiết bị điện khác",
     "level": 5,
-    "parent_code": "2790",
+    "parent_code": "27",
     "is_active": true
   },
   {
@@ -3381,23 +2205,9 @@
     "is_active": true
   },
   {
-    "code": "2811",
-    "name": "Sản xuất động cơ, tua bin (trừ động cơ máy bay, ô tô, mô tô và xe máy)",
-    "level": 4,
-    "parent_code": "281",
-    "is_active": true
-  },
-  {
     "code": "28110",
     "name": "Sản xuất động cơ, tua bin (trừ động cơ máy bay, ô tô, mô tô và xe máy)",
     "level": 5,
-    "parent_code": "2811",
-    "is_active": true
-  },
-  {
-    "code": "2812",
-    "name": "Sản xuất thiết bị sử dụng năng lượng chiết lưu",
-    "level": 4,
     "parent_code": "281",
     "is_active": true
   },
@@ -3405,13 +2215,6 @@
     "code": "28120",
     "name": "Sản xuất thiết bị sử dụng năng lượng chiết lưu",
     "level": 5,
-    "parent_code": "2812",
-    "is_active": true
-  },
-  {
-    "code": "2813",
-    "name": "Sản xuất máy bơm, máy nén, vòi và van khác",
-    "level": 4,
     "parent_code": "281",
     "is_active": true
   },
@@ -3419,13 +2222,6 @@
     "code": "28130",
     "name": "Sản xuất máy bơm, máy nén, vòi và van khác",
     "level": 5,
-    "parent_code": "2813",
-    "is_active": true
-  },
-  {
-    "code": "2814",
-    "name": "Sản xuất bi, bánh răng, hộp số, các bộ phận điều khiển và truyền chuyển động",
-    "level": 4,
     "parent_code": "281",
     "is_active": true
   },
@@ -3433,13 +2229,6 @@
     "code": "28140",
     "name": "Sản xuất bi, bánh răng, hộp số, các bộ phận điều khiển và truyền chuyển động",
     "level": 5,
-    "parent_code": "2814",
-    "is_active": true
-  },
-  {
-    "code": "2815",
-    "name": "Sản xuất lò nướng, lò luyện và lò nung",
-    "level": 4,
     "parent_code": "281",
     "is_active": true
   },
@@ -3447,13 +2236,6 @@
     "code": "28150",
     "name": "Sản xuất lò nướng, lò luyện và lò nung",
     "level": 5,
-    "parent_code": "2815",
-    "is_active": true
-  },
-  {
-    "code": "2816",
-    "name": "Sản xuất các thiết bị nâng, hạ và bốc xếp",
-    "level": 4,
     "parent_code": "281",
     "is_active": true
   },
@@ -3461,13 +2243,6 @@
     "code": "28160",
     "name": "Sản xuất các thiết bị nâng, hạ và bốc xếp",
     "level": 5,
-    "parent_code": "2816",
-    "is_active": true
-  },
-  {
-    "code": "2817",
-    "name": "Sản xuất máy móc và thiết bị văn phòng (trừ máy tính và thiết bị ngoại vi của máy tính)",
-    "level": 4,
     "parent_code": "281",
     "is_active": true
   },
@@ -3475,13 +2250,6 @@
     "code": "28170",
     "name": "Sản xuất máy móc và thiết bị văn phòng (trừ máy tính và thiết bị ngoại vi của máy tính)",
     "level": 5,
-    "parent_code": "2817",
-    "is_active": true
-  },
-  {
-    "code": "2818",
-    "name": "Sản xuất dụng cụ cầm tay chạy bằng mô tơ hoặc khí nén",
-    "level": 4,
     "parent_code": "281",
     "is_active": true
   },
@@ -3489,13 +2257,6 @@
     "code": "28180",
     "name": "Sản xuất dụng cụ cầm tay chạy bằng mô tơ hoặc khí nén",
     "level": 5,
-    "parent_code": "2818",
-    "is_active": true
-  },
-  {
-    "code": "2819",
-    "name": "Sản xuất máy thông dụng khác",
-    "level": 4,
     "parent_code": "281",
     "is_active": true
   },
@@ -3503,7 +2264,7 @@
     "code": "28190",
     "name": "Sản xuất máy thông dụng khác",
     "level": 5,
-    "parent_code": "2819",
+    "parent_code": "281",
     "is_active": true
   },
   {
@@ -3514,23 +2275,9 @@
     "is_active": true
   },
   {
-    "code": "2821",
-    "name": "Sản xuất máy nông nghiệp và lâm nghiệp",
-    "level": 4,
-    "parent_code": "282",
-    "is_active": true
-  },
-  {
     "code": "28210",
     "name": "Sản xuất máy nông nghiệp và lâm nghiệp",
     "level": 5,
-    "parent_code": "2821",
-    "is_active": true
-  },
-  {
-    "code": "2822",
-    "name": "Sản xuất máy công cụ và máy tạo hình kim loại",
-    "level": 4,
     "parent_code": "282",
     "is_active": true
   },
@@ -3538,13 +2285,6 @@
     "code": "28220",
     "name": "Sản xuất máy công cụ và máy tạo hình kim loại",
     "level": 5,
-    "parent_code": "2822",
-    "is_active": true
-  },
-  {
-    "code": "2823",
-    "name": "Sản xuất máy móc, thiết bị cho ngành luyện kim",
-    "level": 4,
     "parent_code": "282",
     "is_active": true
   },
@@ -3552,13 +2292,6 @@
     "code": "28230",
     "name": "Sản xuất máy móc, thiết bị cho ngành luyện kim",
     "level": 5,
-    "parent_code": "2823",
-    "is_active": true
-  },
-  {
-    "code": "2824",
-    "name": "Sản xuất máy khai thác mỏ và xây dựng",
-    "level": 4,
     "parent_code": "282",
     "is_active": true
   },
@@ -3566,13 +2299,6 @@
     "code": "28240",
     "name": "Sản xuất máy khai thác mỏ và xây dựng",
     "level": 5,
-    "parent_code": "2824",
-    "is_active": true
-  },
-  {
-    "code": "2825",
-    "name": "Sản xuất máy chế biến thực phẩm, đồ uống và thuốc lá",
-    "level": 4,
     "parent_code": "282",
     "is_active": true
   },
@@ -3580,13 +2306,6 @@
     "code": "28250",
     "name": "Sản xuất máy chế biến thực phẩm, đồ uống và thuốc lá",
     "level": 5,
-    "parent_code": "2825",
-    "is_active": true
-  },
-  {
-    "code": "2826",
-    "name": "Sản xuất máy cho ngành dệt, may và da",
-    "level": 4,
     "parent_code": "282",
     "is_active": true
   },
@@ -3594,7 +2313,7 @@
     "code": "28260",
     "name": "Sản xuất máy cho ngành dệt, may và da",
     "level": 5,
-    "parent_code": "2826",
+    "parent_code": "282",
     "is_active": true
   },
   {
@@ -3626,66 +2345,24 @@
     "is_active": true
   },
   {
-    "code": "291",
-    "name": "Sản xuất ô tô và xe có động cơ khác",
-    "level": 3,
-    "parent_code": "29",
-    "is_active": true
-  },
-  {
-    "code": "2910",
-    "name": "Sản xuất ô tô và xe có động cơ khác",
-    "level": 4,
-    "parent_code": "291",
-    "is_active": true
-  },
-  {
     "code": "29100",
     "name": "Sản xuất ô tô và xe có động cơ khác",
     "level": 5,
-    "parent_code": "2910",
-    "is_active": true
-  },
-  {
-    "code": "292",
-    "name": "Sản xuất thân xe ô tô và xe có động cơ khác, rơ moóc và bán rơ moóc",
-    "level": 3,
     "parent_code": "29",
-    "is_active": true
-  },
-  {
-    "code": "2920",
-    "name": "Sản xuất thân xe ô tô và xe có động cơ khác, rơ moóc và bán rơ moóc",
-    "level": 4,
-    "parent_code": "292",
     "is_active": true
   },
   {
     "code": "29200",
     "name": "Sản xuất thân xe ô tô và xe có động cơ khác, rơ moóc và bán rơ moóc",
     "level": 5,
-    "parent_code": "2920",
-    "is_active": true
-  },
-  {
-    "code": "293",
-    "name": "Sản xuất phụ tùng và bộ phận phụ trợ cho xe ô tô và xe có động cơ khác",
-    "level": 3,
     "parent_code": "29",
-    "is_active": true
-  },
-  {
-    "code": "2930",
-    "name": "Sản xuất phụ tùng và bộ phận phụ trợ cho xe ô tô và xe có động cơ khác",
-    "level": 4,
-    "parent_code": "293",
     "is_active": true
   },
   {
     "code": "29300",
     "name": "Sản xuất phụ tùng và bộ phận phụ trợ cho xe ô tô và xe có động cơ khác",
     "level": 5,
-    "parent_code": "2930",
+    "parent_code": "29",
     "is_active": true
   },
   {
@@ -3703,23 +2380,9 @@
     "is_active": true
   },
   {
-    "code": "3011",
-    "name": "Đóng tàu và cấu kiện nổi",
-    "level": 4,
-    "parent_code": "301",
-    "is_active": true
-  },
-  {
     "code": "30110",
     "name": "Đóng tàu và cấu kiện nổi",
     "level": 5,
-    "parent_code": "3011",
-    "is_active": true
-  },
-  {
-    "code": "3012",
-    "name": "Đóng thuyền, xuồng thể thao và giải trí",
-    "level": 4,
     "parent_code": "301",
     "is_active": true
   },
@@ -3727,70 +2390,28 @@
     "code": "30120",
     "name": "Đóng thuyền, xuồng thể thao và giải trí",
     "level": 5,
-    "parent_code": "3012",
-    "is_active": true
-  },
-  {
-    "code": "302",
-    "name": "Sản xuất đầu máy xe lửa, xe điện, toa xe và phương tiện, thiết bị chuyên dùng trên đường ray",
-    "level": 3,
-    "parent_code": "30",
-    "is_active": true
-  },
-  {
-    "code": "3020",
-    "name": "Sản xuất đầu máy xe lửa, xe điện, toa xe và phương tiện, thiết bị chuyên dùng trên đường ray",
-    "level": 4,
-    "parent_code": "302",
+    "parent_code": "301",
     "is_active": true
   },
   {
     "code": "30200",
     "name": "Sản xuất đầu máy xe lửa, xe điện, toa xe và phương tiện, thiết bị chuyên dùng trên đường ray",
     "level": 5,
-    "parent_code": "3020",
-    "is_active": true
-  },
-  {
-    "code": "303",
-    "name": "Sản xuất máy bay, tàu vũ trụ và máy móc liên quan",
-    "level": 3,
     "parent_code": "30",
-    "is_active": true
-  },
-  {
-    "code": "3030",
-    "name": "Sản xuất máy bay, tàu vũ trụ và máy móc liên quan",
-    "level": 4,
-    "parent_code": "303",
     "is_active": true
   },
   {
     "code": "30300",
     "name": "Sản xuất máy bay, tàu vũ trụ và máy móc liên quan",
     "level": 5,
-    "parent_code": "3030",
-    "is_active": true
-  },
-  {
-    "code": "304",
-    "name": "Sản xuất xe cơ giới chiến đấu dùng trong quân đội",
-    "level": 3,
     "parent_code": "30",
-    "is_active": true
-  },
-  {
-    "code": "3040",
-    "name": "Sản xuất xe cơ giới chiến đấu dùng trong quân đội",
-    "level": 4,
-    "parent_code": "304",
     "is_active": true
   },
   {
     "code": "30400",
     "name": "Sản xuất xe cơ giới chiến đấu dùng trong quân đội",
     "level": 5,
-    "parent_code": "3040",
+    "parent_code": "30",
     "is_active": true
   },
   {
@@ -3801,23 +2422,9 @@
     "is_active": true
   },
   {
-    "code": "3091",
-    "name": "Sản xuất mô tô, xe máy",
-    "level": 4,
-    "parent_code": "309",
-    "is_active": true
-  },
-  {
     "code": "30910",
     "name": "Sản xuất mô tô, xe máy",
     "level": 5,
-    "parent_code": "3091",
-    "is_active": true
-  },
-  {
-    "code": "3092",
-    "name": "Sản xuất xe đạp và xe cho người khuyết tật",
-    "level": 4,
     "parent_code": "309",
     "is_active": true
   },
@@ -3825,13 +2432,6 @@
     "code": "30920",
     "name": "Sản xuất xe đạp và xe cho người khuyết tật",
     "level": 5,
-    "parent_code": "3092",
-    "is_active": true
-  },
-  {
-    "code": "3099",
-    "name": "Sản xuất phương tiện và thiết bị vận tải khác chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "309",
     "is_active": true
   },
@@ -3839,41 +2439,20 @@
     "code": "30990",
     "name": "Sản xuất phương tiện và thiết bị vận tải khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "3099",
-    "is_active": true
-  },
-  {
-    "code": "31",
-    "name": "Sản xuất giường, tủ, bàn, ghế",
-    "level": 2,
-    "parent_code": "C",
+    "parent_code": "309",
     "is_active": true
   },
   {
     "code": "310",
     "name": "Sản xuất giường, tủ, bàn, ghế",
     "level": 3,
-    "parent_code": "31",
-    "is_active": true
-  },
-  {
-    "code": "3101",
-    "name": "Sản xuất giường, tủ, bàn, ghế bằng gỗ",
-    "level": 4,
-    "parent_code": "310",
+    "parent_code": "C",
     "is_active": true
   },
   {
     "code": "31010",
     "name": "Sản xuất giường, tủ, bàn, ghế bằng gỗ",
     "level": 5,
-    "parent_code": "3101",
-    "is_active": true
-  },
-  {
-    "code": "3102",
-    "name": "Sản xuất giường, tủ, bàn, ghế bằng kim loại",
-    "level": 4,
     "parent_code": "310",
     "is_active": true
   },
@@ -3881,13 +2460,6 @@
     "code": "31020",
     "name": "Sản xuất giường, tủ, bàn, ghế bằng kim loại",
     "level": 5,
-    "parent_code": "3102",
-    "is_active": true
-  },
-  {
-    "code": "3109",
-    "name": "Sản xuất giường, tủ, bàn, ghế bằng vật liệu khác",
-    "level": 4,
     "parent_code": "310",
     "is_active": true
   },
@@ -3895,7 +2467,7 @@
     "code": "31090",
     "name": "Sản xuất giường, tủ, bàn, ghế bằng vật liệu khác",
     "level": 5,
-    "parent_code": "3109",
+    "parent_code": "310",
     "is_active": true
   },
   {
@@ -3913,23 +2485,9 @@
     "is_active": true
   },
   {
-    "code": "3211",
-    "name": "Sản xuất đồ kim hoàn và chi tiết liên quan",
-    "level": 4,
-    "parent_code": "321",
-    "is_active": true
-  },
-  {
     "code": "32110",
     "name": "Sản xuất đồ kim hoàn và chi tiết liên quan",
     "level": 5,
-    "parent_code": "3211",
-    "is_active": true
-  },
-  {
-    "code": "3212",
-    "name": "Sản xuất đồ giả kim hoàn và chi tiết liên quan",
-    "level": 4,
     "parent_code": "321",
     "is_active": true
   },
@@ -3937,76 +2495,27 @@
     "code": "32120",
     "name": "Sản xuất đồ giả kim hoàn và chi tiết liên quan",
     "level": 5,
-    "parent_code": "3212",
-    "is_active": true
-  },
-  {
-    "code": "322",
-    "name": "Sản xuất nhạc cụ",
-    "level": 3,
-    "parent_code": "32",
-    "is_active": true
-  },
-  {
-    "code": "3220",
-    "name": "Sản xuất nhạc cụ",
-    "level": 4,
-    "parent_code": "322",
+    "parent_code": "321",
     "is_active": true
   },
   {
     "code": "32200",
     "name": "Sản xuất nhạc cụ",
     "level": 5,
-    "parent_code": "3220",
-    "is_active": true
-  },
-  {
-    "code": "323",
-    "name": "Sản xuất dụng cụ thể dục, thể thao",
-    "level": 3,
     "parent_code": "32",
-    "is_active": true
-  },
-  {
-    "code": "3230",
-    "name": "Sản xuất dụng cụ thể dục, thể thao",
-    "level": 4,
-    "parent_code": "323",
     "is_active": true
   },
   {
     "code": "32300",
     "name": "Sản xuất dụng cụ thể dục, thể thao",
     "level": 5,
-    "parent_code": "3230",
-    "is_active": true
-  },
-  {
-    "code": "324",
-    "name": "Sản xuất đồ chơi, trò chơi",
-    "level": 3,
     "parent_code": "32",
-    "is_active": true
-  },
-  {
-    "code": "3240",
-    "name": "Sản xuất đồ chơi, trò chơi",
-    "level": 4,
-    "parent_code": "324",
     "is_active": true
   },
   {
     "code": "32400",
     "name": "Sản xuất đồ chơi, trò chơi",
     "level": 5,
-    "parent_code": "3240",
-    "is_active": true
-  },
-  {
-    "code": "325",
-    "name": "Sản xuất thiết bị, dụng cụ y tế, nha khoa, chỉnh hình và phục hồi chức năng",
-    "level": 3,
     "parent_code": "32",
     "is_active": true
   },
@@ -4014,7 +2523,7 @@
     "code": "3250",
     "name": "Sản xuất thiết bị, dụng cụ y tế, nha khoa, chỉnh hình và phục hồi chức năng",
     "level": 4,
-    "parent_code": "325",
+    "parent_code": "32",
     "is_active": true
   },
   {
@@ -4032,24 +2541,10 @@
     "is_active": true
   },
   {
-    "code": "329",
-    "name": "Sản xuất khác chưa được phân vào đâu",
-    "level": 3,
-    "parent_code": "32",
-    "is_active": true
-  },
-  {
-    "code": "3290",
-    "name": "Sản xuất khác chưa được phân vào đâu",
-    "level": 4,
-    "parent_code": "329",
-    "is_active": true
-  },
-  {
     "code": "32900",
     "name": "Sản xuất khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "3290",
+    "parent_code": "32",
     "is_active": true
   },
   {
@@ -4067,23 +2562,9 @@
     "is_active": true
   },
   {
-    "code": "3311",
-    "name": "Sửa chữa, bảo dưỡng các sản phẩm kim loại đúc sẵn",
-    "level": 4,
-    "parent_code": "331",
-    "is_active": true
-  },
-  {
     "code": "33110",
     "name": "Sửa chữa, bảo dưỡng các sản phẩm kim loại đúc sẵn",
     "level": 5,
-    "parent_code": "3311",
-    "is_active": true
-  },
-  {
-    "code": "3312",
-    "name": "Sửa chữa, bảo dưỡng máy móc, thiết bị",
-    "level": 4,
     "parent_code": "331",
     "is_active": true
   },
@@ -4091,13 +2572,6 @@
     "code": "33120",
     "name": "Sửa chữa, bảo dưỡng máy móc, thiết bị",
     "level": 5,
-    "parent_code": "3312",
-    "is_active": true
-  },
-  {
-    "code": "3313",
-    "name": "Sửa chữa, bảo dưỡng thiết bị điện tử và quang học",
-    "level": 4,
     "parent_code": "331",
     "is_active": true
   },
@@ -4105,13 +2579,6 @@
     "code": "33130",
     "name": "Sửa chữa, bảo dưỡng thiết bị điện tử và quang học",
     "level": 5,
-    "parent_code": "3313",
-    "is_active": true
-  },
-  {
-    "code": "3314",
-    "name": "Sửa chữa, bảo dưỡng thiết bị điện",
-    "level": 4,
     "parent_code": "331",
     "is_active": true
   },
@@ -4119,13 +2586,6 @@
     "code": "33140",
     "name": "Sửa chữa, bảo dưỡng thiết bị điện",
     "level": 5,
-    "parent_code": "3314",
-    "is_active": true
-  },
-  {
-    "code": "3315",
-    "name": "Sửa chữa, bảo dưỡng phương tiện vận tải (trừ ô tô, mô tô, xe máy và xe có động cơ khác)",
-    "level": 4,
     "parent_code": "331",
     "is_active": true
   },
@@ -4133,13 +2593,6 @@
     "code": "33150",
     "name": "Sửa chữa, bảo dưỡng phương tiện vận tải (trừ ô tô, mô tô, xe máy và xe có động cơ khác)",
     "level": 5,
-    "parent_code": "3315",
-    "is_active": true
-  },
-  {
-    "code": "3319",
-    "name": "Sửa chữa, bảo dưỡng thiết bị khác",
-    "level": 4,
     "parent_code": "331",
     "is_active": true
   },
@@ -4147,28 +2600,14 @@
     "code": "33190",
     "name": "Sửa chữa, bảo dưỡng thiết bị khác",
     "level": 5,
-    "parent_code": "3319",
-    "is_active": true
-  },
-  {
-    "code": "332",
-    "name": "Lắp đặt máy móc và thiết bị công nghiệp",
-    "level": 3,
-    "parent_code": "33",
-    "is_active": true
-  },
-  {
-    "code": "3320",
-    "name": "Lắp đặt máy móc và thiết bị công nghiệp",
-    "level": 4,
-    "parent_code": "332",
+    "parent_code": "331",
     "is_active": true
   },
   {
     "code": "33200",
     "name": "Lắp đặt máy móc và thiết bị công nghiệp",
     "level": 5,
-    "parent_code": "3320",
+    "parent_code": "33",
     "is_active": true
   },
   {
@@ -4298,17 +2737,10 @@
     "is_active": true
   },
   {
-    "code": "352",
-    "name": "Sản xuất khí đốt, phân phối nhiên liệu khí bằng đường ống",
-    "level": 3,
-    "parent_code": "35",
-    "is_active": true
-  },
-  {
     "code": "3520",
     "name": "Sản xuất khí đốt, phân phối nhiên liệu khí bằng đường ống",
     "level": 4,
-    "parent_code": "352",
+    "parent_code": "35",
     "is_active": true
   },
   {
@@ -4326,17 +2758,10 @@
     "is_active": true
   },
   {
-    "code": "353",
-    "name": "Sản xuất, phân phối hơi nước, nước nóng, điều hoà không khí và sản xuất nước đá",
-    "level": 3,
-    "parent_code": "35",
-    "is_active": true
-  },
-  {
     "code": "3530",
     "name": "Sản xuất, phân phối hơi nước, nước nóng, điều hoà không khí và sản xuất nước đá",
     "level": 4,
-    "parent_code": "353",
+    "parent_code": "35",
     "is_active": true
   },
   {
@@ -4354,24 +2779,10 @@
     "is_active": true
   },
   {
-    "code": "354",
-    "name": "Hoạt động trung gian hoặc đại lý điện, khí đốt",
-    "level": 3,
-    "parent_code": "35",
-    "is_active": true
-  },
-  {
-    "code": "3540",
-    "name": "Hoạt động trung gian hoặc đại lý điện, khí đốt",
-    "level": 4,
-    "parent_code": "354",
-    "is_active": true
-  },
-  {
     "code": "35400",
     "name": "Hoạt động trung gian hoặc đại lý điện, khí đốt",
     "level": 5,
-    "parent_code": "3540",
+    "parent_code": "35",
     "is_active": true
   },
   {
@@ -4382,52 +2793,17 @@
     "is_active": true
   },
   {
-    "code": "36",
-    "name": "Khai thác, xử lý và cung cấp nước",
-    "level": 2,
-    "parent_code": "E",
-    "is_active": true
-  },
-  {
-    "code": "360",
-    "name": "Khai thác, xử lý và cung cấp nước",
-    "level": 3,
-    "parent_code": "36",
-    "is_active": true
-  },
-  {
-    "code": "3600",
-    "name": "Khai thác, xử lý và cung cấp nước",
-    "level": 4,
-    "parent_code": "360",
-    "is_active": true
-  },
-  {
     "code": "36000",
     "name": "Khai thác, xử lý và cung cấp nước",
     "level": 5,
-    "parent_code": "3600",
-    "is_active": true
-  },
-  {
-    "code": "37",
-    "name": "Thoát nước và xử lý nước thải",
-    "level": 2,
     "parent_code": "E",
-    "is_active": true
-  },
-  {
-    "code": "370",
-    "name": "Thoát nước và xử lý nước thải",
-    "level": 3,
-    "parent_code": "37",
     "is_active": true
   },
   {
     "code": "3700",
     "name": "Thoát nước và xử lý nước thải",
     "level": 4,
-    "parent_code": "370",
+    "parent_code": "E",
     "is_active": true
   },
   {
@@ -4459,17 +2835,10 @@
     "is_active": true
   },
   {
-    "code": "3811",
-    "name": "Thu gom rác thải không độc hại",
-    "level": 4,
-    "parent_code": "381",
-    "is_active": true
-  },
-  {
     "code": "38110",
     "name": "Thu gom rác thải không độc hại",
     "level": 5,
-    "parent_code": "3811",
+    "parent_code": "381",
     "is_active": true
   },
   {
@@ -4543,17 +2912,10 @@
     "is_active": true
   },
   {
-    "code": "383",
-    "name": "Tái chế phế liệu",
-    "level": 3,
-    "parent_code": "38",
-    "is_active": true
-  },
-  {
     "code": "3830",
     "name": "Tái chế phế liệu",
     "level": 4,
-    "parent_code": "383",
+    "parent_code": "38",
     "is_active": true
   },
   {
@@ -4571,31 +2933,10 @@
     "is_active": true
   },
   {
-    "code": "39",
-    "name": "Xử lý ô nhiễm và hoạt động quản lý chất thải khác",
-    "level": 2,
-    "parent_code": "E",
-    "is_active": true
-  },
-  {
-    "code": "390",
-    "name": "Xử lý ô nhiễm và hoạt động quản lý chất thải khác",
-    "level": 3,
-    "parent_code": "39",
-    "is_active": true
-  },
-  {
-    "code": "3900",
-    "name": "Xử lý ô nhiễm và hoạt động quản lý chất thải khác",
-    "level": 4,
-    "parent_code": "390",
-    "is_active": true
-  },
-  {
     "code": "39000",
     "name": "Xử lý ô nhiễm và hoạt động quản lý chất thải khác",
     "level": 5,
-    "parent_code": "3900",
+    "parent_code": "E",
     "is_active": true
   },
   {
@@ -4606,37 +2947,16 @@
     "is_active": true
   },
   {
-    "code": "41",
-    "name": "Xây dựng nhà các loại",
-    "level": 2,
-    "parent_code": "F",
-    "is_active": true
-  },
-  {
     "code": "410",
     "name": "Xây dựng nhà các loại",
     "level": 3,
-    "parent_code": "41",
-    "is_active": true
-  },
-  {
-    "code": "4101",
-    "name": "Xây dựng nhà để ở",
-    "level": 4,
-    "parent_code": "410",
+    "parent_code": "F",
     "is_active": true
   },
   {
     "code": "41010",
     "name": "Xây dựng nhà để ở",
     "level": 5,
-    "parent_code": "4101",
-    "is_active": true
-  },
-  {
-    "code": "4102",
-    "name": "Xây dựng nhà không để ở",
-    "level": 4,
     "parent_code": "410",
     "is_active": true
   },
@@ -4644,7 +2964,7 @@
     "code": "41020",
     "name": "Xây dựng nhà không để ở",
     "level": 5,
-    "parent_code": "4102",
+    "parent_code": "410",
     "is_active": true
   },
   {
@@ -4662,23 +2982,9 @@
     "is_active": true
   },
   {
-    "code": "4211",
-    "name": "Xây dựng công trình đường sắt",
-    "level": 4,
-    "parent_code": "421",
-    "is_active": true
-  },
-  {
     "code": "42110",
     "name": "Xây dựng công trình đường sắt",
     "level": 5,
-    "parent_code": "4211",
-    "is_active": true
-  },
-  {
-    "code": "4212",
-    "name": "Xây dựng công trình đường bộ",
-    "level": 4,
     "parent_code": "421",
     "is_active": true
   },
@@ -4686,7 +2992,7 @@
     "code": "42120",
     "name": "Xây dựng công trình đường bộ",
     "level": 5,
-    "parent_code": "4212",
+    "parent_code": "421",
     "is_active": true
   },
   {
@@ -4697,23 +3003,9 @@
     "is_active": true
   },
   {
-    "code": "4221",
-    "name": "Xây dựng công trình điện",
-    "level": 4,
-    "parent_code": "422",
-    "is_active": true
-  },
-  {
     "code": "42210",
     "name": "Xây dựng công trình điện",
     "level": 5,
-    "parent_code": "4221",
-    "is_active": true
-  },
-  {
-    "code": "4222",
-    "name": "Xây dựng công trình cấp, thoát nước",
-    "level": 4,
     "parent_code": "422",
     "is_active": true
   },
@@ -4721,13 +3013,6 @@
     "code": "42220",
     "name": "Xây dựng công trình cấp, thoát nước",
     "level": 5,
-    "parent_code": "4222",
-    "is_active": true
-  },
-  {
-    "code": "4223",
-    "name": "Xây dựng công trình viễn thông, thông tin liên lạc",
-    "level": 4,
     "parent_code": "422",
     "is_active": true
   },
@@ -4735,13 +3020,6 @@
     "code": "42230",
     "name": "Xây dựng công trình viễn thông, thông tin liên lạc",
     "level": 5,
-    "parent_code": "4223",
-    "is_active": true
-  },
-  {
-    "code": "4229",
-    "name": "Xây dựng công trình công ích khác",
-    "level": 4,
     "parent_code": "422",
     "is_active": true
   },
@@ -4749,7 +3027,7 @@
     "code": "42290",
     "name": "Xây dựng công trình công ích khác",
     "level": 5,
-    "parent_code": "4229",
+    "parent_code": "422",
     "is_active": true
   },
   {
@@ -4760,23 +3038,9 @@
     "is_active": true
   },
   {
-    "code": "4291",
-    "name": "Xây dựng công trình thủy",
-    "level": 4,
-    "parent_code": "429",
-    "is_active": true
-  },
-  {
     "code": "42910",
     "name": "Xây dựng công trình thủy",
     "level": 5,
-    "parent_code": "4291",
-    "is_active": true
-  },
-  {
-    "code": "4292",
-    "name": "Xây dựng công trình khai khoáng",
-    "level": 4,
     "parent_code": "429",
     "is_active": true
   },
@@ -4784,13 +3048,6 @@
     "code": "42920",
     "name": "Xây dựng công trình khai khoáng",
     "level": 5,
-    "parent_code": "4292",
-    "is_active": true
-  },
-  {
-    "code": "4293",
-    "name": "Xây dựng công trình chế biến, chế tạo",
-    "level": 4,
     "parent_code": "429",
     "is_active": true
   },
@@ -4798,13 +3055,6 @@
     "code": "42930",
     "name": "Xây dựng công trình chế biến, chế tạo",
     "level": 5,
-    "parent_code": "4293",
-    "is_active": true
-  },
-  {
-    "code": "4299",
-    "name": "Xây dựng công trình kỹ thuật dân dụng khác",
-    "level": 4,
     "parent_code": "429",
     "is_active": true
   },
@@ -4812,7 +3062,7 @@
     "code": "42990",
     "name": "Xây dựng công trình kỹ thuật dân dụng khác",
     "level": 5,
-    "parent_code": "4299",
+    "parent_code": "429",
     "is_active": true
   },
   {
@@ -4830,23 +3080,9 @@
     "is_active": true
   },
   {
-    "code": "4311",
-    "name": "Phá dỡ",
-    "level": 4,
-    "parent_code": "431",
-    "is_active": true
-  },
-  {
     "code": "43110",
     "name": "Phá dỡ",
     "level": 5,
-    "parent_code": "4311",
-    "is_active": true
-  },
-  {
-    "code": "4312",
-    "name": "Chuẩn bị mặt bằng",
-    "level": 4,
     "parent_code": "431",
     "is_active": true
   },
@@ -4854,7 +3090,7 @@
     "code": "43120",
     "name": "Chuẩn bị mặt bằng",
     "level": 5,
-    "parent_code": "4312",
+    "parent_code": "431",
     "is_active": true
   },
   {
@@ -4865,17 +3101,10 @@
     "is_active": true
   },
   {
-    "code": "4321",
-    "name": "Lắp đặt hệ thống điện",
-    "level": 4,
-    "parent_code": "432",
-    "is_active": true
-  },
-  {
     "code": "43210",
     "name": "Lắp đặt hệ thống điện",
     "level": 5,
-    "parent_code": "4321",
+    "parent_code": "432",
     "is_active": true
   },
   {
@@ -4900,80 +3129,31 @@
     "is_active": true
   },
   {
-    "code": "4329",
-    "name": "Lắp đặt hệ thống xây dựng khác",
-    "level": 4,
-    "parent_code": "432",
-    "is_active": true
-  },
-  {
     "code": "43290",
     "name": "Lắp đặt hệ thống xây dựng khác",
     "level": 5,
-    "parent_code": "4329",
-    "is_active": true
-  },
-  {
-    "code": "433",
-    "name": "Hoàn thiện công trình xây dựng",
-    "level": 3,
-    "parent_code": "43",
-    "is_active": true
-  },
-  {
-    "code": "4330",
-    "name": "Hoàn thiện công trình xây dựng",
-    "level": 4,
-    "parent_code": "433",
+    "parent_code": "432",
     "is_active": true
   },
   {
     "code": "43300",
     "name": "Hoàn thiện công trình xây dựng",
     "level": 5,
-    "parent_code": "4330",
-    "is_active": true
-  },
-  {
-    "code": "434",
-    "name": "Hoạt động dịch vụ trung gian cho xây dựng chuyên dụng",
-    "level": 3,
     "parent_code": "43",
-    "is_active": true
-  },
-  {
-    "code": "4340",
-    "name": "Hoạt động dịch vụ trung gian cho xây dựng chuyên dụng",
-    "level": 4,
-    "parent_code": "434",
     "is_active": true
   },
   {
     "code": "43400",
     "name": "Hoạt động dịch vụ trung gian cho xây dựng chuyên dụng",
     "level": 5,
-    "parent_code": "4340",
-    "is_active": true
-  },
-  {
-    "code": "439",
-    "name": "Hoạt động xây dựng chuyên dụng khác",
-    "level": 3,
     "parent_code": "43",
-    "is_active": true
-  },
-  {
-    "code": "4390",
-    "name": "Hoạt động xây dựng chuyên dụng khác",
-    "level": 4,
-    "parent_code": "439",
     "is_active": true
   },
   {
     "code": "43900",
     "name": "Hoạt động xây dựng chuyên dụng khác",
     "level": 5,
-    "parent_code": "4390",
+    "parent_code": "43",
     "is_active": true
   },
   {
@@ -4991,17 +3171,10 @@
     "is_active": true
   },
   {
-    "code": "461",
-    "name": "Đại lý, môi giới, đấu giá hàng hóa",
-    "level": 3,
-    "parent_code": "46",
-    "is_active": true
-  },
-  {
     "code": "4610",
     "name": "Đại lý, môi giới, đấu giá hàng hóa",
     "level": 4,
-    "parent_code": "461",
+    "parent_code": "46",
     "is_active": true
   },
   {
@@ -5026,17 +3199,10 @@
     "is_active": true
   },
   {
-    "code": "462",
-    "name": "Bán buôn nông, lâm sản nguyên liệu (trừ gỗ, tre, nứa) và động vật sống",
-    "level": 3,
-    "parent_code": "46",
-    "is_active": true
-  },
-  {
     "code": "4620",
     "name": "Bán buôn nông, lâm sản nguyên liệu (trừ gỗ, tre, nứa) và động vật sống",
     "level": 4,
-    "parent_code": "462",
+    "parent_code": "46",
     "is_active": true
   },
   {
@@ -5082,17 +3248,10 @@
     "is_active": true
   },
   {
-    "code": "4631",
-    "name": "Bán buôn gạo, lúa mỳ, sản phẩm từ ngũ cốc khác, bột mỳ",
-    "level": 4,
-    "parent_code": "463",
-    "is_active": true
-  },
-  {
     "code": "46310",
     "name": "Bán buôn gạo, lúa mỳ, sản phẩm từ ngũ cốc khác, bột mỳ",
     "level": 5,
-    "parent_code": "4631",
+    "parent_code": "463",
     "is_active": true
   },
   {
@@ -5173,17 +3332,10 @@
     "is_active": true
   },
   {
-    "code": "4634",
-    "name": "Bán buôn sản phẩm thuốc lá, thuốc lào",
-    "level": 4,
-    "parent_code": "463",
-    "is_active": true
-  },
-  {
     "code": "46340",
     "name": "Bán buôn sản phẩm thuốc lá, thuốc lào",
     "level": 5,
-    "parent_code": "4634",
+    "parent_code": "463",
     "is_active": true
   },
   {
@@ -5334,23 +3486,9 @@
     "is_active": true
   },
   {
-    "code": "4651",
-    "name": "Bán buôn máy tính, thiết bị ngoại vi và phần mềm",
-    "level": 4,
-    "parent_code": "465",
-    "is_active": true
-  },
-  {
     "code": "46510",
     "name": "Bán buôn máy tính, thiết bị ngoại vi và phần mềm",
     "level": 5,
-    "parent_code": "4651",
-    "is_active": true
-  },
-  {
-    "code": "4652",
-    "name": "Bán buôn thiết bị và linh kiện điện tử, viễn thông",
-    "level": 4,
     "parent_code": "465",
     "is_active": true
   },
@@ -5358,13 +3496,6 @@
     "code": "46520",
     "name": "Bán buôn thiết bị và linh kiện điện tử, viễn thông",
     "level": 5,
-    "parent_code": "4652",
-    "is_active": true
-  },
-  {
-    "code": "4653",
-    "name": "Bán buôn máy móc, thiết bị và phụ tùng máy nông nghiệp",
-    "level": 4,
     "parent_code": "465",
     "is_active": true
   },
@@ -5372,7 +3503,7 @@
     "code": "46530",
     "name": "Bán buôn máy móc, thiết bị và phụ tùng máy nông nghiệp",
     "level": 5,
-    "parent_code": "4653",
+    "parent_code": "465",
     "is_active": true
   },
   {
@@ -5453,17 +3584,10 @@
     "is_active": true
   },
   {
-    "code": "4662",
-    "name": "Bán buôn phụ tùng và các bộ phận phụ trợ của ô tô và xe có động cơ khác",
-    "level": 4,
-    "parent_code": "466",
-    "is_active": true
-  },
-  {
     "code": "46620",
     "name": "Bán buôn phụ tùng và các bộ phận phụ trợ của ô tô và xe có động cơ khác",
     "level": 5,
-    "parent_code": "4662",
+    "parent_code": "466",
     "is_active": true
   },
   {
@@ -5691,24 +3815,10 @@
     "is_active": true
   },
   {
-    "code": "469",
-    "name": "Bán buôn tổng hợp",
-    "level": 3,
-    "parent_code": "46",
-    "is_active": true
-  },
-  {
-    "code": "4690",
-    "name": "Bán buôn tổng hợp",
-    "level": 4,
-    "parent_code": "469",
-    "is_active": true
-  },
-  {
     "code": "46900",
     "name": "Bán buôn tổng hợp",
     "level": 5,
-    "parent_code": "4690",
+    "parent_code": "46",
     "is_active": true
   },
   {
@@ -5726,23 +3836,9 @@
     "is_active": true
   },
   {
-    "code": "4711",
-    "name": "Bán lẻ tổng hợp với lương thực, thực phẩm, đồ uống, thuốc lá, thuốc lào chiếm tỷ trọng lớn",
-    "level": 4,
-    "parent_code": "471",
-    "is_active": true
-  },
-  {
     "code": "47110",
     "name": "Bán lẻ tổng hợp với lương thực, thực phẩm, đồ uống, thuốc lá, thuốc lào chiếm tỷ trọng lớn",
     "level": 5,
-    "parent_code": "4711",
-    "is_active": true
-  },
-  {
-    "code": "4719",
-    "name": "Bán lẻ tổng hợp khác",
-    "level": 4,
     "parent_code": "471",
     "is_active": true
   },
@@ -5750,7 +3846,7 @@
     "code": "47190",
     "name": "Bán lẻ tổng hợp khác",
     "level": 5,
-    "parent_code": "4719",
+    "parent_code": "471",
     "is_active": true
   },
   {
@@ -5761,17 +3857,10 @@
     "is_active": true
   },
   {
-    "code": "4721",
-    "name": "Bán lẻ lương thực",
-    "level": 4,
-    "parent_code": "472",
-    "is_active": true
-  },
-  {
     "code": "47210",
     "name": "Bán lẻ lương thực",
     "level": 5,
-    "parent_code": "4721",
+    "parent_code": "472",
     "is_active": true
   },
   {
@@ -5817,23 +3906,9 @@
     "is_active": true
   },
   {
-    "code": "4723",
-    "name": "Bán lẻ đồ uống",
-    "level": 4,
-    "parent_code": "472",
-    "is_active": true
-  },
-  {
     "code": "47230",
     "name": "Bán lẻ đồ uống",
     "level": 5,
-    "parent_code": "4723",
-    "is_active": true
-  },
-  {
-    "code": "4724",
-    "name": "Bán lẻ sản phẩm thuốc lá, thuốc lào",
-    "level": 4,
     "parent_code": "472",
     "is_active": true
   },
@@ -5841,49 +3916,21 @@
     "code": "47240",
     "name": "Bán lẻ sản phẩm thuốc lá, thuốc lào",
     "level": 5,
-    "parent_code": "4724",
-    "is_active": true
-  },
-  {
-    "code": "473",
-    "name": "Bán lẻ nhiên liệu động cơ",
-    "level": 3,
-    "parent_code": "47",
-    "is_active": true
-  },
-  {
-    "code": "4730",
-    "name": "Bán lẻ nhiên liệu động cơ",
-    "level": 4,
-    "parent_code": "473",
+    "parent_code": "472",
     "is_active": true
   },
   {
     "code": "47300",
     "name": "Bán lẻ nhiên liệu động cơ",
     "level": 5,
-    "parent_code": "4730",
-    "is_active": true
-  },
-  {
-    "code": "474",
-    "name": "Bán lẻ thiết bị công nghệ thông tin và truyền thông",
-    "level": 3,
     "parent_code": "47",
-    "is_active": true
-  },
-  {
-    "code": "4740",
-    "name": "Bán lẻ thiết bị công nghệ thông tin và truyền thông",
-    "level": 4,
-    "parent_code": "474",
     "is_active": true
   },
   {
     "code": "47400",
     "name": "Bán lẻ thiết bị công nghệ thông tin và truyền thông",
     "level": 5,
-    "parent_code": "4740",
+    "parent_code": "47",
     "is_active": true
   },
   {
@@ -5964,17 +4011,10 @@
     "is_active": true
   },
   {
-    "code": "4753",
-    "name": "Bán lẻ thảm, đệm, chăn, màn, rèm, vật liệu phủ tường và sàn",
-    "level": 4,
-    "parent_code": "475",
-    "is_active": true
-  },
-  {
     "code": "47530",
     "name": "Bán lẻ thảm, đệm, chăn, màn, rèm, vật liệu phủ tường và sàn",
     "level": 5,
-    "parent_code": "4753",
+    "parent_code": "475",
     "is_active": true
   },
   {
@@ -6027,23 +4067,9 @@
     "is_active": true
   },
   {
-    "code": "4761",
-    "name": "Bán lẻ sách, báo, tạp chí, văn phòng phẩm",
-    "level": 4,
-    "parent_code": "476",
-    "is_active": true
-  },
-  {
     "code": "47610",
     "name": "Bán lẻ sách, báo, tạp chí, văn phòng phẩm",
     "level": 5,
-    "parent_code": "4761",
-    "is_active": true
-  },
-  {
-    "code": "4762",
-    "name": "Bán lẻ thiết bị, dụng cụ thể dục, thể thao",
-    "level": 4,
     "parent_code": "476",
     "is_active": true
   },
@@ -6051,13 +4077,6 @@
     "code": "47620",
     "name": "Bán lẻ thiết bị, dụng cụ thể dục, thể thao",
     "level": 5,
-    "parent_code": "4762",
-    "is_active": true
-  },
-  {
-    "code": "4763",
-    "name": "Bán lẻ trò chơi, đồ chơi",
-    "level": 4,
     "parent_code": "476",
     "is_active": true
   },
@@ -6065,13 +4084,6 @@
     "code": "47630",
     "name": "Bán lẻ trò chơi, đồ chơi",
     "level": 5,
-    "parent_code": "4763",
-    "is_active": true
-  },
-  {
-    "code": "4769",
-    "name": "Bán lẻ sản phẩm văn hóa, giải trí khác chưa phân vào đâu",
-    "level": 4,
     "parent_code": "476",
     "is_active": true
   },
@@ -6079,7 +4091,7 @@
     "code": "47690",
     "name": "Bán lẻ sản phẩm văn hóa, giải trí khác chưa phân vào đâu",
     "level": 5,
-    "parent_code": "4769",
+    "parent_code": "476",
     "is_active": true
   },
   {
@@ -6265,17 +4277,10 @@
     "is_active": true
   },
   {
-    "code": "4782",
-    "name": "Bán lẻ phụ tùng và các bộ phận phụ trợ của ô tô và xe có động cơ khác",
-    "level": 4,
-    "parent_code": "478",
-    "is_active": true
-  },
-  {
     "code": "47820",
     "name": "Bán lẻ phụ tùng và các bộ phận phụ trợ của ô tô và xe có động cơ khác",
     "level": 5,
-    "parent_code": "4782",
+    "parent_code": "478",
     "is_active": true
   },
   {
@@ -6300,24 +4305,10 @@
     "is_active": true
   },
   {
-    "code": "479",
-    "name": "Hoạt động dịch vụ trung gian bán lẻ",
-    "level": 3,
-    "parent_code": "47",
-    "is_active": true
-  },
-  {
-    "code": "4790",
-    "name": "Hoạt động dịch vụ trung gian bán lẻ",
-    "level": 4,
-    "parent_code": "479",
-    "is_active": true
-  },
-  {
     "code": "47900",
     "name": "Hoạt động dịch vụ trung gian bán lẻ",
     "level": 5,
-    "parent_code": "4790",
+    "parent_code": "47",
     "is_active": true
   },
   {
@@ -6363,17 +4354,10 @@
     "is_active": true
   },
   {
-    "code": "4912",
-    "name": "Vận tải hàng hóa đường sắt",
-    "level": 4,
-    "parent_code": "491",
-    "is_active": true
-  },
-  {
     "code": "49120",
     "name": "Vận tải hàng hóa đường sắt",
     "level": 5,
-    "parent_code": "4912",
+    "parent_code": "491",
     "is_active": true
   },
   {
@@ -6384,23 +4368,9 @@
     "is_active": true
   },
   {
-    "code": "4921",
-    "name": "Vận tải hành khách bằng xe buýt trong nội thành",
-    "level": 4,
-    "parent_code": "492",
-    "is_active": true
-  },
-  {
     "code": "49210",
     "name": "Vận tải hành khách bằng xe buýt trong nội thành",
     "level": 5,
-    "parent_code": "4921",
-    "is_active": true
-  },
-  {
-    "code": "4922",
-    "name": "Vận tải hành khách bằng xe buýt giữa nội thành và ngoại thành, liên tỉnh",
-    "level": 4,
     "parent_code": "492",
     "is_active": true
   },
@@ -6408,13 +4378,6 @@
     "code": "49220",
     "name": "Vận tải hành khách bằng xe buýt giữa nội thành và ngoại thành, liên tỉnh",
     "level": 5,
-    "parent_code": "4922",
-    "is_active": true
-  },
-  {
-    "code": "4929",
-    "name": "Vận tải hành khách bằng xe buýt loại khác",
-    "level": 4,
     "parent_code": "492",
     "is_active": true
   },
@@ -6422,7 +4385,7 @@
     "code": "49290",
     "name": "Vận tải hành khách bằng xe buýt loại khác",
     "level": 5,
-    "parent_code": "4929",
+    "parent_code": "492",
     "is_active": true
   },
   {
@@ -6524,24 +4487,10 @@
     "is_active": true
   },
   {
-    "code": "494",
-    "name": "Vận tải đường ống",
-    "level": 3,
-    "parent_code": "49",
-    "is_active": true
-  },
-  {
-    "code": "4940",
-    "name": "Vận tải đường ống",
-    "level": 4,
-    "parent_code": "494",
-    "is_active": true
-  },
-  {
     "code": "49400",
     "name": "Vận tải đường ống",
     "level": 5,
-    "parent_code": "4940",
+    "parent_code": "49",
     "is_active": true
   },
   {
@@ -6657,17 +4606,10 @@
     "is_active": true
   },
   {
-    "code": "511",
-    "name": "Vận tải hành khách hàng không",
-    "level": 3,
-    "parent_code": "51",
-    "is_active": true
-  },
-  {
     "code": "5110",
     "name": "Vận tải hành khách hàng không",
     "level": 4,
-    "parent_code": "511",
+    "parent_code": "51",
     "is_active": true
   },
   {
@@ -6685,17 +4627,10 @@
     "is_active": true
   },
   {
-    "code": "512",
-    "name": "Vận tải hàng hóa hàng không",
-    "level": 3,
-    "parent_code": "51",
-    "is_active": true
-  },
-  {
     "code": "5120",
     "name": "Vận tải hàng hóa hàng không",
     "level": 4,
-    "parent_code": "512",
+    "parent_code": "51",
     "is_active": true
   },
   {
@@ -6720,17 +4655,10 @@
     "is_active": true
   },
   {
-    "code": "521",
-    "name": "Kho bãi và lưu giữ hàng hóa",
-    "level": 3,
-    "parent_code": "52",
-    "is_active": true
-  },
-  {
     "code": "5210",
     "name": "Kho bãi và lưu giữ hàng hóa",
     "level": 4,
-    "parent_code": "521",
+    "parent_code": "52",
     "is_active": true
   },
   {
@@ -6762,17 +4690,10 @@
     "is_active": true
   },
   {
-    "code": "5221",
-    "name": "Hoạt động dịch vụ hỗ trợ trực tiếp cho vận tải đường sắt",
-    "level": 4,
-    "parent_code": "522",
-    "is_active": true
-  },
-  {
     "code": "52210",
     "name": "Hoạt động dịch vụ hỗ trợ trực tiếp cho vận tải đường sắt",
     "level": 5,
-    "parent_code": "5221",
+    "parent_code": "522",
     "is_active": true
   },
   {
@@ -6923,17 +4844,10 @@
     "is_active": true
   },
   {
-    "code": "5229",
-    "name": "Hoạt động dịch vụ hỗ trợ khác liên quan đến vận tải",
-    "level": 4,
-    "parent_code": "522",
-    "is_active": true
-  },
-  {
     "code": "52290",
     "name": "Hoạt động dịch vụ hỗ trợ khác liên quan đến vận tải",
     "level": 5,
-    "parent_code": "5229",
+    "parent_code": "522",
     "is_active": true
   },
   {
@@ -6944,23 +4858,9 @@
     "is_active": true
   },
   {
-    "code": "5231",
-    "name": "Hoạt động dịch vụ trung gian cho vận tải hàng hóa",
-    "level": 4,
-    "parent_code": "523",
-    "is_active": true
-  },
-  {
     "code": "52310",
     "name": "Hoạt động dịch vụ trung gian cho vận tải hàng hóa",
     "level": 5,
-    "parent_code": "5231",
-    "is_active": true
-  },
-  {
-    "code": "5232",
-    "name": "Hoạt động dịch vụ trung gian cho vận tải hành khách",
-    "level": 4,
     "parent_code": "523",
     "is_active": true
   },
@@ -6968,7 +4868,7 @@
     "code": "52320",
     "name": "Hoạt động dịch vụ trung gian cho vận tải hành khách",
     "level": 5,
-    "parent_code": "5232",
+    "parent_code": "523",
     "is_active": true
   },
   {
@@ -6979,66 +4879,24 @@
     "is_active": true
   },
   {
-    "code": "531",
-    "name": "Bưu chính",
-    "level": 3,
-    "parent_code": "53",
-    "is_active": true
-  },
-  {
-    "code": "5310",
-    "name": "Bưu chính",
-    "level": 4,
-    "parent_code": "531",
-    "is_active": true
-  },
-  {
     "code": "53100",
     "name": "Bưu chính",
     "level": 5,
-    "parent_code": "5310",
-    "is_active": true
-  },
-  {
-    "code": "532",
-    "name": "Chuyển phát",
-    "level": 3,
     "parent_code": "53",
-    "is_active": true
-  },
-  {
-    "code": "5320",
-    "name": "Chuyển phát",
-    "level": 4,
-    "parent_code": "532",
     "is_active": true
   },
   {
     "code": "53200",
     "name": "Chuyển phát",
     "level": 5,
-    "parent_code": "5320",
-    "is_active": true
-  },
-  {
-    "code": "533",
-    "name": "Hoạt động dịch vụ trung gian cho hoạt động bưu chính và chuyển phát",
-    "level": 3,
     "parent_code": "53",
-    "is_active": true
-  },
-  {
-    "code": "5330",
-    "name": "Hoạt động dịch vụ trung gian cho hoạt động bưu chính và chuyển phát",
-    "level": 4,
-    "parent_code": "533",
     "is_active": true
   },
   {
     "code": "53300",
     "name": "Hoạt động dịch vụ trung gian cho hoạt động bưu chính và chuyển phát",
     "level": 5,
-    "parent_code": "5330",
+    "parent_code": "53",
     "is_active": true
   },
   {
@@ -7056,30 +4914,9 @@
     "is_active": true
   },
   {
-    "code": "551",
-    "name": "Khách sạn và dịch vụ lưu trú tương tự",
-    "level": 3,
-    "parent_code": "55",
-    "is_active": true
-  },
-  {
-    "code": "5510",
-    "name": "Khách sạn và dịch vụ lưu trú tương tự",
-    "level": 4,
-    "parent_code": "551",
-    "is_active": true
-  },
-  {
     "code": "55100",
     "name": "Khách sạn và dịch vụ lưu trú tương tự",
     "level": 5,
-    "parent_code": "5510",
-    "is_active": true
-  },
-  {
-    "code": "552",
-    "name": "Dịch vụ lưu trú ngắn ngày khác",
-    "level": 3,
     "parent_code": "55",
     "is_active": true
   },
@@ -7087,7 +4924,7 @@
     "code": "5520",
     "name": "Dịch vụ lưu trú ngắn ngày khác",
     "level": 4,
-    "parent_code": "552",
+    "parent_code": "55",
     "is_active": true
   },
   {
@@ -7112,30 +4949,9 @@
     "is_active": true
   },
   {
-    "code": "553",
-    "name": "Hoạt động dịch vụ trung gian cho dịch vụ lưu trú",
-    "level": 3,
-    "parent_code": "55",
-    "is_active": true
-  },
-  {
-    "code": "5530",
-    "name": "Hoạt động dịch vụ trung gian cho dịch vụ lưu trú",
-    "level": 4,
-    "parent_code": "553",
-    "is_active": true
-  },
-  {
     "code": "55300",
     "name": "Hoạt động dịch vụ trung gian cho dịch vụ lưu trú",
     "level": 5,
-    "parent_code": "5530",
-    "is_active": true
-  },
-  {
-    "code": "559",
-    "name": "Cơ sở lưu trú khác",
-    "level": 3,
     "parent_code": "55",
     "is_active": true
   },
@@ -7143,7 +4959,7 @@
     "code": "5590",
     "name": "Cơ sở lưu trú khác",
     "level": 4,
-    "parent_code": "559",
+    "parent_code": "55",
     "is_active": true
   },
   {
@@ -7175,17 +4991,10 @@
     "is_active": true
   },
   {
-    "code": "561",
-    "name": "Nhà hàng và các dịch vụ ăn uống phục vụ lưu động",
-    "level": 3,
-    "parent_code": "56",
-    "is_active": true
-  },
-  {
     "code": "5610",
     "name": "Nhà hàng và các dịch vụ ăn uống phục vụ lưu động",
     "level": 4,
-    "parent_code": "561",
+    "parent_code": "56",
     "is_active": true
   },
   {
@@ -7217,23 +5026,9 @@
     "is_active": true
   },
   {
-    "code": "5621",
-    "name": "Cung cấp dịch vụ ăn uống theo hợp đồng không thường xuyên với khách hàng",
-    "level": 4,
-    "parent_code": "562",
-    "is_active": true
-  },
-  {
     "code": "56210",
     "name": "Cung cấp dịch vụ ăn uống theo hợp đồng không thường xuyên với khách hàng",
     "level": 5,
-    "parent_code": "5621",
-    "is_active": true
-  },
-  {
-    "code": "5629",
-    "name": "Dịch vụ ăn uống khác",
-    "level": 4,
     "parent_code": "562",
     "is_active": true
   },
@@ -7241,21 +5036,14 @@
     "code": "56290",
     "name": "Dịch vụ ăn uống khác",
     "level": 5,
-    "parent_code": "5629",
-    "is_active": true
-  },
-  {
-    "code": "563",
-    "name": "Dịch vụ phục vụ đồ uống",
-    "level": 3,
-    "parent_code": "56",
+    "parent_code": "562",
     "is_active": true
   },
   {
     "code": "5630",
     "name": "Dịch vụ phục vụ đồ uống",
     "level": 4,
-    "parent_code": "563",
+    "parent_code": "56",
     "is_active": true
   },
   {
@@ -7280,24 +5068,10 @@
     "is_active": true
   },
   {
-    "code": "564",
-    "name": "Hoạt động dịch vụ trung gian cho dịch vụ ăn uống",
-    "level": 3,
-    "parent_code": "56",
-    "is_active": true
-  },
-  {
-    "code": "5640",
-    "name": "Hoạt động dịch vụ trung gian cho dịch vụ ăn uống",
-    "level": 4,
-    "parent_code": "564",
-    "is_active": true
-  },
-  {
     "code": "56400",
     "name": "Hoạt động dịch vụ trung gian cho dịch vụ ăn uống",
     "level": 5,
-    "parent_code": "5640",
+    "parent_code": "56",
     "is_active": true
   },
   {
@@ -7322,23 +5096,9 @@
     "is_active": true
   },
   {
-    "code": "5811",
-    "name": "Xuất bản sách",
-    "level": 4,
-    "parent_code": "581",
-    "is_active": true
-  },
-  {
     "code": "58110",
     "name": "Xuất bản sách",
     "level": 5,
-    "parent_code": "5811",
-    "is_active": true
-  },
-  {
-    "code": "5812",
-    "name": "Xuất bản báo",
-    "level": 4,
     "parent_code": "581",
     "is_active": true
   },
@@ -7346,13 +5106,6 @@
     "code": "58120",
     "name": "Xuất bản báo",
     "level": 5,
-    "parent_code": "5812",
-    "is_active": true
-  },
-  {
-    "code": "5813",
-    "name": "Xuất bản tạp chí và các ấn phẩm định kỳ",
-    "level": 4,
     "parent_code": "581",
     "is_active": true
   },
@@ -7360,13 +5113,6 @@
     "code": "58130",
     "name": "Xuất bản tạp chí và các ấn phẩm định kỳ",
     "level": 5,
-    "parent_code": "5813",
-    "is_active": true
-  },
-  {
-    "code": "5819",
-    "name": "Hoạt động xuất bản khác",
-    "level": 4,
     "parent_code": "581",
     "is_active": true
   },
@@ -7374,7 +5120,7 @@
     "code": "58190",
     "name": "Hoạt động xuất bản khác",
     "level": 5,
-    "parent_code": "5819",
+    "parent_code": "581",
     "is_active": true
   },
   {
@@ -7385,17 +5131,10 @@
     "is_active": true
   },
   {
-    "code": "5821",
-    "name": "Xuất bản trò chơi điện tử",
-    "level": 4,
-    "parent_code": "582",
-    "is_active": true
-  },
-  {
     "code": "58210",
     "name": "Xuất bản trò chơi điện tử",
     "level": 5,
-    "parent_code": "5821",
+    "parent_code": "582",
     "is_active": true
   },
   {
@@ -7469,23 +5208,9 @@
     "is_active": true
   },
   {
-    "code": "5912",
-    "name": "Hoạt động hậu kỳ phim điện ảnh, video và chương trình truyền hình",
-    "level": 4,
-    "parent_code": "591",
-    "is_active": true
-  },
-  {
     "code": "59120",
     "name": "Hoạt động hậu kỳ phim điện ảnh, video và chương trình truyền hình",
     "level": 5,
-    "parent_code": "5912",
-    "is_active": true
-  },
-  {
-    "code": "5913",
-    "name": "Hoạt động phát hành phim điện ảnh, video và chương trình truyền hình",
-    "level": 4,
     "parent_code": "591",
     "is_active": true
   },
@@ -7493,7 +5218,7 @@
     "code": "59130",
     "name": "Hoạt động phát hành phim điện ảnh, video và chương trình truyền hình",
     "level": 5,
-    "parent_code": "5913",
+    "parent_code": "591",
     "is_active": true
   },
   {
@@ -7518,24 +5243,10 @@
     "is_active": true
   },
   {
-    "code": "592",
-    "name": "Hoạt động ghi âm và xuất bản âm nhạc",
-    "level": 3,
-    "parent_code": "59",
-    "is_active": true
-  },
-  {
-    "code": "5920",
-    "name": "Hoạt động ghi âm và xuất bản âm nhạc",
-    "level": 4,
-    "parent_code": "592",
-    "is_active": true
-  },
-  {
     "code": "59200",
     "name": "Hoạt động ghi âm và xuất bản âm nhạc",
     "level": 5,
-    "parent_code": "5920",
+    "parent_code": "59",
     "is_active": true
   },
   {
@@ -7546,30 +5257,9 @@
     "is_active": true
   },
   {
-    "code": "601",
-    "name": "Hoạt động phát thanh và phân phối âm thanh",
-    "level": 3,
-    "parent_code": "60",
-    "is_active": true
-  },
-  {
-    "code": "6010",
-    "name": "Hoạt động phát thanh và phân phối âm thanh",
-    "level": 4,
-    "parent_code": "601",
-    "is_active": true
-  },
-  {
     "code": "60100",
     "name": "Hoạt động phát thanh và phân phối âm thanh",
     "level": 5,
-    "parent_code": "6010",
-    "is_active": true
-  },
-  {
-    "code": "602",
-    "name": "Hoạt động xây dựng chương trình truyền hình, phát sóng truyền hình và phân phối video",
-    "level": 3,
     "parent_code": "60",
     "is_active": true
   },
@@ -7577,7 +5267,7 @@
     "code": "6020",
     "name": "Hoạt động xây dựng chương trình truyền hình, phát sóng truyền hình và phân phối video",
     "level": 4,
-    "parent_code": "602",
+    "parent_code": "60",
     "is_active": true
   },
   {
@@ -7609,23 +5299,9 @@
     "is_active": true
   },
   {
-    "code": "6031",
-    "name": "Hoạt động thông tấn",
-    "level": 4,
-    "parent_code": "603",
-    "is_active": true
-  },
-  {
     "code": "60310",
     "name": "Hoạt động thông tấn",
     "level": 5,
-    "parent_code": "6031",
-    "is_active": true
-  },
-  {
-    "code": "6039",
-    "name": "Hoạt động các trang mạng xã hội và hoạt động phân phối nội dung khác",
-    "level": 4,
     "parent_code": "603",
     "is_active": true
   },
@@ -7633,7 +5309,7 @@
     "code": "60390",
     "name": "Hoạt động các trang mạng xã hội và hoạt động phân phối nội dung khác",
     "level": 5,
-    "parent_code": "6039",
+    "parent_code": "603",
     "is_active": true
   },
   {
@@ -7651,30 +5327,9 @@
     "is_active": true
   },
   {
-    "code": "611",
-    "name": "Hoạt động viễn thông có dây, không dây và vệ tinh",
-    "level": 3,
-    "parent_code": "61",
-    "is_active": true
-  },
-  {
-    "code": "6110",
-    "name": "Hoạt động viễn thông có dây, không dây và vệ tinh",
-    "level": 4,
-    "parent_code": "611",
-    "is_active": true
-  },
-  {
     "code": "61100",
     "name": "Hoạt động viễn thông có dây, không dây và vệ tinh",
     "level": 5,
-    "parent_code": "6110",
-    "is_active": true
-  },
-  {
-    "code": "612",
-    "name": "Hoạt động bán lại dịch vụ viễn thông và dịch vụ trung gian cho hoạt động viễn thông",
-    "level": 3,
     "parent_code": "61",
     "is_active": true
   },
@@ -7682,7 +5337,7 @@
     "code": "6120",
     "name": "Hoạt động bán lại dịch vụ viễn thông và dịch vụ trung gian cho hoạt động viễn thông",
     "level": 4,
-    "parent_code": "612",
+    "parent_code": "61",
     "is_active": true
   },
   {
@@ -7700,24 +5355,10 @@
     "is_active": true
   },
   {
-    "code": "619",
-    "name": "Hoạt động viễn thông khác",
-    "level": 3,
-    "parent_code": "61",
-    "is_active": true
-  },
-  {
-    "code": "6190",
-    "name": "Hoạt động viễn thông khác",
-    "level": 4,
-    "parent_code": "619",
-    "is_active": true
-  },
-  {
     "code": "61900",
     "name": "Hoạt động viễn thông khác",
     "level": 5,
-    "parent_code": "6190",
+    "parent_code": "61",
     "is_active": true
   },
   {
@@ -7735,23 +5376,9 @@
     "is_active": true
   },
   {
-    "code": "6211",
-    "name": "Phát triển trò chơi điện tử, phần mềm trò chơi điện tử và các công cụ phần mềm trò chơi điện tử",
-    "level": 4,
-    "parent_code": "621",
-    "is_active": true
-  },
-  {
     "code": "62110",
     "name": "Phát triển trò chơi điện tử, phần mềm trò chơi điện tử và các công cụ phần mềm trò chơi điện tử",
     "level": 5,
-    "parent_code": "6211",
-    "is_active": true
-  },
-  {
-    "code": "6219",
-    "name": "Lập trình máy tính khác",
-    "level": 4,
     "parent_code": "621",
     "is_active": true
   },
@@ -7759,49 +5386,21 @@
     "code": "62190",
     "name": "Lập trình máy tính khác",
     "level": 5,
-    "parent_code": "6219",
-    "is_active": true
-  },
-  {
-    "code": "622",
-    "name": "Tư vấn máy tính và quản lý cơ sở hạ tầng máy tính",
-    "level": 3,
-    "parent_code": "62",
-    "is_active": true
-  },
-  {
-    "code": "6220",
-    "name": "Tư vấn máy tính và quản lý cơ sở hạ tầng máy tính",
-    "level": 4,
-    "parent_code": "622",
+    "parent_code": "621",
     "is_active": true
   },
   {
     "code": "62200",
     "name": "Tư vấn máy tính và quản lý cơ sở hạ tầng máy tính",
     "level": 5,
-    "parent_code": "6220",
-    "is_active": true
-  },
-  {
-    "code": "629",
-    "name": "Hoạt động dịch vụ máy tính và công nghệ thông tin khác",
-    "level": 3,
     "parent_code": "62",
-    "is_active": true
-  },
-  {
-    "code": "6290",
-    "name": "Hoạt động dịch vụ máy tính và công nghệ thông tin khác",
-    "level": 4,
-    "parent_code": "629",
     "is_active": true
   },
   {
     "code": "62900",
     "name": "Hoạt động dịch vụ máy tính và công nghệ thông tin khác",
     "level": 5,
-    "parent_code": "6290",
+    "parent_code": "62",
     "is_active": true
   },
   {
@@ -7812,30 +5411,9 @@
     "is_active": true
   },
   {
-    "code": "631",
-    "name": "Cơ sở hạ tầng công nghệ thông tin, xử lý dữ liệu, lưu trữ và các hoạt động liên quan",
-    "level": 3,
-    "parent_code": "63",
-    "is_active": true
-  },
-  {
-    "code": "6310",
-    "name": "Cơ sở hạ tầng công nghệ thông tin, xử lý dữ liệu, lưu trữ và các hoạt động liên quan",
-    "level": 4,
-    "parent_code": "631",
-    "is_active": true
-  },
-  {
     "code": "63100",
     "name": "Cơ sở hạ tầng công nghệ thông tin, xử lý dữ liệu, lưu trữ và các hoạt động liên quan",
     "level": 5,
-    "parent_code": "6310",
-    "is_active": true
-  },
-  {
-    "code": "639",
-    "name": "Hoạt động cổng tìm kiếm web và các dịch vụ thông tin khác",
-    "level": 3,
     "parent_code": "63",
     "is_active": true
   },
@@ -7843,7 +5421,7 @@
     "code": "6390",
     "name": "Hoạt động cổng tìm kiếm web và các dịch vụ thông tin khác",
     "level": 4,
-    "parent_code": "639",
+    "parent_code": "63",
     "is_active": true
   },
   {
@@ -7882,23 +5460,9 @@
     "is_active": true
   },
   {
-    "code": "6411",
-    "name": "Hoạt động Ngân hàng trung ương",
-    "level": 4,
-    "parent_code": "641",
-    "is_active": true
-  },
-  {
     "code": "64110",
     "name": "Hoạt động Ngân hàng trung ương",
     "level": 5,
-    "parent_code": "6411",
-    "is_active": true
-  },
-  {
-    "code": "6419",
-    "name": "Hoạt động trung gian tiền tệ khác",
-    "level": 4,
     "parent_code": "641",
     "is_active": true
   },
@@ -7906,7 +5470,7 @@
     "code": "64190",
     "name": "Hoạt động trung gian tiền tệ khác",
     "level": 5,
-    "parent_code": "6419",
+    "parent_code": "641",
     "is_active": true
   },
   {
@@ -7917,23 +5481,9 @@
     "is_active": true
   },
   {
-    "code": "6421",
-    "name": "Hoạt động công ty nắm giữ tài sản",
-    "level": 4,
-    "parent_code": "642",
-    "is_active": true
-  },
-  {
     "code": "64210",
     "name": "Hoạt động công ty nắm giữ tài sản",
     "level": 5,
-    "parent_code": "6421",
-    "is_active": true
-  },
-  {
-    "code": "6422",
-    "name": "Hoạt động của các kênh dẫn vốn",
-    "level": 4,
     "parent_code": "642",
     "is_active": true
   },
@@ -7941,7 +5491,7 @@
     "code": "64220",
     "name": "Hoạt động của các kênh dẫn vốn",
     "level": 5,
-    "parent_code": "6422",
+    "parent_code": "642",
     "is_active": true
   },
   {
@@ -7952,23 +5502,9 @@
     "is_active": true
   },
   {
-    "code": "6431",
-    "name": "Hoạt động quỹ thị trường tiền tệ",
-    "level": 4,
-    "parent_code": "643",
-    "is_active": true
-  },
-  {
     "code": "64310",
     "name": "Hoạt động quỹ thị trường tiền tệ",
     "level": 5,
-    "parent_code": "6431",
-    "is_active": true
-  },
-  {
-    "code": "6432",
-    "name": "Hoạt động quỹ đầu tư phi thị trường tiền tệ",
-    "level": 4,
     "parent_code": "643",
     "is_active": true
   },
@@ -7976,13 +5512,6 @@
     "code": "64320",
     "name": "Hoạt động quỹ đầu tư phi thị trường tiền tệ",
     "level": 5,
-    "parent_code": "6432",
-    "is_active": true
-  },
-  {
-    "code": "6433",
-    "name": "Hoạt động quỹ tín thác, tài sản và tài khoản đại lý",
-    "level": 4,
     "parent_code": "643",
     "is_active": true
   },
@@ -7990,7 +5519,7 @@
     "code": "64330",
     "name": "Hoạt động quỹ tín thác, tài sản và tài khoản đại lý",
     "level": 5,
-    "parent_code": "6433",
+    "parent_code": "643",
     "is_active": true
   },
   {
@@ -8001,23 +5530,9 @@
     "is_active": true
   },
   {
-    "code": "6491",
-    "name": "Hoạt động cho thuê tài chính",
-    "level": 4,
-    "parent_code": "649",
-    "is_active": true
-  },
-  {
     "code": "64910",
     "name": "Hoạt động cho thuê tài chính",
     "level": 5,
-    "parent_code": "6491",
-    "is_active": true
-  },
-  {
-    "code": "6492",
-    "name": "Hoạt động tài trợ thương mại quốc tế",
-    "level": 4,
     "parent_code": "649",
     "is_active": true
   },
@@ -8025,13 +5540,6 @@
     "code": "64920",
     "name": "Hoạt động tài trợ thương mại quốc tế",
     "level": 5,
-    "parent_code": "6492",
-    "is_active": true
-  },
-  {
-    "code": "6493",
-    "name": "Hoạt động bao thanh toán",
-    "level": 4,
     "parent_code": "649",
     "is_active": true
   },
@@ -8039,13 +5547,6 @@
     "code": "64930",
     "name": "Hoạt động bao thanh toán",
     "level": 5,
-    "parent_code": "6493",
-    "is_active": true
-  },
-  {
-    "code": "6494",
-    "name": "Hoạt động chứng khoán hóa",
-    "level": 4,
     "parent_code": "649",
     "is_active": true
   },
@@ -8053,13 +5554,6 @@
     "code": "64940",
     "name": "Hoạt động chứng khoán hóa",
     "level": 5,
-    "parent_code": "6494",
-    "is_active": true
-  },
-  {
-    "code": "6495",
-    "name": "Hoạt động cấp tín dụng khác",
-    "level": 4,
     "parent_code": "649",
     "is_active": true
   },
@@ -8067,13 +5561,6 @@
     "code": "64950",
     "name": "Hoạt động cấp tín dụng khác",
     "level": 5,
-    "parent_code": "6495",
-    "is_active": true
-  },
-  {
-    "code": "6499",
-    "name": "Hoạt động dịch vụ tài chính khác chưa được phân vào đâu (trừ bảo hiểm và hoạt động quỹ hưu trí)",
-    "level": 4,
     "parent_code": "649",
     "is_active": true
   },
@@ -8081,7 +5568,7 @@
     "code": "64990",
     "name": "Hoạt động dịch vụ tài chính khác chưa được phân vào đâu (trừ bảo hiểm và hoạt động quỹ hưu trí)",
     "level": 5,
-    "parent_code": "6499",
+    "parent_code": "649",
     "is_active": true
   },
   {
@@ -8099,23 +5586,9 @@
     "is_active": true
   },
   {
-    "code": "6511",
-    "name": "Bảo hiểm nhân thọ",
-    "level": 4,
-    "parent_code": "651",
-    "is_active": true
-  },
-  {
     "code": "65110",
     "name": "Bảo hiểm nhân thọ",
     "level": 5,
-    "parent_code": "6511",
-    "is_active": true
-  },
-  {
-    "code": "6512",
-    "name": "Bảo hiểm phi nhân thọ",
-    "level": 4,
     "parent_code": "651",
     "is_active": true
   },
@@ -8123,13 +5596,6 @@
     "code": "65120",
     "name": "Bảo hiểm phi nhân thọ",
     "level": 5,
-    "parent_code": "6512",
-    "is_active": true
-  },
-  {
-    "code": "6513",
-    "name": "Bảo hiểm sức khỏe",
-    "level": 4,
     "parent_code": "651",
     "is_active": true
   },
@@ -8137,49 +5603,21 @@
     "code": "65130",
     "name": "Bảo hiểm sức khỏe",
     "level": 5,
-    "parent_code": "6513",
-    "is_active": true
-  },
-  {
-    "code": "652",
-    "name": "Tái bảo hiểm",
-    "level": 3,
-    "parent_code": "65",
-    "is_active": true
-  },
-  {
-    "code": "6520",
-    "name": "Tái bảo hiểm",
-    "level": 4,
-    "parent_code": "652",
+    "parent_code": "651",
     "is_active": true
   },
   {
     "code": "65200",
     "name": "Tái bảo hiểm",
     "level": 5,
-    "parent_code": "6520",
-    "is_active": true
-  },
-  {
-    "code": "653",
-    "name": "Hoạt động quỹ hưu trí",
-    "level": 3,
     "parent_code": "65",
-    "is_active": true
-  },
-  {
-    "code": "6530",
-    "name": "Hoạt động quỹ hưu trí",
-    "level": 4,
-    "parent_code": "653",
     "is_active": true
   },
   {
     "code": "65300",
     "name": "Hoạt động quỹ hưu trí",
     "level": 5,
-    "parent_code": "6530",
+    "parent_code": "65",
     "is_active": true
   },
   {
@@ -8197,17 +5635,10 @@
     "is_active": true
   },
   {
-    "code": "6611",
-    "name": "Quản lý thị trường tài chính",
-    "level": 4,
-    "parent_code": "661",
-    "is_active": true
-  },
-  {
     "code": "66110",
     "name": "Quản lý thị trường tài chính",
     "level": 5,
-    "parent_code": "6611",
+    "parent_code": "661",
     "is_active": true
   },
   {
@@ -8225,38 +5656,17 @@
     "is_active": true
   },
   {
-    "code": "66122",
-    "name": "",
-    "level": 4,
-    "parent_code": "661",
-    "is_active": true
-  },
-  {
-    "code": "Môi giới chứng khoán",
-    "name": "",
-    "level": 5,
-    "parent_code": "66122",
-    "is_active": true
-  },
-  {
     "code": "66129",
     "name": "Môi giới khác",
     "level": 5,
-    "parent_code": "66122",
-    "is_active": true
-  },
-  {
-    "code": "6619",
-    "name": "Hoạt động hỗ trợ dịch vụ tài chính chưa được phân vào đâu",
-    "level": 4,
-    "parent_code": "661",
+    "parent_code": "6612",
     "is_active": true
   },
   {
     "code": "66190",
     "name": "Hoạt động hỗ trợ dịch vụ tài chính chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "6619",
+    "parent_code": "661",
     "is_active": true
   },
   {
@@ -8267,23 +5677,9 @@
     "is_active": true
   },
   {
-    "code": "6621",
-    "name": "Đánh giá rủi ro và thiệt hại",
-    "level": 4,
-    "parent_code": "662",
-    "is_active": true
-  },
-  {
     "code": "66210",
     "name": "Đánh giá rủi ro và thiệt hại",
     "level": 5,
-    "parent_code": "6621",
-    "is_active": true
-  },
-  {
-    "code": "6622",
-    "name": "Hoạt động của đại lý và môi giới bảo hiểm",
-    "level": 4,
     "parent_code": "662",
     "is_active": true
   },
@@ -8291,13 +5687,6 @@
     "code": "66220",
     "name": "Hoạt động của đại lý và môi giới bảo hiểm",
     "level": 5,
-    "parent_code": "6622",
-    "is_active": true
-  },
-  {
-    "code": "6629",
-    "name": "Hoạt động hỗ trợ khác cho bảo hiểm và quỹ hưu trí",
-    "level": 4,
     "parent_code": "662",
     "is_active": true
   },
@@ -8305,28 +5694,14 @@
     "code": "66290",
     "name": "Hoạt động hỗ trợ khác cho bảo hiểm và quỹ hưu trí",
     "level": 5,
-    "parent_code": "6629",
-    "is_active": true
-  },
-  {
-    "code": "663",
-    "name": "Hoạt động quản lý quỹ",
-    "level": 3,
-    "parent_code": "66",
-    "is_active": true
-  },
-  {
-    "code": "6630",
-    "name": "Hoạt động quản lý quỹ",
-    "level": 4,
-    "parent_code": "663",
+    "parent_code": "662",
     "is_active": true
   },
   {
     "code": "66300",
     "name": "Hoạt động quản lý quỹ",
     "level": 5,
-    "parent_code": "6630",
+    "parent_code": "66",
     "is_active": true
   },
   {
@@ -8344,17 +5719,10 @@
     "is_active": true
   },
   {
-    "code": "681",
-    "name": "Kinh doanh bất động sản, quyền sử dụng đất thuộc chủ sở hữu, chủ sử dụng hoặc đi thuê",
-    "level": 3,
-    "parent_code": "68",
-    "is_active": true
-  },
-  {
     "code": "6810",
     "name": "Kinh doanh bất động sản, quyền sử dụng đất thuộc chủ sở hữu, chủ sử dụng hoặc đi thuê",
     "level": 4,
-    "parent_code": "681",
+    "parent_code": "68",
     "is_active": true
   },
   {
@@ -8400,17 +5768,10 @@
     "is_active": true
   },
   {
-    "code": "6821",
-    "name": "Dịch vụ trung gian cho hoạt động bất động sản",
-    "level": 4,
-    "parent_code": "682",
-    "is_active": true
-  },
-  {
     "code": "68210",
     "name": "Dịch vụ trung gian cho hoạt động bất động sản",
     "level": 5,
-    "parent_code": "6821",
+    "parent_code": "682",
     "is_active": true
   },
   {
@@ -8463,17 +5824,10 @@
     "is_active": true
   },
   {
-    "code": "691",
-    "name": "Hoạt động pháp luật",
-    "level": 3,
-    "parent_code": "69",
-    "is_active": true
-  },
-  {
     "code": "6910",
     "name": "Hoạt động pháp luật",
     "level": 4,
-    "parent_code": "691",
+    "parent_code": "69",
     "is_active": true
   },
   {
@@ -8498,17 +5852,10 @@
     "is_active": true
   },
   {
-    "code": "692",
-    "name": "Hoạt động liên quan đến kế toán, kiểm toán và tư vấn về thuế",
-    "level": 3,
-    "parent_code": "69",
-    "is_active": true
-  },
-  {
     "code": "6920",
     "name": "Hoạt động liên quan đến kế toán, kiểm toán và tư vấn về thuế",
     "level": 4,
-    "parent_code": "692",
+    "parent_code": "69",
     "is_active": true
   },
   {
@@ -8547,45 +5894,17 @@
     "is_active": true
   },
   {
-    "code": "701",
-    "name": "Hoạt động của trụ sở văn phòng",
-    "level": 3,
-    "parent_code": "70",
-    "is_active": true
-  },
-  {
-    "code": "7010",
-    "name": "Hoạt động của trụ sở văn phòng",
-    "level": 4,
-    "parent_code": "701",
-    "is_active": true
-  },
-  {
     "code": "70100",
     "name": "Hoạt động của trụ sở văn phòng",
     "level": 5,
-    "parent_code": "7010",
-    "is_active": true
-  },
-  {
-    "code": "702",
-    "name": "Hoạt động tư vấn quản lý kinh doanh và hoạt động tư vấn quản lý khác",
-    "level": 3,
     "parent_code": "70",
-    "is_active": true
-  },
-  {
-    "code": "7020",
-    "name": "Hoạt động tư vấn quản lý kinh doanh và hoạt động tư vấn quản lý khác",
-    "level": 4,
-    "parent_code": "702",
     "is_active": true
   },
   {
     "code": "70200",
     "name": "Hoạt động tư vấn quản lý kinh doanh và hoạt động tư vấn quản lý khác",
     "level": 5,
-    "parent_code": "7020",
+    "parent_code": "70",
     "is_active": true
   },
   {
@@ -8596,17 +5915,10 @@
     "is_active": true
   },
   {
-    "code": "711",
-    "name": "Hoạt động kiến trúc và tư vấn kỹ thuật có liên quan",
-    "level": 3,
-    "parent_code": "71",
-    "is_active": true
-  },
-  {
     "code": "7110",
     "name": "Hoạt động kiến trúc và tư vấn kỹ thuật có liên quan",
     "level": 4,
-    "parent_code": "711",
+    "parent_code": "71",
     "is_active": true
   },
   {
@@ -8638,24 +5950,10 @@
     "is_active": true
   },
   {
-    "code": "712",
-    "name": "Kiểm tra và phân tích kỹ thuật",
-    "level": 3,
-    "parent_code": "71",
-    "is_active": true
-  },
-  {
-    "code": "7120",
-    "name": "Kiểm tra và phân tích kỹ thuật",
-    "level": 4,
-    "parent_code": "712",
-    "is_active": true
-  },
-  {
     "code": "71200",
     "name": "Kiểm tra và phân tích kỹ thuật",
     "level": 5,
-    "parent_code": "7120",
+    "parent_code": "71",
     "is_active": true
   },
   {
@@ -8673,23 +5971,9 @@
     "is_active": true
   },
   {
-    "code": "7211",
-    "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học tự nhiên",
-    "level": 4,
-    "parent_code": "721",
-    "is_active": true
-  },
-  {
     "code": "72110",
     "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học tự nhiên",
     "level": 5,
-    "parent_code": "7211",
-    "is_active": true
-  },
-  {
-    "code": "7212",
-    "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học kỹ thuật và công nghệ",
-    "level": 4,
     "parent_code": "721",
     "is_active": true
   },
@@ -8697,13 +5981,6 @@
     "code": "72120",
     "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học kỹ thuật và công nghệ",
     "level": 5,
-    "parent_code": "7212",
-    "is_active": true
-  },
-  {
-    "code": "7213",
-    "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học y, dược",
-    "level": 4,
     "parent_code": "721",
     "is_active": true
   },
@@ -8711,13 +5988,6 @@
     "code": "72130",
     "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học y, dược",
     "level": 5,
-    "parent_code": "7213",
-    "is_active": true
-  },
-  {
-    "code": "7214",
-    "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học nông nghiệp",
-    "level": 4,
     "parent_code": "721",
     "is_active": true
   },
@@ -8725,7 +5995,7 @@
     "code": "72140",
     "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học nông nghiệp",
     "level": 5,
-    "parent_code": "7214",
+    "parent_code": "721",
     "is_active": true
   },
   {
@@ -8736,23 +6006,9 @@
     "is_active": true
   },
   {
-    "code": "7221",
-    "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học xã hội",
-    "level": 4,
-    "parent_code": "722",
-    "is_active": true
-  },
-  {
     "code": "72210",
     "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học xã hội",
     "level": 5,
-    "parent_code": "7221",
-    "is_active": true
-  },
-  {
-    "code": "7222",
-    "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học nhân văn",
-    "level": 4,
     "parent_code": "722",
     "is_active": true
   },
@@ -8760,7 +6016,7 @@
     "code": "72220",
     "name": "Nghiên cứu khoa học và phát triển công nghệ trong lĩnh vực khoa học nhân văn",
     "level": 5,
-    "parent_code": "7222",
+    "parent_code": "722",
     "is_active": true
   },
   {
@@ -8771,66 +6027,24 @@
     "is_active": true
   },
   {
-    "code": "731",
-    "name": "Quảng cáo",
-    "level": 3,
-    "parent_code": "73",
-    "is_active": true
-  },
-  {
-    "code": "7310",
-    "name": "Quảng cáo",
-    "level": 4,
-    "parent_code": "731",
-    "is_active": true
-  },
-  {
     "code": "73100",
     "name": "Quảng cáo",
     "level": 5,
-    "parent_code": "7310",
-    "is_active": true
-  },
-  {
-    "code": "732",
-    "name": "Nghiên cứu thị trường và thăm dò dư luận",
-    "level": 3,
     "parent_code": "73",
-    "is_active": true
-  },
-  {
-    "code": "7320",
-    "name": "Nghiên cứu thị trường và thăm dò dư luận",
-    "level": 4,
-    "parent_code": "732",
     "is_active": true
   },
   {
     "code": "73200",
     "name": "Nghiên cứu thị trường và thăm dò dư luận",
     "level": 5,
-    "parent_code": "7320",
-    "is_active": true
-  },
-  {
-    "code": "733",
-    "name": "Hoạt động quan hệ công chúng",
-    "level": 3,
     "parent_code": "73",
-    "is_active": true
-  },
-  {
-    "code": "7330",
-    "name": "Hoạt động quan hệ công chúng",
-    "level": 4,
-    "parent_code": "733",
     "is_active": true
   },
   {
     "code": "73300",
     "name": "Hoạt động quan hệ công chúng",
     "level": 5,
-    "parent_code": "7330",
+    "parent_code": "73",
     "is_active": true
   },
   {
@@ -8841,66 +6055,24 @@
     "is_active": true
   },
   {
-    "code": "741",
-    "name": "Hoạt động thiết kế chuyên dụng",
-    "level": 3,
-    "parent_code": "74",
-    "is_active": true
-  },
-  {
-    "code": "7410",
-    "name": "Hoạt động thiết kế chuyên dụng",
-    "level": 4,
-    "parent_code": "741",
-    "is_active": true
-  },
-  {
     "code": "74100",
     "name": "Hoạt động thiết kế chuyên dụng",
     "level": 5,
-    "parent_code": "7410",
-    "is_active": true
-  },
-  {
-    "code": "742",
-    "name": "Hoạt động nhiếp ảnh",
-    "level": 3,
     "parent_code": "74",
-    "is_active": true
-  },
-  {
-    "code": "7420",
-    "name": "Hoạt động nhiếp ảnh",
-    "level": 4,
-    "parent_code": "742",
     "is_active": true
   },
   {
     "code": "74200",
     "name": "Hoạt động nhiếp ảnh",
     "level": 5,
-    "parent_code": "7420",
-    "is_active": true
-  },
-  {
-    "code": "743",
-    "name": "Hoạt động phiên dịch",
-    "level": 3,
     "parent_code": "74",
-    "is_active": true
-  },
-  {
-    "code": "7430",
-    "name": "Hoạt động phiên dịch",
-    "level": 4,
-    "parent_code": "743",
     "is_active": true
   },
   {
     "code": "74300",
     "name": "Hoạt động phiên dịch",
     "level": 5,
-    "parent_code": "7430",
+    "parent_code": "74",
     "is_active": true
   },
   {
@@ -8911,23 +6083,9 @@
     "is_active": true
   },
   {
-    "code": "7491",
-    "name": "Hoạt động môi giới và tiếp thị bằng sáng chế",
-    "level": 4,
-    "parent_code": "749",
-    "is_active": true
-  },
-  {
     "code": "74910",
     "name": "Hoạt động môi giới và tiếp thị bằng sáng chế",
     "level": 5,
-    "parent_code": "7491",
-    "is_active": true
-  },
-  {
-    "code": "7499",
-    "name": "Hoạt động chuyên môn, khoa học và công nghệ khác còn lại chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "749",
     "is_active": true
   },
@@ -8935,35 +6093,14 @@
     "code": "74990",
     "name": "Hoạt động chuyên môn, khoa học và công nghệ khác còn lại chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "7499",
-    "is_active": true
-  },
-  {
-    "code": "75",
-    "name": "Hoạt động thú y",
-    "level": 2,
-    "parent_code": "N",
-    "is_active": true
-  },
-  {
-    "code": "750",
-    "name": "Hoạt động thú y",
-    "level": 3,
-    "parent_code": "75",
-    "is_active": true
-  },
-  {
-    "code": "7500",
-    "name": "Hoạt động thú y",
-    "level": 4,
-    "parent_code": "750",
+    "parent_code": "749",
     "is_active": true
   },
   {
     "code": "75000",
     "name": "Hoạt động thú y",
     "level": 5,
-    "parent_code": "7500",
+    "parent_code": "N",
     "is_active": true
   },
   {
@@ -8981,17 +6118,10 @@
     "is_active": true
   },
   {
-    "code": "771",
-    "name": "Cho thuê xe có động cơ",
-    "level": 3,
-    "parent_code": "77",
-    "is_active": true
-  },
-  {
     "code": "7710",
     "name": "Cho thuê xe có động cơ",
     "level": 4,
-    "parent_code": "771",
+    "parent_code": "77",
     "is_active": true
   },
   {
@@ -9016,23 +6146,9 @@
     "is_active": true
   },
   {
-    "code": "7721",
-    "name": "Cho thuê thiết bị thể thao, vui chơi giải trí",
-    "level": 4,
-    "parent_code": "772",
-    "is_active": true
-  },
-  {
     "code": "77210",
     "name": "Cho thuê thiết bị thể thao, vui chơi giải trí",
     "level": 5,
-    "parent_code": "7721",
-    "is_active": true
-  },
-  {
-    "code": "7729",
-    "name": "Cho thuê đồ dùng cá nhân và gia đình khác",
-    "level": 4,
     "parent_code": "772",
     "is_active": true
   },
@@ -9040,21 +6156,14 @@
     "code": "77290",
     "name": "Cho thuê đồ dùng cá nhân và gia đình khác",
     "level": 5,
-    "parent_code": "7729",
-    "is_active": true
-  },
-  {
-    "code": "773",
-    "name": "Cho thuê máy móc, thiết bị và đồ dùng hữu hình khác không kèm người điều khiển",
-    "level": 3,
-    "parent_code": "77",
+    "parent_code": "772",
     "is_active": true
   },
   {
     "code": "7730",
     "name": "Cho thuê máy móc, thiết bị và đồ dùng hữu hình khác không kèm người điều khiển",
     "level": 4,
-    "parent_code": "773",
+    "parent_code": "77",
     "is_active": true
   },
   {
@@ -9100,45 +6209,17 @@
     "is_active": true
   },
   {
-    "code": "774",
-    "name": "Cho thuê tài sản vô hình phi tài chính",
-    "level": 3,
-    "parent_code": "77",
-    "is_active": true
-  },
-  {
-    "code": "7740",
-    "name": "Cho thuê tài sản vô hình phi tài chính",
-    "level": 4,
-    "parent_code": "774",
-    "is_active": true
-  },
-  {
     "code": "77400",
     "name": "Cho thuê tài sản vô hình phi tài chính",
     "level": 5,
-    "parent_code": "7740",
-    "is_active": true
-  },
-  {
-    "code": "775",
-    "name": "Hoạt động dịch vụ trung gian cho thuê đồ dùng hữu hình và tài sản vô hình phi tài chính",
-    "level": 3,
     "parent_code": "77",
-    "is_active": true
-  },
-  {
-    "code": "7750",
-    "name": "Hoạt động dịch vụ trung gian cho thuê đồ dùng hữu hình và tài sản vô hình phi tài chính",
-    "level": 4,
-    "parent_code": "775",
     "is_active": true
   },
   {
     "code": "77500",
     "name": "Hoạt động dịch vụ trung gian cho thuê đồ dùng hữu hình và tài sản vô hình phi tài chính",
     "level": 5,
-    "parent_code": "7750",
+    "parent_code": "77",
     "is_active": true
   },
   {
@@ -9149,24 +6230,10 @@
     "is_active": true
   },
   {
-    "code": "781",
-    "name": "Hoạt động của các trung tâm giới thiệu việc làm",
-    "level": 3,
-    "parent_code": "78",
-    "is_active": true
-  },
-  {
-    "code": "7810",
-    "name": "Hoạt động của các trung tâm giới thiệu việc làm",
-    "level": 4,
-    "parent_code": "781",
-    "is_active": true
-  },
-  {
     "code": "78100",
     "name": "Hoạt động của các trung tâm giới thiệu việc làm",
     "level": 5,
-    "parent_code": "7810",
+    "parent_code": "78",
     "is_active": true
   },
   {
@@ -9177,17 +6244,10 @@
     "is_active": true
   },
   {
-    "code": "7821",
-    "name": "Cung ứng lao động tạm thời",
-    "level": 4,
-    "parent_code": "782",
-    "is_active": true
-  },
-  {
     "code": "78210",
     "name": "Cung ứng lao động tạm thời",
     "level": 5,
-    "parent_code": "7821",
+    "parent_code": "782",
     "is_active": true
   },
   {
@@ -9226,23 +6286,9 @@
     "is_active": true
   },
   {
-    "code": "7911",
-    "name": "Đại lý lữ hành",
-    "level": 4,
-    "parent_code": "791",
-    "is_active": true
-  },
-  {
     "code": "79110",
     "name": "Đại lý lữ hành",
     "level": 5,
-    "parent_code": "7911",
-    "is_active": true
-  },
-  {
-    "code": "7912",
-    "name": "Điều hành tua du lịch",
-    "level": 4,
     "parent_code": "791",
     "is_active": true
   },
@@ -9250,62 +6296,27 @@
     "code": "79120",
     "name": "Điều hành tua du lịch",
     "level": 5,
-    "parent_code": "7912",
-    "is_active": true
-  },
-  {
-    "code": "799",
-    "name": "Hoạt động liên quan đến du lịch khác",
-    "level": 3,
-    "parent_code": "79",
-    "is_active": true
-  },
-  {
-    "code": "7990",
-    "name": "Hoạt động liên quan đến du lịch khác",
-    "level": 4,
-    "parent_code": "799",
+    "parent_code": "791",
     "is_active": true
   },
   {
     "code": "79900",
     "name": "Hoạt động liên quan đến du lịch khác",
     "level": 5,
-    "parent_code": "7990",
-    "is_active": true
-  },
-  {
-    "code": "80",
-    "name": "Hoạt động điều tra bảo đảm an toàn",
-    "level": 2,
-    "parent_code": "O",
+    "parent_code": "79",
     "is_active": true
   },
   {
     "code": "801",
     "name": "Hoạt động điều tra bảo đảm an toàn",
     "level": 3,
-    "parent_code": "80",
-    "is_active": true
-  },
-  {
-    "code": "8011",
-    "name": "Dịch vụ điều tra và hoạt động bảo vệ tư nhân",
-    "level": 4,
-    "parent_code": "801",
+    "parent_code": "O",
     "is_active": true
   },
   {
     "code": "80110",
     "name": "Dịch vụ điều tra và hoạt động bảo vệ tư nhân",
     "level": 5,
-    "parent_code": "8011",
-    "is_active": true
-  },
-  {
-    "code": "8019",
-    "name": "Dịch vụ bảo đảm an toàn khác",
-    "level": 4,
     "parent_code": "801",
     "is_active": true
   },
@@ -9313,7 +6324,7 @@
     "code": "80190",
     "name": "Dịch vụ bảo đảm an toàn khác",
     "level": 5,
-    "parent_code": "8019",
+    "parent_code": "801",
     "is_active": true
   },
   {
@@ -9324,24 +6335,10 @@
     "is_active": true
   },
   {
-    "code": "811",
-    "name": "Dịch vụ hỗ trợ tổng hợp",
-    "level": 3,
-    "parent_code": "81",
-    "is_active": true
-  },
-  {
-    "code": "8110",
-    "name": "Dịch vụ hỗ trợ tổng hợp",
-    "level": 4,
-    "parent_code": "811",
-    "is_active": true
-  },
-  {
     "code": "81100",
     "name": "Dịch vụ hỗ trợ tổng hợp",
     "level": 5,
-    "parent_code": "8110",
+    "parent_code": "81",
     "is_active": true
   },
   {
@@ -9352,23 +6349,9 @@
     "is_active": true
   },
   {
-    "code": "8121",
-    "name": "Vệ sinh chung nhà cửa",
-    "level": 4,
-    "parent_code": "812",
-    "is_active": true
-  },
-  {
     "code": "81210",
     "name": "Vệ sinh chung nhà cửa",
     "level": 5,
-    "parent_code": "8121",
-    "is_active": true
-  },
-  {
-    "code": "8129",
-    "name": "Dịch vụ vệ sinh khác",
-    "level": 4,
     "parent_code": "812",
     "is_active": true
   },
@@ -9376,28 +6359,14 @@
     "code": "81290",
     "name": "Dịch vụ vệ sinh khác",
     "level": 5,
-    "parent_code": "8129",
-    "is_active": true
-  },
-  {
-    "code": "813",
-    "name": "Dịch vụ cảnh quan",
-    "level": 3,
-    "parent_code": "81",
-    "is_active": true
-  },
-  {
-    "code": "8130",
-    "name": "Dịch vụ cảnh quan",
-    "level": 4,
-    "parent_code": "813",
+    "parent_code": "812",
     "is_active": true
   },
   {
     "code": "81300",
     "name": "Dịch vụ cảnh quan",
     "level": 5,
-    "parent_code": "8130",
+    "parent_code": "81",
     "is_active": true
   },
   {
@@ -9408,87 +6377,31 @@
     "is_active": true
   },
   {
-    "code": "821",
-    "name": "Hoạt động hành chính và hỗ trợ văn phòng",
-    "level": 3,
-    "parent_code": "82",
-    "is_active": true
-  },
-  {
-    "code": "8210",
-    "name": "Hoạt động hành chính và hỗ trợ văn phòng",
-    "level": 4,
-    "parent_code": "821",
-    "is_active": true
-  },
-  {
     "code": "82100",
     "name": "Hoạt động hành chính và hỗ trợ văn phòng",
     "level": 5,
-    "parent_code": "8210",
-    "is_active": true
-  },
-  {
-    "code": "822",
-    "name": "Hoạt động dịch vụ liên quan đến các cuộc gọi",
-    "level": 3,
     "parent_code": "82",
-    "is_active": true
-  },
-  {
-    "code": "8220",
-    "name": "Hoạt động dịch vụ liên quan đến các cuộc gọi",
-    "level": 4,
-    "parent_code": "822",
     "is_active": true
   },
   {
     "code": "82200",
     "name": "Hoạt động dịch vụ liên quan đến các cuộc gọi",
     "level": 5,
-    "parent_code": "8220",
-    "is_active": true
-  },
-  {
-    "code": "823",
-    "name": "Tổ chức giới thiệu và xúc tiến thương mại",
-    "level": 3,
     "parent_code": "82",
-    "is_active": true
-  },
-  {
-    "code": "8230",
-    "name": "Tổ chức giới thiệu và xúc tiến thương mại",
-    "level": 4,
-    "parent_code": "823",
     "is_active": true
   },
   {
     "code": "82300",
     "name": "Tổ chức giới thiệu và xúc tiến thương mại",
     "level": 5,
-    "parent_code": "8230",
-    "is_active": true
-  },
-  {
-    "code": "824",
-    "name": "Hoạt động dịch vụ trung gian cho các hoạt động dịch vụ hỗ trợ kinh doanh chưa được phân vào đâu (trừ trung gian tài chính)",
-    "level": 3,
     "parent_code": "82",
-    "is_active": true
-  },
-  {
-    "code": "8240",
-    "name": "Hoạt động dịch vụ trung gian cho các hoạt động dịch vụ hỗ trợ kinh doanh chưa được phân vào đâu (trừ trung gian tài chính)",
-    "level": 4,
-    "parent_code": "824",
     "is_active": true
   },
   {
     "code": "82400",
     "name": "Hoạt động dịch vụ trung gian cho các hoạt động dịch vụ hỗ trợ kinh doanh chưa được phân vào đâu (trừ trung gian tài chính)",
     "level": 5,
-    "parent_code": "8240",
+    "parent_code": "82",
     "is_active": true
   },
   {
@@ -9499,23 +6412,9 @@
     "is_active": true
   },
   {
-    "code": "8291",
-    "name": "Hoạt động dịch vụ hỗ trợ thanh toán, tín dụng",
-    "level": 4,
-    "parent_code": "829",
-    "is_active": true
-  },
-  {
     "code": "82910",
     "name": "Hoạt động dịch vụ hỗ trợ thanh toán, tín dụng",
     "level": 5,
-    "parent_code": "8291",
-    "is_active": true
-  },
-  {
-    "code": "8292",
-    "name": "Dịch vụ đóng gói",
-    "level": 4,
     "parent_code": "829",
     "is_active": true
   },
@@ -9523,13 +6422,6 @@
     "code": "82920",
     "name": "Dịch vụ đóng gói",
     "level": 5,
-    "parent_code": "8292",
-    "is_active": true
-  },
-  {
-    "code": "8299",
-    "name": "Hoạt động dịch vụ hỗ trợ kinh doanh khác còn lại chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "829",
     "is_active": true
   },
@@ -9537,7 +6429,7 @@
     "code": "82990",
     "name": "Hoạt động dịch vụ hỗ trợ kinh doanh khác còn lại chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "8299",
+    "parent_code": "829",
     "is_active": true
   },
   {
@@ -9583,23 +6475,9 @@
     "is_active": true
   },
   {
-    "code": "8412",
-    "name": "Hoạt động quản lý nhà nước trong các lĩnh vực y tế, giáo dục, văn hóa và các dịch vụ xã hội khác (trừ môi trường và bảo đảm xã hội bắt buộc)",
-    "level": 4,
-    "parent_code": "841",
-    "is_active": true
-  },
-  {
     "code": "84120",
     "name": "Hoạt động quản lý nhà nước trong các lĩnh vực y tế, giáo dục, văn hóa và các dịch vụ xã hội khác (trừ môi trường và bảo đảm xã hội bắt buộc)",
     "level": 5,
-    "parent_code": "8412",
-    "is_active": true
-  },
-  {
-    "code": "8413",
-    "name": "Hoạt động quản lý nhà nước trong lĩnh vực môi trường",
-    "level": 4,
     "parent_code": "841",
     "is_active": true
   },
@@ -9607,13 +6485,6 @@
     "code": "84130",
     "name": "Hoạt động quản lý nhà nước trong lĩnh vực môi trường",
     "level": 5,
-    "parent_code": "8413",
-    "is_active": true
-  },
-  {
-    "code": "8414",
-    "name": "Hoạt động quản lý nhà nước trong các lĩnh vực kinh tế chuyên ngành",
-    "level": 4,
     "parent_code": "841",
     "is_active": true
   },
@@ -9621,7 +6492,7 @@
     "code": "84140",
     "name": "Hoạt động quản lý nhà nước trong các lĩnh vực kinh tế chuyên ngành",
     "level": 5,
-    "parent_code": "8414",
+    "parent_code": "841",
     "is_active": true
   },
   {
@@ -9632,23 +6503,9 @@
     "is_active": true
   },
   {
-    "code": "8421",
-    "name": "Hoạt động đối ngoại",
-    "level": 4,
-    "parent_code": "842",
-    "is_active": true
-  },
-  {
     "code": "84210",
     "name": "Hoạt động đối ngoại",
     "level": 5,
-    "parent_code": "8421",
-    "is_active": true
-  },
-  {
-    "code": "8422",
-    "name": "Hoạt động quốc phòng",
-    "level": 4,
     "parent_code": "842",
     "is_active": true
   },
@@ -9656,13 +6513,6 @@
     "code": "84220",
     "name": "Hoạt động quốc phòng",
     "level": 5,
-    "parent_code": "8422",
-    "is_active": true
-  },
-  {
-    "code": "8423",
-    "name": "Hoạt động an ninh, trật tự an toàn xã hội",
-    "level": 4,
     "parent_code": "842",
     "is_active": true
   },
@@ -9670,28 +6520,14 @@
     "code": "84230",
     "name": "Hoạt động an ninh, trật tự an toàn xã hội",
     "level": 5,
-    "parent_code": "8423",
-    "is_active": true
-  },
-  {
-    "code": "843",
-    "name": "Hoạt động bảo đảm xã hội bắt buộc",
-    "level": 3,
-    "parent_code": "84",
-    "is_active": true
-  },
-  {
-    "code": "8430",
-    "name": "Hoạt động bảo đảm xã hội bắt buộc",
-    "level": 4,
-    "parent_code": "843",
+    "parent_code": "842",
     "is_active": true
   },
   {
     "code": "84300",
     "name": "Hoạt động bảo đảm xã hội bắt buộc",
     "level": 5,
-    "parent_code": "8430",
+    "parent_code": "84",
     "is_active": true
   },
   {
@@ -9716,23 +6552,9 @@
     "is_active": true
   },
   {
-    "code": "8511",
-    "name": "Giáo dục nhà trẻ",
-    "level": 4,
-    "parent_code": "851",
-    "is_active": true
-  },
-  {
     "code": "85110",
     "name": "Giáo dục nhà trẻ",
     "level": 5,
-    "parent_code": "8511",
-    "is_active": true
-  },
-  {
-    "code": "8512",
-    "name": "Giáo dục mẫu giáo",
-    "level": 4,
     "parent_code": "851",
     "is_active": true
   },
@@ -9740,7 +6562,7 @@
     "code": "85120",
     "name": "Giáo dục mẫu giáo",
     "level": 5,
-    "parent_code": "8512",
+    "parent_code": "851",
     "is_active": true
   },
   {
@@ -9751,23 +6573,9 @@
     "is_active": true
   },
   {
-    "code": "8521",
-    "name": "Giáo dục tiểu học",
-    "level": 4,
-    "parent_code": "852",
-    "is_active": true
-  },
-  {
     "code": "85210",
     "name": "Giáo dục tiểu học",
     "level": 5,
-    "parent_code": "8521",
-    "is_active": true
-  },
-  {
-    "code": "8522",
-    "name": "Giáo dục trung học cơ sở",
-    "level": 4,
     "parent_code": "852",
     "is_active": true
   },
@@ -9775,13 +6583,6 @@
     "code": "85220",
     "name": "Giáo dục trung học cơ sở",
     "level": 5,
-    "parent_code": "8522",
-    "is_active": true
-  },
-  {
-    "code": "8523",
-    "name": "Giáo dục trung học phổ thông",
-    "level": 4,
     "parent_code": "852",
     "is_active": true
   },
@@ -9789,7 +6590,7 @@
     "code": "85230",
     "name": "Giáo dục trung học phổ thông",
     "level": 5,
-    "parent_code": "8523",
+    "parent_code": "852",
     "is_active": true
   },
   {
@@ -9800,23 +6601,9 @@
     "is_active": true
   },
   {
-    "code": "8531",
-    "name": "Đào tạo sơ cấp",
-    "level": 4,
-    "parent_code": "853",
-    "is_active": true
-  },
-  {
     "code": "85310",
     "name": "Đào tạo sơ cấp",
     "level": 5,
-    "parent_code": "8531",
-    "is_active": true
-  },
-  {
-    "code": "8532",
-    "name": "Đào tạo trung cấp",
-    "level": 4,
     "parent_code": "853",
     "is_active": true
   },
@@ -9824,13 +6611,6 @@
     "code": "85320",
     "name": "Đào tạo trung cấp",
     "level": 5,
-    "parent_code": "8532",
-    "is_active": true
-  },
-  {
-    "code": "8533",
-    "name": "Đào tạo cao đẳng",
-    "level": 4,
     "parent_code": "853",
     "is_active": true
   },
@@ -9838,7 +6618,7 @@
     "code": "85330",
     "name": "Đào tạo cao đẳng",
     "level": 5,
-    "parent_code": "8533",
+    "parent_code": "853",
     "is_active": true
   },
   {
@@ -9849,23 +6629,9 @@
     "is_active": true
   },
   {
-    "code": "8541",
-    "name": "Đào tạo đại học",
-    "level": 4,
-    "parent_code": "854",
-    "is_active": true
-  },
-  {
     "code": "85410",
     "name": "Đào tạo đại học",
     "level": 5,
-    "parent_code": "8541",
-    "is_active": true
-  },
-  {
-    "code": "8542",
-    "name": "Đào tạo thạc sỹ",
-    "level": 4,
     "parent_code": "854",
     "is_active": true
   },
@@ -9873,13 +6639,6 @@
     "code": "85420",
     "name": "Đào tạo thạc sỹ",
     "level": 5,
-    "parent_code": "8542",
-    "is_active": true
-  },
-  {
-    "code": "8543",
-    "name": "Đào tạo tiến sỹ",
-    "level": 4,
     "parent_code": "854",
     "is_active": true
   },
@@ -9887,7 +6646,7 @@
     "code": "85430",
     "name": "Đào tạo tiến sỹ",
     "level": 5,
-    "parent_code": "8543",
+    "parent_code": "854",
     "is_active": true
   },
   {
@@ -9898,23 +6657,9 @@
     "is_active": true
   },
   {
-    "code": "8551",
-    "name": "Giáo dục thể thao và giải trí",
-    "level": 4,
-    "parent_code": "855",
-    "is_active": true
-  },
-  {
     "code": "85510",
     "name": "Giáo dục thể thao và giải trí",
     "level": 5,
-    "parent_code": "8551",
-    "is_active": true
-  },
-  {
-    "code": "8552",
-    "name": "Giáo dục văn hóa nghệ thuật",
-    "level": 4,
     "parent_code": "855",
     "is_active": true
   },
@@ -9922,13 +6667,6 @@
     "code": "85520",
     "name": "Giáo dục văn hóa nghệ thuật",
     "level": 5,
-    "parent_code": "8552",
-    "is_active": true
-  },
-  {
-    "code": "8553",
-    "name": "Hoạt động đào tạo sử dụng phương tiện vận tải phi thương mại",
-    "level": 4,
     "parent_code": "855",
     "is_active": true
   },
@@ -9936,13 +6674,6 @@
     "code": "85530",
     "name": "Hoạt động đào tạo sử dụng phương tiện vận tải phi thương mại",
     "level": 5,
-    "parent_code": "8553",
-    "is_active": true
-  },
-  {
-    "code": "8554",
-    "name": "Giáo dục dự bị đại học",
-    "level": 4,
     "parent_code": "855",
     "is_active": true
   },
@@ -9950,13 +6681,6 @@
     "code": "85540",
     "name": "Giáo dục dự bị đại học",
     "level": 5,
-    "parent_code": "8554",
-    "is_active": true
-  },
-  {
-    "code": "8559",
-    "name": "Giáo dục khác chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "855",
     "is_active": true
   },
@@ -9964,7 +6688,7 @@
     "code": "85590",
     "name": "Giáo dục khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "8559",
+    "parent_code": "855",
     "is_active": true
   },
   {
@@ -9975,23 +6699,9 @@
     "is_active": true
   },
   {
-    "code": "8561",
-    "name": "Hoạt động dịch vụ trung gian cho các khóa học và gia sư",
-    "level": 4,
-    "parent_code": "856",
-    "is_active": true
-  },
-  {
     "code": "85610",
     "name": "Hoạt động dịch vụ trung gian cho các khóa học và gia sư",
     "level": 5,
-    "parent_code": "8561",
-    "is_active": true
-  },
-  {
-    "code": "8569",
-    "name": "Hoạt động hỗ trợ giáo dục khác",
-    "level": 4,
     "parent_code": "856",
     "is_active": true
   },
@@ -9999,7 +6709,7 @@
     "code": "85690",
     "name": "Hoạt động hỗ trợ giáo dục khác",
     "level": 5,
-    "parent_code": "8569",
+    "parent_code": "856",
     "is_active": true
   },
   {
@@ -10017,17 +6727,10 @@
     "is_active": true
   },
   {
-    "code": "861",
-    "name": "Hoạt động của các bệnh viện, trạm y tế",
-    "level": 3,
-    "parent_code": "86",
-    "is_active": true
-  },
-  {
     "code": "8610",
     "name": "Hoạt động của các bệnh viện, trạm y tế",
     "level": 4,
-    "parent_code": "861",
+    "parent_code": "86",
     "is_active": true
   },
   {
@@ -10045,17 +6748,10 @@
     "is_active": true
   },
   {
-    "code": "862",
-    "name": "Hoạt động của các phòng khám đa khoa, chuyên khoa và nha khoa",
-    "level": 3,
-    "parent_code": "86",
-    "is_active": true
-  },
-  {
     "code": "8620",
     "name": "Hoạt động của các phòng khám đa khoa, chuyên khoa và nha khoa",
     "level": 4,
-    "parent_code": "862",
+    "parent_code": "86",
     "is_active": true
   },
   {
@@ -10080,23 +6776,9 @@
     "is_active": true
   },
   {
-    "code": "8691",
-    "name": "Hoạt động dịch vụ trung gian cho các dịch vụ y tế, nha khoa và dịch vụ y tế khác",
-    "level": 4,
-    "parent_code": "869",
-    "is_active": true
-  },
-  {
     "code": "86910",
     "name": "Hoạt động dịch vụ trung gian cho các dịch vụ y tế, nha khoa và dịch vụ y tế khác",
     "level": 5,
-    "parent_code": "8691",
-    "is_active": true
-  },
-  {
-    "code": "8692",
-    "name": "Hoạt động y tế dự phòng",
-    "level": 4,
     "parent_code": "869",
     "is_active": true
   },
@@ -10104,13 +6786,6 @@
     "code": "86920",
     "name": "Hoạt động y tế dự phòng",
     "level": 5,
-    "parent_code": "8692",
-    "is_active": true
-  },
-  {
-    "code": "8693",
-    "name": "Hoạt động của hệ thống cơ sở chỉnh hình, phục hồi chức năng",
-    "level": 4,
     "parent_code": "869",
     "is_active": true
   },
@@ -10118,13 +6793,6 @@
     "code": "86930",
     "name": "Hoạt động của hệ thống cơ sở chỉnh hình, phục hồi chức năng",
     "level": 5,
-    "parent_code": "8693",
-    "is_active": true
-  },
-  {
-    "code": "8699",
-    "name": "Hoạt động y tế khác chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "869",
     "is_active": true
   },
@@ -10132,7 +6800,7 @@
     "code": "86990",
     "name": "Hoạt động y tế khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "8699",
+    "parent_code": "869",
     "is_active": true
   },
   {
@@ -10143,17 +6811,10 @@
     "is_active": true
   },
   {
-    "code": "871",
-    "name": "Hoạt động của các cơ sở nuôi dưỡng, điều dưỡng",
-    "level": 3,
-    "parent_code": "87",
-    "is_active": true
-  },
-  {
     "code": "8710",
     "name": "Hoạt động của các cơ sở nuôi dưỡng, điều dưỡng",
     "level": 4,
-    "parent_code": "871",
+    "parent_code": "87",
     "is_active": true
   },
   {
@@ -10171,17 +6832,10 @@
     "is_active": true
   },
   {
-    "code": "872",
-    "name": "Hoạt động chăm sóc sức khoẻ người khuyết tật trí tuệ, thần kinh, tâm thần và người nghiện",
-    "level": 3,
-    "parent_code": "87",
-    "is_active": true
-  },
-  {
     "code": "8720",
     "name": "Hoạt động chăm sóc sức khoẻ người khuyết tật trí tuệ, thần kinh, tâm thần và người nghiện",
     "level": 4,
-    "parent_code": "872",
+    "parent_code": "87",
     "is_active": true
   },
   {
@@ -10199,17 +6853,10 @@
     "is_active": true
   },
   {
-    "code": "873",
-    "name": "Hoạt động chăm sóc sức khoẻ người có công, người già và người khuyết tật không có khả năng tự chăm sóc",
-    "level": 3,
-    "parent_code": "87",
-    "is_active": true
-  },
-  {
     "code": "8730",
     "name": "Hoạt động chăm sóc sức khoẻ người có công, người già và người khuyết tật không có khả năng tự chăm sóc",
     "level": 4,
-    "parent_code": "873",
+    "parent_code": "87",
     "is_active": true
   },
   {
@@ -10241,17 +6888,10 @@
     "is_active": true
   },
   {
-    "code": "8791",
-    "name": "Hoạt động dịch vụ trung gian cho các hoạt động chăm sóc tập trung",
-    "level": 4,
-    "parent_code": "879",
-    "is_active": true
-  },
-  {
     "code": "87910",
     "name": "Hoạt động dịch vụ trung gian cho các hoạt động chăm sóc tập trung",
     "level": 5,
-    "parent_code": "8791",
+    "parent_code": "879",
     "is_active": true
   },
   {
@@ -10283,17 +6923,10 @@
     "is_active": true
   },
   {
-    "code": "881",
-    "name": "Hoạt động trợ giúp xã hội không tập trung đối với người có công, thương bệnh binh, người già và người khuyết tật",
-    "level": 3,
-    "parent_code": "88",
-    "is_active": true
-  },
-  {
     "code": "8810",
     "name": "Hoạt động trợ giúp xã hội không tập trung đối với người có công, thương bệnh binh, người già và người khuyết tật",
     "level": 4,
-    "parent_code": "881",
+    "parent_code": "88",
     "is_active": true
   },
   {
@@ -10318,24 +6951,10 @@
     "is_active": true
   },
   {
-    "code": "889",
-    "name": "Hoạt động trợ giúp xã hội không tập trung khác",
-    "level": 3,
-    "parent_code": "88",
-    "is_active": true
-  },
-  {
-    "code": "8890",
-    "name": "Hoạt động trợ giúp xã hội không tập trung khác",
-    "level": 4,
-    "parent_code": "889",
-    "is_active": true
-  },
-  {
     "code": "88900",
     "name": "Hoạt động trợ giúp xã hội không tập trung khác",
     "level": 5,
-    "parent_code": "8890",
+    "parent_code": "88",
     "is_active": true
   },
   {
@@ -10360,23 +6979,9 @@
     "is_active": true
   },
   {
-    "code": "9011",
-    "name": "Hoạt động sáng tác văn học và sáng tác âm nhạc",
-    "level": 4,
-    "parent_code": "901",
-    "is_active": true
-  },
-  {
     "code": "90110",
     "name": "Hoạt động sáng tác văn học và sáng tác âm nhạc",
     "level": 5,
-    "parent_code": "9011",
-    "is_active": true
-  },
-  {
-    "code": "9012",
-    "name": "Hoạt động sáng tạo nghệ thuật thị giác",
-    "level": 4,
     "parent_code": "901",
     "is_active": true
   },
@@ -10384,13 +6989,6 @@
     "code": "90120",
     "name": "Hoạt động sáng tạo nghệ thuật thị giác",
     "level": 5,
-    "parent_code": "9012",
-    "is_active": true
-  },
-  {
-    "code": "9019",
-    "name": "Hoạt động sáng tạo nghệ thuật khác",
-    "level": 4,
     "parent_code": "901",
     "is_active": true
   },
@@ -10398,28 +6996,14 @@
     "code": "90190",
     "name": "Hoạt động sáng tạo nghệ thuật khác",
     "level": 5,
-    "parent_code": "9019",
-    "is_active": true
-  },
-  {
-    "code": "902",
-    "name": "Hoạt động biểu diễn nghệ thuật",
-    "level": 3,
-    "parent_code": "90",
-    "is_active": true
-  },
-  {
-    "code": "9020",
-    "name": "Hoạt động biểu diễn nghệ thuật",
-    "level": 4,
-    "parent_code": "902",
+    "parent_code": "901",
     "is_active": true
   },
   {
     "code": "90200",
     "name": "Hoạt động biểu diễn nghệ thuật",
     "level": 5,
-    "parent_code": "9020",
+    "parent_code": "90",
     "is_active": true
   },
   {
@@ -10430,23 +7014,9 @@
     "is_active": true
   },
   {
-    "code": "9031",
-    "name": "Hoạt động của cơ sở và địa điểm nghệ thuật",
-    "level": 4,
-    "parent_code": "903",
-    "is_active": true
-  },
-  {
     "code": "90310",
     "name": "Hoạt động của cơ sở và địa điểm nghệ thuật",
     "level": 5,
-    "parent_code": "9031",
-    "is_active": true
-  },
-  {
-    "code": "9039",
-    "name": "Hoạt động hỗ trợ khác cho sáng tạo nghệ thuật và biểu diễn nghệ thuật",
-    "level": 4,
     "parent_code": "903",
     "is_active": true
   },
@@ -10454,7 +7024,7 @@
     "code": "90390",
     "name": "Hoạt động hỗ trợ khác cho sáng tạo nghệ thuật và biểu diễn nghệ thuật",
     "level": 5,
-    "parent_code": "9039",
+    "parent_code": "903",
     "is_active": true
   },
   {
@@ -10472,23 +7042,9 @@
     "is_active": true
   },
   {
-    "code": "9111",
-    "name": "Hoạt động thư viện",
-    "level": 4,
-    "parent_code": "911",
-    "is_active": true
-  },
-  {
     "code": "91110",
     "name": "Hoạt động thư viện",
     "level": 5,
-    "parent_code": "9111",
-    "is_active": true
-  },
-  {
-    "code": "9112",
-    "name": "Hoạt động lưu trữ",
-    "level": 4,
     "parent_code": "911",
     "is_active": true
   },
@@ -10496,7 +7052,7 @@
     "code": "91120",
     "name": "Hoạt động lưu trữ",
     "level": 5,
-    "parent_code": "9112",
+    "parent_code": "911",
     "is_active": true
   },
   {
@@ -10507,23 +7063,9 @@
     "is_active": true
   },
   {
-    "code": "9121",
-    "name": "Hoạt động bảo tàng và sưu tập",
-    "level": 4,
-    "parent_code": "912",
-    "is_active": true
-  },
-  {
     "code": "91210",
     "name": "Hoạt động bảo tàng và sưu tập",
     "level": 5,
-    "parent_code": "9121",
-    "is_active": true
-  },
-  {
-    "code": "9122",
-    "name": "Hoạt động di tích lịch sử và di tích",
-    "level": 4,
     "parent_code": "912",
     "is_active": true
   },
@@ -10531,28 +7073,14 @@
     "code": "91220",
     "name": "Hoạt động di tích lịch sử và di tích",
     "level": 5,
-    "parent_code": "9122",
-    "is_active": true
-  },
-  {
-    "code": "913",
-    "name": "Bảo tồn, phục hồi và các hoạt động hỗ trợ khác cho di sản văn hóa",
-    "level": 3,
-    "parent_code": "91",
-    "is_active": true
-  },
-  {
-    "code": "9130",
-    "name": "Bảo tồn, phục hồi và các hoạt động hỗ trợ khác cho di sản văn hóa",
-    "level": 4,
-    "parent_code": "913",
+    "parent_code": "912",
     "is_active": true
   },
   {
     "code": "91300",
     "name": "Bảo tồn, phục hồi và các hoạt động hỗ trợ khác cho di sản văn hóa",
     "level": 5,
-    "parent_code": "9130",
+    "parent_code": "91",
     "is_active": true
   },
   {
@@ -10563,23 +7091,9 @@
     "is_active": true
   },
   {
-    "code": "9141",
-    "name": "Hoạt động của các vườn bách thảo và bách thú",
-    "level": 4,
-    "parent_code": "914",
-    "is_active": true
-  },
-  {
     "code": "91410",
     "name": "Hoạt động của các vườn bách thảo và bách thú",
     "level": 5,
-    "parent_code": "9141",
-    "is_active": true
-  },
-  {
-    "code": "9142",
-    "name": "Hoạt động của khu bảo tồn thiên nhiên",
-    "level": 4,
     "parent_code": "914",
     "is_active": true
   },
@@ -10587,28 +7101,14 @@
     "code": "91420",
     "name": "Hoạt động của khu bảo tồn thiên nhiên",
     "level": 5,
-    "parent_code": "9142",
-    "is_active": true
-  },
-  {
-    "code": "92",
-    "name": "Hoạt động xổ số, cá cược và đánh bạc",
-    "level": 2,
-    "parent_code": "S",
-    "is_active": true
-  },
-  {
-    "code": "920",
-    "name": "Hoạt động xổ số, cá cược và đánh bạc",
-    "level": 3,
-    "parent_code": "92",
+    "parent_code": "914",
     "is_active": true
   },
   {
     "code": "9200",
     "name": "Hoạt động xổ số, cá cược và đánh bạc",
     "level": 4,
-    "parent_code": "920",
+    "parent_code": "S",
     "is_active": true
   },
   {
@@ -10640,23 +7140,9 @@
     "is_active": true
   },
   {
-    "code": "9311",
-    "name": "Hoạt động của các cơ sở thể thao",
-    "level": 4,
-    "parent_code": "931",
-    "is_active": true
-  },
-  {
     "code": "93110",
     "name": "Hoạt động của các cơ sở thể thao",
     "level": 5,
-    "parent_code": "9311",
-    "is_active": true
-  },
-  {
-    "code": "9312",
-    "name": "Hoạt động của các câu lạc bộ thể thao",
-    "level": 4,
     "parent_code": "931",
     "is_active": true
   },
@@ -10664,13 +7150,6 @@
     "code": "93120",
     "name": "Hoạt động của các câu lạc bộ thể thao",
     "level": 5,
-    "parent_code": "9312",
-    "is_active": true
-  },
-  {
-    "code": "9319",
-    "name": "Hoạt động thể thao khác",
-    "level": 4,
     "parent_code": "931",
     "is_active": true
   },
@@ -10678,7 +7157,7 @@
     "code": "93190",
     "name": "Hoạt động thể thao khác",
     "level": 5,
-    "parent_code": "9319",
+    "parent_code": "931",
     "is_active": true
   },
   {
@@ -10689,23 +7168,9 @@
     "is_active": true
   },
   {
-    "code": "9321",
-    "name": "Hoạt động của các công viên vui chơi và công viên theo chủ đề",
-    "level": 4,
-    "parent_code": "932",
-    "is_active": true
-  },
-  {
     "code": "93210",
     "name": "Hoạt động của các công viên vui chơi và công viên theo chủ đề",
     "level": 5,
-    "parent_code": "9321",
-    "is_active": true
-  },
-  {
-    "code": "9329",
-    "name": "Hoạt động vui chơi giải trí khác",
-    "level": 4,
     "parent_code": "932",
     "is_active": true
   },
@@ -10713,7 +7178,7 @@
     "code": "93290",
     "name": "Hoạt động vui chơi giải trí khác",
     "level": 5,
-    "parent_code": "9329",
+    "parent_code": "932",
     "is_active": true
   },
   {
@@ -10738,23 +7203,9 @@
     "is_active": true
   },
   {
-    "code": "9411",
-    "name": "Hoạt động của các hiệp hội kinh doanh và nghiệp chủ",
-    "level": 4,
-    "parent_code": "941",
-    "is_active": true
-  },
-  {
     "code": "94110",
     "name": "Hoạt động của các hiệp hội kinh doanh và nghiệp chủ",
     "level": 5,
-    "parent_code": "9411",
-    "is_active": true
-  },
-  {
-    "code": "9412",
-    "name": "Hoạt động của các hội nghề nghiệp",
-    "level": 4,
     "parent_code": "941",
     "is_active": true
   },
@@ -10762,28 +7213,14 @@
     "code": "94120",
     "name": "Hoạt động của các hội nghề nghiệp",
     "level": 5,
-    "parent_code": "9412",
-    "is_active": true
-  },
-  {
-    "code": "942",
-    "name": "Hoạt động của công đoàn",
-    "level": 3,
-    "parent_code": "94",
-    "is_active": true
-  },
-  {
-    "code": "9420",
-    "name": "Hoạt động của công đoàn",
-    "level": 4,
-    "parent_code": "942",
+    "parent_code": "941",
     "is_active": true
   },
   {
     "code": "94200",
     "name": "Hoạt động của công đoàn",
     "level": 5,
-    "parent_code": "9420",
+    "parent_code": "94",
     "is_active": true
   },
   {
@@ -10794,23 +7231,9 @@
     "is_active": true
   },
   {
-    "code": "9491",
-    "name": "Hoạt động của các tổ chức tôn giáo",
-    "level": 4,
-    "parent_code": "949",
-    "is_active": true
-  },
-  {
     "code": "94910",
     "name": "Hoạt động của các tổ chức tôn giáo",
     "level": 5,
-    "parent_code": "9491",
-    "is_active": true
-  },
-  {
-    "code": "9499",
-    "name": "Hoạt động của các tổ chức khác chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "949",
     "is_active": true
   },
@@ -10818,7 +7241,7 @@
     "code": "94990",
     "name": "Hoạt động của các tổ chức khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "9499",
+    "parent_code": "949",
     "is_active": true
   },
   {
@@ -10829,24 +7252,10 @@
     "is_active": true
   },
   {
-    "code": "951",
-    "name": "Sửa chữa, bảo dưỡng máy tính, thiết bị thông tin và truyền thông",
-    "level": 3,
-    "parent_code": "95",
-    "is_active": true
-  },
-  {
-    "code": "9510",
-    "name": "Sửa chữa, bảo dưỡng máy tính, thiết bị thông tin và truyền thông",
-    "level": 4,
-    "parent_code": "951",
-    "is_active": true
-  },
-  {
     "code": "95100",
     "name": "Sửa chữa, bảo dưỡng máy tính, thiết bị thông tin và truyền thông",
     "level": 5,
-    "parent_code": "9510",
+    "parent_code": "95",
     "is_active": true
   },
   {
@@ -10857,23 +7266,9 @@
     "is_active": true
   },
   {
-    "code": "9521",
-    "name": "Sửa chữa, bảo dưỡng thiết bị nghe nhìn điện tử gia dụng",
-    "level": 4,
-    "parent_code": "952",
-    "is_active": true
-  },
-  {
     "code": "95210",
     "name": "Sửa chữa, bảo dưỡng thiết bị nghe nhìn điện tử gia dụng",
     "level": 5,
-    "parent_code": "9521",
-    "is_active": true
-  },
-  {
-    "code": "9522",
-    "name": "Sửa chữa, bảo dưỡng thiết bị, đồ dùng gia đình",
-    "level": 4,
     "parent_code": "952",
     "is_active": true
   },
@@ -10881,13 +7276,6 @@
     "code": "95220",
     "name": "Sửa chữa, bảo dưỡng thiết bị, đồ dùng gia đình",
     "level": 5,
-    "parent_code": "9522",
-    "is_active": true
-  },
-  {
-    "code": "9523",
-    "name": "Sửa chữa, bảo dưỡng giày, dép, hàng da và giả da",
-    "level": 4,
     "parent_code": "952",
     "is_active": true
   },
@@ -10895,13 +7283,6 @@
     "code": "95230",
     "name": "Sửa chữa, bảo dưỡng giày, dép, hàng da và giả da",
     "level": 5,
-    "parent_code": "9523",
-    "is_active": true
-  },
-  {
-    "code": "9524",
-    "name": "Sửa chữa, bảo dưỡng giường, tủ, bàn, ghế và đồ nội thất tương tự",
-    "level": 4,
     "parent_code": "952",
     "is_active": true
   },
@@ -10909,13 +7290,6 @@
     "code": "95240",
     "name": "Sửa chữa, bảo dưỡng giường, tủ, bàn, ghế và đồ nội thất tương tự",
     "level": 5,
-    "parent_code": "9524",
-    "is_active": true
-  },
-  {
-    "code": "9529",
-    "name": "Sửa chữa, bảo dưỡng xe đạp, đồng hồ, đồ dùng cá nhân và gia đình khác chưa được phân vào đâu",
-    "level": 4,
     "parent_code": "952",
     "is_active": true
   },
@@ -10923,7 +7297,7 @@
     "code": "95290",
     "name": "Sửa chữa, bảo dưỡng xe đạp, đồng hồ, đồ dùng cá nhân và gia đình khác chưa được phân vào đâu",
     "level": 5,
-    "parent_code": "9529",
+    "parent_code": "952",
     "is_active": true
   },
   {
@@ -10934,23 +7308,9 @@
     "is_active": true
   },
   {
-    "code": "9531",
-    "name": "Sửa chữa, bảo dưỡng ô tô và xe có động cơ khác",
-    "level": 4,
-    "parent_code": "953",
-    "is_active": true
-  },
-  {
     "code": "95310",
     "name": "Sửa chữa, bảo dưỡng ô tô và xe có động cơ khác",
     "level": 5,
-    "parent_code": "9531",
-    "is_active": true
-  },
-  {
-    "code": "9532",
-    "name": "Sửa chữa, bảo dưỡng mô tô, xe máy",
-    "level": 4,
     "parent_code": "953",
     "is_active": true
   },
@@ -10958,28 +7318,14 @@
     "code": "95320",
     "name": "Sửa chữa, bảo dưỡng mô tô, xe máy",
     "level": 5,
-    "parent_code": "9532",
-    "is_active": true
-  },
-  {
-    "code": "954",
-    "name": "Hoạt động dịch vụ trung gian cho sửa chữa, bảo dưỡng máy tính, đồ dùng cá nhân và gia đình, ô tô, mô tô, xe máy và xe có động cơ khác",
-    "level": 3,
-    "parent_code": "95",
-    "is_active": true
-  },
-  {
-    "code": "9540",
-    "name": "Hoạt động dịch vụ trung gian cho sửa chữa, bảo dưỡng máy tính, đồ dùng cá nhân và gia đình, ô tô, mô tô, xe máy và xe có động cơ khác",
-    "level": 4,
-    "parent_code": "954",
+    "parent_code": "953",
     "is_active": true
   },
   {
     "code": "95400",
     "name": "Hoạt động dịch vụ trung gian cho sửa chữa, bảo dưỡng máy tính, đồ dùng cá nhân và gia đình, ô tô, mô tô, xe máy và xe có động cơ khác",
     "level": 5,
-    "parent_code": "9540",
+    "parent_code": "95",
     "is_active": true
   },
   {
@@ -10990,24 +7336,10 @@
     "is_active": true
   },
   {
-    "code": "961",
-    "name": "Giặt là, làm sạch các sản phẩm dệt và lông thú",
-    "level": 3,
-    "parent_code": "96",
-    "is_active": true
-  },
-  {
-    "code": "9610",
-    "name": "Giặt là, làm sạch các sản phẩm dệt và lông thú",
-    "level": 4,
-    "parent_code": "961",
-    "is_active": true
-  },
-  {
     "code": "96100",
     "name": "Giặt là, làm sạch các sản phẩm dệt và lông thú",
     "level": 5,
-    "parent_code": "9610",
+    "parent_code": "96",
     "is_active": true
   },
   {
@@ -11018,23 +7350,9 @@
     "is_active": true
   },
   {
-    "code": "9621",
-    "name": "Dịch vụ làm tóc",
-    "level": 4,
-    "parent_code": "962",
-    "is_active": true
-  },
-  {
     "code": "96210",
     "name": "Dịch vụ làm tóc",
     "level": 5,
-    "parent_code": "9621",
-    "is_active": true
-  },
-  {
-    "code": "9622",
-    "name": "Dịch vụ chăm sóc sắc đẹp và các hoạt động làm đẹp khác",
-    "level": 4,
     "parent_code": "962",
     "is_active": true
   },
@@ -11042,13 +7360,6 @@
     "code": "96220",
     "name": "Dịch vụ chăm sóc sắc đẹp và các hoạt động làm đẹp khác",
     "level": 5,
-    "parent_code": "9622",
-    "is_active": true
-  },
-  {
-    "code": "9623",
-    "name": "Dịch vụ spa và xông hơi",
-    "level": 4,
     "parent_code": "962",
     "is_active": true
   },
@@ -11056,55 +7367,20 @@
     "code": "96230",
     "name": "Dịch vụ spa và xông hơi",
     "level": 5,
-    "parent_code": "9623",
-    "is_active": true
-  },
-  {
-    "code": "963",
-    "name": "Hoạt động dịch vụ phục vụ tang lễ và các dịch vụ liên quan",
-    "level": 3,
-    "parent_code": "96",
-    "is_active": true
-  },
-  {
-    "code": "9630",
-    "name": "Hoạt động dịch vụ phục vụ tang lễ và các dịch vụ liên quan",
-    "level": 4,
-    "parent_code": "963",
+    "parent_code": "962",
     "is_active": true
   },
   {
     "code": "96300",
     "name": "Hoạt động dịch vụ phục vụ tang lễ và các dịch vụ liên quan",
     "level": 5,
-    "parent_code": "9630",
-    "is_active": true
-  },
-  {
-    "code": "964",
-    "name": "Hoạt động trung gian cho dịch vụ cá nhân",
-    "level": 3,
     "parent_code": "96",
-    "is_active": true
-  },
-  {
-    "code": "9640",
-    "name": "Hoạt động trung gian cho dịch vụ cá nhân",
-    "level": 4,
-    "parent_code": "964",
     "is_active": true
   },
   {
     "code": "96400",
     "name": "Hoạt động trung gian cho dịch vụ cá nhân",
     "level": 5,
-    "parent_code": "9640",
-    "is_active": true
-  },
-  {
-    "code": "969",
-    "name": "Hoạt động dịch vụ phục vụ cá nhân khác",
-    "level": 3,
     "parent_code": "96",
     "is_active": true
   },
@@ -11112,7 +7388,7 @@
     "code": "9690",
     "name": "Hoạt động dịch vụ phục vụ cá nhân khác",
     "level": 4,
-    "parent_code": "969",
+    "parent_code": "96",
     "is_active": true
   },
   {
@@ -11137,31 +7413,10 @@
     "is_active": true
   },
   {
-    "code": "97",
-    "name": "Hoạt động làm thuê công việc gia đình trong các hộ gia đình",
-    "level": 2,
-    "parent_code": "U",
-    "is_active": true
-  },
-  {
-    "code": "970",
-    "name": "Hoạt động làm thuê công việc gia đình trong các hộ gia đình",
-    "level": 3,
-    "parent_code": "97",
-    "is_active": true
-  },
-  {
-    "code": "9700",
-    "name": "Hoạt động làm thuê công việc gia đình trong các hộ gia đình",
-    "level": 4,
-    "parent_code": "970",
-    "is_active": true
-  },
-  {
     "code": "97000",
     "name": "Hoạt động làm thuê công việc gia đình trong các hộ gia đình",
     "level": 5,
-    "parent_code": "9700",
+    "parent_code": "U",
     "is_active": true
   },
   {
@@ -11172,45 +7427,17 @@
     "is_active": true
   },
   {
-    "code": "981",
-    "name": "Hoạt động sản xuất các sản phẩm vật chất tự tiêu dùng của hộ gia đình",
-    "level": 3,
-    "parent_code": "98",
-    "is_active": true
-  },
-  {
-    "code": "9810",
-    "name": "Hoạt động sản xuất các sản phẩm vật chất tự tiêu dùng của hộ gia đình",
-    "level": 4,
-    "parent_code": "981",
-    "is_active": true
-  },
-  {
     "code": "98100",
     "name": "Hoạt động sản xuất các sản phẩm vật chất tự tiêu dùng của hộ gia đình",
     "level": 5,
-    "parent_code": "9810",
-    "is_active": true
-  },
-  {
-    "code": "982",
-    "name": "Hoạt động sản xuất các sản phẩm dịch vụ tự tiêu dùng của hộ gia đình",
-    "level": 3,
     "parent_code": "98",
-    "is_active": true
-  },
-  {
-    "code": "9820",
-    "name": "Hoạt động sản xuất các sản phẩm dịch vụ tự tiêu dùng của hộ gia đình",
-    "level": 4,
-    "parent_code": "982",
     "is_active": true
   },
   {
     "code": "98200",
     "name": "Hoạt động sản xuất các sản phẩm dịch vụ tự tiêu dùng của hộ gia đình",
     "level": 5,
-    "parent_code": "9820",
+    "parent_code": "98",
     "is_active": true
   },
   {
@@ -11221,38 +7448,10 @@
     "is_active": true
   },
   {
-    "code": "99",
-    "name": "Hoạt động của các tổ chức và cơ quan quốc tế",
-    "level": 2,
-    "parent_code": "V",
-    "is_active": true
-  },
-  {
-    "code": "990",
-    "name": "Hoạt động của các tổ chức và cơ quan quốc tế",
-    "level": 3,
-    "parent_code": "99",
-    "is_active": true
-  },
-  {
-    "code": "9900",
-    "name": "Hoạt động của các tổ chức và cơ quan quốc tế",
-    "level": 4,
-    "parent_code": "990",
-    "is_active": true
-  },
-  {
     "code": "99000",
     "name": "Hoạt động của các tổ chức và cơ quan quốc tế",
     "level": 5,
-    "parent_code": "9900",
-    "is_active": true
-  },
-  {
-    "code": "495",
-    "name": "",
-    "level": 4,
-    "parent_code": "259",
+    "parent_code": "V",
     "is_active": true
   }
 ]

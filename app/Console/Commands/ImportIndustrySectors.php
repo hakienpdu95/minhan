@@ -12,7 +12,7 @@ class ImportIndustrySectors extends Command
 {
     protected $signature = 'import:industry-sectors {--force : Truncate dữ liệu cũ trước khi nạp}';
 
-    protected $description = 'Import danh mục ngành kinh tế 5 cấp từ datafiles/industry_sectors.json';
+    protected $description = 'Import danh mục Hệ thống ngành kinh tế VN từ JSON';
 
     public function handle(): int
     {
@@ -41,6 +41,7 @@ class ImportIndustrySectors extends Command
         $rows = [];
 
         foreach ($data as $item) {
+            // Sinh UUID của Cha nếu có parent_code
             $parentId = $item['parent_code'] 
                 ? $this->deterministicUuid('sector:' . $item['parent_code']) 
                 : null;
@@ -57,16 +58,16 @@ class ImportIndustrySectors extends Command
             ];
         }
 
-        // Tắt FK Check để bulk insert một lượt không bị lỗi thứ tự cha - con
         $this->disableForeignKeys();
 
         DB::transaction(function () use ($rows) {
+            // Chia nhỏ để bulk insert không bị quá tải bộ nhớ
             $chunks = array_chunk($rows, 500);
             $this->withProgressBar($chunks, function (array $chunk) {
                 IndustrySector::upsert(
                     $chunk,
-                    ['code'], // Cột match (Unique)
-                    ['name', 'level', 'parent_id', 'is_active', 'updated_at'] // Update nếu trùng
+                    ['code'],
+                    ['name', 'level', 'parent_id', 'is_active', 'updated_at']
                 );
             });
         });
@@ -74,7 +75,7 @@ class ImportIndustrySectors extends Command
         $this->enableForeignKeys();
 
         $this->newLine(2);
-        $this->info('✓ Import ' . count($rows) . ' ngành kinh tế hoàn tất!');
+        $this->info('✓ Đã import thành công ' . count($rows) . ' ngành kinh tế!');
         return self::SUCCESS;
     }
 
@@ -93,11 +94,19 @@ class ImportIndustrySectors extends Command
 
     private function disableForeignKeys(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        match (DB::connection()->getDriverName()) {
+            'mysql'  => DB::statement('SET FOREIGN_KEY_CHECKS=0'),
+            'sqlite' => DB::statement('PRAGMA foreign_keys = OFF'),
+            default  => null,
+        };
     }
 
     private function enableForeignKeys(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=1');
+        match (DB::connection()->getDriverName()) {
+            'mysql'  => DB::statement('SET FOREIGN_KEY_CHECKS=1'),
+            'sqlite' => DB::statement('PRAGMA foreign_keys = ON'),
+            default  => null,
+        };
     }
 }

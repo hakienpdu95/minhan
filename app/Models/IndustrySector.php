@@ -22,7 +22,7 @@ class IndustrySector extends Model
     ];
 
     /**
-     * Lấy ngành kinh tế cấp cha
+     * Ngành cấp cha
      */
     public function parent(): BelongsTo
     {
@@ -30,7 +30,7 @@ class IndustrySector extends Model
     }
 
     /**
-     * Lấy các ngành kinh tế cấp con trực tiếp
+     * Ngành cấp con trực tiếp
      */
     public function children(): HasMany
     {
@@ -38,8 +38,8 @@ class IndustrySector extends Model
     }
 
     /**
-     * Eager loading toàn bộ cây: Lấy danh sách con và đệ quy luôn các cháu.
-     * Sử dụng: IndustrySector::with('allChildren')->whereNull('parent_id')->get();
+     * Đệ quy Eager Loading: Lấy toàn bộ cây từ cha xuống tất cả các cháu
+     * Mẹo dùng: IndustrySector::with('allChildren')->whereNull('parent_id')->get();
      */
     public function allChildren(): HasMany
     {
