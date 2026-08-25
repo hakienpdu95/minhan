@@ -114,6 +114,26 @@
         "__index///index///__///__///__///language, is_active///Index tối ưu tốc độ load danh sách chứng chỉ theo từng ngôn ngữ"
     ],
     [
+    "user_credentials///__///__///Bảng lưu trữ văn bằng và chứng chỉ của cá nhân",
+        "user_id///foreignUuid///__///NOT_NULL///__///->constrained('users')->onDelete('cascade')///ID của người dùng sở hữu văn bằng/chứng chỉ",
+        "credential_type///enum///[diploma, certificate]///NOT_NULL///'diploma'///->index()///Loại giấy tờ: diploma (Văn bằng tốt nghiệp), certificate (Chứng chỉ ngắn hạn)",
+        "name///string///255///NOT_NULL///__///__///Tên văn bằng/chứng chỉ (VD: Bằng Cử nhân, Chứng chỉ Ứng dụng CNTT cơ bản)",
+        "major///string///255///_NULL///NULL///__///Ngành/Chuyên ngành đào tạo (nếu có)",
+        "issuer_name///string///255///NOT_NULL///__///__///Tên cơ quan/trường cấp bằng (VD: Đại học Công đoàn)",
+        "training_form///string///100///_NULL///NULL///__///Hệ/Hình thức đào tạo (VD: Chính quy, Vừa làm vừa học)",
+        "graduation_year///year///__///_NULL///NULL///__///Năm tốt nghiệp (Dành cho văn bằng)",
+        "classification///string///50///_NULL///NULL///__///Xếp loại/Hạng tốt nghiệp (VD: Giỏi, Khá, Xuất sắc)",
+        "result_summary///string///500///_NULL///NULL///__///Ghi chú điểm số/kết quả dạng text (VD: Điểm trắc nghiệm: 8, Thực hành: 7.5)",
+        "issue_date///date///__///NOT_NULL///__///->index()///Ngày tháng năm cấp văn bằng/chứng chỉ",
+        "certificate_number///string///100///NOT_NULL///__///->index()///Số hiệu bằng/chứng chỉ (Mã số in đỏ trên phôi)",
+        "registry_number///string///100///NOT_NULL///__///->index()///Số vào sổ gốc cấp bằng/chứng chỉ",
+        "status///enum///[valid, reissued, revoked]///NOT_NULL///'valid'///->index()///Tình trạng: valid (Hợp lệ), reissued (Đã cấp lại), revoked (Bị thu hồi/hủy bỏ)",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo bản ghi",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật bản ghi",
+        "__index///unique///__///__///__///certificate_number, registry_number///Đảm bảo không nhập trùng một tờ phôi",
+        "__index///index///__///__///__///user_id, credential_type, status///Index hỗ trợ load nhanh danh sách theo User"
+    ],
+    [
         "industry_sectors///__///__///Danh mục Hệ thống ngành kinh tế (Chuẩn 5 cấp)",
         "code///string///50///NOT_NULL///__///->unique()->index()///Mã ngành (VD: A, 01, 011...)",
         "name///string///255///NOT_NULL///__///__///Tên ngành kinh tế",
