@@ -50,6 +50,20 @@ final class Navigation
         return [...array_map(fn ($item) => $step($item, $item['step']), $items), $step($items[0], 'Duyệt, chốt kỳ')];
     }
 
+    /** Đường dẫn tới một mục menu, hoặc null nếu người dùng không vào được trang đó. */
+    public static function link(string $route, ?User $user, array $query = []): ?string
+    {
+        foreach (config('navigation.groups') as $group) {
+            foreach ($group['items'] as $item) {
+                if ($item['route'] === $route) {
+                    return self::visible($item, $user) ? route($route, $query) : null;
+                }
+            }
+        }
+
+        return null;
+    }
+
     private static function visible(array $item, ?User $user): bool
     {
         if (($item['phase'] ?? 1) === 2 && ! config('navigation.show_phase_two')) {

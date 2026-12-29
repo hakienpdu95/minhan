@@ -129,31 +129,9 @@ function initTheme() {
     const themeBtn = document.getElementById('themeBtn');
     const iconSun  = document.getElementById('iconSun');
     const iconMoon = document.getElementById('iconMoon');
-    const sidebar  = document.getElementById('sidebar');
-    const topbar   = document.querySelector('.topbar');
-    const footer   = document.querySelector('.page-footer');
 
     function applyTheme(dark) {
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-
-        const surf = dark ? '#1e293b' : '#ffffff';
-        const bord = dark ? '#334155' : '#e2e8f0';
-        const bg   = dark ? '#0f172a' : '#f1f5f9';
-
-        document.body.style.background = bg;
-
-        if (sidebar) {
-            sidebar.style.background      = surf;
-            sidebar.style.borderRightColor = bord;
-        }
-        if (topbar) {
-            topbar.style.background          = surf;
-            topbar.style.borderBottomColor   = bord;
-        }
-        if (footer) {
-            footer.style.background        = surf;
-            footer.style.borderTopColor    = bord;
-        }
 
         if (iconSun)  iconSun.style.display  = dark ? 'none'  : 'block';
         if (iconMoon) iconMoon.style.display = dark ? 'block' : 'none';

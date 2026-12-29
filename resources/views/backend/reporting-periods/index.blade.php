@@ -36,7 +36,12 @@
         <thead><tr><th>Kỳ</th><th>Thời gian</th><th>Hồ sơ</th><th>Trạng thái</th><th>Người gửi</th><th>Người duyệt</th><th></th></tr></thead>
         <tbody>
             @forelse ($periods as $period)
-            <tr>
+            @php
+                $checklist = $checklists[$period->id] ?? null;
+                $warnings  = array_merge(...array_column($checklist ?? [], 'warnings'));
+                $ask       = fn (string $question) => ($warnings ? "Kỳ {$period->code} còn " . count($warnings) . " cảnh báo:\n- " . implode("\n- ", $warnings) . "\n\n" : '') . $question;
+            @endphp
+            <tr @class(['border-b-0' => $checklist])>
                 <td><p class="font-medium">{{ $period->code }}</p><p class="text-xs text-base-content/50">{{ $period->name }}</p></td>
                 <td class="text-xs whitespace-nowrap">{{ $period->starts_on->format('d/m/Y') }} – {{ $period->ends_on->format('d/m/Y') }}</td>
                 <td>{{ $period->labor_profiles_count }}</td>
@@ -46,7 +51,7 @@
                 <td class="text-right">
                     @if ($period->status === \App\Enums\ReportingPeriodStatus::Draft)
                         @can('reporting_period.submit')
-                        <form method="POST" action="{{ route('backend.reporting-periods.submit', $period) }}">@csrf
+                        <form method="POST" action="{{ route('backend.reporting-periods.submit', $period) }}" onsubmit="return confirm(@js($ask('Gửi duyệt kỳ này? Trong lúc chờ duyệt sẽ không sửa được số liệu.')))">@csrf
                             <button class="btn btn-primary btn-xs">Gửi duyệt</button></form>
                         @endcan
                     @elseif ($period->status === \App\Enums\ReportingPeriodStatus::Pending)
@@ -57,7 +62,7 @@
                                 <button class="btn btn-ghost btn-xs">Trả lại</button></form>
                             @if ($period->submitted_by !== auth()->id())
                             <form method="POST" action="{{ route('backend.reporting-periods.approve', $period) }}"
-                                  onsubmit="return confirm('Chốt kỳ này? Số tổng hợp sẽ được lưu cố định và không thể mở lại.')">@csrf
+                                  onsubmit="return confirm(@js($ask('Chốt kỳ này? Số tổng hợp sẽ được lưu cố định và không thể mở lại.')))">@csrf
                                 <button class="btn btn-success btn-xs">Duyệt chốt</button></form>
                             @endif
                         </div>
@@ -65,6 +70,27 @@
                     @endif
                 </td>
             </tr>
+            @if ($checklist)
+            <tr>
+                <td colspan="7" class="pt-0 pb-4">
+                    <div class="rounded-lg border border-base-300 p-3">
+                        <p class="text-xs font-semibold mb-2">Kiểm tra số liệu toàn tỉnh trước khi {{ $period->status === \App\Enums\ReportingPeriodStatus::Draft ? 'gửi duyệt' : 'chốt' }}
+                            <span class="font-normal text-base-content/60">· chỉ cảnh báo, không chặn</span></p>
+                        <ul class="grid gap-3 md:grid-cols-3 text-xs">
+                            @foreach ($checklist as $item)
+                            @php($url = \App\Support\Navigation::link($item['route'], auth()->user(), ['period' => $period->id, ...$item['query']]))
+                            <li>
+                                <p class="flex items-center gap-2 mb-1"><b>{{ $item['stream'] }}</b>
+                                    <span class="badge badge-xs whitespace-nowrap {{ $item['warnings'] ? 'badge-warning' : 'badge-success' }}">{{ $item['warnings'] ? '! Cần xem lại' : '✓ Không có cảnh báo' }}</span>
+                                    @if ($item['warnings'] && $url)<a href="{{ $url }}" class="link">Mở</a>@endif</p>
+                                @forelse ($item['warnings'] as $warning)<p>{{ $warning }}.</p>@empty<p class="text-base-content/60">{{ $item['ok'] }}.</p>@endforelse
+                            </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+            @endif
             @empty
             <tr><td colspan="7" class="text-center text-base-content/50 py-8">Chưa có kỳ báo cáo nào.</td></tr>
             @endforelse

@@ -2,6 +2,8 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light">
 <head>
     <meta charset="UTF-8">
+    {{-- Đặt trước khi tải CSS để trang không chớp nền sáng. --}}
+    <script>try { if (localStorage.getItem('ap_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @auth<meta name="user-id" content="{{ auth()->id() }}">@endauth
@@ -14,7 +16,7 @@
 
     @stack('styles')
 </head>
-<body style="background:#f1f5f9;margin:0;">
+<body>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 

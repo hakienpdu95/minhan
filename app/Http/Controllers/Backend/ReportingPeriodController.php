@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Backend;
 
+use App\Enums\ReportingPeriodStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ReportingPeriod;
+use App\Services\PeriodChecklist;
 use Closure;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -12,11 +14,15 @@ use Illuminate\View\View;
 
 class ReportingPeriodController extends Controller
 {
-    public function index(): View
+    public function index(PeriodChecklist $checklist): View
     {
+        $periods = ReportingPeriod::with(['submitter:id,name', 'approver:id,name'])
+            ->withCount('laborProfiles')->orderByDesc('starts_on')->paginate(20);
+
         return view('backend.reporting-periods.index', [
-            'periods' => ReportingPeriod::with(['submitter:id,name', 'approver:id,name'])
-                ->withCount('laborProfiles')->orderByDesc('starts_on')->paginate(20),
+            'periods'    => $periods,
+            'checklists' => $periods->getCollection()->where('status', '!=', ReportingPeriodStatus::Locked)
+                ->mapWithKeys(fn (ReportingPeriod $period) => [$period->id => $checklist->for($period)]),
         ]);
     }
 

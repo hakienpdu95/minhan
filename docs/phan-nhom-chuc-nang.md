@@ -30,7 +30,23 @@ Thanh quy trình nằm ở đầu sáu trang của nhóm "Thu thập số liệu
 | 6. Đối chiếu số liệu | `labor_department`, `regulator`, `business_admin` (chỉ tổ chức mình) |
 | 7. Duyệt, chốt kỳ | Gửi: `business_admin`. Duyệt: `regulator`, khác người gửi |
 
-Bước 2 bắt buộc trước bước 3. Bước 3, 4, 5 làm song song được. Hệ thống không chặn chốt kỳ khi thiếu một luồng.
+Bước 2 bắt buộc trước bước 3. Bước 3, 4, 5 làm song song được.
+
+## Kiểm tra trước khi gửi duyệt
+
+Trang Kỳ báo cáo hiện bảng kiểm tra cho mỗi kỳ nháp hoặc chờ duyệt (`App\Services\PeriodChecklist`), và nhắc lại cảnh báo trong hộp xác nhận khi
+bấm gửi duyệt hoặc chốt. Số đếm là của toàn tỉnh, không nêu tên tổ chức.
+
+| Luồng | Cảnh báo khi |
+|---|---|
+| Cung | Chưa có hồ sơ, hoặc có hồ sơ nhưng không ai còn đồng ý |
+| Cầu | Chưa có nhu cầu, hoặc còn nhu cầu chưa xác nhận |
+| Đào tạo | Chưa có ngành, ngành chưa gắn nghề, hoặc ngành không còn trong danh mục đang hiệu lực |
+
+Chỉ cảnh báo, không chặn. **Chờ Sở quyết định** (chưa viết vào code):
+
+- Có chặn chốt kỳ khi thiếu một trong ba luồng hay không.
+- Mẫu số của tỷ lệ qua đào tạo. Hiện tính trên người đã khai trình độ, chỉ để theo dõi.
 
 ## Thêm một chức năng
 
