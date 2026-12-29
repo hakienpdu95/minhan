@@ -19,7 +19,7 @@ use Modules\ActivityLog\Enums\LogLevel;
 class SensitiveLaborDataReader
 {
     /** @return array<string, mixed> chỉ gồm những trường còn căn cứ xử lý */
-    public function read(LaborProfile $profile, User $user, string $reason): array
+    public function read(LaborProfile $profile, User $user, string $reason, ?string $organizationId = null): array
     {
         $reason = trim($reason);
         if (mb_strlen($reason) < 10 || mb_strlen($reason) > 255) {
@@ -30,7 +30,7 @@ class SensitiveLaborDataReader
 
         $data = [];
         foreach (LaborProfile::SENSITIVE as $field => $category) {
-            if ($profile->person->allows($category, ConsentPurpose::LaborStatistics)) {
+            if ($profile->person->allows($category, ConsentPurpose::LaborStatistics, $organizationId)) {
                 $data[$field] = $profile->{$field};
             }
         }

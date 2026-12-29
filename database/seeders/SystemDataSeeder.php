@@ -7,7 +7,6 @@ use Modules\ActivityLog\Database\Seeders\ActivityLogPermissionsSeeder;
 use Modules\Assessment\Database\Seeders\AssessmentDatabaseSeeder;
 use Modules\Auth\Database\Seeders\AuthDatabaseSeeder;
 use Modules\Organization\Database\Seeders\OrganizationRolePermissionSeeder;
-use Modules\RoleProfile\Database\Seeders\JobCategorySeeder;
 use Modules\RoleProfile\Database\Seeders\RoleProfileTaskSeeder;
 
 /**
@@ -18,6 +17,7 @@ use Modules\RoleProfile\Database\Seeders\RoleProfileTaskSeeder;
  *   php artisan db:seed --class=Database\\Seeders\\SystemDataSeeder
  *
  * Không bao gồm:
+ *   - DemoDataSeeder (dữ liệu mẫu cho các luồng nghiệp vụ — chỉ dev/test)
  *   - OrganizationDemoSeeder (1000 orgs demo — chỉ chạy thủ công khi cần)
  *   - Các seeder rỗng (Employee, Customer, Branch, Department, Project...)
  *   - Subscription/Lead/LeadPipelineStage/LeadSource/Recruitment/JobPosting/Deployment/
@@ -53,17 +53,14 @@ class SystemDataSeeder extends Seeder
             // ── 5. Org hệ thống mặc định (id=1 trên fresh DB) ────────────
             SystemOrganizationSeeder::class,
 
-            // ── 6. Demo organization (dev/test) ───────────────────────────
-            OrganizationSeeder::class,
-
-            // ── 7. Test users (1 per role) ────────────────────────────────
-            UserSeeder::class,
+            // ── 6-7. Tổ chức demo + 1 tài khoản/vai trò, mật khẩu ai cũng biết: không tạo trên production ──
+            ...(app()->isProduction() ? [] : [OrganizationSeeder::class, UserSeeder::class]),
 
             // ── 8. Assessment: TDWCF, 5-Pillar ────────────────────────────
             AssessmentDatabaseSeeder::class,
 
-            // ── 9. Danh mục nghề nghiệp Việt Nam (Quyết định 34/2020/QĐ-TTg) ──
-            JobCategorySeeder::class,
+            // ── 9. Toàn bộ danh mục tham chiếu (địa bàn, ngành, nghề, trường, chỉ tiêu…) ──
+            ReferenceDataSeeder::class,
 
             // ── 10. Hồ sơ vị trí mẫu + nhiệm vụ chuẩn quốc gia (từ Phần II Phụ lục II) ──
             RoleProfileTaskSeeder::class,

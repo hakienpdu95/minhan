@@ -77,11 +77,12 @@ php artisan queue:work --queue=high,default,low,workflows,webhooks,ai,actlog,pas
 php artisan migration:generate --fresh
 php artisan db:seed
 
-php artisan import:industry-sectors --force
-php artisan import:universities-simple --force
-php artisan import:language-certificates --force
-php artisan import:provinces-wards
-php artisan import:academic-majors
+# Riêng danh mục tham chiếu (đã nằm trong db:seed), chạy lại bao nhiêu lần cũng được:
+php artisan db:seed --class=ReferenceDataSeeder
+# Đối chiếu danh mục trong CSDL với file nguồn (chỉ đọc):
+php artisan reference:check
+# Dữ liệu mẫu cho mọi luồng nghiệp vụ (dev/test, sau db:seed):
+php artisan db:seed --class=DemoDataSeeder
 
 php artisan module:make Auth
 

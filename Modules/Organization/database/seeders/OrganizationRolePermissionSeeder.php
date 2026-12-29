@@ -2,6 +2,7 @@
 
 namespace Modules\Organization\Database\Seeders;
 
+use App\Support\SensitiveDataAccess;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -15,7 +16,7 @@ use Spatie\Permission\PermissionRegistrar;
  * organization's team_id will be created for actual assignment.
  *
  * Roles:
- *  owner   — all permissions (org-scoped super-admin)
+ *  owner   — all permissions (org-scoped super-admin), trừ SensitiveDataAccess::EXPLICIT_GRANT_ONLY
  *  admin   — most permissions except system config
  *  manager — create/edit most things, view all
  *  member  — view own, create leads/tasks
@@ -28,7 +29,7 @@ class OrganizationRolePermissionSeeder extends Seeder
         setPermissionsTeamId(null);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $allPermissions = Permission::all();
+        $allPermissions = Permission::whereNotIn('name', SensitiveDataAccess::EXPLICIT_GRANT_ONLY)->get();
 
         // ── owner: all permissions ────────────────────────────────────────
         $owner = Role::firstOrCreate([

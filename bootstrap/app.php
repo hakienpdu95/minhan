@@ -49,5 +49,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', \Modules\ActivityLog\Http\Middleware\CaptureHttpContext::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Số định danh không được lưu vào session khi form báo lỗi.
+        $exceptions->dontFlash(['national_id']);
     })->create();

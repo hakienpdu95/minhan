@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Api\MediaJoditUploadController;
 use App\Http\Controllers\Api\MediaUploadController;
+use App\Http\Controllers\Backend\LaborProfileController;
 use App\Http\Controllers\Backend\MyConsentController;
+use App\Http\Controllers\Backend\PaperConsentController;
 use App\Http\Controllers\Backend\ReportingPeriodController;
+use App\Http\Controllers\Backend\SupplyDemandController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
 use App\Http\Controllers\Backend\Api\DashboardChartController;
 use App\Http\Controllers\Backend\Api\ForeignLanguageCertificateApiController;
@@ -103,6 +106,26 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::post('{period}/return', 'returnToDraft')->name('return');
         });
     });
+    Route::get('supply-demand', SupplyDemandController::class)->name('supply-demand.index')->middleware('permission:labor.statistics|labor.view');
+    // breakglass: super-admin phải nêu lý do trước khi vào các trang dữ liệu cá nhân.
+    Route::controller(PaperConsentController::class)->prefix('paper-consents')->name('paper-consents.')
+        ->middleware(['breakglass', 'can:consent.record'])->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('{consent}/withdraw', 'withdraw')->name('withdraw');
+        });
+    Route::controller(LaborProfileController::class)->prefix('labor-profiles')->name('labor-profiles.')
+        ->middleware(['breakglass', 'can:labor.view'])->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::middleware('can:labor.manage')->group(function () {
+                Route::get('create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('{profile}/edit', 'edit')->name('edit');
+                Route::put('{profile}', 'update')->name('update');
+            });
+            Route::get('{profile}', 'show')->name('show');
+            Route::post('{profile}/sensitive', 'reveal')->name('reveal');
+        });
     Route::get('my-consents', [MyConsentController::class, 'index'])->name('my-consents.index');
     Route::post('my-consents/{consent}/withdraw', [MyConsentController::class, 'withdraw'])->name('my-consents.withdraw');
 

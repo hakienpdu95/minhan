@@ -306,6 +306,28 @@
                 <span class="nav-label">Kỳ báo cáo</span>
             </a>
             @endif
+            {{-- Không dùng @can: quyền nhạy cảm bị từ chối sẽ ghi nhật ký ở mỗi lần tải trang. --}}
+            @if(auth()->user()?->hasRole('super-admin') || auth()->user()?->hasAnyPermission(['labor.statistics', 'labor.view']))
+            <a href="{{ route('backend.supply-demand.index') }}"
+               class="nav-link {{ request()->routeIs('backend.supply-demand.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
+                <span class="nav-label">Cung – cầu lao động</span>
+            </a>
+            @endif
+            @if(auth()->user()?->hasRole('super-admin') || auth()->user()?->hasAnyPermission(['labor.view']))
+            <a href="{{ route('backend.labor-profiles.index') }}"
+               class="nav-link {{ request()->routeIs('backend.labor-profiles.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H2v-2a4 4 0 015-3.87m10 5.87v-2a5 5 0 00-10 0v2m10 0H7m8-13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span class="nav-label">Hồ sơ lao động</span>
+            </a>
+            @endif
+            @if(auth()->user()?->hasRole('super-admin') || auth()->user()?->hasAnyPermission(['consent.record']))
+            <a href="{{ route('backend.paper-consents.index') }}"
+               class="nav-link {{ request()->routeIs('backend.paper-consents.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z"/></svg>
+                <span class="nav-label">Phiếu đồng ý giấy</span>
+            </a>
+            @endif
             <a href="{{ route('backend.my-consents.index') }}"
                class="nav-link {{ request()->routeIs('backend.my-consents.*') ? 'active' : '' }}">
                 <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>

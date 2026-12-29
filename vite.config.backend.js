@@ -178,6 +178,7 @@ export default defineConfig(({ mode }) => {
           'resources/js/modules/flatpickr.js',
           'resources/js/modules/jodit.js',
           'resources/js/modules/tom-select.js',
+          'resources/js/modules/form-selects.js',
           'resources/js/modules/swiper.js',
           'resources/js/modules/qrcode.js',
 

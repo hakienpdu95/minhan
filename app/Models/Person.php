@@ -50,11 +50,9 @@ class Person extends Model
     }
 
     /** Có căn cứ còn hiệu lực để xử lý nhóm dữ liệu này cho mục đích này hay không. */
-    public function allows(DataCategory $category, ConsentPurpose $purpose): bool
+    public function allows(DataCategory $category, ConsentPurpose $purpose, ?string $organizationId = null): bool
     {
-        return $this->consents()->active()->where('purpose', $purpose)
-            ->whereHas('scopes', fn ($q) => $q->where('data_category', $category)->where('is_allowed', true))
-            ->exists();
+        return $this->consents()->covering($category, $purpose, $organizationId)->exists();
     }
 
     public function assertAllows(DataCategory $category, ConsentPurpose $purpose): void

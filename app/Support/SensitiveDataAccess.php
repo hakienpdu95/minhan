@@ -25,10 +25,27 @@ final class SensitiveDataAccess
         P::TWIN_MANAGE->value,
         P::TWIN_MANAGE_OWN->value,
         P::PROFILE_MANAGE->value,
+        P::CONSENT_RECORD->value,
+        P::LABOR_VIEW->value,
+        P::LABOR_MANAGE->value,
         P::LABOR_SENSITIVE_VIEW->value,
         P::CONSENT_MANAGE->value,
         P::GAP_DEV_MANAGE->value,
         P::GAP_DEV_VIEW_OWN->value,
+    ];
+
+    /**
+     * Quyền chỉ được gán đích danh trong config/permissions.php hoặc bởi quản trị. Các vai trò mẫu "nhận tất cả"
+     * (owner/admin/manager) không được tự có, nếu không mỗi lần db:seed sẽ mở dữ liệu người lao động cho họ.
+     */
+    public const EXPLICIT_GRANT_ONLY = [
+        P::CONSENT_RECORD->value,
+        P::LABOR_VIEW->value,
+        P::LABOR_MANAGE->value,
+        P::LABOR_SENSITIVE_VIEW->value,
+        P::LABOR_STATISTICS->value,
+        P::REPORTING_PERIOD_SUBMIT->value,
+        P::REPORTING_PERIOD_APPROVE->value,
     ];
 
     private const SENSITIVE_MODELS = [

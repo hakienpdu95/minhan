@@ -23,16 +23,29 @@ xem dữ liệu nhạy cảm, và cách xử lý dữ liệu đã lưu khi ngư�
 
 - `consents` + `consent_scopes`: căn cứ theo mục đích, từng nhóm dữ liệu (số định danh, lao động, dân tộc, khuyết
   tật). Thiếu căn cứ còn hiệu lực thì model từ chối ghi.
-- Rút đồng ý có hiệu lực ngay với việc ghi và xem; dữ liệu đã lưu chưa bị xóa.
+- Rút đồng ý có hiệu lực ngay với việc ghi và xem (hồ sơ ẩn khỏi danh sách); dữ liệu đã lưu chưa bị xóa vật lý,
+  chờ quy định về ẩn danh/xóa.
 - Dân tộc, khuyết tật chỉ đọc qua `SensitiveLaborDataReader`: cần quyền `labor.sensitive_view` (chưa gán cho vai
   trò nào), lý do, căn cứ còn hiệu lực. Không ghi được nhật ký thì không trả dữ liệu.
-- Màn hình: `/dashboard/reporting-periods` (gửi: `business_admin`, duyệt: `regulator`), `/dashboard/my-consents`.
+- Màn hình: `/dashboard/reporting-periods` (gửi: `business_admin`, duyệt: `regulator`), `/dashboard/my-consents`,
+  `/dashboard/paper-consents` (`consent.record`), `/dashboard/labor-profiles` (`labor.view`) — hai quyền sau gán cho
+  `business_admin`; chỉ thấy người đã đồng ý cho tổ chức mình.
+- Nhập/sửa hồ sơ: `/dashboard/labor-profiles/create` hoặc `php artisan import:labor-profiles` (CSV), quyền
+  `labor.manage`. Người lao động phải có đồng ý trước. Ô trống trong CSV = giữ nguyên giá trị cũ. Chưa nhận dân tộc
+  vì chưa có danh mục.
+- Các quyền lao động/kỳ báo cáo không tự động vào vai trò owner/admin/manager (`EXPLICIT_GRANT_ONLY`).
+- Hồ sơ có nghề (đang làm, hoặc đang tìm nếu thất nghiệp) và xã nơi ở.
+- `/dashboard/supply-demand`: cung – cầu theo nhóm nghề và theo xã. `labor.statistics` (`regulator`) xem toàn tỉnh,
+  `labor.view` xem trong tổ chức mình. Nhóm dưới 5 người bị ẩn (`SmallCellGuard`, ngưỡng ở `config/reporting.php`);
+  đừng thêm bộ lọc chéo nghề × xã vì sẽ trừ ngược ra được nhóm bị ẩn. Số người tính lúc xem, nên kỳ đã chốt vẫn
+  giảm khi có người rút đồng ý.
+- Phiếu giấy: chỉ cho người không có tài khoản; phiếu ký trước lần thay đổi gần nhất bị từ chối. Phiên bản điều
+  khoản lấy từ `config/identity.php`, đang là `mau-tam-chua-duyet`, chờ Sở Nội vụ/pháp chế duyệt mẫu.
 
 ## Giới hạn đã biết
 
 - Khóa kỳ nằm ở model. Câu `DB::table(...)->update()` hoặc SQL thẳng không bị chặn; code ghi hàng loạt phải tự
   gọi `ReportingPeriod::assertEditable()`.
-- Chưa có màn hình ghi nhận đồng ý cho người không có tài khoản, và chưa có màn hình xem hồ sơ lao động.
 - `campaign_participants.consented_at` chưa di dời sang `consents`.
 - `ethnicity_code` chưa có danh mục dân tộc.
 - `labor_profile_groups` chưa tạo: chưa có danh sách nhóm đối tượng chính thức.

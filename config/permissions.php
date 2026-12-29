@@ -59,6 +59,9 @@ return [
         P::ASSESSMENT_REPROCESS->value,
         P::SUBSCRIPTION_VIEW->value,
         P::REPORTING_PERIOD_SUBMIT->value,
+        P::CONSENT_RECORD->value,
+        P::LABOR_VIEW->value,
+        P::LABOR_MANAGE->value,
     ],
 
     R::SystemAdmin->value => [
@@ -78,6 +81,7 @@ return [
         P::REPORTS_VIEW->value,
         P::FORECAST_VIEW->value,
         P::REPORTING_PERIOD_APPROVE->value,
+        P::LABOR_STATISTICS->value,
     ],
 
     R::AiAgent->value => [

@@ -124,6 +124,14 @@ return [
         'profile'             => 'Hồ sơ cá nhân',
         'me'                  => 'Thông tin cá nhân',
 
+        // ── Dữ liệu & quyền riêng tư ──────────────────────────────────────
+        'reporting-periods'   => 'Kỳ báo cáo',
+        'my-consents'         => 'Đồng ý của tôi',
+        'paper-consents'      => 'Phiếu đồng ý giấy',
+        'supply-demand'       => 'Cung – cầu lao động',
+        'labor-profiles'      => 'Hồ sơ lao động',
+        'reveal'              => null,
+
         // ── Common shared pages ───────────────────────────────────────────
         'analytics'           => 'Phân tích',
         'overview'            => 'Tổng quan',

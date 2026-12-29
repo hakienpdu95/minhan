@@ -26,12 +26,9 @@ npx vite build --config vite.config.backend.js  # Backend module bundles
 php artisan migrate
 php artisan db:seed
 php artisan db:seed --class="Modules\Auth\Database\Seeders\AuthDatabaseSeeder"
-php artisan db:seed --class="Modules\Twin\Database\Seeders\DigitalTwinAgricultureSeeder"   # demo data cho luồng Bản sao số năng lực (persons → evidence → snapshot)
-php artisan db:seed --class="Modules\Evidence\Database\Seeders\EVMWorkflowDemoSeeder"      # demo luồng thu thập/xác minh minh chứng
-
-# Module scaffolding
-php artisan module:make ModuleName
-php artisan migration:generate --fresh
+php artisan db:seed --class=ReferenceDataSeeder   # chỉ danh mục tham chiếu (đã nằm trong db:seed), nguồn là file JSON
+php artisan reference:check                       # đối chiếu danh mục trong CSDL với file nguồn, chỉ đọc
+php artisan db:seed --class=DemoDataSeeder        # dữ liệu mẫu mọi luồng (khung năng lực, twin, minh chứng, lao động), dev/test
 ```
 
 ## Sản phẩm & tài liệu nguồn

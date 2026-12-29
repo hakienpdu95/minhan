@@ -1,0 +1,56 @@
+[
+  {
+    "code": "KHAO-SAT",
+    "name": "Điều tra, khảo sát người lao động",
+    "source_type": "survey",
+    "provider": null
+  },
+  {
+    "code": "DOANH-NGHIEP",
+    "name": "Doanh nghiệp, tổ chức tự báo cáo",
+    "source_type": "enterprise",
+    "provider": null
+  },
+  {
+    "code": "TT-DVVL",
+    "name": "Trung tâm Dịch vụ việc làm tỉnh Phú Thọ",
+    "source_type": "administrative",
+    "provider": "Trung tâm Dịch vụ việc làm tỉnh Phú Thọ"
+  },
+  {
+    "code": "CSDL-NLD",
+    "name": "Cơ sở dữ liệu quốc gia về người lao động",
+    "source_type": "administrative",
+    "provider": "Bộ Nội vụ"
+  },
+  {
+    "code": "CSDL-DAN-CU",
+    "name": "Cơ sở dữ liệu quốc gia về dân cư",
+    "source_type": "administrative",
+    "provider": "Bộ Công an"
+  },
+  {
+    "code": "SAN-VIEC-LAM",
+    "name": "Sàn giao dịch việc làm quốc gia",
+    "source_type": "administrative",
+    "provider": "Bộ Nội vụ"
+  },
+  {
+    "code": "THONG-KE-TINH",
+    "name": "Số liệu Cục Thống kê tỉnh Phú Thọ",
+    "source_type": "statistics",
+    "provider": "Cục Thống kê tỉnh Phú Thọ"
+  },
+  {
+    "code": "THONG-KE-TW",
+    "name": "Số liệu Tổng cục Thống kê",
+    "source_type": "statistics",
+    "provider": "Tổng cục Thống kê"
+  },
+  {
+    "code": "DE-AN-2973",
+    "name": "Đề án phát triển nguồn nhân lực kèm Quyết định 2973/QĐ-UBND ngày 29/8/2026",
+    "source_type": "document",
+    "provider": "UBND tỉnh Phú Thọ"
+  }
+]

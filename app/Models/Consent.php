@@ -42,16 +42,18 @@ class Consent extends Model
     public static function grant(
         Person $person, Organization $organization, ConsentPurpose $purpose, array $categories,
         string $policyVersion, string $proof, LegalBasis $basis = LegalBasis::Consent,
-        ?CarbonInterface $expiresAt = null, ?User $recordedBy = null,
+        ?CarbonInterface $expiresAt = null, ?User $recordedBy = null, ?CarbonInterface $grantedAt = null,
     ): self {
         if ($categories === [] || trim($policyVersion) === '' || trim($proof) === '') {
             throw new DomainException('Phải có phạm vi dữ liệu, phiên bản điều khoản và mã phiếu hoặc văn bản căn cứ.');
         }
 
-        return DB::transaction(function () use ($person, $organization, $purpose, $categories, $policyVersion, $proof, $basis, $expiresAt, $recordedBy) {
+        $grantedAt ??= now();
+
+        return DB::transaction(function () use ($person, $organization, $purpose, $categories, $policyVersion, $proof, $basis, $expiresAt, $recordedBy, $grantedAt) {
             // Bản mới thay bản cũ cùng tổ chức, mục đích: nếu không, rút một bản mà bản kia vẫn cho phép.
             $person->consents()->active()->where('organization_id', $organization->id)
-                ->where('purpose', $purpose)->where('legal_basis', $basis)->update(['withdrawn_at' => now()]);
+                ->where('purpose', $purpose)->where('legal_basis', $basis)->update(['withdrawn_at' => $grantedAt]);
 
             $consent = $person->consents()->create([
                 'organization_id' => $organization->id,
@@ -59,7 +61,7 @@ class Consent extends Model
                 'legal_basis'     => $basis,
                 'policy_version'  => $policyVersion,
                 'proof_reference' => $proof,
-                'granted_at'      => now(),
+                'granted_at'      => $grantedAt,
                 'expires_at'      => $expiresAt,
                 'recorded_by'     => $recordedBy?->id,
             ]);
@@ -71,13 +73,13 @@ class Consent extends Model
     }
 
     /** Rút lại toàn bộ, hoặc chỉ một số nhóm dữ liệu. Có hiệu lực ngay với việc ghi và xem. */
-    public function withdraw(?User $actor = null, array $categories = []): void
+    public function withdraw(?User $actor = null, array $categories = [], ?string $reference = null): void
     {
         if ($this->legal_basis === LegalBasis::Statutory) {
             throw new DomainException('Dữ liệu được thu thập theo quy định pháp luật, không rút lại bằng cách này.');
         }
 
-        DB::transaction(function () use ($actor, $categories) {
+        DB::transaction(function () use ($actor, $categories, $reference) {
             if ($categories !== []) {
                 $this->scopes()->whereIn('data_category', $categories)->update(['is_allowed' => false]);
             }
@@ -85,7 +87,7 @@ class Consent extends Model
                 $this->update(['withdrawn_at' => $this->withdrawn_at ?? now()]);
             }
             ActivityLogger::log('privacy', 'consent.withdrawn', $this,
-                ['actor_id' => $actor?->id, 'categories' => implode(',', array_column($categories, 'value')) ?: 'all'], LogLevel::Warning);
+                ['actor_id' => $actor?->id, 'reference' => $reference, 'categories' => implode(',', array_column($categories, 'value')) ?: 'all'], LogLevel::Warning);
         });
     }
 
@@ -94,6 +96,14 @@ class Consent extends Model
         return $query->whereNull('withdrawn_at')
             ->where('granted_at', '<=', now())
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+    }
+
+    /** Còn hiệu lực và bao gồm nhóm dữ liệu này; truyền tổ chức để chỉ tính đồng ý cấp cho tổ chức đó. */
+    public function scopeCovering(Builder $query, DataCategory $category, ConsentPurpose $purpose, ?string $organizationId = null): Builder
+    {
+        return $query->active()->where('purpose', $purpose)
+            ->when($organizationId, fn ($q) => $q->where('organization_id', $organizationId))
+            ->whereHas('scopes', fn ($q) => $q->where('data_category', $category)->where('is_allowed', true));
     }
 
     public function statusLabel(): string

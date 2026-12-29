@@ -9,9 +9,11 @@ use App\Enums\EmploymentStatus;
 use App\Models\Concerns\BelongsToReportingPeriod;
 use App\Support\RealDataGate;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\RoleProfile\Models\JobCategory;
 
 /** Thuộc tính lao động của một người trong một kỳ. Hiện chỉ nhận dữ liệu giả lập — xem RealDataGate. */
 class LaborProfile extends Model
@@ -26,7 +28,7 @@ class LaborProfile extends Model
 
     protected $fillable = [
         'person_id', 'period_id', 'birth_year', 'ethnicity_code', 'is_disabled',
-        'employment_status', 'formality', 'is_grassroots_official', 'source_id',
+        'employment_status', 'formality', 'job_category_id', 'ward_code', 'is_grassroots_official', 'source_id',
     ];
 
     /** Dữ liệu nhạy cảm: không tự lọt vào JSON/API khi chưa có phân quyền xem. */
@@ -56,6 +58,18 @@ class LaborProfile extends Model
                 throw new DomainException('Chỉ người đang làm việc mới có tính chất chính thức/phi chính thức.');
             }
 
+            if ($profile->job_category_id !== null && ! in_array($profile->employment_status, [EmploymentStatus::Employed, EmploymentStatus::Unemployed], true)) {
+                throw new DomainException('Chỉ người đang làm việc hoặc thất nghiệp (nghề đang tìm) mới ghi nghề.');
+            }
+            if ($profile->job_category_id !== null && $profile->isDirty('job_category_id')
+                && ! JobCategory::whereKey($profile->job_category_id)->whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->exists()) {
+                throw new DomainException('Nghề phải ở cấp 4 hoặc cấp 5 của danh mục nghề nghiệp.');
+            }
+            if ($profile->ward_code !== null && $profile->isDirty('ward_code')
+                && ! Ward::where('ward_code', $profile->ward_code)->where('is_active', true)->exists()) {
+                throw new DomainException('Mã xã không có trong danh mục đang dùng.');
+            }
+
             // Người chưa có số định danh cũng bị coi là dữ liệu thật.
             $profile->is_synthetic = PersonIdentifier::where('person_id', $profile->person_id)->where('is_synthetic', true)->exists();
             RealDataGate::assertAllowed($profile->is_synthetic);
@@ -69,6 +83,23 @@ class LaborProfile extends Model
                 }
             }
         });
+    }
+
+    /** Chỉ những hồ sơ mà người lao động đang đồng ý cho tổ chức này (null = bất kỳ tổ chức nào) xử lý. */
+    public function scopeVisibleTo(Builder $query, ?string $organizationId): Builder
+    {
+        return $query->whereHas('person.consents',
+            fn ($q) => $q->covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics, $organizationId));
+    }
+
+    public function jobCategory(): BelongsTo
+    {
+        return $this->belongsTo(JobCategory::class);
+    }
+
+    public function ward(): BelongsTo
+    {
+        return $this->belongsTo(Ward::class, 'ward_code', 'ward_code');
     }
 
     public function person(): BelongsTo
