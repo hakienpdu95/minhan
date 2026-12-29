@@ -7,7 +7,7 @@ policy chặn. Đổi nhóm không đổi đường dẫn, tên route, quyền h
 |---|---|---|
 | Tổng quan | Dashboard, Thông báo | `app/` |
 | Của tôi | Đồng ý của tôi, Bản sao số của tôi, Phiếu đánh giá của tôi, Lời mời chiến dịch (GĐ2) | `app/`, `Twin`, `Appraisal`, `Campaign` |
-| Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Cung – cầu lao động | `app/` |
+| Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Nạp từ file CSV, Cung – cầu lao động | `app/` |
 | Vị trí & khung năng lực | Vị trí việc làm, Từ điển năng lực (GĐ2), Hồ sơ vị trí, Phiên bản & Quy tắc (GĐ2) | `RoleProfile`, `CompetencyFramework`, `RulesEngine` |
 | Đánh giá & phát triển | Chiến dịch Pilot, Minh chứng, Hàng chờ xác minh, Đợt đánh giá (GĐ2), Bản sao số toàn hệ thống, Phân tích khoảng cách | `Campaign`, `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |
 | Khảo sát doanh nghiệp | Mức độ trưởng thành | `Assessment` (sản phẩm cũ, không thuộc Bản sao số) |
@@ -30,7 +30,7 @@ Thanh quy trình nằm ở đầu sáu trang của nhóm "Thu thập số liệu
 | 6. Đối chiếu số liệu | `labor_department`, `regulator`, `business_admin` (chỉ tổ chức mình) |
 | 7. Duyệt, chốt kỳ | Gửi: `business_admin`. Duyệt: `regulator`, khác người gửi |
 
-Bước 2 bắt buộc trước bước 3. Bước 3, 4, 5 làm song song được.
+Bước 2 bắt buộc trước bước 3. Bước 3, 4, 5 làm song song được, nhập tay hoặc nạp file CSV.
 
 ## Kiểm tra trước khi gửi duyệt
 
@@ -51,5 +51,5 @@ Chỉ cảnh báo, không chặn. **Chờ Sở quyết định** (chưa viết v
 ## Thêm một chức năng
 
 1. Chọn nhóm theo việc người dùng làm, không theo tên module.
-2. Thêm một mục vào `config/navigation.php`, đúng chỗ theo thứ tự làm việc. Nhóm `data` phải có thêm `step`.
+2. Thêm một mục vào `config/navigation.php`, đúng chỗ theo thứ tự làm việc. Mục là một bước của quy trình trong nhóm `data` thì thêm `step`.
 3. Chạy `php artisan config:clear` nếu máy đang lưu cache cấu hình.

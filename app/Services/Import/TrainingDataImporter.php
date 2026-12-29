@@ -27,13 +27,14 @@ class TrainingDataImporter
 
     public function __construct(private readonly ImportBatchRunner $runner) {}
 
-    public function import(string $type, DataSource $source, ReportingPeriod $period, string $path, CarbonInterface $cutoff, ?User $user = null): ImportBatch
+    public function import(string $type, DataSource $source, ReportingPeriod $period, string $path, CarbonInterface $cutoff, ?User $user = null, ?ImportScope $scope = null): ImportBatch
     {
         [$model, $columns, $optional] = self::TYPES[$type] ?? throw new DomainException('Loại file chỉ nhận: ' . implode(', ', array_keys(self::TYPES)) . '.');
         $seen = [];
 
         return $this->runner->run($source, (new $model)->getTable(), $period, $path, $cutoff, $columns,
-            function (array $row, ImportBatch $batch) use ($type, $model, $source, $period, $user, &$seen): ImportRowResult {
+            function (array $row, ImportBatch $batch) use ($type, $model, $source, $period, $user, $scope, &$seen): ImportRowResult {
+                $scope?->assertTaxCode($row['tax_code']);
                 [$keys, $details] = $type === 'offerings' ? $this->offering($row) : $this->equipment($row);
                 $keys = ['organization_id' => $this->organization($row['tax_code']), 'period_id' => $period->id, ...$keys];
 
@@ -61,7 +62,7 @@ class TrainingDataImporter
                 $record->update($origin);
 
                 return ImportRowResult::Updated;
-            }, $user, $optional);
+            }, $user, $optional, $scope);
     }
 
     private function offering(array $row): array

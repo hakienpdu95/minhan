@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\ImportType;
 use App\Http\Controllers\Api\MediaJoditUploadController;
 use App\Http\Controllers\Api\MediaUploadController;
+use App\Http\Controllers\Backend\DataImportController;
 use App\Http\Controllers\Backend\LaborProfileController;
 use App\Http\Controllers\Backend\MyConsentController;
 use App\Http\Controllers\Backend\PaperConsentController;
@@ -129,6 +131,20 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::delete('{type}/{record}', 'destroy')->name('destroy');
         });
     });
+    // Mỗi loại file CSV một nhóm route, để quyền nằm ngay ở route. Hồ sơ lao động thêm breakglass như trang hồ sơ.
+    Route::get('data-imports', [DataImportController::class, 'home'])->name('data-imports.index');
+    foreach (ImportType::cases() as $type) {
+        Route::controller(DataImportController::class)->prefix("data-imports/{$type->value}")->name("data-imports.{$type->value}.")
+            ->middleware([...($type === ImportType::Labor ? ['breakglass'] : []), "can:{$type->permission()->value}"])->group(function () use ($type) {
+                Route::get('/', 'index')->name('index')->defaults('type', $type->value);
+                Route::get('template', 'template')->name('template')->defaults('type', $type->value);
+                Route::post('/', 'store')->name('store')->defaults('type', $type->value);
+                Route::get('preview/{token}', 'preview')->name('preview')->defaults('type', $type->value);
+                Route::post('preview/{token}/commit', 'commit')->name('commit')->defaults('type', $type->value);
+                Route::post('preview/{token}/discard', 'discard')->name('discard')->defaults('type', $type->value);
+                Route::get('batches/{batch}', 'show')->name('show')->defaults('type', $type->value);
+            });
+    }
     Route::get('supply-demand', SupplyDemandController::class)->name('supply-demand.index')->middleware('permission:labor.statistics|labor.view');
     // breakglass: super-admin phải nêu lý do trước khi vào các trang dữ liệu cá nhân.
     Route::controller(PaperConsentController::class)->prefix('paper-consents')->name('paper-consents.')

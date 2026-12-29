@@ -31,7 +31,7 @@ pháp chế cho quy tắc "số đã chốt vẫn tính cả người rút đồ
 - Màn hình: `/dashboard/reporting-periods` (gửi: `business_admin`, duyệt: `regulator`), `/dashboard/my-consents`,
   `/dashboard/paper-consents` (`consent.record`), `/dashboard/labor-profiles` (`labor.view`) — hai quyền sau gán cho
   `business_admin`; chỉ thấy người đã đồng ý cho tổ chức mình.
-- Nhập/sửa hồ sơ: `/dashboard/labor-profiles/create` hoặc `php artisan import:labor-profiles` (CSV), quyền
+- Nhập/sửa hồ sơ: `/dashboard/labor-profiles/create` hoặc nạp CSV (`/dashboard/data-imports/labor`, `php artisan import:labor-profiles`), quyền
   `labor.manage`. Người lao động phải có đồng ý trước. Ô trống trong CSV = giữ nguyên giá trị cũ. Chưa nhận dân tộc
   vì chưa có danh mục.
 - Các quyền lao động/kỳ báo cáo không tự động vào vai trò owner/admin/manager (`EXPLICIT_GRANT_ONLY`).

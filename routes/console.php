@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use App\Services\Import\WebImport;
 use Illuminate\Support\Facades\Schedule;
 use Modules\Auth\Models\SocialAccount;
 
@@ -39,6 +40,9 @@ Schedule::command('evidence:expire-verifications')
     ->name('evidence:expire-verifications')
     ->dailyAt('01:00')
     ->onOneServer();
+
+// File CSV tải lên rồi bỏ dở ở bước xem trước
+Schedule::call(fn () => app(WebImport::class)->purge())->hourly()->name('imports:purge-staged');
 
 // Social Auth: xóa token đã hết hạn > 30 ngày (giảm dữ liệu nhạy cảm lưu trữ)
 Schedule::call(function () {

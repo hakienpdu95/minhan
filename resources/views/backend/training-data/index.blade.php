@@ -15,7 +15,8 @@
         <p class="text-sm text-base-content/50 mt-0.5">{{ $province ? 'Số liệu do các cơ sở đào tạo khai báo.' : 'Ngành đang dạy, chỉ tiêu, số tốt nghiệp và thiết bị thực hành của tổ chức bạn.' }}</p>
     </div>
     @if ($period)
-    <form method="GET"><input type="hidden" name="type" value="{{ $type }}">
+    <form method="GET" class="flex flex-wrap items-end gap-2"><input type="hidden" name="type" value="{{ $type }}">
+        @if ($canManage)<a href="{{ route("backend.data-imports.{$type}.index", ['period' => $period->id]) }}" class="btn btn-outline btn-sm">Nạp từ CSV</a>@endif
         <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Kỳ báo cáo</span>
             <select name="period" class="select select-bordered select-sm" onchange="this.form.submit()">
                 @foreach ($periods as $item)<option value="{{ $item->id }}" @selected($item->is($period))>{{ $item->code }} ({{ $item->status->label() }})</option>@endforeach

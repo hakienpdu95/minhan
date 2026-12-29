@@ -27,6 +27,26 @@ CSV UTF-8. File mẫu: `docs/mau-nap-csv/nhu-cau-tuyen-dung.csv`, `docs/mau-nap-
 Mã xã đủ 5 số, kể cả số 0 ở đầu. Cột chi tiết (lương, trình độ, kỹ năng…) có thể bỏ; ô trống = giữ nguyên giá trị đang lưu;
 tên cột lạ thì từ chối cả file.
 
+### Nạp trên web
+
+`/dashboard/data-imports/{demands|offerings|equipment|labor}`: tải file mẫu → chọn kỳ nháp và file → xem trước → ghi → xem lịch sử.
+
+- Xem trước chạy đúng phần nạp thật trong một transaction rồi hủy (`App\Services\Import\WebImport`), nên không lệch với luật khi ghi.
+- File chờ ghi được mã hóa ở `storage/app/private/imports`, chỉ người tải lên mở được, xóa khi ghi, khi hủy hoặc sau 60 phút.
+- Tối đa 2.000 dòng mỗi file. File lớn hơn thì tách ra hoặc dùng lệnh `import:*`.
+- Nhận cả dấu phẩy và dấu chấm phẩy (Excel cài tiếng Việt lưu bằng dấu chấm phẩy).
+
+| Loại file | Quyền | Phạm vi |
+|---|---|---|
+| Nhu cầu tuyển dụng | `demand.manage` | Mọi dòng phải mang mã số thuế của tổ chức mình |
+| Ngành đang dạy, thiết bị | `training_data.manage` | Mọi dòng phải mang mã số thuế của tổ chức mình |
+| Hồ sơ lao động | `labor.manage` | Người đã đồng ý cho tổ chức mình; cán bộ xã chỉ ghi hồ sơ của xã được gán |
+
+- Super-admin nạp được cho mọi tổ chức và chọn được nguồn số liệu; hồ sơ lao động vẫn phải nêu lý do truy cập trước.
+- Lịch sử: tổ chức thấy lô của mình (`import_batches.organization_id`), cán bộ xã chỉ thấy lô do mình nạp. Lô không gắn tổ chức chỉ super-admin thấy.
+- Rào `9999`: file có số định danh thật bị từ chối ngay khi tải lên, không lưu tạm.
+- Hồ sơ lao động đã nhập tay mà file mang số khác thì tính là dòng lỗi, không ghi đè.
+
 ## Trường chi tiết và nơi lấy dữ liệu
 
 | Trường | Lấy từ / đối chiếu với |

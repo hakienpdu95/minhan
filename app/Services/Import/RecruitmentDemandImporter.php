@@ -29,12 +29,13 @@ class RecruitmentDemandImporter
 
     public function __construct(private readonly ImportBatchRunner $runner, private readonly JobRequirementHints $hints) {}
 
-    public function import(DataSource $source, ReportingPeriod $period, string $path, CarbonInterface $cutoff, ?User $user = null): ImportBatch
+    public function import(DataSource $source, ReportingPeriod $period, string $path, CarbonInterface $cutoff, ?User $user = null, ?ImportScope $scope = null): ImportBatch
     {
         $seen = [];
 
         return $this->runner->run($source, self::DATASET, $period, $path, $cutoff, self::COLUMNS,
-            function (array $row, ImportBatch $batch) use ($source, $period, $user, &$seen): ImportRowResult {
+            function (array $row, ImportBatch $batch) use ($source, $period, $user, $scope, &$seen): ImportRowResult {
+                $scope?->assertTaxCode($row['tax_code']);
                 $keys = $this->resolveKeys($row) + ['period_id' => $period->id];
 
                 if (! preg_match('/^[1-9]\d{0,8}$/D', $row['quantity'])) {
@@ -75,7 +76,7 @@ class RecruitmentDemandImporter
                 $demand->update(['import_batch_id' => $batch->id, 'entered_by' => $user?->id]);
 
                 return ImportRowResult::Updated;
-            }, $user, self::OPTIONAL);
+            }, $user, self::OPTIONAL, $scope);
     }
 
     /** Mã năng lực cách nhau bằng dấu chấm phẩy; null = ô trống, giữ nguyên. */

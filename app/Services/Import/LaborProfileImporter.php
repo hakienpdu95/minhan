@@ -33,13 +33,13 @@ class LaborProfileImporter
 
     public function __construct(private readonly ImportBatchRunner $runner, private readonly LaborProfileWriter $writer) {}
 
-    public function import(Organization $organization, DataSource $source, ReportingPeriod $period, string $path, CarbonInterface $cutoff, ?User $user = null): ImportBatch
+    public function import(Organization $organization, DataSource $source, ReportingPeriod $period, string $path, CarbonInterface $cutoff, ?User $user = null, ?ImportScope $scope = null): ImportBatch
     {
         $seen = [];
 
         // Tổ chức nằm trong tên bộ dữ liệu để hai tổ chức nạp file giống nhau không bị coi là một lô.
         return $this->runner->run($source, "labor:{$organization->id}", $period, $path, $cutoff, self::COLUMNS,
-            function (array $row) use ($organization, $source, $period, $user, &$seen): ImportRowResult {
+            function (array $row) use ($organization, $source, $period, $user, $scope, &$seen): ImportRowResult {
                 if (! preg_match('/^\d{12}$/D', $row['national_id'])) {
                     throw new DomainException('Số định danh phải gồm đúng 12 chữ số (kể cả số 0 ở đầu).');
                 }
@@ -67,6 +67,9 @@ class LaborProfileImporter
                 $keys    = ['person_id' => $person->id, 'period_id' => $period->id];
                 $profile = LaborProfile::where($keys)->first() ?? new LaborProfile([...$keys, 'source_id' => $source->id]);
 
+                $ward = $attributes['ward_code'] ?? $profile->ward_code;
+                $scope?->assertWards(...($profile->exists ? [$profile->ward_code, $ward] : [$ward]));
+
                 // Thôi việc thì tính chất công việc cũ không còn nghĩa.
                 if (isset($attributes['employment_status']) && $attributes['employment_status'] !== EmploymentStatus::Employed) {
                     $attributes += ['formality' => null];
@@ -89,7 +92,9 @@ class LaborProfileImporter
 
                 $isNew = ! $profile->exists;
                 if (! $isNew) {
-                    if (! $profile->fill($attributes)->isDirty()) {
+                    // Báo "trùng" hoặc "khác số liệu" sẽ để lộ giá trị khuyết tật đang lưu cho người không được xem.
+                    $hides = $user !== null && isset($attributes['is_disabled']);
+                    if (! $profile->fill($attributes)->isDirty() && ! $hides) {
                         return ImportRowResult::Duplicate;
                     }
                     if ($profile->source_id !== $source->id) {
@@ -99,7 +104,7 @@ class LaborProfileImporter
                 $this->writer->save($profile, $attributes, $organization->id, $user);
 
                 return $isNew ? ImportRowResult::Created : ImportRowResult::Updated;
-            }, $user, self::OPTIONAL);
+            }, $user, self::OPTIONAL, $scope ?? new ImportScope($organization->id, basename($path)));
     }
 
     private function year(string $value): ?int

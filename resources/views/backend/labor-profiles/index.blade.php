@@ -7,7 +7,8 @@
     <h1 class="text-2xl font-bold text-base-content">Hồ sơ lao động</h1>
     <p class="text-sm text-base-content/50 mt-0.5">Chỉ hiện người đang đồng ý cho xử lý dữ liệu. Mỗi lần mở hồ sơ đều được ghi nhật ký.</p>
     </div>
-    @if ($mayManage)<a href="{{ route('backend.labor-profiles.create') }}" class="btn btn-primary btn-sm">Nhập hồ sơ</a>@endif
+    @if ($mayManage)<div class="flex gap-2"><a href="{{ route('backend.labor-profiles.create') }}" class="btn btn-primary btn-sm">Nhập hồ sơ</a>
+    <a href="{{ route('backend.data-imports.labor.index') }}" class="btn btn-outline btn-sm">Nạp từ CSV</a></div>@endif
 </div>
 
 <form method="GET" class="flex flex-wrap items-end gap-3 mb-4">

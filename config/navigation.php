@@ -26,7 +26,7 @@ return [
      *   policy       [hành động, model]
      *   when         [lớp, phương thức tĩnh nhận User]
      *   phase        2 = chỉ hiện khi bật show_phase_two
-     * step = tên bước trong thanh quy trình ở đầu các trang của nhóm 'data'.
+     * step = tên bước trong thanh quy trình ở đầu các trang của nhóm 'data'; mục không có step chỉ hiện ở menu.
      */
     'groups' => [
         'overview' => [
@@ -64,6 +64,8 @@ return [
                     'icon' => 'M18 9v6m3-3h-6M13 7a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z'],
                 ['label' => 'Dữ liệu đào tạo', 'route' => 'backend.training-data.index', 'permissions' => ['training_data.manage', 'training_data.view'], 'step' => 'Nhập đào tạo',
                     'icon' => 'M12 4L2 9l10 5 10-5-10-5zM6 11.5V17c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5.5'],
+                ['label' => 'Nạp từ file CSV', 'route' => 'backend.data-imports.index', 'permissions' => ['demand.manage', 'training_data.manage', 'labor.manage'],
+                    'icon' => 'M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4-4 4m4-4v12'],
                 ['label' => 'Cung – cầu lao động', 'route' => 'backend.supply-demand.index', 'when' => [AreaScope::class, 'seesSupplyDemand'], 'step' => 'Đối chiếu số liệu',
                     'icon' => 'M4 20V10m6 10V4m6 16v-7m4 7H2'],
             ],

@@ -39,21 +39,23 @@ class ImportBatchRunner
         callable $handleRow,
         ?User $user = null,
         array $optional = [],
+        ?ImportScope $scope = null,
     ): ImportBatch {
         if (! $source->is_active) {
             throw new DomainException("Nguồn dữ liệu {$source->code} đã ngừng sử dụng.");
         }
         $period?->assertEditable();
 
-        $rows     = $this->readCsv($path, $columns, $optional);
+        $rows     = $this->read($path, $columns, $optional);
         $checksum = hash_file('sha256', $path);
-        $key      = hash('sha256', implode('|', [$source->id, $dataset, $period?->id ?? '-', $checksum]));
+        $key      = hash('sha256', implode('|', [$source->id, $dataset, $period?->id ?? '-', $checksum, ...array_filter([$scope?->key])]));
 
         $batch = ImportBatch::firstOrCreate(['idempotency_key' => $key], [
             'data_source_id' => $source->id,
             'period_id'      => $period?->id,
             'dataset'        => $dataset,
-            'file_name'      => mb_substr(basename($path), 0, 255),
+            'organization_id' => $scope?->organizationId,
+            'file_name'      => mb_substr($scope->fileName ?? basename($path), 0, 255),
             'checksum'       => $checksum,
             'cutoff_date'    => $cutoff->toDateString(),
             'status'         => Status::Processing,
@@ -113,20 +115,27 @@ class ImportBatchRunner
         }
     }
 
-    /** @return array<int, array<string, string>> khóa là số dòng trong file */
-    private function readCsv(string $path, array $columns, array $optional): array
+    /**
+     * Nhận dấu phẩy hoặc dấu chấm phẩy: Excel cài tiếng Việt lưu CSV bằng dấu chấm phẩy.
+     *
+     * @return array<int, array<string, string>> khóa là số dòng trong file
+     */
+    public function read(string $path, array $columns, array $optional): array
     {
         if (! is_file($path) || ($handle = fopen($path, 'r')) === false) {
             throw new DomainException("Không đọc được file {$path}.");
         }
 
         try {
-            $header    = fgetcsv($handle, escape: '') ?: [];
+            $first     = (string) fgets($handle);
+            $separator = ! str_contains($first, ',') && str_contains($first, ';') ? ';' : ',';
+            rewind($handle);
+            $header    = fgetcsv($handle, separator: $separator, escape: '') ?: [];
             $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) ($header[0] ?? ''));
             $header    = array_map('trim', $header);
 
             if ($missing = array_diff($columns, $header)) {
-                throw new DomainException('File thiếu cột: ' . implode(', ', $missing) . '. Cần CSV UTF-8, phân tách bằng dấu phẩy.');
+                throw new DomainException('File thiếu cột: ' . implode(', ', $missing) . '. Hãy lưu file ở dạng "CSV UTF-8" và giữ nguyên dòng tiêu đề của file mẫu.');
             }
             // Tên cột gõ sai mà bỏ qua thì mất dữ liệu mà không ai biết.
             if ($unknown = array_diff($header, $columns, $optional)) {
@@ -137,9 +146,12 @@ class ImportBatchRunner
             }
 
             $rows = [];
-            for ($line = 2; ($cells = fgetcsv($handle, escape: '')) !== false; $line++) {
+            for ($line = 2; ($cells = fgetcsv($handle, separator: $separator, escape: '')) !== false; $line++) {
                 if ($cells === [null]) {
                     continue;
+                }
+                if (! mb_check_encoding($cells, 'UTF-8')) {
+                    throw new DomainException("Dòng {$line} không phải UTF-8. Trong Excel hãy chọn lưu dạng \"CSV UTF-8\".");
                 }
                 if (count($cells) !== count($header)) {
                     throw new DomainException("Dòng {$line} có số cột khác dòng tiêu đề.");

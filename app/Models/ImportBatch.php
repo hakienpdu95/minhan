@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ImportBatchStatus;
+use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,11 @@ class ImportBatch extends Model
     public function period(): BelongsTo
     {
         return $this->belongsTo(ReportingPeriod::class, 'period_id');
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
     }
 
     public function importer(): BelongsTo

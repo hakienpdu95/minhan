@@ -44,7 +44,7 @@ final class Navigation
             'url'    => self::visible($item, $user) ? route($item['route'], $query) : null,
             'active' => request()->routeIs(self::pattern($item['route'])),
         ];
-        $items = config('navigation.groups.data.items');
+        $items = array_values(array_filter(config('navigation.groups.data.items'), fn ($item) => isset($item['step'])));
 
         // Kỳ được lập ở bước đầu và cũng được duyệt, chốt ở chính trang đó.
         return [...array_map(fn ($item) => $step($item, $item['step']), $items), $step($items[0], 'Duyệt, chốt kỳ')];
