@@ -26,7 +26,7 @@ class CompetencyFrameworkListResource extends JsonResource
 
             'edit_url'   => route('backend.competency-frameworks.edit', $this->resource),
             'delete_url' => route('backend.competency-frameworks.destroy', $this->resource),
-            'can_delete' => $request->user()?->can('delete', $this->resource) ?? false,
+            'can_delete' => $status->isEditable() && ($request->user()?->can('delete', $this->resource) ?? false),
         ];
     }
 }

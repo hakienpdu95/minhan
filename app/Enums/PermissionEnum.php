@@ -26,6 +26,7 @@ enum PermissionEnum: string
     case EVIDENCE_VERIFY = 'evidence.verify';
 
     case CFM_FULL = 'cfm.full';
+    case CFM_APPROVE = 'cfm.approve';
     case ROLE_PROFILE_MANAGE_OWN = 'role_profile.manage_own';
     case RULES_MANAGE = 'rules.manage';
     case APPRAISAL_MANAGE = 'appraisal.manage';
@@ -78,6 +79,7 @@ enum PermissionEnum: string
             self::CLARIFICATION_REQUEST => 'Gửi yêu cầu làm rõ minh chứng',
             self::EVIDENCE_VERIFY => 'Xác minh/thẩm định minh chứng',
             self::CFM_FULL => 'Quản trị Khung năng lực (CFM)',
+            self::CFM_APPROVE => 'Duyệt ban hành khung năng lực',
             self::ROLE_PROFILE_MANAGE_OWN => 'Quản lý Hồ sơ vị trí nội bộ tổ chức',
             self::RULES_MANAGE => 'Cấu hình quy tắc tính điểm & trọng số',
             self::APPRAISAL_MANAGE => 'Quản lý đợt đánh giá năng lực',
@@ -115,7 +117,7 @@ enum PermissionEnum: string
             self::TWIN_VIEW, self::TWIN_MANAGE, self::TWIN_MANAGE_OWN => 'Bản sao số (TWE)',
             self::CONSENT_MANAGE => 'Quyền riêng tư (PRV)',
             self::USERS_VIEW, self::USERS_HR, self::USERS_MANAGE, self::IAM_FULL => 'Tài khoản (IAM)',
-            self::CFM_FULL, self::ROLE_PROFILE_MANAGE_OWN, self::RULES_MANAGE => 'Khung năng lực (CFM)',
+            self::CFM_FULL, self::CFM_APPROVE, self::ROLE_PROFILE_MANAGE_OWN, self::RULES_MANAGE => 'Khung năng lực (CFM)',
             self::GAP_DEV_MANAGE, self::GAP_DEV_VIEW_OWN, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW,
             self::TRAINING_ORDER_PLACE, self::TRAINING_ORDER_RESPOND => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',

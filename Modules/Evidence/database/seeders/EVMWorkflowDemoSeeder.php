@@ -79,7 +79,7 @@ class EVMWorkflowDemoSeeder extends Seeder
             'code'           => 'TECH-01',
             'name'           => 'Khung năng lực Công nghệ',
             'version'        => 'v1.0',
-            'status'         => CompetencyFrameworkStatus::Active->value,
+            'status'         => CompetencyFrameworkStatus::Draft->value,
             'effective_from' => now(),
             'scoring_rule_version_id' => RulesEngineDatabaseSeeder::defaultVersionId(),
         ]);
@@ -88,6 +88,7 @@ class EVMWorkflowDemoSeeder extends Seeder
             'competency_version_id' => $competencyVersion->id,
             'is_mandatory'          => true,
         ]);
+        $framework->update(['status' => CompetencyFrameworkStatus::Active]); // sau bước này CSDL khóa nội dung
 
         $jobCategory = JobCategory::where('name', 'like', '%cơ sở dữ liệu%')->first()
             ?? JobCategory::firstOrFail();

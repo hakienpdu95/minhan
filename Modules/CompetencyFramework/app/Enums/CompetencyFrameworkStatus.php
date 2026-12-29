@@ -15,7 +15,7 @@ enum CompetencyFrameworkStatus: string
             self::Draft    => 'Bản nháp',
             self::InReview => 'Chờ duyệt',
             self::Active   => 'Đang hiệu lực',
-            self::Retired  => 'Đã thu hồi',
+            self::Retired  => 'Hết hiệu lực',
         };
     }
 

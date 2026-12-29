@@ -42,6 +42,7 @@ return [
 
     R::BusinessAdmin->value => [
         P::CFM_FULL->value,
+        P::CFM_APPROVE->value,
         P::RULES_MANAGE->value,
         P::APPRAISAL_MANAGE->value,
         P::TWIN_MANAGE->value,

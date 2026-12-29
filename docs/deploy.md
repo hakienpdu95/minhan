@@ -892,7 +892,7 @@ git checkout v1.1.0
 Bản này chuyển hệ thống sang giờ Việt Nam và cộng 7 tiếng cho thời điểm đã lưu. Mã mới và migration phải lên **cùng một lần**, nếu không giờ ghi giữa hai lần sẽ bị cộng thừa:
 
 1. Sao lưu CSDL.
-2. MySQL có bật binlog: chạy `SET PERSIST log_bin_trust_function_creators = 1;` bằng tài khoản quản trị, vì migration tạo trigger khóa kỳ.
+2. MySQL có bật binlog: chạy `SET PERSIST log_bin_trust_function_creators = 1;` bằng tài khoản quản trị, vì migration tạo trigger khóa kỳ và khóa khung năng lực.
 3. `bash deploy.sh --with-migrations`
 4. Khởi động lại Horizon và queue worker.
 

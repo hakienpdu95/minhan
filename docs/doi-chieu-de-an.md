@@ -11,7 +11,7 @@
 | Dữ liệu đào tạo, đặt hàng đào tạo | NV7 và chỉ tiêu đào tạo lại lao động |
 | Cung – cầu, trang điều hành, tiến độ thu thập | NV8 kiểm tra giám sát, NV14 dashboard |
 | Danh mục nghề, ngành, trường, địa bàn; `RoleProfile` | NV12 bộ chuẩn nhân lực, vị trí việc làm |
-| `CompetencyFramework`, `RulesEngine` | NV12 nhóm năng lực, cấp độ, trọng số |
+| `CompetencyFramework`, `RulesEngine` | NV12 nhóm năng lực, cấp độ, trọng số; khung chuẩn năng lực mở (`docs/phan-he-khung-nang-luc-mo-v1.md`) |
 | `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` | NV12 đánh giá năng lực hiện có, khoảng cách kỹ năng; Hồ sơ năng lực số (ẩn khỏi menu tới Giai đoạn 2) |
 | `Organization`, `User`, `Auth`, `ActivityLog` | Nền tảng chung |
 

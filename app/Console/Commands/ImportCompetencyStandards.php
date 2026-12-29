@@ -9,11 +9,12 @@ use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\CompetencyFramework\Enums\ProficiencyScale;
 use Modules\CompetencyFramework\Models\CompetencyDomain;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
+use Modules\CompetencyFramework\Support\OpenCode;
 
 /**
  * Nạp 56 bộ chuẩn năng lực của Phụ biểu 6 thành một khung ở dạng nháp, chờ Sở duyệt.
  *
- * Đề án chưa có mã bộ chuẩn, tiêu chí từng cấp độ, trọng số hay mức yêu cầu: mã PT-x.yy là mã tạm, phần còn lại để trống.
+ * Đề án chưa có mã bộ chuẩn, tiêu chí từng cấp độ, trọng số hay mức yêu cầu: mã PT-x.yy là mã tham chiếu tạm, phần còn lại để trống.
  */
 class ImportCompetencyStandards extends Command
 {
@@ -78,15 +79,17 @@ class ImportCompetencyStandards extends Command
     private function standard(CompetencyFramework $framework, array $row, int $order): void
     {
         $domain     = CompetencyDomain::updateOrCreate(['code' => $row['group_code']], ['name' => $row['group_name']]);
-        $competency = $domain->competencies()->updateOrCreate(['code' => $row['code']], ['name' => $row['name'], 'definition' => $row['definition']]);
+        $competency = $domain->competencies()->firstOrNew(['code' => $row['code']]);
+        $competency->open_code ??= OpenCode::from(OpenCode::STANDARD, "{$row['group_code']}|{$row['code']}"); // cùng mã trên mọi máy
+        $competency->fill(['name' => $row['name'], 'definition' => $row['definition']])->save();
         $version    = $competency->versions()->firstOrNew(['version_number' => '0.1'], ['status' => 'draft']);
         if ($version->status === 'draft') {
             $version->fill(array_intersect_key($row, array_flip(['name', 'definition', 'lead_agencies', 'target_audience', 'assessment_basis'])))->save();
             foreach (ProficiencyScale::cases() as $level) {
                 $version->proficiencyLevels()->updateOrCreate(['level_value' => $level->value], [
                     'level_code'              => $level->code(),
-                    'general_behavior'        => "{$level->label()}: {$level->standard()}",
-                    'autonomy_responsibility' => "Khả năng tham gia thị trường lao động: {$level->labourMarket()}",
+                    'general_behavior'        => $level->defaults()['behavior'],
+                    'autonomy_responsibility' => $level->defaults()['autonomy'],
                 ]);
             }
         }

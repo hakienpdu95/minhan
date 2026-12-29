@@ -1,6 +1,6 @@
 # Khung năng lực của Đề án và luồng tính điểm
 
-Bước 1 đến 4 của Phân hệ 5 (Giai đoạn 2). Khung năng lực và các màn hình điểm số còn ẩn khỏi menu, bật bằng `SHOW_PHASE_TWO_MENU=true`. Đường dẫn và quyền không đổi.
+Bước 1 đến 4 của Phân hệ 5 (Giai đoạn 2). Quy tắc chấm điểm và các màn hình điểm số còn ẩn khỏi menu, bật bằng `SHOW_PHASE_TWO_MENU=true`. Đường dẫn và quyền không đổi.
 
 ## Danh mục 56 bộ chuẩn
 
@@ -70,4 +70,4 @@ Nằm trong trang Cung – cầu lao động (`SupplyDemandReport`), đóng băn
 - Trọng số từng nguồn chấm, và quy tắc gắn với khung `PT-KNL`.
 - Danh sách vị trí thí điểm chính thức, bộ chuẩn và cấp độ yêu cầu của từng vị trí.
 
-Chưa có nút phê duyệt để chuyển khung và quy tắc từ nháp sang hiệu lực; làm khi Sở chốt ai là người duyệt.
+Khung đã có luồng duyệt hai người, xem `docs/phan-he-khung-nang-luc-mo-v1.md`; `PT-KNL` vẫn giữ ở nháp cho tới khi Sở ban hành. Quy tắc chấm điểm chưa có luồng duyệt.

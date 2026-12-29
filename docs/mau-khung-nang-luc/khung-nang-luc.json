@@ -1,0 +1,49 @@
+{
+    "format": "khung-nang-luc-mo/1",
+    "framework": {
+        "code": "KHUNG-VI-DU",
+        "version": "v1.0",
+        "name": "Khung năng lực ví dụ",
+        "description": "Ví dụ cách điền file, nội dung không có giá trị ban hành.",
+        "legal_basis": "Quyết định ví dụ số 00/QĐ",
+        "effective_from": "2026-01-01"
+    },
+    "standards": [
+        {
+            "ref_code": "VD-1.01",
+            "group": { "code": "VD-N1", "name": "Nhóm ví dụ" },
+            "name": "Sử dụng dịch vụ số (ví dụ)",
+            "definition": "Dùng được các dịch vụ số phổ biến một cách an toàn.",
+            "target_audience": "Toàn dân",
+            "required_level": "L2",
+            "is_mandatory": true,
+            "criteria": [
+                { "level": "L1", "description": "Kể được các dịch vụ số thường dùng.", "is_critical": false }
+            ],
+            "skills": [
+                {
+                    "ref_code": "VD-1.01.1",
+                    "name": "Nộp hồ sơ trực tuyến (ví dụ)",
+                    "definition": "Nộp và theo dõi hồ sơ trên cổng dịch vụ công.",
+                    "criteria": [
+                        { "level": "L1", "description": "Đăng nhập được khi có người hướng dẫn.", "is_critical": false },
+                        { "level": "L2", "description": "Tự nộp được một hồ sơ đầy đủ.", "is_critical": true }
+                    ]
+                },
+                {
+                    "ref_code": "VD-1.01.2",
+                    "name": "Bảo vệ tài khoản (ví dụ)",
+                    "definition": "Đặt mật khẩu mạnh và nhận biết lừa đảo.",
+                    "criteria": [
+                        { "level": "L2", "description": "Bật được xác thực hai lớp.", "is_critical": true }
+                    ]
+                },
+                {
+                    "ref_code": "VD-1.01.0",
+                    "name": "Nộp hồ sơ bằng máy tính (ví dụ kỹ năng đã thay)",
+                    "replaced_by_code": "VD-1.01.1"
+                }
+            ]
+        }
+    ]
+}

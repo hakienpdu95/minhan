@@ -31,6 +31,7 @@ php artisan reference:check                       # đối chiếu danh mục tr
 php artisan db:seed --class=DemoDataSeeder        # dữ liệu mẫu mọi luồng (khung năng lực, twin, minh chứng, lao động), dev/test
 php artisan sample:pilot-positions                # 8 vị trí, nhu cầu và lao động mẫu gắn khung PT-KNL (đã nằm trong DemoDataSeeder); --remove để gỡ
 php artisan sample:training-exchange              # cơ sở đào tạo, đơn đặt hàng mẫu; --remove để gỡ (gỡ trước pilot-positions)
+php artisan sample:open-framework                 # khung mẫu MAU-KHUNG đang hiệu lực để thử trang tra cứu, không nằm trong db:seed; --remove để gỡ
 php artisan sample:previous-period                # kỳ giả lập 2026 đã chốt, để so sánh giữa các kỳ; --remove để gỡ
 ```
 
@@ -110,7 +111,7 @@ competency-modules" — nếu thấy tài liệu cũ hoặc code cũ nhắc tớ
 | `User` | CRUD tài khoản, actions/queries cho `users` | Module 1 – IAM/Tài khoản |
 | `Organization` | CRUD tổ chức, `organization_members` (HR/offboarding), `MembershipSyncService`, settings | Module 1 – IAM/Tổ chức & Quan hệ |
 | `RoleProfile` | `job_categories` (ISCO-08 phân cấp), `job_positions`, `role_profiles` (có version), `role_profile_tasks/competencies` | Module 2 – CFM/Hồ sơ vị trí |
-| `CompetencyFramework` | `competency_frameworks` (tự thân là bảng version), `competency_domains`, `competencies`, `proficiency_levels`, `criteria` | Module 2 – CFM/Cấu trúc năng lực |
+| `CompetencyFramework` | `competency_frameworks` (tự thân là bảng version, duyệt hai người, khóa bằng trigger khi không còn là nháp), `competency_domains`, `competencies` (= Bộ chuẩn, `open_code` bất biến, `code` chỉ để hiển thị), `skills`, `skill_versions`, `proficiency_levels`, `criteria`; nhập/xuất và API tra cứu: `docs/phan-he-khung-nang-luc-mo-v1.md` | Module 2 – CFM/Cấu trúc năng lực |
 | `RulesEngine` | `scoring_rule_families/versions`, `evidence_mappings` — trọng số & công thức chấm điểm, có versioning; mỗi khung năng lực gắn một phiên bản quy tắc (`docs/phan-he-khung-nang-luc-de-an-v1.md`) | Module 2 – CFM/Phiên bản & Quy tắc |
 | `Evidence` | `evidences` + file/nguồn/xác minh/state machine/yêu cầu làm rõ/quét bảo mật | Module 3 – EVM (đầy đủ nhất trong toàn hệ thống) |
 | `Appraisal` | `appraisal_cycles/assignments/forms/criterion_results` — phiếu chấm điểm đa nguồn (tự đánh giá/quản lý/chuyên gia) theo từng tiêu chí | Module 4 – TWE/Phân hệ Đánh giá |

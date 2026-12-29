@@ -13,7 +13,7 @@ use Modules\RulesEngine\Models\ScoringRuleFamily;
 use Modules\Twin\Models\TwinStateNode;
 
 return [
-    // Khung năng lực, quy tắc chấm điểm, chiến dịch, minh chứng, đánh giá, Bản sao số, phân tích khoảng cách: thuộc Giai đoạn 2 của Đề án.
+    // Quy tắc chấm điểm, chiến dịch, minh chứng, đánh giá, Bản sao số, phân tích khoảng cách: thuộc Giai đoạn 2 của Đề án.
     // Chỉ ẩn khỏi menu; đường dẫn, quyền và dữ liệu vẫn giữ nguyên.
     'show_phase_two' => env('SHOW_PHASE_TWO_MENU', false),
 
@@ -83,7 +83,9 @@ return [
             'items' => [
                 ['label' => 'Vị trí việc làm', 'route' => 'backend.job-positions.index', 'policy' => ['viewAny', JobPosition::class], 'children' => [['label' => 'Danh sách vị trí', 'route' => 'backend.job-positions.index'], ['label' => 'Thêm vị trí', 'route' => 'backend.job-positions.create']],
                     'icon' => 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m-4 6h16v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6z'],
-                ['label' => 'Từ điển năng lực', 'route' => 'backend.competency-frameworks.index', 'policy' => ['viewAny', CompetencyFramework::class], 'phase' => 2,
+                ['label' => 'Tra cứu khung năng lực', 'route' => 'open-frameworks.index',
+                    'icon' => 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],
+                ['label' => 'Khung năng lực', 'route' => 'backend.competency-frameworks.index', 'policy' => ['viewAny', CompetencyFramework::class], 'children' => [['label' => 'Danh sách khung', 'route' => 'backend.competency-frameworks.index'], ['label' => 'Nhập từ file', 'route' => 'backend.competency-frameworks.import', 'permissions' => ['cfm.full']]],
                     'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s4.332.477 5.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
                 ['label' => 'Hồ sơ vị trí', 'route' => 'backend.role-profiles.index', 'policy' => ['viewAny', RoleProfile::class], 'children' => [['label' => 'Danh sách hồ sơ vị trí', 'route' => 'backend.role-profiles.index'], ['label' => 'Tạo hồ sơ vị trí', 'route' => 'backend.role-profiles.create']],
                     'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],

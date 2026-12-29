@@ -18,6 +18,7 @@ class Criterion extends Model
 
     protected $fillable = [
         'proficiency_level_id',
+        'skill_version_id',
         'name',
         'description',
         'is_critical',
@@ -35,6 +36,12 @@ class Criterion extends Model
     public function proficiencyLevel(): BelongsTo
     {
         return $this->belongsTo(ProficiencyLevel::class, 'proficiency_level_id');
+    }
+
+    /** Trống = tiêu chí chung của Bộ chuẩn. */
+    public function skillVersion(): BelongsTo
+    {
+        return $this->belongsTo(SkillVersion::class);
     }
 
     public function baselineEvidenceRules(): HasMany

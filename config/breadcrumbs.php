@@ -58,6 +58,7 @@ return [
         'recruitment-demands' => 'Nhu cầu tuyển dụng',
         'training-data'       => 'Dữ liệu đào tạo',
         'executive-dashboard' => 'Trang điều hành',
+        'competency-frameworks' => 'Khung năng lực',
         'training-orders'     => 'Đặt hàng đào tạo',
         'collection-progress' => 'Tiến độ thu thập',
         'data-imports'        => 'Nạp từ file CSV',

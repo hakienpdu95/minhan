@@ -10,8 +10,8 @@
 
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-            <h1 class="text-2xl font-bold text-base-content">Từ điển năng lực (CFM)</h1>
-            <p class="text-sm text-base-content/50 mt-0.5">Khung → Miền → Năng lực → Mức thành thạo (L1–L5) → Tiêu chí</p>
+            <h1 class="text-2xl font-bold text-base-content">Khung năng lực</h1>
+            <p class="text-sm text-base-content/50 mt-0.5">Khung → Nhóm → Bộ chuẩn → Kỹ năng → Tiêu chí theo cấp độ L1–L5</p>
         </div>
         <div class="flex items-center gap-2">
 
@@ -37,6 +37,7 @@
             </div>
 
             @can('create', \Modules\CompetencyFramework\Models\CompetencyFramework::class)
+            <a href="{{ route('backend.competency-frameworks.import') }}" class="btn btn-outline btn-sm">Nhập từ file</a>
             <a href="{{ route('backend.competency-frameworks.create') }}" class="btn btn-primary btn-sm gap-1.5">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>

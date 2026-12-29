@@ -20,7 +20,10 @@
             </div>
             <p class="text-sm text-base-content/50 mt-0.5 font-mono">{{ $framework->code }} · {{ $framework->version }}</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('backend.competency-frameworks.show', $framework) }}" class="btn btn-ghost btn-sm">Xem nội dung</a>
+            <a href="{{ route('backend.competency-frameworks.export', [$framework, 'json']) }}" class="btn btn-ghost btn-sm">Xuất JSON</a>
+            <a href="{{ route('backend.competency-frameworks.export', [$framework, 'csv']) }}" class="btn btn-ghost btn-sm">Xuất CSV</a>
             @can('update', $framework)
             <button type="button" class="btn btn-ghost btn-sm gap-1.5" @click="showVersionModal = true">
                 Tạo phiên bản mới
@@ -36,7 +39,7 @@
 
     <template x-if="!canEdit">
         <div class="alert py-2 px-4 mb-4 text-sm">
-            Chỉ xem — khung đã "{{ $framework->status->label() }}" hoặc bạn không có quyền sửa. Tạo phiên bản mới để chỉnh sửa.
+            {{ $framework->status->isEditable() ? 'Bạn chỉ có quyền xem khung này.' : 'Khung ở trạng thái "' . $framework->status->label() . '" nên không sửa trực tiếp được. Muốn sửa hãy tạo phiên bản mới.' }}
         </div>
     </template>
 
@@ -48,9 +51,7 @@
         </ul>
     </div>
 
-    @if($framework->description)
-    <p class="text-sm text-base-content/70 mb-4">{{ $framework->description }}</p>
-    @endif
+    @include('competencyframework::competency-frameworks._review')
 
     <div class="card bg-base-100 shadow-sm border border-base-200 mb-4">
         <label class="card-body p-4 flex-row flex-wrap items-center gap-3">
@@ -64,7 +65,7 @@
                 <option value="{{ $framework->scoring_rule_version_id }}">{{ $framework->scoringRuleVersion->version_number }} ({{ $framework->scoringRuleVersion->status->label() }})</option>
                 @endif
             </select>
-            <span class="text-xs text-base-content/60">Mọi phiếu chấm theo khung này dùng đúng quy tắc đã chọn. Chưa gắn thì chưa giao đánh giá được.</span>
+            <span class="text-xs text-base-content/60">Mọi phiếu chấm theo khung này dùng đúng quy tắc đã chọn. Chưa gắn thì chưa giao đánh giá được; duyệt khung rồi thì không đổi quy tắc được nữa.</span>
         </label>
     </div>
 
@@ -158,7 +159,7 @@
             <p class="py-2 text-sm text-base-content/70">Nhân bản danh sách năng lực sang phiên bản mới (bản gốc giữ nguyên bất biến, Từ điển không bị nhân bản).</p>
             <form method="POST" action="{{ route('backend.competency-frameworks.new-version', $framework) }}">
                 @csrf
-                <input type="text" name="version" placeholder="VD: v1.1" class="input input-bordered input-sm w-full" required autofocus>
+                <input type="text" name="version" placeholder="VD: v1.1" maxlength="20" class="input input-bordered input-sm w-full" required autofocus>
                 <div class="modal-action mt-4">
                     <button type="submit" class="btn btn-primary btn-sm">Tạo</button>
                     <button type="button" class="btn btn-ghost btn-sm" @click="showVersionModal = false">Hủy</button>

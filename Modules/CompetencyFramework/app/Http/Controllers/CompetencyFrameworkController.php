@@ -3,6 +3,8 @@
 namespace Modules\CompetencyFramework\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Closure;
+use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +19,8 @@ use Modules\CompetencyFramework\Data\StoreCompetencyFrameworkData;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\CompetencyFramework\Models\Competency;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
+use Modules\CompetencyFramework\Services\FrameworkContent;
+use Modules\CompetencyFramework\Services\FrameworkLookup;
 use Modules\RulesEngine\Enums\ScoringRuleVersionStatus;
 use Modules\RulesEngine\Models\ScoringRuleVersion;
 
@@ -77,11 +81,77 @@ class CompetencyFrameworkController extends Controller
             ->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
 
         return view('competencyframework::competency-frameworks.edit', [
-            'framework' => $competency_framework->load('scoringRuleVersion.family'),
+            'framework' => $competency_framework->load(['scoringRuleVersion.family', 'submitter:id,name', 'approver:id,name']),
+            'missing'   => $competency_framework->status->isEditable() ? $competency_framework->missingForReview() : [],
             'rules'     => ScoringRuleVersion::with('family')->where('status', '!=', ScoringRuleVersionStatus::Retired)->whereHas('family')->get()
                 ->sortBy(fn ($rule) => $rule->family->code . $rule->version_number)->values(),
             'statuses'  => $statuses,
         ]);
+    }
+
+    /** Nội dung chỉ đọc của mọi trạng thái, để người duyệt xem trước khi duyệt. */
+    public function show(Request $request, CompetencyFramework $competency_framework): View
+    {
+        $this->authorize('view', $competency_framework);
+        $filters = $request->validate(FrameworkLookup::RULES);
+
+        return view('competencyframework::competency-frameworks.show', [
+            'framework' => $competency_framework,
+            'groups'    => FrameworkContent::groups($competency_framework),
+            'filters'   => $filters,
+            'standards' => FrameworkLookup::standards($competency_framework, $filters, publicOnly: false)->withQueryString(),
+        ]);
+    }
+
+    /** Thông tin ban hành của bản nháp. */
+    public function update(Request $request, CompetencyFramework $competency_framework): RedirectResponse
+    {
+        $this->authorize('update', $competency_framework);
+
+        return $this->attempt($competency_framework, 'Đã lưu thông tin khung.', fn () => $competency_framework->update($request->validate([
+            'name'           => ['required', 'string', 'max:255'],
+            'description'    => ['nullable', 'string', 'max:5000'],
+            'legal_basis'    => ['nullable', 'string', 'max:500'],
+            'effective_from' => ['nullable', 'date_format:Y-m-d'],
+            'effective_to'   => ['nullable', 'date_format:Y-m-d', 'after_or_equal:effective_from'],
+        ], [
+            'name.required'               => 'Nhập tên khung.',
+            'effective_to.after_or_equal' => 'Ngày hết hiệu lực phải từ ngày hiệu lực trở đi.',
+        ])));
+    }
+
+    public function submit(Request $request, CompetencyFramework $competency_framework): RedirectResponse
+    {
+        $this->authorize('update', $competency_framework);
+
+        return $this->attempt($competency_framework, 'Đã gửi duyệt. Khung bị khóa cho đến khi được duyệt hoặc trả lại.', fn () => $competency_framework->submit($request->user()));
+    }
+
+    public function approve(Request $request, CompetencyFramework $competency_framework): RedirectResponse
+    {
+        $this->authorize('approve', $competency_framework);
+
+        return $this->attempt($competency_framework, 'Đã duyệt. Khung đang hiệu lực và được công bố ở trang tra cứu.', fn () => $competency_framework->approve($request->user()));
+    }
+
+    public function sendBack(Request $request, CompetencyFramework $competency_framework): RedirectResponse
+    {
+        $this->authorize('approve', $competency_framework);
+        $reason = $request->validate(['reason' => ['required', 'string', 'max:500']], ['reason.*' => 'Nhập lý do trả lại, tối đa 500 ký tự.'])['reason'];
+
+        return $this->attempt($competency_framework, 'Đã trả lại bản nháp.', fn () => $competency_framework->returnToDraft($request->user(), $reason));
+    }
+
+    private function attempt(CompetencyFramework $framework, string $message, Closure $action): RedirectResponse
+    {
+        $back = redirect()->route('backend.competency-frameworks.edit', $framework);
+        try {
+            $action();
+        } catch (DomainException $e) {
+            return $back->withErrors($e->getMessage())->withInput();
+        }
+
+        return $back->with('success', $message);
     }
 
     // ── GET danh sách năng lực đã gắn vào framework (JSON, dùng cho Alpine load trang edit) ──
@@ -203,7 +273,10 @@ class CompetencyFrameworkController extends Controller
         $this->authorize('update', $competency_framework);
 
         $request->validate([
-            'version' => ['required', 'string', 'max:20'],
+            'version' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9._-]*$/D', Rule::unique('competency_frameworks')->where('code', $competency_framework->code)],
+        ], [
+            'version.unique' => 'Phiên bản này đã có.',
+            'version.*'      => 'Số phiên bản tối đa 20 ký tự, chỉ gồm chữ không dấu, số, dấu chấm, gạch ngang.',
         ]);
 
         $newFramework = $action->handle($competency_framework, $request->string('version')->toString());
@@ -216,7 +289,11 @@ class CompetencyFrameworkController extends Controller
     {
         $this->authorize('delete', $competency_framework);
 
-        $version = $action->handle($competency_framework);
+        try {
+            $version = $action->handle($competency_framework);
+        } catch (DomainException $e) {
+            return redirect()->route('backend.competency-frameworks.index')->with('error', $e->getMessage());
+        }
 
         return redirect()->route('backend.competency-frameworks.index')
             ->with('success', 'Đã xóa khung năng lực phiên bản "' . $version . '".');

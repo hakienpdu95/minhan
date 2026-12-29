@@ -145,7 +145,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
 
         $framework = CompetencyFramework::create([
             'code' => 'AGRI-01', 'name' => 'Khung năng lực Nông nghiệp Công nghệ cao',
-            'version' => 'v1.0', 'status' => CompetencyFrameworkStatus::Active->value,
+            'version' => 'v1.0', 'status' => CompetencyFrameworkStatus::Draft->value,
             'effective_from' => now(),
             'scoring_rule_version_id' => RulesEngineDatabaseSeeder::defaultVersionId(),
         ]);
@@ -175,6 +175,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
             $levels[$code] = $level;
             $criteria[$code] = $criterion;
         }
+        $framework->update(['status' => CompetencyFrameworkStatus::Active]); // sau bước này CSDL khóa nội dung
 
         return [$framework, $competency, $levels, $criteria];
     }

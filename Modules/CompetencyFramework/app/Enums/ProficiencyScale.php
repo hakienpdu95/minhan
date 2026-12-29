@@ -16,6 +16,18 @@ enum ProficiencyScale: int
         return 'L' . $this->value;
     }
 
+    /** @return list<string> L1…L5 */
+    public static function codes(): array
+    {
+        return array_map(fn (self $level) => $level->code(), self::cases());
+    }
+
+    /** Mô tả chung của cấp độ, dùng khi Bộ chuẩn chưa có mô tả riêng. @return array{behavior: string, autonomy: string} */
+    public function defaults(): array
+    {
+        return ['behavior' => "{$this->label()}: {$this->standard()}", 'autonomy' => "Khả năng tham gia thị trường lao động: {$this->labourMarket()}"];
+    }
+
     public function label(): string
     {
         return match ($this) {

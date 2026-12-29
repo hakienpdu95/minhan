@@ -145,7 +145,7 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'code'           => 'TCF-01',
             'name'           => 'THUCHOCVN Competency Framework (demo)',
             'version'        => 'v1.0',
-            'status'         => CompetencyFrameworkStatus::Active->value,
+            'status'         => CompetencyFrameworkStatus::Draft->value,
             'effective_from' => now(),
             'scoring_rule_version_id' => RulesEngineDatabaseSeeder::defaultVersionId(),
             'description'    => 'Dữ liệu mẫu để demo — không phải bản TCF v1.0 chính thức.',
@@ -159,6 +159,7 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'competency_version_id' => $wse01Version->id,
             'is_mandatory'          => true,
         ]);
+        $framework->update(['status' => CompetencyFrameworkStatus::Active]); // sau bước này CSDL khóa nội dung
 
         $this->command?->info('✓ Đã seed Từ điển (2 miền, 2 năng lực, 5 mức, 4 tiêu chí, 4 minh chứng cơ sở) và Khung TCF-01 v1.0 liên kết qua framework_competencies.');
     }

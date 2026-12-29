@@ -45,6 +45,11 @@ class CompetencyVersion extends Model
         return $this->hasMany(ProficiencyLevel::class)->orderBy('level_value');
     }
 
+    public function skillVersions(): HasMany
+    {
+        return $this->hasMany(SkillVersion::class)->orderBy('sort_order');
+    }
+
     public function frameworkCompetencies(): HasMany
     {
         return $this->hasMany(FrameworkCompetency::class);

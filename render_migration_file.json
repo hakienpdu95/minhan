@@ -421,6 +421,14 @@
         "effective_from///dateTime///__///_NULL///NULL///__///Thời điểm bắt đầu áp dụng",
         "effective_to///dateTime///__///_NULL///NULL///__///Thời điểm kết thúc hiệu lực",
         "description///text///__///_NULL///NULL///__///__",
+        "legal_basis///string///500///_NULL///NULL///__///Căn cứ ban hành (số, ngày quyết định)",
+        "replaced_by_code///string///80///_NULL///NULL///__///Phiên bản thay thế, dạng mã@phiên bản",
+        "submitted_by///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('restrict')///Người gửi duyệt",
+        "submitted_at///timestamp///__///_NULL///NULL///__///Thời điểm gửi duyệt",
+        "approved_by///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('restrict')///Người duyệt, phải khác người gửi",
+        "approved_at///timestamp///__///_NULL///NULL///__///Thời điểm duyệt",
+        "returned_reason///string///500///_NULL///NULL///__///Lý do trả lại gần nhất, xóa khi gửi duyệt lại",
+        "returned_at///timestamp///__///_NULL///NULL///__///Thời điểm trả lại gần nhất",
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm",
@@ -440,6 +448,7 @@
         "competencies///__///__///Năng lực lõi — role_profile_competencies.competency_id trỏ vào bảng này",
         "domain_id///foreignUuid///__///NOT_NULL///__///->constrained('competency_domains')->onDelete('cascade')///__",
         "owner_org_id///foreignUuid///__///_NULL///NULL///__///__",
+        "open_code///string///20///NOT_NULL///__///->unique()///Mã bất biến của Bộ chuẩn, không mang mã tỉnh hay nhóm",
         "code///string///50///NOT_NULL///__///__///Mã năng lực (VD: WSE-01, AIW-02)",
         "name///string///255///NOT_NULL///__///__///Tên năng lực",
         "definition///text///__///NOT_NULL///__///__///Định nghĩa chi tiết",
@@ -464,6 +473,7 @@
     [
         "criteria///__///__///Tiêu chí + chỉ báo hành vi (gộp Bảng 5+6 mvp.md) của 1 mức thành thạo",
         "proficiency_level_id///foreignUuid///__///NOT_NULL///__///->constrained('proficiency_levels')->onDelete('cascade')///__",
+        "skill_version_id///foreignUuid///__///_NULL///NULL///__///Kỹ năng của tiêu chí; trống = tiêu chí chung của Bộ chuẩn",
         "name///string///255///_NULL///NULL///__///Tên tiêu chí ngắn gọn — để trống nếu chỉ là 1 chỉ báo vi mô",
         "description///text///__///NOT_NULL///__///__///Điều kiện đạt / biểu hiện quan sát được",
         "is_critical///boolean///__///NOT_NULL///false///__///Chỉ báo bắt buộc (Critical fail) hay không",
@@ -1214,5 +1224,26 @@
         "trained_quantity///unsignedInteger///__///_NULL///NULL///__///Số người đã đào tạo, ghi khi hoàn thành",
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
+    ],
+    [
+        "skills///__///__///Kỹ năng thuộc Bộ chuẩn, chỉ giữ mã",
+        "competency_id///foreignUuid///__///NOT_NULL///__///->constrained('competencies')->onDelete('restrict')///Bộ chuẩn chứa kỹ năng",
+        "open_code///string///20///NOT_NULL///__///->unique()///Mã bất biến của Kỹ năng, không mang mã tỉnh hay nhóm",
+        "ref_code///string///50///_NULL///NULL///__///Mã tham chiếu để hiển thị, đổi được",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///competency_id,ref_code///__"
+    ],
+    [
+        "skill_versions///__///__///Nội dung kỹ năng theo phiên bản Bộ chuẩn",
+        "competency_version_id///foreignUuid///__///NOT_NULL///__///->constrained('competency_versions')->onDelete('restrict')///Phiên bản Bộ chuẩn",
+        "skill_id///foreignUuid///__///NOT_NULL///__///->constrained('skills')->onDelete('restrict')///Kỹ năng",
+        "name///string///255///NOT_NULL///__///__///Tên kỹ năng",
+        "definition///text///__///_NULL///NULL///__///Mô tả kỹ năng",
+        "replaced_by_code///string///20///_NULL///NULL///__///Mã kỹ năng thay thế; có mã này là không dùng nữa",
+        "sort_order///unsignedInteger///__///_NULL///NULL///__///Thứ tự trong Bộ chuẩn",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///competency_version_id,skill_id///__"
     ]
 ]
