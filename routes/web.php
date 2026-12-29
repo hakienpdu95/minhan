@@ -9,6 +9,7 @@ use App\Http\Controllers\Backend\ExecutiveDashboardController;
 use App\Http\Controllers\Backend\LaborProfileController;
 use App\Http\Controllers\Backend\MyConsentController;
 use App\Http\Controllers\Backend\PaperConsentController;
+use App\Http\Controllers\Backend\PeriodReportExportController;
 use App\Http\Controllers\Backend\RecruitmentDemandController;
 use App\Http\Controllers\Backend\ReportingPeriodController;
 use App\Http\Controllers\Backend\SupplyDemandController;
@@ -155,6 +156,8 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             });
     }
     Route::get('executive-dashboard', ExecutiveDashboardController::class)->name('executive-dashboard.index')->middleware('permission:labor.statistics');
+    Route::get('executive-dashboard/{period}/export/{format}', PeriodReportExportController::class)->name('executive-dashboard.export')
+        ->whereIn('format', ['xlsx', 'pdf'])->middleware(['permission:labor.statistics', 'throttle:20,1']);
     Route::get('collection-progress', CollectionProgressController::class)->name('collection-progress.index')->middleware('permission:labor.statistics|reporting_period.submit');
     Route::get('supply-demand', SupplyDemandController::class)->name('supply-demand.index')->middleware('permission:labor.statistics|labor.view');
     // breakglass: super-admin phải nêu lý do trước khi vào các trang dữ liệu cá nhân.

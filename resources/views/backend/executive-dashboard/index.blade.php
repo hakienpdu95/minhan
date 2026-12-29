@@ -16,12 +16,22 @@
         <p class="text-sm text-base-content/60 mt-0.5">Bức tranh nhân lực toàn tỉnh @if ($period)· {{ $period->name }} · <span class="badge badge-sm whitespace-nowrap {{ $period->status->badgeClass() }}">{{ $period->status->label() }}</span>@endif</p>
     </div>
     @if ($period)
+    <div class="flex flex-wrap items-end gap-2">
+    @if (\App\Services\PeriodReport::available($period))
+    <a href="{{ route('backend.executive-dashboard.export', [$period, 'xlsx']) }}" class="btn btn-outline btn-sm">Tải Excel</a>
+    <a href="{{ route('backend.executive-dashboard.export', [$period, 'pdf']) }}" class="btn btn-outline btn-sm">Tải PDF</a>
+    @else
+    <span class="text-xs text-base-content/70 self-center">Chốt kỳ xong mới tải được báo cáo.</span>
+    @endif
     <form method="GET"><label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Kỳ báo cáo</span>
         <select name="period" class="select select-bordered select-sm" onchange="this.form.submit()">
             @foreach ($periods as $item)<option value="{{ $item->id }}" @selected($item->is($period))>{{ $item->code }} ({{ $item->status->label() }})</option>@endforeach
         </select></label><noscript><button class="btn btn-sm">Xem</button></noscript></form>
+    </div>
     @endif
 </div>
+
+@if ($errors->any())<div class="alert alert-error text-sm mb-5">{{ $errors->first() }}</div>@endif
 
 @if (! $data)
 <div class="card bg-base-100 border border-base-200 p-8 text-center text-base-content/60">Chưa có kỳ nào có số liệu.</div>
