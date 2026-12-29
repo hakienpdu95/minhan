@@ -75,7 +75,8 @@
                 <td colspan="7" class="pt-0 pb-4">
                     <div class="rounded-lg border border-base-300 p-3">
                         <p class="text-xs font-semibold mb-2">Kiểm tra số liệu toàn tỉnh trước khi {{ $period->status === \App\Enums\ReportingPeriodStatus::Draft ? 'gửi duyệt' : 'chốt' }}
-                            <span class="font-normal text-base-content/60">· chỉ cảnh báo, không chặn</span></p>
+                            <span class="font-normal text-base-content/60">· chỉ cảnh báo, không chặn</span>
+                            @if ($progress = \App\Support\Navigation::link('backend.collection-progress.index', auth()->user(), ['period' => $period->id]))<a href="{{ $progress }}" class="link font-normal">Đơn vị nào chưa nộp?</a>@endif</p>
                         <ul class="grid gap-3 md:grid-cols-3 text-xs">
                             @foreach ($checklist as $item)
                             @php($url = \App\Support\Navigation::link($item['route'], auth()->user(), ['period' => $period->id, ...$item['query']]))

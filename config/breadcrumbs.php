@@ -130,6 +130,7 @@ return [
         'paper-consents'      => 'Phiếu đồng ý giấy',
         'recruitment-demands' => 'Nhu cầu tuyển dụng',
         'training-data'       => 'Dữ liệu đào tạo',
+        'collection-progress' => 'Tiến độ thu thập',
         'data-imports'        => 'Nạp từ file CSV',
         'demands'             => 'Nhu cầu tuyển dụng',
         'offerings'           => 'Ngành đang dạy',

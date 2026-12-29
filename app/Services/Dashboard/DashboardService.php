@@ -11,11 +11,13 @@ use Modules\ActivityLog\Models\ActivityLog;
 /**
  * Các thẻ KPI/action-feed dựa trên Lead/Task/Leave/Recruitment/WorkflowAutomation/Employee
  * đã bị gỡ cùng các module đó (cleanup/remove-non-competency-modules) — chỉ còn Recent
- * Activity (ActivityLog, giữ lại). kpi_cards/actionFeed() tạm rỗng cho tới khi có nguồn
- * dữ liệu mới (Competency/TCD) để build lại.
+ * Activity (ActivityLog, giữ lại). kpi_cards tạm rỗng cho tới khi có nguồn dữ liệu mới
+ * (Competency/TCD) để build lại; action_feed lấy từ các kỳ số liệu đang mở.
  */
 class DashboardService
 {
+    public function __construct(private readonly CollectionTodos $todos) {}
+
     public function getData(User $user): array
     {
         $orgId       = TenantContext::getOrganizationId();
@@ -23,7 +25,7 @@ class DashboardService
 
         return [
             'kpi_cards'       => [],
-            'action_feed'     => [],
+            'action_feed'     => $this->todos->for($user),
             'recent_activity' => $this->recentActivity($orgId),
             'primary_role'    => $primaryRole,
         ];

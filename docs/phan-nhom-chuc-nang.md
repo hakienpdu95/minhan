@@ -7,7 +7,7 @@ policy chặn. Đổi nhóm không đổi đường dẫn, tên route, quyền h
 |---|---|---|
 | Tổng quan | Dashboard, Thông báo | `app/` |
 | Của tôi | Đồng ý của tôi, Bản sao số của tôi, Phiếu đánh giá của tôi, Lời mời chiến dịch (GĐ2) | `app/`, `Twin`, `Appraisal`, `Campaign` |
-| Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Nạp từ file CSV, Cung – cầu lao động | `app/` |
+| Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Nạp từ file CSV, Tiến độ thu thập, Cung – cầu lao động | `app/` |
 | Vị trí & khung năng lực | Vị trí việc làm, Từ điển năng lực (GĐ2), Hồ sơ vị trí, Phiên bản & Quy tắc (GĐ2) | `RoleProfile`, `CompetencyFramework`, `RulesEngine` |
 | Đánh giá & phát triển | Chiến dịch Pilot, Minh chứng, Hàng chờ xác minh, Đợt đánh giá (GĐ2), Bản sao số toàn hệ thống, Phân tích khoảng cách | `Campaign`, `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |
 | Khảo sát doanh nghiệp | Mức độ trưởng thành | `Assessment` (sản phẩm cũ, không thuộc Bản sao số) |
@@ -31,6 +31,16 @@ Thanh quy trình nằm ở đầu sáu trang của nhóm "Thu thập số liệu
 | 7. Duyệt, chốt kỳ | Gửi: `business_admin`. Duyệt: `regulator`, khác người gửi |
 
 Bước 2 bắt buộc trước bước 3. Bước 3, 4, 5 làm song song được, nhập tay hoặc nạp file CSV.
+
+## Theo dõi tiến độ
+
+`/dashboard/collection-progress` (`App\Services\CollectionProgress`) cho biết xã, doanh nghiệp, cơ sở đào tạo nào đã nộp số liệu của kỳ. Quyền:
+`labor.statistics` hoặc `reporting_period.submit`; số toàn tỉnh.
+
+- Phải nộp: mọi xã đang hoạt động; tổ chức có tài khoản `org_manager` (nhu cầu) hoặc `training_center` (đào tạo) đang hoạt động. Đây là quy ước tạm,
+  **chờ Sở ban hành danh sách đơn vị phải nộp**.
+- Với xã chỉ hiện "đã có / chưa nộp", không hiện số hồ sơ để tránh lộ nhóm nhỏ.
+- Mục "Cần xử lý" ở Dashboard (`App\Services\Dashboard\CollectionTodos`) lấy việc theo quyền của từng người trong hai kỳ nháp mới nhất và các kỳ chờ duyệt.
 
 ## Kiểm tra trước khi gửi duyệt
 

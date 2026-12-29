@@ -66,6 +66,8 @@ return [
                     'icon' => 'M12 4L2 9l10 5 10-5-10-5zM6 11.5V17c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5.5'],
                 ['label' => 'Nạp từ file CSV', 'route' => 'backend.data-imports.index', 'permissions' => ['demand.manage', 'training_data.manage', 'labor.manage'],
                     'icon' => 'M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4-4 4m4-4v12'],
+                ['label' => 'Tiến độ thu thập', 'route' => 'backend.collection-progress.index', 'permissions' => ['labor.statistics', 'reporting_period.submit'],
+                    'icon' => 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11'],
                 ['label' => 'Cung – cầu lao động', 'route' => 'backend.supply-demand.index', 'when' => [AreaScope::class, 'seesSupplyDemand'], 'step' => 'Đối chiếu số liệu',
                     'icon' => 'M4 20V10m6 10V4m6 16v-7m4 7H2'],
             ],
