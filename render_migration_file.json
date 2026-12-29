@@ -1264,5 +1264,58 @@
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "__index///unique///__///__///__///competency_version_id,skill_id///__"
+    ],
+    [
+        "role_profile_requirements///__///__///Điều kiện đầu vào của vị trí",
+        "role_profile_id///foreignUuid///__///NOT_NULL///__///->constrained('role_profiles')->onDelete('cascade')///__",
+        "type///string///20///NOT_NULL///__///__///education, certificate, experience, other",
+        "level///string///20///NOT_NULL///__///__///mandatory, preferred, equivalent",
+        "alternative_of_id///foreignUuid///__///_NULL///NULL///->constrained('role_profile_requirements')->onDelete('cascade')///__",
+        "education_level///string///30///_NULL///NULL///__///Trình độ tối thiểu, theo EducationLevel",
+        "academic_major_id///foreignUuid///__///_NULL///NULL///->constrained('academic_majors')->onDelete('restrict')///__",
+        "language_certificate_id///foreignUuid///__///_NULL///NULL///->constrained('foreign_language_certificates')->onDelete('restrict')///__",
+        "job_category_id///foreignUuid///__///_NULL///NULL///->constrained('job_categories')->onDelete('restrict')///__",
+        "min_months///unsignedSmallInteger///__///_NULL///NULL///__///Số tháng kinh nghiệm tối thiểu",
+        "name///string///__///_NULL///NULL///__///Tên chứng chỉ ngoài danh mục, hoặc nội dung điều kiện khác",
+        "note///string///500///_NULL///NULL///__///Căn cứ trong bản mô tả công việc",
+        "confirmed_by///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('restrict')///__",
+        "confirmed_at///timestamp///__///_NULL///NULL///__///Chỉ điều kiện đã xác nhận mới dùng để đối chiếu",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
+    ],
+    [
+        "candidates///__///__///Ứng viên giả lập của một vị trí",
+        "code///string///20///NOT_NULL///__///->unique()///Mã do hệ thống cấp; hiện chỉ nhận ứng viên giả lập",
+        "role_profile_id///foreignUuid///__///NOT_NULL///__///->constrained('role_profiles')->onDelete('restrict')///__",
+        "applied_on///date///__///NOT_NULL///__///__///Ngày dự tuyển, mốc tính hạn chứng chỉ và kinh nghiệm",
+        "created_by///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('restrict')///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
+    ],
+    [
+        "candidate_qualifications///__///__///Bằng cấp, chứng chỉ, kinh nghiệm ứng viên khai",
+        "candidate_id///foreignUuid///__///NOT_NULL///__///->constrained('candidates')->onDelete('cascade')///__",
+        "type///string///20///NOT_NULL///__///__///education, certificate, experience",
+        "education_level///string///30///_NULL///NULL///__///Trình độ của bằng, theo EducationLevel",
+        "academic_major_id///foreignUuid///__///_NULL///NULL///->constrained('academic_majors')->onDelete('restrict')///__",
+        "language_certificate_id///foreignUuid///__///_NULL///NULL///->constrained('foreign_language_certificates')->onDelete('restrict')///__",
+        "job_category_id///foreignUuid///__///_NULL///NULL///->constrained('job_categories')->onDelete('restrict')///__",
+        "name///string///__///_NULL///NULL///__///Tên chứng chỉ ngoài danh mục",
+        "starts_on///date///__///_NULL///NULL///__///Ngày cấp, hoặc ngày bắt đầu làm",
+        "ends_on///date///__///_NULL///NULL///__///Ngày hết hạn, hoặc ngày thôi làm; trống là không thời hạn, đang làm",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
+    ],
+    [
+        "candidate_reviews///__///__///Kết luận của người xem cho từng điều kiện",
+        "candidate_id///foreignUuid///__///NOT_NULL///__///->constrained('candidates')->onDelete('cascade')///__",
+        "requirement_id///foreignUuid///__///NOT_NULL///__///->constrained('role_profile_requirements')->onDelete('restrict')///__",
+        "outcome///string///20///NOT_NULL///__///__///met, missing",
+        "note///string///500///NOT_NULL///__///__///Lý do của người xem",
+        "fingerprint///string///40///NOT_NULL///__///__///Dấu của điều kiện và thông tin khai lúc xem; khác đi thì kết quả này hết giá trị",
+        "reviewed_by///foreignUuid///__///NOT_NULL///__///->constrained('users')->onDelete('restrict')///__",
+        "__index///unique///__///__///__///candidate_id,requirement_id///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
     ]
 ]

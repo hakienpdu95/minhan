@@ -196,7 +196,7 @@ class SeedPilotPositions extends Command
         // Các bảng này không có khóa ngoại chặn xóa, nên phải tự kiểm tra để không làm mất liên kết của người dùng.
         foreach ([
             'appraisal_assignments' => ['role_profile_id', $profiles], 'gap_analyses' => ['role_profile_id', $profiles],
-            'memberships' => ['position_id', $positions->modelKeys()],
+            'memberships' => ['position_id', $positions->modelKeys()], 'candidates' => ['role_profile_id', $profiles],
         ] as $table => [$column, $ids]) {
             if (DB::table($table)->whereIn($column, $ids)->exists()) {
                 throw new DomainException("Vị trí mẫu đang được dùng ở bảng {$table}, chưa gỡ gì.");

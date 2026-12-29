@@ -14,6 +14,7 @@ use App\Http\Controllers\Backend\RecruitmentDemandController;
 use App\Http\Controllers\Backend\ReportingPeriodController;
 use App\Http\Controllers\Backend\SupplyDemandController;
 use App\Http\Controllers\Backend\TrainingDataController;
+use App\Http\Controllers\Backend\CandidateController;
 use App\Http\Controllers\Backend\TrainingOrderController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
 use App\Http\Controllers\Backend\Api\DashboardChartController;
@@ -140,6 +141,16 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::post('{order}/reject', 'reject')->name('reject');
             Route::post('{order}/complete', 'complete')->name('complete');
         });
+    });
+    // ── Ứng viên giả lập, đối chiếu điều kiện đầu vào của vị trí ──────────
+    Route::controller(CandidateController::class)->prefix('candidates')->name('candidates.')->middleware('can:candidate.manage')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('{candidate}', 'show')->name('show');
+        Route::delete('{candidate}', 'destroy')->name('destroy');
+        Route::post('{candidate}/qualifications', 'storeQualification')->name('qualifications.store');
+        Route::delete('{candidate}/qualifications/{qualification}', 'destroyQualification')->name('qualifications.destroy');
+        Route::put('{candidate}/requirements/{requirement}', 'review')->name('review');
     });
     // Mỗi loại file CSV một nhóm route, để quyền nằm ngay ở route. Hồ sơ lao động thêm breakglass như trang hồ sơ.
     Route::get('data-imports', [DataImportController::class, 'home'])->name('data-imports.index');

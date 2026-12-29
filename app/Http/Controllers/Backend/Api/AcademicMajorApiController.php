@@ -28,10 +28,10 @@ class AcademicMajorApiController extends Controller
         ]);
     }
 
-    /** Tìm ngành, nghề cụ thể theo mã hoặc tên cho ô chọn; level = một trình độ, "vocational" = từ sơ cấp đến cao đẳng, hoặc "any" = mọi trình độ. */
+    /** Tìm ngành, nghề cụ thể theo mã hoặc tên cho ô chọn; level = một trình độ, "vocational" = từ sơ cấp đến cao đẳng, hoặc "any" = mọi trình độ; groups = gồm cả nhóm ngành. */
     public function options(Request $request): JsonResponse
     {
-        $data   = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'level' => ['nullable', 'string', 'max:30']]);
+        $data   = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'level' => ['nullable', 'string', 'max:30'], 'groups' => ['nullable', 'boolean']]);
         $levels = match ($data['level'] ?? '') {
             'vocational' => EducationLevel::vocational(),
             'any'        => EducationLevel::cases(),
@@ -39,7 +39,7 @@ class AcademicMajorApiController extends Controller
         };
         $term   = addcslashes(trim($data['q'] ?? ''), '%_\\');
 
-        return response()->json(AcademicMajor::where('major_level', AcademicMajor::ASSIGNABLE_LEVEL)->where('is_active', true)
+        return response()->json(AcademicMajor::whereIn('major_level', $request->boolean('groups') ? [2, AcademicMajor::ASSIGNABLE_LEVEL] : [AcademicMajor::ASSIGNABLE_LEVEL])->where('is_active', true)
             ->whereIn('education_level', array_column($levels, 'value'))
             ->where(fn ($q) => $q->where('code', 'like', "{$term}%")->orWhere('name', 'like', "%{$term}%"))
             ->orderBy('name')->orderBy('code')->limit(50)->get()

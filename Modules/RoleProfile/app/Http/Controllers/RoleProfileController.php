@@ -3,6 +3,7 @@
 namespace Modules\RoleProfile\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\ForeignLanguageCertificate;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +15,7 @@ use Modules\RoleProfile\Actions\UpdateRoleProfileAction;
 use Modules\RoleProfile\Data\StoreRoleProfileData;
 use Modules\RoleProfile\Data\UpdateRoleProfileData;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
+use Modules\RoleProfile\Models\JobCategory;
 use Modules\RoleProfile\Models\JobPosition;
 use Modules\RoleProfile\Models\RoleProfile;
 use Modules\RoleProfile\Models\RoleProfileIssue;
@@ -73,7 +75,8 @@ class RoleProfileController extends Controller
 
     public function edit(RoleProfile $roleProfile)
     {
-        $roleProfile->load(['organization:id,name', 'jobPosition:id,name,code', 'approver:id,name', 'tasks', 'competencies', 'issues.resolver:id,name']);
+        $roleProfile->load(['organization:id,name', 'jobPosition:id,name,code', 'approver:id,name', 'tasks', 'competencies', 'issues.resolver:id,name',
+            'requirements.confirmer:id,name', 'requirements.academicMajor', 'requirements.languageCertificate', 'requirements.jobCategory']);
         $statuses  = collect(RoleProfileStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
         $approvers = User::where('organization_id', $roleProfile->organization_id)->orderBy('name')->get(['id', 'name']);
 
@@ -83,7 +86,10 @@ class RoleProfileController extends Controller
         // Số hồ sơ có cùng một lỗi, để xử lý một lần.
         $repeated = RoleProfileIssue::open()->has('roleProfile')->whereIn('issue_key', $roleProfile->issues->pluck('issue_key'))->groupBy('issue_key')->selectRaw('issue_key, COUNT(*) AS total')->pluck('total', 'issue_key');
 
-        return view('roleprofile::role-profiles.edit', compact('roleProfile', 'statuses', 'approvers', 'standards', 'repeated'));
+        return view('roleprofile::role-profiles.edit', compact('roleProfile', 'statuses', 'approvers', 'standards', 'repeated') + [
+            'certificates' => ForeignLanguageCertificate::where('is_active', true)->orderBy('language')->orderBy('certificate_name')->get(),
+            'jobs'         => JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']),
+        ]);
     }
 
     public function update(Request $request, RoleProfile $roleProfile, UpdateRoleProfileAction $action): RedirectResponse

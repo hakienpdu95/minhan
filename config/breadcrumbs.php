@@ -60,6 +60,7 @@ return [
         'executive-dashboard' => 'Trang điều hành',
         'competency-frameworks' => 'Khung năng lực',
         'training-orders'     => 'Đặt hàng đào tạo',
+        'candidates'          => 'Ứng viên',
         'collection-progress' => 'Tiến độ thu thập',
         'data-imports'        => 'Nạp từ file CSV',
         'demands'             => 'Nhu cầu tuyển dụng',

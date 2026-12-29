@@ -87,6 +87,11 @@ class RoleProfile extends Model
         return $this->hasMany(RoleProfileIssue::class)->orderBy('order_column');
     }
 
+    public function requirements(): HasMany
+    {
+        return $this->hasMany(RoleProfileRequirement::class)->orderBy('order_column')->orderBy('id');
+    }
+
     public function competencies(): HasMany
     {
         return $this->hasMany(RoleProfileCompetency::class);

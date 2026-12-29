@@ -31,6 +31,7 @@ php artisan reference:check                       # đối chiếu danh mục tr
 php artisan db:seed --class=DemoDataSeeder        # dữ liệu mẫu mọi luồng (khung năng lực, twin, minh chứng, lao động), dev/test
 php artisan sample:pilot-positions                # 8 vị trí, nhu cầu và lao động mẫu gắn khung PT-KNL (đã nằm trong DemoDataSeeder); --remove để gỡ
 php artisan sample:training-exchange              # cơ sở đào tạo, đơn đặt hàng mẫu; --remove để gỡ (gỡ trước pilot-positions)
+php artisan sample:candidates                      # điều kiện đầu vào và ứng viên giả lập của MAU-01; --remove để gỡ (gỡ trước pilot-positions)
 php artisan sample:open-framework                 # khung mẫu MAU-KHUNG đang hiệu lực để thử trang tra cứu, không nằm trong db:seed; --remove để gỡ
 php artisan import:job-descriptions                # vị trí, bản mô tả công việc và khung từ spec/normalized, dạng nháp; xem docs/chuan-hoa-vtvl-qd1089.md
 php artisan sample:previous-period                # kỳ giả lập 2026 đã chốt, để so sánh giữa các kỳ; --remove để gỡ

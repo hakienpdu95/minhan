@@ -24,6 +24,18 @@ class AcademicMajor extends Model
         'is_active',
     ];
 
+    /** Mã ngành bỏ chữ số trình độ, để so ngành giữa các trình độ: 7380101, 8380101 → 380101. */
+    public function fieldCode(): string
+    {
+        return in_array(EducationLevel::from($this->education_level), [EducationLevel::Bachelor, EducationLevel::Master, EducationLevel::Doctorate], true) ? substr($this->code, 1) : $this->code;
+    }
+
+    /** Tên ngành khi dùng làm điều kiện: nhóm ngành thì gồm mọi ngành trong nhóm. */
+    public function scopeLabel(): string
+    {
+        return ($this->major_level < self::ASSIGNABLE_LEVEL ? 'nhóm ngành ' : 'ngành ') . $this->name;
+    }
+
     public function optionLabel(): string
     {
         return "{$this->code} – {$this->name} (" . EducationLevel::from($this->education_level)->label() . ')';

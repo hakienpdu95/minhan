@@ -9,6 +9,7 @@ use Modules\RoleProfile\Http\Controllers\JobPositionController;
 use Modules\RoleProfile\Http\Controllers\RoleProfileCompetencyController;
 use Modules\RoleProfile\Http\Controllers\RoleProfileController;
 use Modules\RoleProfile\Http\Controllers\RoleProfileIssueController;
+use Modules\RoleProfile\Http\Controllers\RoleProfileRequirementController;
 use Modules\RoleProfile\Http\Controllers\RoleProfileTaskController;
 use Modules\RoleProfile\Http\Controllers\RoleProfileVersionController;
 
@@ -30,6 +31,12 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         ->name('role-profiles.issues.update');
     Route::delete('role-profiles/{role_profile}/tasks/{task}', [RoleProfileTaskController::class, 'destroy'])
         ->name('role-profiles.tasks.destroy');
+
+    Route::controller(RoleProfileRequirementController::class)->prefix('role-profiles/{role_profile}/requirements')->name('role-profiles.requirements.')->scopeBindings()->group(function () {
+        Route::post('/', 'store')->name('store');
+        Route::post('{requirement}/confirm', 'confirm')->name('confirm');
+        Route::delete('{requirement}', 'destroy')->name('destroy');
+    });
 
     Route::post('role-profiles/{role_profile}/competencies', [RoleProfileCompetencyController::class, 'store'])
         ->name('role-profiles.competencies.store');

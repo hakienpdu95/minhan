@@ -162,6 +162,8 @@
     </div>
 </div>
 
+@include('roleprofile::role-profiles._requirements')
+
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-6">
     <div class="card-body">
         <h2 class="font-semibold text-base-content mb-1">Yêu cầu năng lực</h2>
@@ -277,5 +279,6 @@
     @vite([
         'resources/js/modules/tom-select.js',
         'Modules/RoleProfile/resources/assets/js/role-profile.js',
+        'resources/js/modules/form-selects.js',
     ], 'build/backend')
 @endpush

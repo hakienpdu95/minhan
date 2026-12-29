@@ -21,6 +21,7 @@ return [
         P::DEMAND_MANAGE->value,
         P::TRAINING_ORDER_PLACE->value,
         P::ROLE_PROFILE_MANAGE_OWN->value,
+        P::CANDIDATE_MANAGE->value,
         P::APPRAISAL_MANAGE_OWN->value,
         P::APPRAISAL_SCORE->value,
         P::TWIN_MANAGE_OWN->value,
@@ -43,6 +44,7 @@ return [
     R::BusinessAdmin->value => [
         P::CFM_FULL->value,
         P::CFM_APPROVE->value,
+        P::CANDIDATE_MANAGE->value,
         P::RULES_MANAGE->value,
         P::APPRAISAL_MANAGE->value,
         P::TWIN_MANAGE->value,

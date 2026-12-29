@@ -52,6 +52,13 @@ class CreateNewRoleProfileVersionAction
                 ]);
             }
 
+            // Điều kiện gốc trước, để điều kiện tương đương trỏ được về bản mới.
+            $copies = [];
+            foreach ($roleProfile->requirements->sortBy(fn ($item) => $item->alternative_of_id !== null) as $requirement) {
+                $copy = $requirement->replicate()->fill(['alternative_of_id' => $copies[$requirement->alternative_of_id] ?? null]);
+                $copies[$requirement->id] = $newProfile->requirements()->save($copy)->id;
+            }
+
             // Điểm chưa xử lý đi theo bản mới, để không lách được việc rà soát bằng cách tạo phiên bản.
             foreach ($roleProfile->issues()->open()->get() as $issue) {
                 $newProfile->issues()->save($issue->replicate());
