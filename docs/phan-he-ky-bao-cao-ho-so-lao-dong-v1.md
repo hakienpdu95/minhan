@@ -43,7 +43,8 @@ pháp chế cho quy tắc "số đã chốt vẫn tính cả người rút đồ
   giao dịch. Chỉ lưu số đã ẩn nhóm nhỏ, không có dữ liệu cá nhân; không sửa, không xóa. Kỳ đã chốt luôn đọc bản này,
   nên vẫn tính cả người rút đồng ý sau khi chốt (quy tắc chờ Sở/pháp chế xác nhận trước khi mở rào `9999`).
 - `/dashboard/recruitment-demands`: nhập nhu cầu tuyển dụng của tổ chức mình (`demand.manage`: `business_admin`,
-  `org_manager`) và xác nhận (`demand.confirm`: `business_admin`).
+  `org_manager`) và xác nhận (`demand.confirm`: `business_admin`). Người xác nhận phải khác người nhập
+  hoặc sửa số lượng gần nhất (`entered_by`); dòng nạp bằng lệnh không có người nhập nên ai có quyền cũng xác nhận được.
 - Phiếu giấy: chỉ cho người không có tài khoản; phiếu ký trước lần thay đổi gần nhất bị từ chối. Phiên bản điều
   khoản lấy từ `config/identity.php`, đang là `mau-tam-chua-duyet`, chờ Sở Nội vụ/pháp chế duyệt mẫu.
 

@@ -29,7 +29,7 @@ class RecruitmentDemandImporter
         $seen = [];
 
         return $this->runner->run($source, self::DATASET, $period, $path, $cutoff, self::COLUMNS,
-            function (array $row, ImportBatch $batch) use ($source, $period, &$seen): ImportRowResult {
+            function (array $row, ImportBatch $batch) use ($source, $period, $user, &$seen): ImportRowResult {
                 $keys = $this->resolveKeys($row) + ['period_id' => $period->id];
 
                 if (! preg_match('/^[1-9]\d{0,8}$/D', $row['quantity'])) {
@@ -49,6 +49,7 @@ class RecruitmentDemandImporter
                 if ($demand === null) {
                     RecruitmentDemand::create([
                         ...$keys, 'quantity' => $quantity, 'data_source_id' => $source->id, 'import_batch_id' => $batch->id,
+                        'entered_by' => $user?->id,
                     ]);
 
                     return ImportRowResult::Created;
@@ -63,7 +64,7 @@ class RecruitmentDemandImporter
                     throw new DomainException('Nguồn khác đã báo số lượng khác cho cùng tổ chức, nghề, xã và kỳ.');
                 }
 
-                $demand->update(['quantity' => $quantity, 'import_batch_id' => $batch->id]);
+                $demand->update(['quantity' => $quantity, 'import_batch_id' => $batch->id, 'entered_by' => $user?->id]);
 
                 return ImportRowResult::Updated;
             }, $user);

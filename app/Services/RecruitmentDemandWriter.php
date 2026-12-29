@@ -27,6 +27,7 @@ class RecruitmentDemandWriter
                 $demand = RecruitmentDemand::create([
                     'organization_id' => $organizationId, 'period_id' => $periodId, 'job_category_id' => $jobCategoryId,
                     'ward_code' => $wardCode, 'quantity' => $quantity, 'data_source_id' => $this->manualSource(),
+                    'entered_by' => $actor->id,
                 ]);
             } catch (UniqueConstraintViolationException) {
                 throw new DomainException('Nghề này ở xã này đã có trong kỳ (kể cả dòng đã hủy). Hãy sửa hoặc mở lại dòng đó.');
@@ -39,10 +40,10 @@ class RecruitmentDemandWriter
 
     public function changeQuantity(RecruitmentDemand $demand, int $quantity, User $actor): void
     {
-        $this->change($demand, 'updated', $actor, function (RecruitmentDemand $fresh) use ($quantity) {
+        $this->change($demand, 'updated', $actor, function (RecruitmentDemand $fresh) use ($quantity, $actor) {
             // Số đã sửa tay thì không còn là số của file nạp.
             if ($fresh->quantity !== $quantity) {
-                $fresh->update(['quantity' => $quantity, 'data_source_id' => $this->manualSource(), 'import_batch_id' => null]);
+                $fresh->update(['quantity' => $quantity, 'data_source_id' => $this->manualSource(), 'import_batch_id' => null, 'entered_by' => $actor->id]);
             }
         });
     }

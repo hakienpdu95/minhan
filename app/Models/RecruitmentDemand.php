@@ -22,10 +22,10 @@ class RecruitmentDemand extends Model
     use HasUuids;
 
     protected $fillable = [
-        'organization_id', 'job_category_id', 'ward_code', 'period_id', 'quantity', 'data_source_id', 'import_batch_id',
+        'organization_id', 'job_category_id', 'ward_code', 'period_id', 'quantity', 'data_source_id', 'import_batch_id', 'entered_by',
     ];
 
-    protected $attributes = ['status' => Status::Planned->value];
+    protected $attributes = ['status' => Status::Planned->value, 'entered_by' => null];
 
     protected function casts(): array
     {
@@ -37,6 +37,9 @@ class RecruitmentDemand extends Model
         static::saving(function (self $demand) {
             if ($demand->quantity < 1) {
                 throw new DomainException('Số lượng tuyển phải lớn hơn 0.');
+            }
+            if ($demand->status === Status::Confirmed && $demand->entered_by !== null && $demand->entered_by === $demand->confirmed_by) {
+                throw new DomainException('Người xác nhận phải khác người nhập hoặc sửa số lượng gần nhất.');
             }
             if ($demand->isDirty('job_category_id')
                 && ! JobCategory::whereKey($demand->job_category_id)->whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->exists()) {

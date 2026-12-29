@@ -83,7 +83,7 @@
         <tbody>
             @forelse ($demands as $demand)
             <tr>
-                @if ($canConfirm)<td>@if ($demand->status === Status::Planned)<input type="checkbox" name="ids[]" value="{{ $demand->id }}" form="confirm-form" aria-label="Chọn dòng" class="checkbox checkbox-xs">@endif</td>@endif
+                @if ($canConfirm)<td>@if ($demand->status === Status::Planned && $demand->entered_by !== auth()->id())<input type="checkbox" name="ids[]" value="{{ $demand->id }}" form="confirm-form" aria-label="Chọn dòng" class="checkbox checkbox-xs">@endif</td>@endif
                 <td>{{ $demand->jobCategory->code }} – {{ $demand->jobCategory->name }}</td>
                 <td>{{ $demand->ward->name }}</td>
                 <td>
@@ -94,6 +94,7 @@
                     @else {{ $number($demand->quantity) }} @endif
                 </td>
                 <td><span class="badge badge-sm whitespace-nowrap {{ $demand->status->badgeClass() }}">{{ $demand->status->label() }}</span>
+                    @if ($canConfirm && $demand->status === Status::Planned && $demand->entered_by === auth()->id())<p class="text-xs text-base-content/50 mt-1">Bạn nhập, cần người khác xác nhận</p>@endif
                     @if ($demand->confirmed_at)<p class="text-xs text-base-content/50 mt-1">{{ $demand->confirmer?->name }} · {{ $demand->confirmed_at->format('d/m/Y') }}</p>@endif</td>
                 <td class="text-xs">{{ $demand->dataSource->name }}</td>
                 <td class="text-right whitespace-nowrap">
