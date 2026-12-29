@@ -5,7 +5,6 @@ use App\Http\Controllers\Api\MediaJoditUploadController;
 use App\Http\Controllers\Api\MediaUploadController;
 use App\Http\Controllers\Backend\CollectionProgressController;
 use App\Http\Controllers\Backend\DataImportController;
-use App\Http\Controllers\Backend\EquipmentShareController;
 use App\Http\Controllers\Backend\LaborProfileController;
 use App\Http\Controllers\Backend\MyConsentController;
 use App\Http\Controllers\Backend\PaperConsentController;
@@ -147,16 +146,6 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::post('{order}/accept', 'accept')->name('accept');
             Route::post('{order}/reject', 'reject')->name('reject');
             Route::post('{order}/complete', 'complete')->name('complete');
-        });
-    });
-    Route::controller(EquipmentShareController::class)->prefix('equipment-shares')->name('equipment-shares.')->group(function () {
-        Route::get('/', 'index')->name('index')->middleware('permission:equipment_share.manage|training_data.view');
-        Route::middleware('can:equipment_share.manage')->group(function () {
-            Route::put('equipment/{equipment}', 'share')->name('share');
-            Route::post('{share}/bookings', 'book')->name('book');
-            Route::post('bookings/{booking}/accept', 'accept')->name('bookings.accept');
-            Route::post('bookings/{booking}/reject', 'reject')->name('bookings.reject');
-            Route::post('bookings/{booking}/cancel', 'cancel')->name('bookings.cancel');
         });
     });
     // Mỗi loại file CSV một nhóm route, để quyền nằm ngay ở route. Hồ sơ lao động thêm breakglass như trang hồ sơ.

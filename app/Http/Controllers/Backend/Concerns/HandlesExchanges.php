@@ -10,7 +10,7 @@ use DomainException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 
-/** Phần chung của hai trang trao đổi giữa hai tổ chức: ai thuộc bên nào, được bấm gì. */
+/** Phần chung của trang trao đổi giữa hai tổ chức: ai thuộc bên nào, được bấm gì. */
 trait HandlesExchanges
 {
     /** null = super-admin, thao tác được cho mọi tổ chức. */

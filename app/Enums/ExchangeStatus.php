@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Trạng thái của một yêu cầu giữa hai tổ chức: đơn đặt hàng đào tạo, đơn mượn thiết bị. */
+/** Trạng thái của một yêu cầu giữa hai tổ chức, hiện là đơn đặt hàng đào tạo. */
 enum ExchangeStatus: string
 {
     case Pending   = 'cho_duyet';

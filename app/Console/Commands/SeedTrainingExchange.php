@@ -7,15 +7,12 @@ use App\Enums\RecruitmentDemandStatus;
 use App\Enums\RoleEnum;
 use App\Models\AcademicMajor;
 use App\Models\DataSource;
-use App\Models\EquipmentBooking;
-use App\Models\EquipmentShare;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingEquipment;
 use App\Models\TrainingOffering;
 use App\Models\TrainingOrder;
 use App\Models\User;
-use App\Services\EquipmentShareWriter;
 use App\Services\TrainingOrderWriter;
 use App\Shared\Tenancy\Models\Organization;
 use DomainException;
@@ -28,7 +25,7 @@ use Illuminate\Support\Facades\Hash;
 use Modules\RoleProfile\Models\JobCategory;
 
 /**
- * Hai cơ sở đào tạo mẫu, vài đơn đặt hàng và đơn mượn thiết bị giả lập, dựa trên sample:pilot-positions. Chỉ dev/test.
+ * Hai cơ sở đào tạo mẫu, vài đơn đặt hàng giả lập, dựa trên sample:pilot-positions. Chỉ dev/test.
  *
  * Nhận biết: tổ chức có slug bắt đầu bằng mau-dao-tao-, số liệu mang nguồn MOCK trong kỳ MOCK-2027.
  */
@@ -46,14 +43,11 @@ class SeedTrainingExchange extends Command
         ['1', '510312', EducationLevel::College, '3114', 50], ['2', '520225', EducationLevel::Intermediate, '7421', 35], ['2', '340452', EducationLevel::Intermediate, '4321', 45],
     ];
 
-    /** Cơ sở, thiết bị, số lượng, số dùng được, số cho mượn. */
-    private const EQUIPMENT = [['1', 'Robot công nghiệp 6 trục (mẫu)', 4, 3, 2], ['1', 'Trạm hàn linh kiện SMD (mẫu)', 30, 28, 10], ['2', 'Xe nâng điện (mẫu)', 5, 5, 2]];
-
     protected $signature = 'sample:training-exchange {--remove : Gỡ toàn bộ dữ liệu mẫu này}';
 
-    protected $description = 'Nạp hoặc gỡ cơ sở đào tạo, đơn đặt hàng và đơn mượn thiết bị giả lập';
+    protected $description = 'Nạp hoặc gỡ cơ sở đào tạo, đơn đặt hàng giả lập';
 
-    public function handle(TrainingOrderWriter $orders, EquipmentShareWriter $shares): int
+    public function handle(TrainingOrderWriter $orders): int
     {
         if (app()->isProduction()) {
             $this->error('Không nạp dữ liệu mẫu vào môi trường production.');
@@ -62,7 +56,7 @@ class SeedTrainingExchange extends Command
         }
 
         try {
-            DB::transaction(fn () => $this->option('remove') ? $this->remove() : $this->seed($orders, $shares));
+            DB::transaction(fn () => $this->option('remove') ? $this->remove() : $this->seed($orders));
         } catch (DomainException $e) {
             $this->error($e->getMessage());
 
@@ -81,7 +75,7 @@ class SeedTrainingExchange extends Command
         return self::SUCCESS;
     }
 
-    private function seed(TrainingOrderWriter $orders, EquipmentShareWriter $shares): void
+    private function seed(TrainingOrderWriter $orders): void
     {
         if ($this->centers()->exists()) {
             $this->info('✓ Đã có dữ liệu mẫu. Dùng --remove rồi chạy lại nếu muốn nạp mới.');
@@ -110,12 +104,6 @@ class SeedTrainingExchange extends Command
             $offering->confirm($reviewer);
             $offerings["{$center}-{$job}"] = $offering->id;
         }
-        $shared = [];
-        foreach (self::EQUIPMENT as [$center, $name, $quantity, $usable, $lend]) {
-            $equipment = TrainingEquipment::create([...$keys($center), 'name' => $name, 'quantity' => $quantity, 'usable_quantity' => $usable]);
-            $equipment->confirm($reviewer);
-            $shared[] = $shares->share($equipment, $lend, 'Bên mượn tự vận chuyển và bồi thường nếu hỏng', true, $staff[$center]);
-        }
 
         // Đơn chỉ đặt được trên nhu cầu đã xác nhận.
         foreach ($demands as $demand) {
@@ -128,12 +116,7 @@ class SeedTrainingExchange extends Command
         $order('3115', '1', 10);
         $orders->reject($order('4321', '2', 14), 'Đã đủ chỉ tiêu trong kỳ', $staff['2']);
 
-        $book = fn (EquipmentShare $share, string $borrower, int $quantity, int $from) => $shares->book($share, $centers[$borrower]->id, $quantity,
-            today()->addDays($from)->format('Y-m-d'), today()->addDays($from + 20)->format('Y-m-d'), self::NOTE . ': thực hành cuối khóa', $staff[$borrower]);
-        $shares->accept($book($shared[0], '2', 1, 10), null, $staff['1']);
-        $book($shared[2], '1', 1, 15);
-
-        $this->info('✓ 2 cơ sở đào tạo mẫu, 3 đơn đặt hàng, 3 thiết bị chia sẻ, 2 đơn mượn. Tài khoản: training_center1@demo.test, training_center2@demo.test.');
+        $this->info('✓ 2 cơ sở đào tạo mẫu, 3 đơn đặt hàng. Tài khoản: training_center1@demo.test, training_center2@demo.test.');
     }
 
     private function remove(): void
@@ -146,9 +129,8 @@ class SeedTrainingExchange extends Command
         }
         $ids      = $centers->modelKeys();
         $orders   = TrainingOrder::whereIn('organization_id', $ids)->orWhereIn('provider_id', $ids)->get();
-        $bookings = EquipmentBooking::whereIn('organization_id', $ids)->orWhereIn('provider_id', $ids)->get();
         $users    = User::whereIn('organization_id', $ids)->get();
-        $typed    = $orders->contains(fn ($o) => $o->note !== self::NOTE) || $bookings->contains(fn ($b) => ! str_starts_with($b->purpose, self::NOTE));
+        $typed    = $orders->contains(fn ($o) => $o->note !== self::NOTE);
         $added    = $users->contains(fn ($u) => ! preg_match('/^training_center[12]@demo\.test$/', $u->email));
         foreach ([TrainingOffering::class, TrainingEquipment::class] as $model) {
             $added = $added || $model::withoutTenant()->whereIn('organization_id', $ids)->whereHas('dataSource', fn ($q) => $q->where('code', '!=', 'MOCK'))->exists();
@@ -158,8 +140,6 @@ class SeedTrainingExchange extends Command
         }
 
         $demands = RecruitmentDemand::withoutTenant()->whereIn('id', $orders->pluck('recruitment_demand_id'))->get();
-        $bookings->each->delete();
-        EquipmentShare::whereIn('organization_id', $ids)->delete();
         $orders->each->delete();
         // Nhu cầu mẫu trở lại dự kiến như trước khi chạy lệnh này.
         foreach ($demands as $demand) {
@@ -178,7 +158,7 @@ class SeedTrainingExchange extends Command
         DB::table('persons')->whereIn('user_id', $users->modelKeys())->exists() && throw new DomainException('Tài khoản mẫu đã gắn với một hồ sơ cá nhân, chưa gỡ gì.');
         DB::table('users')->whereIn('id', $users->modelKeys())->delete();
         DB::table('organizations')->whereIn('id', $ids)->delete();
-        $this->info('✓ Đã gỡ cơ sở đào tạo, đơn đặt hàng và đơn mượn giả lập.');
+        $this->info('✓ Đã gỡ cơ sở đào tạo và đơn đặt hàng giả lập.');
     }
 
     /** Nhu cầu mẫu đông người nhất của từng nghề cần đặt hàng. */

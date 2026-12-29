@@ -37,7 +37,6 @@ return [
         P::INTERVENTION_RESULT_VIEW->value,
         P::TRAINING_DATA_MANAGE->value,
         P::TRAINING_ORDER_RESPOND->value,
-        P::EQUIPMENT_SHARE_MANAGE->value,
     ],
 
     R::Assessor->value => [
@@ -71,7 +70,6 @@ return [
         P::TRAINING_DATA_MANAGE->value,
         P::TRAINING_ORDER_PLACE->value,
         P::TRAINING_ORDER_RESPOND->value,
-        P::EQUIPMENT_SHARE_MANAGE->value,
     ],
 
     R::SystemAdmin->value => [

@@ -8,7 +8,6 @@ use App\Enums\RecruitmentDemandStatus;
 use App\Enums\ReportingPeriodStatus;
 use App\Enums\RoleEnum;
 use App\Enums\TrainingDataStatus;
-use App\Models\EquipmentBooking;
 use App\Models\LaborProfile;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
@@ -42,29 +41,23 @@ class CollectionTodos
             array_push($items, ...$this->entry($user, $period), ...$this->confirmation($user, $period), ...$this->oversight($user, $period));
         }
 
-        return [...$items, ...$this->exchanges($user)];
+        return [...$items, ...$this->orders($user)];
     }
 
     /** Đơn của tổ chức khác đang chờ tổ chức mình trả lời; không tính đơn do chính người này gửi. */
-    private function exchanges(User $user): array
+    private function orders(User $user): array
     {
-        if (! TenantContext::isSet()) {
+        if (! TenantContext::isSet() || ! $this->holds($user, P::TRAINING_ORDER_RESPOND)) {
             return [];
         }
-        $items = [];
-        foreach ([
-            [P::TRAINING_ORDER_RESPOND, TrainingOrder::class, 'đơn đặt hàng đào tạo', route('backend.training-orders.index', ['status' => ExchangeStatus::Pending->value])],
-            [P::EQUIPMENT_SHARE_MANAGE, EquipmentBooking::class, 'đơn mượn thiết bị', route('backend.equipment-shares.index', ['tab' => 'bookings'])],
-        ] as [$permission, $model, $label, $link]) {
-            $pending = fn () => $model::where('provider_id', TenantContext::getOrganizationId())->where('status', ExchangeStatus::Pending)->where('sent_by', '!=', $user->id);
-            if ($this->holds($user, $permission) && $count = $pending()->count()) {
-                // Đơn đặt hàng xem theo kỳ, nên mở đúng kỳ của đơn chờ lâu nhất.
-                $period  = $model === TrainingOrder::class ? '&period=' . $pending()->oldest()->value('period_id') : '';
-                $items[] = ['type' => 'workflow_approval', 'title' => "{$count} {$label} chờ trả lời", 'subtitle' => 'Kết nối đào tạo', 'link' => $link . $period, 'badge' => 'Trả lời', 'badge_color' => 'info'];
-            }
+        $pending = fn () => TrainingOrder::where('provider_id', TenantContext::getOrganizationId())->where('status', ExchangeStatus::Pending)->where('sent_by', '!=', $user->id);
+        if (! $count = $pending()->count()) {
+            return [];
         }
 
-        return $items;
+        // Trang đơn xem theo kỳ, nên mở đúng kỳ của đơn chờ lâu nhất.
+        return [['type' => 'workflow_approval', 'title' => "{$count} đơn đặt hàng đào tạo chờ trả lời", 'subtitle' => 'Kết nối đào tạo', 'badge' => 'Trả lời', 'badge_color' => 'info',
+            'link' => route('backend.training-orders.index', ['status' => ExchangeStatus::Pending->value, 'period' => $pending()->oldest()->value('period_id')])]];
     }
 
     /** Việc của người nhập số liệu. */

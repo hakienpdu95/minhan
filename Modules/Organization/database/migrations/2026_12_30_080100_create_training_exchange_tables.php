@@ -10,13 +10,12 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
-/** Đơn đặt hàng đào tạo, chia sẻ thiết bị thực hành và quyền đi kèm. */
+/** Đơn đặt hàng đào tạo và quyền đi kèm. */
 return new class extends Migration
 {
     private const GRANTS = [
         P::TRAINING_ORDER_PLACE->value   => [R::OrgManager->value, R::BusinessAdmin->value],
         P::TRAINING_ORDER_RESPOND->value => [R::TrainingCenter->value, R::BusinessAdmin->value],
-        P::EQUIPMENT_SHARE_MANAGE->value => [R::TrainingCenter->value, R::BusinessAdmin->value],
     ];
 
     public function up(): void
@@ -33,32 +32,9 @@ return new class extends Migration
                 $table->unsignedInteger('trained_quantity')->nullable()->comment('Số người đã đào tạo, ghi khi hoàn thành');
             });
         }
-        if (! Schema::hasTable('equipment_shares')) {
-            Schema::create('equipment_shares', function (Blueprint $table) {
-                $table->uuid('id')->primary();
-                $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
-                $table->foreignUuid('organization_id')->comment('Cơ sở có thiết bị')->constrained('organizations')->restrictOnDelete();
-                $table->foreignUuid('training_equipment_id')->unique()->comment('Dòng thiết bị đã khai')->constrained('training_equipment')->restrictOnDelete();
-                $table->unsignedInteger('shared_quantity')->comment('Số cho mượn cùng lúc');
-                $table->string('terms', 500)->nullable()->comment('Điều kiện mượn');
-                $table->boolean('is_open')->default(true)->comment('Còn nhận đơn mượn');
-                $table->timestamps();
-            });
-        }
-        if (! Schema::hasTable('equipment_bookings')) {
-            Schema::create('equipment_bookings', function (Blueprint $table) {
-                $this->request($table, 'Cơ sở mượn', 'Cơ sở có thiết bị');
-                $table->foreignUuid('equipment_share_id')->comment('Thiết bị mượn')->constrained('equipment_shares')->restrictOnDelete();
-                $table->date('starts_on')->comment('Ngày mượn');
-                $table->date('ends_on')->comment('Ngày trả');
-                $table->string('purpose', 500)->comment('Mục đích sử dụng');
-            });
-        }
         if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
-            foreach (['training_orders', 'equipment_bookings'] as $name) {
-                DB::statement("ALTER TABLE {$name} DROP CONSTRAINT IF EXISTS {$name}_two_parties");
-                DB::statement("ALTER TABLE {$name} ADD CONSTRAINT {$name}_two_parties CHECK (organization_id <> provider_id AND (responded_by IS NULL OR responded_by <> sent_by) AND quantity > 0)");
-            }
+            DB::statement('ALTER TABLE training_orders DROP CONSTRAINT IF EXISTS training_orders_two_parties');
+            DB::statement('ALTER TABLE training_orders ADD CONSTRAINT training_orders_two_parties CHECK (organization_id <> provider_id AND (responded_by IS NULL OR responded_by <> sent_by) AND quantity > 0)');
         }
 
         if (Schema::hasTable('permissions')) {
@@ -89,9 +65,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        foreach (['equipment_bookings', 'equipment_shares', 'training_orders'] as $name) {
-            Schema::dropIfExists($name);
-        }
+        Schema::dropIfExists('training_orders');
         Permission::whereIn('name', array_keys(self::GRANTS))->get()->each->delete();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }

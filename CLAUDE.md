@@ -30,7 +30,7 @@ php artisan db:seed --class=ReferenceDataSeeder   # chỉ danh mục tham chiế
 php artisan reference:check                       # đối chiếu danh mục trong CSDL với file nguồn, chỉ đọc
 php artisan db:seed --class=DemoDataSeeder        # dữ liệu mẫu mọi luồng (khung năng lực, twin, minh chứng, lao động), dev/test
 php artisan sample:pilot-positions                # 8 vị trí, nhu cầu và lao động mẫu gắn khung PT-KNL (đã nằm trong DemoDataSeeder); --remove để gỡ
-php artisan sample:training-exchange              # cơ sở đào tạo, đơn đặt hàng, đơn mượn thiết bị mẫu; --remove để gỡ (gỡ trước pilot-positions)
+php artisan sample:training-exchange              # cơ sở đào tạo, đơn đặt hàng mẫu; --remove để gỡ (gỡ trước pilot-positions)
 ```
 
 ## Sản phẩm & tài liệu nguồn

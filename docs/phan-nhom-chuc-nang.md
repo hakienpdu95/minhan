@@ -8,7 +8,7 @@ policy chặn. Đổi nhóm không đổi đường dẫn, tên route, quyền h
 | Tổng quan | Dashboard, Thông báo | `app/` |
 | Của tôi | Đồng ý của tôi; Bản sao số của tôi, Phiếu đánh giá của tôi, Lời mời chiến dịch (GĐ2) | `app/`, `Twin`, `Appraisal`, `Campaign` |
 | Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Nạp từ file CSV, Tiến độ thu thập, Cung – cầu lao động | `app/` |
-| Kết nối đào tạo | Đặt hàng đào tạo, Chia sẻ thiết bị (`docs/phan-he-ket-noi-dao-tao-v1.md`) | `app/` |
+| Kết nối đào tạo | Đặt hàng đào tạo (`docs/phan-he-ket-noi-dao-tao-v1.md`) | `app/` |
 | Vị trí & khung năng lực | Vị trí việc làm, Từ điển năng lực (GĐ2), Hồ sơ vị trí, Phiên bản & Quy tắc (GĐ2) | `RoleProfile`, `CompetencyFramework`, `RulesEngine` |
 | Đánh giá & phát triển | (GĐ2) Chiến dịch Pilot, Minh chứng, Hàng chờ xác minh, Đợt đánh giá, Bản sao số toàn hệ thống, Phân tích khoảng cách | `Campaign`, `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |
 | Khảo sát doanh nghiệp | Mức độ trưởng thành | `Assessment` (sản phẩm cũ, không thuộc Bản sao số) |

@@ -77,8 +77,6 @@ return [
             'items' => [
                 ['label' => 'Đặt hàng đào tạo', 'route' => 'backend.training-orders.index', 'permissions' => ['training_order.place', 'training_order.respond', 'training_data.view'],
                     'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2v0a2 2 0 01-2 2h-2a2 2 0 01-2-2zm0 9l2 2 4-4'],
-                ['label' => 'Chia sẻ thiết bị', 'route' => 'backend.equipment-shares.index', 'permissions' => ['equipment_share.manage', 'training_data.view'],
-                    'icon' => 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4'],
             ],
         ],
         'jobs' => [

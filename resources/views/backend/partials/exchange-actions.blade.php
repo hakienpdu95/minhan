@@ -1,4 +1,4 @@
-{{-- Nút trả lời và hủy của đơn đặt hàng, đơn mượn. Tham số: request, may, route (tiền tố tên route). --}}
+{{-- Nút trả lời và hủy của đơn đặt hàng. Tham số: request, may, route (tiền tố tên route). --}}
 <div class="flex flex-wrap justify-end gap-1">
     @if ($may['respond'])
     <form method="POST" action="{{ route("{$route}.accept", $request) }}" onsubmit="return confirm('Nhận yêu cầu này?')">@csrf<button class="btn btn-success btn-xs">Nhận</button></form>

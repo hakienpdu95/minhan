@@ -131,7 +131,6 @@ return [
         'recruitment-demands' => 'Nhu cầu tuyển dụng',
         'training-data'       => 'Dữ liệu đào tạo',
         'training-orders'     => 'Đặt hàng đào tạo',
-        'equipment-shares'    => 'Chia sẻ thiết bị',
         'collection-progress' => 'Tiến độ thu thập',
         'data-imports'        => 'Nạp từ file CSV',
         'demands'             => 'Nhu cầu tuyển dụng',
