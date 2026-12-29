@@ -127,9 +127,5 @@
     [
         "twin_snapshots///add///__///",
         "has_invalidated_inputs///boolean///__///NOT_NULL///false///__///__"
-    ],
-    [
-        "twin_state_nodes///add///competency_id///Con trỏ tới snapshot hiện hành; đặt ở đây vì hai bảng tham chiếu vòng nhau",
-        "current_snapshot_id///foreignUuid///__///_NULL///NULL///->constrained('twin_snapshots')->onDelete('set null')///FK thật thêm sau ở extensions/ — tránh circular dependency với twin_snapshots"
     ]
 ]

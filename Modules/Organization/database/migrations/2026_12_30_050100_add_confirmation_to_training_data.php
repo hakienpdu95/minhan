@@ -18,16 +18,20 @@ return new class extends Migration
     public function up(): void
     {
         foreach (self::TABLES as $name) {
-            if (! Schema::hasTable($name) || Schema::hasColumn($name, 'status')) {
+            if (! Schema::hasTable($name)) {
                 continue;
             }
-            Schema::table($name, function (Blueprint $table) {
-                $table->string('status', 20)->default('cho_xac_nhan')->index()->after('entered_by')->comment('cho_xac_nhan/da_xac_nhan');
-                $table->foreignUuid('confirmed_by')->nullable()->after('status')->comment('Người xác nhận')->constrained('users')->restrictOnDelete();
-                $table->timestamp('confirmed_at')->nullable()->after('confirmed_by')->comment('Thời điểm xác nhận');
-            });
+            if (! Schema::hasColumn($name, 'status')) {
+                Schema::table($name, function (Blueprint $table) {
+                    $table->string('status', 20)->default('cho_xac_nhan')->index()->after('entered_by')->comment('cho_xac_nhan/da_xac_nhan');
+                    $table->foreignUuid('confirmed_by')->nullable()->after('status')->comment('Người xác nhận')->constrained('users')->restrictOnDelete();
+                    $table->timestamp('confirmed_at')->nullable()->after('confirmed_by')->comment('Thời điểm xác nhận');
+                });
+            }
             if ($this->isMysql()) {
+                DB::statement("ALTER TABLE {$name} DROP CONSTRAINT IF EXISTS {$name}_two_people");
                 DB::statement("ALTER TABLE {$name} ADD CONSTRAINT {$name}_two_people CHECK (entered_by IS NULL OR confirmed_by IS NULL OR entered_by <> confirmed_by)");
+                DB::statement("ALTER TABLE {$name} DROP CONSTRAINT IF EXISTS {$name}_confirmed");
                 DB::statement("ALTER TABLE {$name} ADD CONSTRAINT {$name}_confirmed CHECK ((status = 'da_xac_nhan') = (confirmed_by IS NOT NULL))");
             }
         }

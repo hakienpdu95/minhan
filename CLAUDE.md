@@ -127,8 +127,9 @@ competency-modules" — nếu thấy tài liệu cũ hoặc code cũ nhắc tớ
 ### Cấu trúc bảng: file JSON nguồn
 
 `render_migration_file.json` và `render_extension_file.json` (gốc repo) là nguồn sinh `database/migrations/generated` và `extensions`. Bỏ một bảng
-thì gỡ ở cả JSON, file migration đã sinh, và thêm migration xóa bảng cho máy đã cài. Không tin hẳn `php artisan migration:sync`: lệnh này bỏ sót
-cột khai báo phức tạp (vd. `training_orders`), xem `--dry-run` rồi sửa tay.
+thì gỡ ở cả JSON, file migration đã sinh, và thêm migration xóa bảng cho máy đã cài. Cài mới: `php artisan migration:generate --fresh --seed`
+(**xóa sạch CSDL**), không dùng `migrate` trên CSDL trắng. `CHECK` không ghi được trong JSON: đặt ở migration của module, thêm riêng, không lồng
+trong điều kiện "cột chưa có". Sau `php artisan migration:sync` xem lại diff, nhất là cột khai bằng hằng số hoặc hàm phụ.
 
 ### Menu và quy trình
 

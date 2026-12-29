@@ -100,6 +100,11 @@ class SyncMigrationJson extends Command
             // ->change() trên cột thuộc bảng gốc (có trong render_migration_file.json)
             // → patch trực tiếp row của bảng gốc, không đưa vào extension.
             foreach ($baseChanges as $colName => $row) {
+                // enum/set khai bằng hằng số hoặc biểu thức: không đọc được giá trị → giữ nguyên JSON
+                if (preg_match('#///(enum|set)///(\[\]|__)///#', $row)) {
+                    $this->warn("Giữ nguyên {$tableName}.{$colName}: không đọc được danh sách giá trị trong migration, kiểm tra tay.");
+                    continue;
+                }
                 $entryIdx = $baseColumnMap[$tableName]['entryIndex'];
                 $rowIdx   = $baseCols[$colName];
                 $oldRow   = $migrationJson[$entryIdx][$rowIdx];
@@ -125,8 +130,12 @@ class SyncMigrationJson extends Command
                     : $row;
             }
 
-            $allMergedRows = array_values($mergedCols) + [];
-            foreach ($mergedIndexes as $idxRow) $allMergedRows[] = $idxRow;
+            // Cột/index đã khai ở bảng gốc thì không đưa vào extension — nếu không, sinh lại sẽ thêm trùng cột.
+            $mergedCols    = array_diff_key($mergedCols, $baseCols);
+            $mergedIndexes = array_filter(
+                $mergedIndexes,
+                fn($row) => !isset($baseColumnMap[$tableName]['indexKeys'][$this->indexKey($row)])
+            );
 
             if (empty($mergedCols) && empty($mergedIndexes)) continue;
 
@@ -295,6 +304,14 @@ class SyncMigrationJson extends Command
         return $data;
     }
 
+    /** Khóa so sánh index: loại + các cột, bỏ tên index. */
+    private function indexKey(string $row): string
+    {
+        $p = explode('///', $row);
+
+        return ($p[1] ?? '') . ':' . explode('|', $p[5] ?? '')[0];
+    }
+
     private function buildTableNameSet(array $json): array
     {
         $set = [];
@@ -305,7 +322,7 @@ class SyncMigrationJson extends Command
     }
 
     /**
-     * Returns: tableName → ['entryIndex' => i, 'cols' => [colName => rowIndexInEntry]]
+     * Returns: tableName → ['entryIndex' => i, 'cols' => [colName => rowIndexInEntry], 'indexKeys' => [...]]
      * Dùng để patch trực tiếp row của bảng gốc khi phát hiện ->change() trên
      * cột thuộc bảng gốc (không phải cột được thêm qua extension).
      */
@@ -314,13 +331,14 @@ class SyncMigrationJson extends Command
         $map = [];
         foreach ($json as $i => $entry) {
             $tableName = trim(explode('///', $entry[0])[0]);
-            $cols = [];
+            $cols      = [];
+            $indexKeys = [];
             foreach (array_slice($entry, 1) as $offset => $row) {
                 $colName = explode('///', $row)[0];
-                if ($colName === '__index') continue;
+                if ($colName === '__index') { $indexKeys[$this->indexKey($row)] = true; continue; }
                 $cols[$colName] = $offset + 1;
             }
-            $map[$tableName] = ['entryIndex' => $i, 'cols' => $cols];
+            $map[$tableName] = ['entryIndex' => $i, 'cols' => $cols, 'indexKeys' => $indexKeys];
         }
         return $map;
     }
@@ -1067,7 +1085,7 @@ class SyncMigrationJson extends Command
 
         [$type, $chain] = $this->normalizeType($type, $chain);
 
-        $nullable  = $this->chainHas($chain, 'nullable');
+        $nullable  = $this->chainHas($chain, 'nullable') && !preg_match('/->\s*nullable\s*\(\s*false\s*\)/', $chain);
         $default   = $this->extractChainDefault($chain);
         $comment   = $this->extractChainComment($chain);
         $modifiers = $this->extractChainModifiers($type, $chain, $colName);

@@ -32,11 +32,14 @@ return new class extends Migration
                 $table->string('required_skills', 500)->nullable()->after('min_qualification_level')->comment('Yêu cầu kỹ năng, dạng chữ vì chưa có khung kỹ năng');
                 $table->date('needed_by')->nullable()->after('required_skills')->index()->comment('Thời điểm cần người');
             });
-            // SQLite không thêm được CHECK vào bảng có sẵn; ở đó chỉ còn lớp chặn trong model.
-            if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
-                DB::statement('ALTER TABLE recruitment_demands ADD CONSTRAINT ' . self::CHECK
-                    . ' CHECK (salary_min IS NULL OR salary_max IS NULL OR salary_min <= salary_max)');
-            }
+        }
+
+        // Tách khỏi việc thêm cột: khi cài mới bằng migration:generate --fresh, cột đã có sẵn từ JSON nhưng CHECK thì chưa.
+        // SQLite không thêm được CHECK vào bảng có sẵn; ở đó chỉ còn lớp chặn trong model.
+        if (Schema::hasTable('recruitment_demands') && in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement('ALTER TABLE recruitment_demands DROP CONSTRAINT IF EXISTS ' . self::CHECK);
+            DB::statement('ALTER TABLE recruitment_demands ADD CONSTRAINT ' . self::CHECK
+                . ' CHECK (salary_min IS NULL OR salary_max IS NULL OR salary_min <= salary_max)');
         }
     }
 
