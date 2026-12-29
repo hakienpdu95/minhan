@@ -27,6 +27,7 @@ class ImportBatchRunner
     /**
      * @param  list<string>  $columns  các cột bắt buộc phải có ở dòng tiêu đề
      * @param  callable(array<string, string>, ImportBatch): ImportRowResult  $handleRow
+     * @param  list<string>  $optional  các cột có thể vắng mặt; vắng thì coi như ô trống
      */
     public function run(
         DataSource $source,
@@ -37,13 +38,14 @@ class ImportBatchRunner
         array $columns,
         callable $handleRow,
         ?User $user = null,
+        array $optional = [],
     ): ImportBatch {
         if (! $source->is_active) {
             throw new DomainException("Nguồn dữ liệu {$source->code} đã ngừng sử dụng.");
         }
         $period?->assertEditable();
 
-        $rows     = $this->readCsv($path, $columns);
+        $rows     = $this->readCsv($path, $columns, $optional);
         $checksum = hash_file('sha256', $path);
         $key      = hash('sha256', implode('|', [$source->id, $dataset, $period?->id ?? '-', $checksum]));
 
@@ -112,7 +114,7 @@ class ImportBatchRunner
     }
 
     /** @return array<int, array<string, string>> khóa là số dòng trong file */
-    private function readCsv(string $path, array $columns): array
+    private function readCsv(string $path, array $columns, array $optional): array
     {
         if (! is_file($path) || ($handle = fopen($path, 'r')) === false) {
             throw new DomainException("Không đọc được file {$path}.");
@@ -126,6 +128,10 @@ class ImportBatchRunner
             if ($missing = array_diff($columns, $header)) {
                 throw new DomainException('File thiếu cột: ' . implode(', ', $missing) . '. Cần CSV UTF-8, phân tách bằng dấu phẩy.');
             }
+            // Tên cột gõ sai mà bỏ qua thì mất dữ liệu mà không ai biết.
+            if ($unknown = array_diff($header, $columns, $optional)) {
+                throw new DomainException('File có cột không nhận ra: ' . implode(', ', $unknown) . '.');
+            }
             if (count($header) !== count(array_unique($header))) {
                 throw new DomainException('Dòng tiêu đề có cột bị lặp.');
             }
@@ -138,7 +144,7 @@ class ImportBatchRunner
                 if (count($cells) !== count($header)) {
                     throw new DomainException("Dòng {$line} có số cột khác dòng tiêu đề.");
                 }
-                $rows[$line] = array_combine($header, array_map('trim', $cells));
+                $rows[$line] = array_combine($header, array_map('trim', $cells)) + array_fill_keys($optional, '');
             }
 
             return $rows;

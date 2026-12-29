@@ -1695,5 +1695,14 @@
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "__index///unique///__///__///__///user_id,industrial_zone_id///__"
+    ],
+    [
+        "recruitment_demand_competencies///__///__///Năng lực mà nhu cầu tuyển dụng yêu cầu, lấy từ danh mục năng lực",
+        "demand_id///foreignUuid///__///NOT_NULL///__///->constrained('recruitment_demands')->cascadeOnDelete()///__",
+        "competency_id///foreignUuid///__///NOT_NULL///__///->constrained('competencies')->onDelete('restrict')///__",
+        "min_level///unsignedTinyInteger///__///_NULL///NULL///__///Mức tối thiểu chép từ hồ sơ vị trí của nghề (null = nghề chưa quy định)",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///demand_id,competency_id|recruitment_demand_competency_unique///__"
     ]
 ]

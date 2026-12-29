@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
+use App\Enums\QualificationLevel;
 use App\Enums\RecruitmentDemandStatus as Status;
 use App\Models\Concerns\BelongsToReportingPeriod;
+use App\Services\JobRequirementHints;
 use App\Shared\Tenancy\Traits\BelongsToOrganization;
 use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Modules\CompetencyFramework\Models\Competency;
 use Modules\RoleProfile\Models\JobCategory;
 
 /**
@@ -21,15 +25,28 @@ class RecruitmentDemand extends Model
     use BelongsToReportingPeriod;
     use HasUuids;
 
+    /** Phần tổ chức khai báo và được sửa khi còn dự kiến. */
+    public const DETAILS = ['quantity', 'salary_min', 'salary_max', 'min_qualification_level', 'required_skills', 'needed_by'];
+
+    /** Chặn nhầm đơn vị: gõ 10 (triệu) thay vì 10000000. */
+    public const SALARY_FLOOR = 1_000_000;
+
     protected $fillable = [
+        'salary_min', 'salary_max', 'min_qualification_level', 'required_skills', 'needed_by',
         'organization_id', 'job_category_id', 'ward_code', 'period_id', 'quantity', 'data_source_id', 'import_batch_id', 'entered_by',
     ];
 
-    protected $attributes = ['status' => Status::Planned->value, 'entered_by' => null];
+    protected $attributes = [
+        'status' => Status::Planned->value, 'entered_by' => null, 'salary_min' => null, 'salary_max' => null,
+        'min_qualification_level' => null, 'required_skills' => null, 'needed_by' => null,
+    ];
 
     protected function casts(): array
     {
-        return ['quantity' => 'integer', 'status' => Status::class, 'confirmed_at' => 'datetime'];
+        return [
+            'quantity' => 'integer', 'status' => Status::class, 'confirmed_at' => 'datetime', 'needed_by' => 'date:Y-m-d',
+            'salary_min' => 'integer', 'salary_max' => 'integer', 'min_qualification_level' => QualificationLevel::class,
+        ];
     }
 
     protected static function booted(): void
@@ -38,15 +55,30 @@ class RecruitmentDemand extends Model
             if ($demand->quantity < 1) {
                 throw new DomainException('Số lượng tuyển phải lớn hơn 0.');
             }
+            foreach ([$demand->salary_min, $demand->salary_max] as $salary) {
+                if ($salary !== null && ($salary < self::SALARY_FLOOR || $salary > 1_000_000_000)) {
+                    throw new DomainException('Mức lương tính bằng đồng/tháng, từ 1.000.000 đến 1.000.000.000.');
+                }
+            }
+            if ($demand->salary_min !== null && $demand->salary_max !== null && $demand->salary_min > $demand->salary_max) {
+                throw new DomainException('Lương thấp nhất không được lớn hơn lương cao nhất.');
+            }
+            if (mb_strlen((string) $demand->required_skills) > 500) {
+                throw new DomainException('Yêu cầu kỹ năng tối đa 500 ký tự.');
+            }
+            if ($demand->needed_by !== null && $demand->isDirty('needed_by')
+                && $demand->needed_by->lt(ReportingPeriod::findOrFail($demand->period_id)->starts_on)) {
+                throw new DomainException('Thời điểm cần người không được trước ngày đầu kỳ báo cáo.');
+            }
             if ($demand->status === Status::Confirmed && $demand->entered_by !== null && $demand->entered_by === $demand->confirmed_by) {
-                throw new DomainException('Người xác nhận phải khác người nhập hoặc sửa số lượng gần nhất.');
+                throw new DomainException('Người xác nhận phải khác người nhập hoặc sửa gần nhất.');
             }
             if ($demand->isDirty('job_category_id')
                 && ! JobCategory::whereKey($demand->job_category_id)->whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->exists()) {
                 throw new DomainException('Nghề phải ở cấp 4 hoặc cấp 5 của danh mục nghề nghiệp.');
             }
             if ($demand->status === Status::Confirmed && ! $demand->isDirty('status')
-                && $demand->isDirty(['organization_id', 'job_category_id', 'ward_code', 'period_id', 'quantity'])) {
+                && $demand->isDirty(['organization_id', 'job_category_id', 'ward_code', 'period_id', ...self::DETAILS])) {
                 throw new DomainException('Nhu cầu đã xác nhận, phải đưa về dự kiến trước khi sửa.');
             }
         });
@@ -79,6 +111,45 @@ class RecruitmentDemand extends Model
     public function jobCategory(): BelongsTo
     {
         return $this->belongsTo(JobCategory::class);
+    }
+
+    /** Năng lực yêu cầu, lấy từ danh mục của phân hệ Khung năng lực. */
+    public function competencies(): BelongsToMany
+    {
+        return $this->belongsToMany(Competency::class, 'recruitment_demand_competencies', 'demand_id', 'competency_id')
+            ->using(UuidPivot::class)->withPivot('min_level')->withTimestamps();
+    }
+
+    /**
+     * Đổi danh sách năng lực; mức tối thiểu chép từ hồ sơ vị trí của nghề nếu có.
+     *
+     * @param  list<string>  $ids
+     */
+    public function syncCompetencies(array $ids): bool
+    {
+        if (! $this->competenciesDiffer($ids)) {
+            return false;
+        }
+        if ($this->status !== Status::Planned) {
+            throw new DomainException('Nhu cầu đã xác nhận, phải đưa về dự kiến trước khi sửa.');
+        }
+
+        $hints = app(JobRequirementHints::class);
+        if (array_diff($ids, $hints->competencies($this->organization_id)->modelKeys())) {
+            throw new DomainException('Năng lực không có trong danh mục đang hiệu lực.');
+        }
+        $levels = array_column($hints->for(JobCategory::findOrFail($this->job_category_id), $this->organization_id)['competencies'], 'min_level', 'id');
+        $this->competencies()->sync(array_combine($ids, array_map(fn ($id) => ['min_level' => $levels[$id] ?? null], $ids)));
+
+        return true;
+    }
+
+    /** @param  list<string>  $ids */
+    public function competenciesDiffer(array $ids): bool
+    {
+        $current = $this->exists ? $this->competencies()->pluck('competencies.id')->all() : [];
+
+        return array_diff($ids, $current) !== [] || array_diff($current, $ids) !== [];
     }
 
     public function ward(): BelongsTo

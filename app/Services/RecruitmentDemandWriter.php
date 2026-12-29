@@ -18,32 +18,38 @@ class RecruitmentDemandWriter
     /** Nguồn gắn cho số do tổ chức tự nhập. */
     private const MANUAL_SOURCE = 'DOANH-NGHIEP';
 
-    public function create(string $organizationId, string $periodId, string $jobCategoryId, string $wardCode, int $quantity, User $actor): RecruitmentDemand
+    public function create(string $organizationId, string $periodId, string $jobCategoryId, string $wardCode, array $details, User $actor, array $competencyIds = []): RecruitmentDemand
     {
-        return DB::transaction(function () use ($organizationId, $periodId, $jobCategoryId, $wardCode, $quantity, $actor) {
+        return DB::transaction(function () use ($organizationId, $periodId, $jobCategoryId, $wardCode, $details, $actor, $competencyIds) {
             $this->lockPeriod($periodId);
 
             try {
                 $demand = RecruitmentDemand::create([
                     'organization_id' => $organizationId, 'period_id' => $periodId, 'job_category_id' => $jobCategoryId,
-                    'ward_code' => $wardCode, 'quantity' => $quantity, 'data_source_id' => $this->manualSource(),
+                    'ward_code' => $wardCode, ...$details, 'data_source_id' => $this->manualSource(),
                     'entered_by' => $actor->id,
                 ]);
             } catch (UniqueConstraintViolationException) {
                 throw new DomainException('Nghề này ở xã này đã có trong kỳ (kể cả dòng đã hủy). Hãy sửa hoặc mở lại dòng đó.');
             }
+            $demand->syncCompetencies($competencyIds);
             $this->log('created', $demand, $actor);
 
             return $demand;
         });
     }
 
-    public function changeQuantity(RecruitmentDemand $demand, int $quantity, User $actor): void
+    /**
+     * @param  array<string, mixed>  $details  các trường trong RecruitmentDemand::DETAILS; trường vắng mặt thì giữ nguyên
+     * @param  list<string>|null  $competencyIds  null = giữ nguyên
+     */
+    public function update(RecruitmentDemand $demand, array $details, User $actor, ?array $competencyIds = null): void
     {
-        $this->change($demand, 'updated', $actor, function (RecruitmentDemand $fresh) use ($quantity, $actor) {
-            // Số đã sửa tay thì không còn là số của file nạp.
-            if ($fresh->quantity !== $quantity) {
-                $fresh->update(['quantity' => $quantity, 'data_source_id' => $this->manualSource(), 'import_batch_id' => null, 'entered_by' => $actor->id]);
+        $this->change($demand, 'updated', $actor, function (RecruitmentDemand $fresh) use ($details, $actor, $competencyIds) {
+            // Đã sửa tay thì không còn là số liệu của file nạp.
+            $changed = $competencyIds !== null && $fresh->syncCompetencies($competencyIds);
+            if ($fresh->fill($details)->isDirty() || $changed) {
+                $fresh->update(['data_source_id' => $this->manualSource(), 'import_batch_id' => null, 'entered_by' => $actor->id]);
             }
         });
     }
@@ -70,7 +76,7 @@ class RecruitmentDemandWriter
             $fresh = RecruitmentDemand::withoutTenant()->whereKey($demand->id)->lockForUpdate()->firstOrFail();
             $from  = $fresh->quantity;
             $apply($fresh);
-            $this->log($action, $fresh, $actor, ['old_quantity' => $from]);
+            $this->log($action, $fresh, $actor, ['old_quantity' => $from, 'fields' => implode(',', array_intersect(RecruitmentDemand::DETAILS, array_keys($fresh->getChanges())))]);
         });
     }
 

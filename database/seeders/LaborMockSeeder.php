@@ -4,10 +4,16 @@ namespace Database\Seeders;
 
 use App\Enums\ConsentPurpose;
 use App\Enums\DataCategory;
+use App\Enums\DigitalSkillLevel;
+use App\Enums\EducationLevel;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
 use App\Enums\DataSourceType;
+use App\Enums\QualificationLevel;
+use App\Enums\RecruitmentDemandStatus;
 use App\Enums\ReportingPeriodStatus;
+use App\Enums\SocialInsurance;
+use App\Models\AcademicMajor;
 use App\Models\Consent;
 use App\Models\DataSource;
 use App\Models\LaborProfile;
@@ -49,6 +55,8 @@ class LaborMockSeeder extends Seeder
                 return; // kỳ giả lập đã được gửi duyệt hoặc chốt trong lúc thử
             }
             [$jobs, $wards] = [$this->jobs(), $this->wards()];
+            $levels = QualificationLevel::cases();
+            $majors = AcademicMajor::where('major_level', AcademicMajor::ASSIGNABLE_LEVEL)->where('is_active', true)->orderByDesc('code')->pluck('id', 'education_level');
 
             foreach (range(1, self::PEOPLE) as $i) {
                 $number = RealDataGate::SYNTHETIC_PREFIX . sprintf('%08d', $i);
@@ -68,6 +76,8 @@ class LaborMockSeeder extends Seeder
                     default      => EmploymentStatus::Employed,
                 };
 
+                $level = $levels[$i % count($levels)];
+                $wants = $i % 4 === 0;
                 LaborProfile::updateOrCreate(['person_id' => $person->id, 'period_id' => $period->id], [
                     'birth_year'             => 1965 + $i % 40,
                     'is_disabled'            => $i % 15 === 0,
@@ -79,6 +89,16 @@ class LaborMockSeeder extends Seeder
                     'ward_code'              => $wards[$i % 13 % 5],
                     'is_grassroots_official' => $i % 12 === 0,
                     'source_id'              => $source->id,
+                    'qualification_level'    => $level,
+                    'academic_major_id'      => $level->educationLevel() ? $majors[$level->value] : null,
+                    'digital_skill_level'    => DigitalSkillLevel::cases()[$i % 10 < 3 ? 0 : ($i % 10 < 8 ? 1 : 2)],
+                    'social_insurance'       => match (true) {
+                        $employment !== EmploymentStatus::Employed => $i % 4 ? SocialInsurance::None : SocialInsurance::Voluntary,
+                        $i % 2 === 1                               => SocialInsurance::Compulsory,
+                        default                                    => $i % 3 ? SocialInsurance::None : SocialInsurance::Voluntary,
+                    },
+                    'wants_training'         => $wants,
+                    'training_major_id'      => $wants ? $majors[EducationLevel::vocational()[$i / 4 % 4]->value] : null,
                 ]);
             }
 
@@ -113,10 +133,18 @@ class LaborMockSeeder extends Seeder
 
         foreach ($jobs as $j => $job) {
             foreach ($wards as $w => $ward) {
-                RecruitmentDemand::withoutTenant()->firstOrCreate(
+                $demand = RecruitmentDemand::withoutTenant()->firstOrCreate(
                     ['organization_id' => $organization->id, 'job_category_id' => $job, 'ward_code' => $ward, 'period_id' => $period->id],
                     ['quantity' => 2 + $j + $w, 'data_source_id' => $source->id],
                 );
+                // Dòng đã có người xác nhận hoặc sửa tay thì để nguyên.
+                if ($demand->status === RecruitmentDemandStatus::Planned && $demand->data_source_id === $source->id) {
+                    $demand->update([
+                        'salary_min' => (7 + $j) * 1_000_000, 'salary_max' => (10 + $j + $w) * 1_000_000, 'required_skills' => 'Kỹ năng giả lập',
+                        'min_qualification_level' => [QualificationLevel::Bachelor, QualificationLevel::Untrained, QualificationLevel::Elementary, QualificationLevel::Intermediate][$j],
+                        'needed_by' => $period->starts_on->copy()->addMonths(2 + $w),
+                    ]);
+                }
             }
         }
     }

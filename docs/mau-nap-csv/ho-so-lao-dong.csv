@@ -1,0 +1,3 @@
+﻿national_id,birth_year,employment_status,formality,is_grassroots_official,is_disabled,job_category_code,ward_code,qualification_level,major_code,digital_skill_level,social_insurance,wants_training,training_level,training_major_code
+999900000001,1990,employed,formal,0,,2152,04792,college,140201,basic,compulsory,0,,
+999900000002,1998,unemployed,,0,,,04795,untrained,,none,none,1,elementary,2101001

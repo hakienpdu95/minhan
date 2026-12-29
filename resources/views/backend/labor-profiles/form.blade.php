@@ -5,6 +5,13 @@
 @php
     $employed = \App\Enums\EmploymentStatus::Employed->value;
     $official = old('is_grassroots_official', $profile->exists && $profile->is_grassroots_official !== null ? (string) (int) $profile->is_grassroots_official : '');
+    $value    = function (string $field) use ($profile) {
+        $stored = $profile->exists ? $profile->{$field} : null;
+
+        return (string) old($field, $stored instanceof BackedEnum ? $stored->value : (is_bool($stored) ? (int) $stored : $stored));
+    };
+    $majorUrl = route('backend.api.academic-majors.options');
+    $certified = array_column(\App\Enums\EducationLevel::cases(), 'value');
 @endphp
 <div class="mb-5">
     <h1 class="text-2xl font-bold text-base-content">{{ $profile->exists ? 'Sửa: ' . $profile->person->full_name : 'Nhập hồ sơ lao động' }}</h1>
@@ -19,7 +26,10 @@
 
 <form method="POST" autocomplete="off" class="card bg-base-100 shadow-sm border border-base-200 max-w-3xl"
       action="{{ $profile->exists ? route('backend.labor-profiles.update', $profile) : route('backend.labor-profiles.store') }}"
-      x-data="{ status: @js(old('employment_status', $profile->exists ? $profile->employment_status?->value : '') ?? ''), get hasJob() { return ['employed', 'unemployed'].includes(this.status) } }">
+      x-data="{ status: @js(old('employment_status', $profile->exists ? $profile->employment_status?->value : '') ?? ''), level: @js($value('qualification_level')), wants: @js($value('wants_training')),
+                get hasDegree() { return @js($certified).includes(this.level) },
+                changeLevel() { const major = document.getElementById('academic_major_id').tomselect; major?.clear(true); major?.clearOptions(); },
+                get hasJob() { return ['employed', 'unemployed'].includes(this.status) } }">
     @csrf
     @if ($profile->exists) @method('PUT') @endif
     <div class="card-body p-4">
@@ -54,6 +64,36 @@
                 <select id="ward_code" name="ward_code" class="select select-bordered select-sm w-full ts-init">
                     <option value="">Chưa có thông tin</option>
                     @foreach ($wards as $ward)<option value="{{ $ward->ward_code }}" @selected(old('ward_code', $profile->exists ? $profile->ward_code : null) === $ward->ward_code)>{{ $ward->name }}</option>@endforeach
+                </select></div>
+            <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Trình độ chuyên môn cao nhất</span>
+                <select name="qualification_level" x-model="level" @change="changeLevel()" class="select select-bordered select-sm w-full">
+                    <option value="">Chưa có thông tin</option>
+                    @foreach (\App\Enums\QualificationLevel::cases() as $item)<option value="{{ $item->value }}" @selected($value('qualification_level') === $item->value)>{{ $item->label() }}</option>@endforeach
+                </select></label>
+            <div class="flex flex-col" x-show="hasDegree"><label for="academic_major_id" class="label-text text-xs font-medium mb-1">Ngành, nghề ghi trên bằng cấp</label>
+                <select id="academic_major_id" name="academic_major_id" :disabled="!hasDegree" class="select select-bordered select-sm w-full"
+                        data-ts-remote-url="{{ $majorUrl }}?level={{ $value('qualification_level') }}" :data-ts-remote-url="@js($majorUrl) + '?level=' + level">
+                    <option value="">Gõ mã hoặc tên ngành</option>
+                    @if ($major = $majors[$value('academic_major_id')] ?? null)<option value="{{ $major->id }}" selected>{{ $major->optionLabel() }}</option>@endif
+                </select></div>
+            <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Kỹ năng số (tự khai)</span>
+                <select name="digital_skill_level" class="select select-bordered select-sm w-full">
+                    <option value="">Chưa có thông tin</option>
+                    @foreach (\App\Enums\DigitalSkillLevel::cases() as $item)<option value="{{ $item->value }}" @selected($value('digital_skill_level') === $item->value)>{{ $item->label() }}</option>@endforeach
+                </select></label>
+            <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Bảo hiểm xã hội</span>
+                <select name="social_insurance" class="select select-bordered select-sm w-full">
+                    <option value="">Chưa có thông tin</option>
+                    @foreach (\App\Enums\SocialInsurance::cases() as $item)<option value="{{ $item->value }}" @selected($value('social_insurance') === $item->value)>{{ $item->label() }}</option>@endforeach
+                </select></label>
+            <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Nhu cầu học nghề</span>
+                <select name="wants_training" x-model="wants" class="select select-bordered select-sm w-full">
+                    <option value="">Chưa có thông tin</option><option value="1">Có</option><option value="0">Không</option>
+                </select></label>
+            <div class="flex flex-col" x-show="wants === '1'"><label for="training_major_id" class="label-text text-xs font-medium mb-1">Nghề muốn học</label>
+                <select id="training_major_id" name="training_major_id" :disabled="wants !== '1'" class="select select-bordered select-sm w-full" data-ts-remote-url="{{ $majorUrl }}?level=vocational">
+                    <option value="">Gõ mã hoặc tên nghề</option>
+                    @if ($major = $majors[$value('training_major_id')] ?? null)<option value="{{ $major->id }}" selected>{{ $major->optionLabel() }}</option>@endif
                 </select></div>
             <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Cán bộ cơ sở</span>
                 <select name="is_grassroots_official" class="select select-bordered select-sm w-full">

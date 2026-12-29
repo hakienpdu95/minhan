@@ -6,6 +6,7 @@ use App\Enums\EducationLevel;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicMajor;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 class AcademicMajorApiController extends Controller
@@ -25,6 +26,20 @@ class AcademicMajorApiController extends Controller
         return response()->json([
             'data' => $this->buildTree($byParent, ''),
         ]);
+    }
+
+    /** Tìm ngành, nghề cụ thể theo mã hoặc tên cho ô chọn; level = một trình độ, hoặc "vocational" = từ sơ cấp đến cao đẳng. */
+    public function options(Request $request): JsonResponse
+    {
+        $data   = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'level' => ['nullable', 'string', 'max:30']]);
+        $levels = ($data['level'] ?? '') === 'vocational' ? EducationLevel::vocational() : array_filter([EducationLevel::tryFrom($data['level'] ?? '')]);
+        $term   = addcslashes(trim($data['q'] ?? ''), '%_\\');
+
+        return response()->json(AcademicMajor::where('major_level', AcademicMajor::ASSIGNABLE_LEVEL)->where('is_active', true)
+            ->whereIn('education_level', array_column($levels, 'value'))
+            ->where(fn ($q) => $q->where('code', 'like', "{$term}%")->orWhere('name', 'like', "%{$term}%"))
+            ->orderBy('name')->orderBy('code')->limit(50)->get()
+            ->map(fn (AcademicMajor $major) => ['id' => $major->id, 'text' => $major->optionLabel()]));
     }
 
     private function key(string $educationLevel, string $code): string

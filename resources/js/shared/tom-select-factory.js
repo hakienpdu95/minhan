@@ -53,7 +53,7 @@ export function createTs(selector, opts = {}) {
  *
  * @param {string|HTMLElement} selector
  * @param {Object} opts
- * @param {string} opts.url          - endpoint (nhận ?q=)
+ * @param {string|Function} opts.url - endpoint (nhận ?q=), hoặc hàm trả về endpoint nếu nó đổi theo form
  * @param {string} opts.valueField   - default 'id'
  * @param {string} opts.labelField   - default 'text'
  * @param {string[]} opts.searchField
@@ -79,7 +79,8 @@ export function createTsRemote(selector, opts = {}) {
         labelField,
         searchField,
         load(query, callback) {
-            const endpoint = url + (url.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(query);
+            const base     = typeof url === 'function' ? url() : url;
+            const endpoint = base + (base.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(query);
             fetch(endpoint)
                 .then(r => r.json())
                 .then(callback)
@@ -159,7 +160,8 @@ export function initAllTomSelects(container = document, afterInit) {
             || '— Chọn —';
         const remoteUrl = el.dataset.tsRemoteUrl;
         if (remoteUrl) {
-            createTsRemote(el, { url: remoteUrl, placeholder });
+            // Đọc lại URL mỗi lần tìm: trang có thể đổi data-ts-remote-url theo ô khác.
+            createTsRemote(el, { url: () => el.dataset.tsRemoteUrl, placeholder });
         } else {
             createTs(el, { placeholder });
         }

@@ -3,6 +3,7 @@
 namespace App\Services\Import;
 
 use App\Enums\ImportRowResult;
+use App\Enums\QualificationLevel;
 use App\Enums\RecruitmentDemandStatus;
 use App\Models\DataSource;
 use App\Models\ImportBatch;
@@ -10,19 +11,23 @@ use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\User;
 use App\Models\Ward;
+use App\Services\JobRequirementHints;
 use App\Shared\Tenancy\Models\Organization;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use DomainException;
 use Modules\RoleProfile\Models\JobCategory;
 
-/** Nạp nhu cầu tuyển dụng từ CSV: tax_code, job_category_code, ward_code, quantity. */
+/** Nạp nhu cầu tuyển dụng từ CSV. Ô trống ở cột không bắt buộc = giữ nguyên giá trị đang lưu. */
 class RecruitmentDemandImporter
 {
     public const DATASET = 'recruitment_demands';
 
     public const COLUMNS = ['tax_code', 'job_category_code', 'ward_code', 'quantity'];
 
-    public function __construct(private readonly ImportBatchRunner $runner) {}
+    public const OPTIONAL = ['salary_min', 'salary_max', 'min_qualification_level', 'required_skills', 'needed_by', 'competency_codes'];
+
+    public function __construct(private readonly ImportBatchRunner $runner, private readonly JobRequirementHints $hints) {}
 
     public function import(DataSource $source, ReportingPeriod $period, string $path, CarbonInterface $cutoff, ?User $user = null): ImportBatch
     {
@@ -35,39 +40,81 @@ class RecruitmentDemandImporter
                 if (! preg_match('/^[1-9]\d{0,8}$/D', $row['quantity'])) {
                     throw new DomainException('Số lượng phải là số nguyên lớn hơn 0.');
                 }
-                $quantity = (int) $row['quantity'];
+                $details      = $this->details($row);
+                $competencies = $this->competencies($row['competency_codes'], $keys['organization_id']);
 
-                // Hai dòng cùng khóa nhưng khác số lượng: không đoán dòng nào đúng.
+                // Hai dòng cùng khóa nhưng khác số liệu: không đoán dòng nào đúng.
                 $hash = implode('|', $keys);
-                if (isset($seen[$hash]) && $seen[$hash] !== $quantity) {
-                    throw new DomainException('Trùng tổ chức, nghề, xã với dòng trước trong file nhưng khác số lượng.');
+                if (isset($seen[$hash]) && $seen[$hash] !== [$details, $competencies]) {
+                    throw new DomainException('Trùng tổ chức, nghề, xã với dòng trước trong file nhưng khác số liệu.');
                 }
-                $seen[$hash] = $quantity;
+                $seen[$hash] = [$details, $competencies];
 
                 $demand = RecruitmentDemand::withoutTenant()->where($keys)->first();
 
                 if ($demand === null) {
-                    RecruitmentDemand::create([
-                        ...$keys, 'quantity' => $quantity, 'data_source_id' => $source->id, 'import_batch_id' => $batch->id,
+                    $created = RecruitmentDemand::create([
+                        ...$keys, ...$details, 'data_source_id' => $source->id, 'import_batch_id' => $batch->id,
                         'entered_by' => $user?->id,
                     ]);
+                    $created->syncCompetencies($competencies ?? []);
 
                     return ImportRowResult::Created;
                 }
-                if ($demand->quantity === $quantity) {
+                if (! $demand->fill($details)->isDirty() && ($competencies === null || ! $demand->competenciesDiffer($competencies))) {
                     return ImportRowResult::Duplicate;
                 }
                 if ($demand->status !== RecruitmentDemandStatus::Planned) {
-                    throw new DomainException("Nhu cầu đã ở trạng thái \"{$demand->status->label()}\", không ghi đè số lượng.");
+                    throw new DomainException("Nhu cầu đã ở trạng thái \"{$demand->status->label()}\", không ghi đè số liệu.");
                 }
                 if ($demand->data_source_id !== $source->id) {
-                    throw new DomainException('Nguồn khác đã báo số lượng khác cho cùng tổ chức, nghề, xã và kỳ.');
+                    throw new DomainException('Nguồn khác đã báo số liệu khác cho cùng tổ chức, nghề, xã và kỳ.');
                 }
 
-                $demand->update(['quantity' => $quantity, 'import_batch_id' => $batch->id, 'entered_by' => $user?->id]);
+                $competencies === null || $demand->syncCompetencies($competencies);
+                $demand->update(['import_batch_id' => $batch->id, 'entered_by' => $user?->id]);
 
                 return ImportRowResult::Updated;
-            }, $user);
+            }, $user, self::OPTIONAL);
+    }
+
+    /** Mã năng lực cách nhau bằng dấu chấm phẩy; null = ô trống, giữ nguyên. */
+    private function competencies(string $codes, string $organizationId): ?array
+    {
+        if ($codes === '') {
+            return null;
+        }
+        $codes = array_values(array_unique(array_map('trim', explode(';', $codes))));
+        $found = $this->hints->competencies($organizationId)->whereIn('code', $codes)->pluck('id', 'code');
+        if ($missing = array_diff($codes, $found->keys()->all())) {
+            throw new DomainException('Mã năng lực không có trong danh mục đang hiệu lực: ' . implode(', ', $missing) . '.');
+        }
+
+        return $found->values()->sort()->values()->all();
+    }
+
+    /** Chỉ gồm những ô có giá trị. */
+    private function details(array $row): array
+    {
+        foreach (['salary_min', 'salary_max'] as $column) {
+            if ($row[$column] !== '' && ! preg_match('/^\d{1,10}$/D', $row[$column])) {
+                throw new DomainException("Cột {$column} phải là số đồng/tháng, chỉ gồm chữ số.");
+            }
+        }
+        if ($row['min_qualification_level'] !== '' && ! QualificationLevel::tryFrom($row['min_qualification_level'])) {
+            throw new DomainException('Cột min_qualification_level chỉ nhận: ' . implode(', ', array_column(QualificationLevel::cases(), 'value')) . '.');
+        }
+        if ($row['needed_by'] !== '' && ! Carbon::canBeCreatedFromFormat($row['needed_by'], 'Y-m-d')) {
+            throw new DomainException('Cột needed_by phải có dạng năm-tháng-ngày, ví dụ 2027-06-30.');
+        }
+
+        return ['quantity' => (int) $row['quantity']] + array_filter([
+            'salary_min'              => $row['salary_min'] === '' ? null : (int) $row['salary_min'],
+            'salary_max'              => $row['salary_max'] === '' ? null : (int) $row['salary_max'],
+            'min_qualification_level' => $row['min_qualification_level'] ?: null,
+            'required_skills'         => $row['required_skills'] === '' ? null : $row['required_skills'],
+            'needed_by'               => $row['needed_by'] ?: null,
+        ], fn ($value) => $value !== null);
     }
 
     private function resolveKeys(array $row): array

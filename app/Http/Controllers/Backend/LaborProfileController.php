@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Backend;
 
 use App\Enums\ConsentPurpose;
 use App\Enums\DataCategory;
+use App\Enums\DigitalSkillLevel;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
 use App\Enums\PermissionEnum;
+use App\Enums\QualificationLevel;
 use App\Enums\ReportingPeriodStatus;
+use App\Enums\SocialInsurance;
 use App\Http\Controllers\Controller;
+use App\Models\AcademicMajor;
 use App\Models\LaborProfile;
 use App\Models\ReportingPeriod;
 use App\Models\Ward;
@@ -21,6 +25,7 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\ActivityLog\Core\ActivityLogger;
@@ -120,6 +125,11 @@ class LaborProfileController extends Controller
             'profile' => $profile,
             'periods' => ReportingPeriod::where('status', ReportingPeriodStatus::Draft)->orderByDesc('starts_on')->get(['id', 'code', 'name']),
             'jobs'    => JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']),
+            // Danh mục có hơn 4.000 ngành nên form tìm từ xa; ở đây chỉ nạp ngành đang chọn.
+            'majors'  => AcademicMajor::whereKey(array_filter([
+                old('academic_major_id', $profile->exists ? $profile->academic_major_id : null),
+                old('training_major_id', $profile->exists ? $profile->training_major_id : null),
+            ], Str::isUuid(...)))->get()->keyBy('id'),
             // Giữ cả xã đang lưu, kể cả khi xã đó ngoài tỉnh hoặc đã ngừng dùng.
             'wards'   => Ward::when($this->area()->wardCodes !== null, fn ($q) => $q->whereIn('ward_code', $this->area()->wardCodes))->where(fn ($q) => $q->where('province_code', config('reporting.province_code'))->where('is_active', true))
                 ->when($profile->exists && $profile->ward_code, fn ($q) => $q->orWhere('ward_code', $profile->ward_code))
@@ -149,6 +159,12 @@ class LaborProfileController extends Controller
             'ward_code'              => ($codes = $this->area()->wardCodes) === null ? ['nullable', 'digits:5'] : ['required', Rule::in($codes)],
             'is_grassroots_official' => ['nullable', 'boolean'],
             'is_disabled'            => ['nullable', 'in:keep,unknown,0,1'],
+            'qualification_level'    => ['nullable', Rule::enum(QualificationLevel::class)],
+            'academic_major_id'      => ['nullable', 'uuid'],
+            'digital_skill_level'    => ['nullable', Rule::enum(DigitalSkillLevel::class)],
+            'social_insurance'       => ['nullable', Rule::enum(SocialInsurance::class)],
+            'wants_training'         => ['nullable', 'boolean'],
+            'training_major_id'      => ['nullable', 'uuid'],
         ];
     }
 
@@ -156,7 +172,8 @@ class LaborProfileController extends Controller
     private function attributes(array $data): array
     {
         $attributes = [];
-        foreach (['birth_year', 'employment_status', 'formality', 'job_category_id', 'ward_code', 'is_grassroots_official'] as $field) {
+        foreach (['birth_year', 'employment_status', 'formality', 'job_category_id', 'ward_code', 'is_grassroots_official',
+            'qualification_level', 'academic_major_id', 'digital_skill_level', 'social_insurance', 'wants_training', 'training_major_id'] as $field) {
             $attributes[$field] = $data[$field] ?? null;
         }
 
@@ -187,7 +204,7 @@ class LaborProfileController extends Controller
 
     private function find(string $id): LaborProfile
     {
-        return $this->area()->limitLaborProfiles(LaborProfile::visibleTo($this->consentOrganizationId()))->with(['person.identifiers', 'period', 'jobCategory', 'ward'])->findOrFail($id);
+        return $this->area()->limitLaborProfiles(LaborProfile::visibleTo($this->consentOrganizationId()))->with(['person.identifiers', 'period', 'jobCategory', 'ward', 'academicMajor', 'trainingMajor'])->findOrFail($id);
     }
 
     private function area(): AreaScope

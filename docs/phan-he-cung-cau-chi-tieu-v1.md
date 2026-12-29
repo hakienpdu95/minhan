@@ -21,7 +21,26 @@ Trạng thái (29/12/2026): đã có schema, lệnh nạp và 31 mã HPI. Chưa 
 php artisan import:recruitment-demands file.csv --source=MA_NGUON --period=MA_KY --cutoff=2027-06-30
 ```
 
-CSV UTF-8, cột `tax_code,job_category_code,ward_code,quantity`. Mã xã đủ 5 số, kể cả số 0 ở đầu.
+CSV UTF-8. File mẫu: `docs/mau-nap-csv/nhu-cau-tuyen-dung.csv`, `docs/mau-nap-csv/ho-so-lao-dong.csv` (số `9999…` là giả lập).
+Mã xã đủ 5 số, kể cả số 0 ở đầu. Cột chi tiết (lương, trình độ, kỹ năng…) có thể bỏ; ô trống = giữ nguyên giá trị đang lưu;
+tên cột lạ thì từ chối cả file.
+
+## Trường chi tiết và nơi lấy dữ liệu
+
+| Trường | Lấy từ / đối chiếu với |
+|---|---|
+| Cung: `qualification_level` | `EducationLevel` của danh mục ngành, thêm "chưa qua đào tạo" và "qua đào tạo, không bằng cấp" vì Đề án tính riêng hai tỷ lệ |
+| Cung: `academic_major_id`, `training_major_id` | `academic_majors` (ngành cấp 3; nghề muốn học từ sơ cấp đến cao đẳng) |
+| Cung: `digital_skill_level` | Tự khai. Không lấy từ Bản sao số: `twin_state_nodes` cần tài khoản và minh chứng đã xác minh |
+| Cầu: `min_qualification_level` | Gợi ý từ `job_categories.administrative_skill_level` (QĐ 34/2020), người nhập sửa được |
+| Cầu: năng lực (`recruitment_demand_competencies`) | `competencies` đang hiệu lực; gợi ý và mức tối thiểu chép từ hồ sơ vị trí (`role_profile_competencies`) của nghề |
+| Cầu: `required_skills` | Chữ tự do, cho phần chưa có trong khung năng lực |
+
+- Không dùng `user_credentials` cho bằng cấp: bảng này bắt buộc có tài khoản đăng nhập, còn người được điều tra thường không có.
+  Khi làm phần nộp văn bằng, có thể lấy từ đó sang hồ sơ vì cùng trỏ về `academic_majors`.
+- Danh mục năng lực hiện chỉ có dữ liệu demo; khung kỹ năng chính thức chờ Sở duyệt.
+- Mỗi tổ chức + nghề + xã + kỳ chỉ có một dòng nhu cầu, nên một mức lương và một thời điểm cần người.
+- `/dashboard/supply-demand` và số đã chốt chưa có các trường này.
 
 ## Chỉ tiêu
 

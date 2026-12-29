@@ -29,6 +29,11 @@
                 <dt class="text-base-content/60">Tính chất</dt><dd>{{ $profile->formality?->label() ?? '—' }}</dd>
                 <dt class="text-base-content/60">{{ $profile->employment_status === \App\Enums\EmploymentStatus::Unemployed ? 'Nghề đang tìm' : 'Nghề đang làm' }}</dt><dd>{{ $profile->jobCategory ? $profile->jobCategory->code . ' – ' . $profile->jobCategory->name : '—' }}</dd>
                 <dt class="text-base-content/60">Xã/phường nơi ở</dt><dd>{{ $profile->ward?->name ?? '—' }}</dd>
+                <dt class="text-base-content/60">Trình độ chuyên môn</dt><dd>{{ $profile->qualification_level?->label() ?? '—' }}</dd>
+                <dt class="text-base-content/60">Ngành, nghề theo bằng cấp</dt><dd>{{ $profile->academicMajor ? $profile->academicMajor->code . ' – ' . $profile->academicMajor->name : '—' }}</dd>
+                <dt class="text-base-content/60">Kỹ năng số (tự khai)</dt><dd>{{ $profile->digital_skill_level?->label() ?? '—' }}</dd>
+                <dt class="text-base-content/60">Bảo hiểm xã hội</dt><dd>{{ $profile->social_insurance?->label() ?? '—' }}</dd>
+                <dt class="text-base-content/60">Nhu cầu học nghề</dt><dd>{{ $yesNo($profile->wants_training) }}{{ $profile->trainingMajor ? ': ' . $profile->trainingMajor->optionLabel() : '' }}</dd>
                 <dt class="text-base-content/60">Cán bộ cơ sở</dt><dd>{{ $yesNo($profile->is_grassroots_official) }}</dd>
             </dl>
         </div>

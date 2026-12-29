@@ -25,6 +25,12 @@ enum EducationLevel: string
         };
     }
 
+    /** Các trình độ giáo dục nghề nghiệp, dùng cho nhu cầu học nghề. */
+    public static function vocational(): array
+    {
+        return [self::Elementary, self::VocationalSecondary, self::Intermediate, self::College];
+    }
+
     /** Độ dài mã của nhóm cấp 1, nhóm cấp 2 và ngành/nghề. */
     public function codeLengths(): array
     {

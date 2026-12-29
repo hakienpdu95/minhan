@@ -56,6 +56,11 @@ pháp chế cho quy tắc "số đã chốt vẫn tính cả người rút đồ
 - `ethnicity_code` chưa có danh mục dân tộc.
 - `labor_profile_groups` chưa tạo: chưa có danh sách nhóm đối tượng chính thức.
 
+## Trình độ, BHXH, nhu cầu học nghề
+
+Các trường này nằm trong nhóm đồng ý "Thông tin lao động, việc làm". Mẫu điều khoản trình duyệt phải nêu rõ trình độ, bằng cấp, kỹ năng số,
+BHXH và nhu cầu học nghề; đây là một phần của điều kiện mở rào `9999`.
+
 ## Vai trò theo địa bàn
 
 | Vai trò | Thấy gì | Gán ở đâu |

@@ -111,6 +111,7 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         Route::get('/', 'index')->name('index')->middleware('permission:demand.manage|demand.confirm');
         Route::middleware('can:demand.manage')->group(function () {
             Route::post('/', 'store')->name('store');
+            Route::get('hints', 'hints')->name('hints');
             Route::put('{demand}', 'update')->name('update');
             Route::post('{demand}/cancel', 'cancel')->name('cancel');
         });
@@ -148,6 +149,7 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
 
     Route::get('academic-majors', [AcademicMajorController::class, 'index'])->name('academic-majors.index');
     Route::get('api/academic-majors', [AcademicMajorApiController::class, 'index'])->name('api.academic-majors');
+    Route::get('api/academic-majors/options', [AcademicMajorApiController::class, 'options'])->name('api.academic-majors.options');
 
     Route::get('universities', [UniversityController::class, 'index'])->name('universities.index');
     Route::get('api/universities', [UniversityApiController::class, 'index'])->name('api.universities');

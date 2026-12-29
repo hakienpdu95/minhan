@@ -2,9 +2,14 @@
 
 namespace App\Services\Import;
 
+use App\Enums\DigitalSkillLevel;
+use App\Enums\EducationLevel;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
 use App\Enums\ImportRowResult;
+use App\Enums\QualificationLevel;
+use App\Enums\SocialInsurance;
+use App\Models\AcademicMajor;
 use App\Models\DataSource;
 use App\Models\ImportBatch;
 use App\Models\LaborProfile;
@@ -23,6 +28,8 @@ use Modules\RoleProfile\Models\JobCategory;
 class LaborProfileImporter
 {
     public const COLUMNS = ['national_id', 'birth_year', 'employment_status', 'formality', 'is_grassroots_official', 'is_disabled', 'job_category_code', 'ward_code'];
+
+    public const OPTIONAL = ['qualification_level', 'major_code', 'digital_skill_level', 'social_insurance', 'wants_training', 'training_level', 'training_major_code'];
 
     public function __construct(private readonly ImportBatchRunner $runner, private readonly LaborProfileWriter $writer) {}
 
@@ -50,6 +57,12 @@ class LaborProfileImporter
                     'ward_code'              => $row['ward_code'] === '' ? null : $row['ward_code'],
                     'is_grassroots_official' => $this->flag($row, 'is_grassroots_official'),
                     'is_disabled'            => $this->flag($row, 'is_disabled'),
+                    'qualification_level'    => $level = $this->enum(QualificationLevel::class, $row, 'qualification_level'),
+                    'academic_major_id'      => $this->major($row['major_code'], $level?->educationLevel(), 'major_code cần qualification_level là trình độ có bằng cấp, chứng chỉ'),
+                    'digital_skill_level'    => $this->enum(DigitalSkillLevel::class, $row, 'digital_skill_level'),
+                    'social_insurance'       => $this->enum(SocialInsurance::class, $row, 'social_insurance'),
+                    'wants_training'         => $this->flag($row, 'wants_training'),
+                    'training_major_id'      => $this->major($row['training_major_code'], $this->enum(EducationLevel::class, $row, 'training_level'), 'training_major_code cần đi cùng training_level'),
                 ], fn ($value) => $value !== null);
                 $keys    = ['person_id' => $person->id, 'period_id' => $period->id];
                 $profile = LaborProfile::where($keys)->first() ?? new LaborProfile([...$keys, 'source_id' => $source->id]);
@@ -60,6 +73,18 @@ class LaborProfileImporter
                 }
                 if (($attributes['employment_status'] ?? null) === EmploymentStatus::Inactive) {
                     $attributes += ['job_category_id' => null];
+                }
+
+                if (($attributes['employment_status'] ?? EmploymentStatus::Employed) !== EmploymentStatus::Employed
+                    && $profile->exists && $profile->social_insurance === SocialInsurance::Compulsory) {
+                    $attributes += ['social_insurance' => null];
+                }
+                // Đổi trình độ thì ngành của bằng cũ không còn đúng.
+                if (isset($attributes['qualification_level']) && $profile->exists && $attributes['qualification_level'] !== $profile->qualification_level) {
+                    $attributes += ['academic_major_id' => null];
+                }
+                if (($attributes['wants_training'] ?? null) === false) {
+                    $attributes += ['training_major_id' => null];
                 }
 
                 $isNew = ! $profile->exists;
@@ -74,13 +99,25 @@ class LaborProfileImporter
                 $this->writer->save($profile, $attributes, $organization->id, $user);
 
                 return $isNew ? ImportRowResult::Created : ImportRowResult::Updated;
-            }, $user);
+            }, $user, self::OPTIONAL);
     }
 
     private function job(string $code): ?string
     {
         return $code === '' ? null : (JobCategory::where('code', $code)->whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->value('id')
             ?? throw new DomainException('Mã nghề không có trong danh mục cấp 4-5.'));
+    }
+
+    /** Mã ngành GDNN dùng chung nhiều trình độ nên phải có trình độ mới xác định được ngành. */
+    private function major(string $code, ?EducationLevel $level, string $missingLevel): ?string
+    {
+        if ($code === '') {
+            return null;
+        }
+
+        return AcademicMajor::where('code', $code)->where('education_level', $level?->value ?? throw new DomainException("Cột {$missingLevel}."))
+            ->where('major_level', AcademicMajor::ASSIGNABLE_LEVEL)->value('id')
+            ?? throw new DomainException("Mã ngành {$code} không có trong danh mục ở trình độ {$level->label()}.");
     }
 
     private function year(string $value): ?int
