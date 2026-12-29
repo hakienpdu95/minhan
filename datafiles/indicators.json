@@ -1,0 +1,312 @@
+[
+  {
+    "code": "HPI01",
+    "name": "Lực lượng lao động",
+    "group_name": "Quy mô và cơ cấu nguồn nhân lực",
+    "unit": "người",
+    "baseline_text": "1,95 triệu người",
+    "target_text": "Phù hợp quy hoạch phát triển",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI02",
+    "name": "Lao động đang làm việc",
+    "group_name": "Quy mô và cơ cấu nguồn nhân lực",
+    "unit": "người",
+    "baseline_text": "1,8546 triệu người",
+    "target_text": ">1,9 triệu người",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI03",
+    "name": "Tỷ lệ tham gia lực lượng lao động",
+    "group_name": "Quy mô và cơ cấu nguồn nhân lực",
+    "unit": "%",
+    "baseline_text": ">75%",
+    "target_text": ">80%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI04",
+    "name": "Cơ cấu lao động theo ngành kinh tế",
+    "group_name": "Quy mô và cơ cấu nguồn nhân lực",
+    "unit": null,
+    "baseline_text": "Theo thống kê",
+    "target_text": "Chuyển dịch theo quy hoạch",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI05",
+    "name": "Cơ cấu lao động theo vùng phát triển",
+    "group_name": "Quy mô và cơ cấu nguồn nhân lực",
+    "unit": null,
+    "baseline_text": "Theo thống kê",
+    "target_text": "Phù hợp quy hoạch tỉnh",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI06",
+    "name": "Lao động qua đào tạo",
+    "group_name": "Chất lượng nguồn nhân lực",
+    "unit": "%",
+    "baseline_text": "73,3%",
+    "target_text": "80–85%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI07",
+    "name": "Lao động có bằng cấp, chứng chỉ",
+    "group_name": "Chất lượng nguồn nhân lực",
+    "unit": "%",
+    "baseline_text": "34,6%",
+    "target_text": "40–45%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI08",
+    "name": "Lao động được đào tạo lại",
+    "group_name": "Chất lượng nguồn nhân lực",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "50%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI09",
+    "name": "Lao động có kỹ năng số cơ bản",
+    "group_name": "Chất lượng nguồn nhân lực",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "90%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI10",
+    "name": "Lao động STEM",
+    "group_name": "Chất lượng nguồn nhân lực",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "40%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI11",
+    "name": "Chuyên gia AI, kỹ sư AI",
+    "group_name": "Chất lượng nguồn nhân lực",
+    "unit": "người",
+    "baseline_text": "Rất thấp",
+    "target_text": "5.000 người",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI12",
+    "name": "Lao động dân tộc thiểu số qua đào tạo",
+    "group_name": "Chất lượng nguồn nhân lực",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "50%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI13",
+    "name": "Lao động khuyết tật được đào tạo nghề",
+    "group_name": "Chất lượng nguồn nhân lực",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "40%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI14",
+    "name": "Lao động đạt chuẩn năng lực mở",
+    "group_name": "Chất lượng nguồn nhân lực",
+    "unit": "%",
+    "baseline_text": "Chưa áp dụng",
+    "target_text": ">70%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: Đề án"
+  },
+  {
+    "code": "HPI15",
+    "name": "Cơ sở GDNN đạt chuẩn quốc gia",
+    "group_name": "Giáo dục nghề nghiệp",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "≥80%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI16",
+    "name": "Cơ sở GDNN đạt kiểm định",
+    "group_name": "Giáo dục nghề nghiệp",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "≥70%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI17",
+    "name": "Chương trình đào tạo trọng điểm đạt kiểm định",
+    "group_name": "Giáo dục nghề nghiệp",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "100%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI18",
+    "name": "Ngành nghề cập nhật chuẩn đầu ra",
+    "group_name": "Giáo dục nghề nghiệp",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "≈90%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI19",
+    "name": "Trường trọng điểm quốc gia",
+    "group_name": "Giáo dục nghề nghiệp",
+    "unit": "trường",
+    "baseline_text": "0",
+    "target_text": "≥01 trường",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI20",
+    "name": "Tốc độ tăng năng suất lao động",
+    "group_name": "Năng suất và hiệu quả lao động",
+    "unit": "%",
+    "baseline_text": ">12%",
+    "target_text": "Duy trì >12%/năm",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI21",
+    "name": "Đóng góp của TFP",
+    "group_name": "Năng suất và hiệu quả lao động",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": ">55%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI22",
+    "name": "Tỷ trọng kinh tế số trong GRDP",
+    "group_name": "Năng suất và hiệu quả lao động",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "30%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI23",
+    "name": "Tỷ lệ thất nghiệp",
+    "group_name": "Thị trường lao động",
+    "unit": "%",
+    "baseline_text": "3,5%",
+    "target_text": "0,9–1,1%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI24",
+    "name": "Thanh niên 15–25 học GDNN",
+    "group_name": "Thị trường lao động",
+    "unit": "%",
+    "baseline_text": "Theo thống kê",
+    "target_text": "20%",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI25",
+    "name": "Chỉ số cân bằng cung - cầu lao động",
+    "group_name": "Thị trường lao động",
+    "unit": null,
+    "baseline_text": "Chưa có",
+    "target_text": "Theo dõi thời gian thực",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: Đề án"
+  },
+  {
+    "code": "HPI26",
+    "name": "Chỉ số chất lượng nguồn nhân lực (PH-HRI)",
+    "group_name": "Quản trị và điều hành nguồn nhân lực",
+    "unit": null,
+    "baseline_text": "Chưa hình thành",
+    "target_text": "Hình thành cấp tỉnh",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: Đề án + NQ33"
+  },
+  {
+    "code": "HPI27",
+    "name": "Chỉ số quy hoạch nguồn nhân lực (HR Planning Index)",
+    "group_name": "Quản trị và điều hành nguồn nhân lực",
+    "unit": null,
+    "baseline_text": "Chưa hình thành",
+    "target_text": "Hình thành cấp tỉnh",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: Đề án"
+  },
+  {
+    "code": "HPI28",
+    "name": "Chỉ số thực hiện mục tiêu NQ33",
+    "group_name": "Quản trị và điều hành nguồn nhân lực",
+    "unit": null,
+    "baseline_text": "Chưa hình thành",
+    "target_text": "Theo dõi 100% chỉ tiêu",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: Đề án"
+  },
+  {
+    "code": "HPI29",
+    "name": "Chỉ số quản trị theo 6 rõ và PDCA",
+    "group_name": "Quản trị và điều hành nguồn nhân lực",
+    "unit": null,
+    "baseline_text": "Chưa áp dụng",
+    "target_text": "Áp dụng thống nhất",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: NQ33"
+  },
+  {
+    "code": "HPI30",
+    "name": "Chỉ số dự báo nhu cầu nhân lực",
+    "group_name": "Quản trị và điều hành nguồn nhân lực",
+    "unit": null,
+    "baseline_text": "Chưa có",
+    "target_text": "Dự báo theo ngành, vùng, kỹ năng",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; căn cứ ghi trong bảng: Đề án"
+  },
+  {
+    "code": "HPI31",
+    "name": "Chỉ số khoảng cách kỹ năng (Skill Gap Index)",
+    "group_name": "Quản trị và điều hành nguồn nhân lực",
+    "unit": null,
+    "baseline_text": "Chưa có",
+    "target_text": "Theo dõi thường xuyên",
+    "target_year": 2030,
+    "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; bảng không ghi căn cứ"
+  }
+]

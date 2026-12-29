@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
+use App\Models\Concerns\BelongsToReportingPeriod;
 use App\Support\RealDataGate;
 use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Thuộc tính lao động của một người trong một kỳ. Hiện chỉ nhận dữ liệu giả lập — xem RealDataGate. */
 class LaborProfile extends Model
 {
+    use BelongsToReportingPeriod;
     use HasUuids;
 
     protected $fillable = [
@@ -38,8 +40,6 @@ class LaborProfile extends Model
     protected static function booted(): void
     {
         static::saving(function (self $profile) {
-            $profile->assertPeriodsEditable();
-
             $period = ReportingPeriod::findOrFail($profile->period_id);
 
             if ($profile->birth_year !== null && ($profile->birth_year < 1900 || $profile->birth_year > $period->ends_on->year)) {
@@ -53,23 +53,10 @@ class LaborProfile extends Model
             $profile->is_synthetic = PersonIdentifier::where('person_id', $profile->person_id)->where('is_synthetic', true)->exists();
             RealDataGate::assertAllowed($profile->is_synthetic);
         });
-        static::deleting(fn (self $profile) => $profile->assertPeriodsEditable());
-    }
-
-    /** Kiểm tra cả kỳ cũ lẫn kỳ mới, để không thể rút hồ sơ ra khỏi một kỳ đã chốt. */
-    private function assertPeriodsEditable(): void
-    {
-        ReportingPeriod::findMany(array_filter(array_unique([$this->getRawOriginal('period_id'), $this->period_id])))
-            ->each->assertEditable();
     }
 
     public function person(): BelongsTo
     {
         return $this->belongsTo(Person::class);
-    }
-
-    public function period(): BelongsTo
-    {
-        return $this->belongsTo(ReportingPeriod::class, 'period_id');
     }
 }

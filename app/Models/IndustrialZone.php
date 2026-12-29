@@ -14,6 +14,8 @@ class IndustrialZone extends Model
 
     protected $fillable = ['code', 'name', 'zone_type', 'province_code', 'area_ha', 'legal_basis', 'is_active'];
 
+    protected $attributes = ['is_active' => true];
+
     protected function casts(): array
     {
         return [

@@ -24,5 +24,5 @@ kèm mục đích. Cách mở: xem chú thích trong `RealDataGate`.
 - Khóa kỳ nằm ở model. Câu `DB::table(...)->update()` hoặc SQL thẳng không bị chặn; code ghi hàng loạt phải tự
   gọi `ReportingPeriod::assertEditable()`.
 - Chưa có màn hình, route hay quyền riêng cho việc duyệt kỳ.
-- `source_id` chưa có khóa ngoại (chờ `data_sources`); `ethnicity_code` chưa có danh mục dân tộc.
+- `ethnicity_code` chưa có danh mục dân tộc.
 - `labor_profile_groups` chưa tạo: chưa có danh sách nhóm đối tượng chính thức.

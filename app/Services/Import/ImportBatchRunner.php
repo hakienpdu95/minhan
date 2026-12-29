@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Services\Import;
+
+use App\Enums\ImportBatchStatus as Status;
+use App\Enums\ImportRowResult;
+use App\Models\DataSource;
+use App\Models\ImportBatch;
+use App\Models\ReportingPeriod;
+use App\Models\User;
+use Carbon\CarbonInterface;
+use DomainException;
+use Illuminate\Support\Facades\DB;
+use Throwable;
+
+/**
+ * Nạp một file CSV theo lô, có nhật ký.
+ *
+ * - Cùng nguồn + loại dữ liệu + kỳ + nội dung file: lô đã hoàn tất thì trả lại lô cũ, không chạy lại.
+ *   Lô có dòng lỗi hoặc thất bại thì được chạy lại trên chính bản ghi đó.
+ * - Dòng lỗi (DomainException) bị bỏ qua và ghi lại; lỗi ngoài dự kiến làm hủy toàn bộ lô.
+ */
+class ImportBatchRunner
+{
+    private const MAX_LOGGED_ERRORS = 200;
+
+    /**
+     * @param  list<string>  $columns  các cột bắt buộc phải có ở dòng tiêu đề
+     * @param  callable(array<string, string>, ImportBatch): ImportRowResult  $handleRow
+     */
+    public function run(
+        DataSource $source,
+        string $dataset,
+        ?ReportingPeriod $period,
+        string $path,
+        CarbonInterface $cutoff,
+        array $columns,
+        callable $handleRow,
+        ?User $user = null,
+    ): ImportBatch {
+        if (! $source->is_active) {
+            throw new DomainException("Nguồn dữ liệu {$source->code} đã ngừng sử dụng.");
+        }
+        $period?->assertEditable();
+
+        $rows     = $this->readCsv($path, $columns);
+        $checksum = hash_file('sha256', $path);
+        $key      = hash('sha256', implode('|', [$source->id, $dataset, $period?->id ?? '-', $checksum]));
+
+        $batch = ImportBatch::firstOrCreate(['idempotency_key' => $key], [
+            'data_source_id' => $source->id,
+            'period_id'      => $period?->id,
+            'dataset'        => $dataset,
+            'file_name'      => mb_substr(basename($path), 0, 255),
+            'checksum'       => $checksum,
+            'cutoff_date'    => $cutoff->toDateString(),
+            'status'         => Status::Processing,
+            'imported_by'    => $user?->id,
+        ]);
+
+        try {
+            return DB::transaction(function () use ($batch, $rows, $cutoff, $handleRow, $user) {
+                // Khóa lô: hai tiến trình nạp cùng file sẽ chạy lần lượt, tiến trình sau thấy lô đã xong.
+                $batch = ImportBatch::whereKey($batch->id)->lockForUpdate()->firstOrFail();
+
+                if ($batch->status === Status::Completed) {
+                    return $batch;
+                }
+
+                $counts = array_fill_keys(array_column(ImportRowResult::cases(), 'value'), 0);
+                $errors = [];
+                $failed = 0;
+
+                foreach ($rows as $line => $row) {
+                    try {
+                        $counts[$handleRow($row, $batch)->value]++;
+                    } catch (DomainException $e) {
+                        $failed++;
+                        if (count($errors) < self::MAX_LOGGED_ERRORS) {
+                            $errors[] = ['line' => $line, 'message' => $e->getMessage()];
+                        }
+                    }
+                }
+
+                $batch->update([
+                    ...$counts,
+                    'rows_received' => count($rows),
+                    'rows_error'    => $failed,
+                    'errors'        => $errors ?: null,
+                    'status'        => $failed ? Status::CompletedWithErrors : Status::Completed,
+                    'cutoff_date'   => $cutoff->toDateString(),
+                    'imported_by'   => $user?->id,
+                    'finished_at'   => now(),
+                ]);
+
+                return $batch;
+            });
+        } catch (Throwable $e) {
+            // Transaction đã hủy nên không dòng nào được ghi; số đếm của lần chạy trước không còn đúng nghĩa.
+            ImportBatch::whereKey($batch->id)->where('status', '!=', Status::Completed->value)->update([
+                'status'        => Status::Failed->value,
+                'rows_received' => 0, 'rows_created' => 0, 'rows_updated' => 0, 'rows_duplicate' => 0, 'rows_error' => 0,
+                'errors'        => json_encode([['line' => null, 'message' => 'Lỗi hệ thống: ' . class_basename($e)]]),
+                'finished_at'   => now(),
+            ]);
+
+            throw $e;
+        }
+    }
+
+    /** @return array<int, array<string, string>> khóa là số dòng trong file */
+    private function readCsv(string $path, array $columns): array
+    {
+        if (! is_file($path) || ($handle = fopen($path, 'r')) === false) {
+            throw new DomainException("Không đọc được file {$path}.");
+        }
+
+        try {
+            $header    = fgetcsv($handle, escape: '') ?: [];
+            $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) ($header[0] ?? ''));
+            $header    = array_map('trim', $header);
+
+            if ($missing = array_diff($columns, $header)) {
+                throw new DomainException('File thiếu cột: ' . implode(', ', $missing) . '. Cần CSV UTF-8, phân tách bằng dấu phẩy.');
+            }
+            if (count($header) !== count(array_unique($header))) {
+                throw new DomainException('Dòng tiêu đề có cột bị lặp.');
+            }
+
+            $rows = [];
+            for ($line = 2; ($cells = fgetcsv($handle, escape: '')) !== false; $line++) {
+                if ($cells === [null]) {
+                    continue;
+                }
+                if (count($cells) !== count($header)) {
+                    throw new DomainException("Dòng {$line} có số cột khác dòng tiêu đề.");
+                }
+                $rows[$line] = array_combine($header, array_map('trim', $cells));
+            }
+
+            return $rows;
+        } finally {
+            fclose($handle);
+        }
+    }
+}

@@ -16,6 +16,8 @@ class PriorityGroup extends Model
         'code', 'name', 'priority_level', 'investment_share', 'legal_basis', 'effective_from', 'effective_to', 'is_active',
     ];
 
+    protected $attributes = ['is_active' => true];
+
     protected function casts(): array
     {
         return [
