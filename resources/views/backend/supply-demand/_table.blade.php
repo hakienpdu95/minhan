@@ -1,3 +1,5 @@
+{{-- Bảng theo từng nghề không có cột đang làm việc: thêm một cột người là thêm một cách trừ ngược. --}}
+@php($showEmployed = $showEmployed ?? true)
 @php($max = max(1, ...array_map(fn ($r) => max($r['unemployed'] ?? 0, $r['demand']), $rows ?: [['unemployed' => 0, 'demand' => 0]])))
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-5 overflow-x-auto">
     <div class="px-4 pt-4">
@@ -8,18 +10,19 @@
         <thead>
             <tr>
                 <th>{{ $column }}</th>
-                <th class="text-right">Đang làm việc</th>
+                @if ($showEmployed)<th class="text-right">Đang làm việc</th>@endif
                 <th class="text-right whitespace-nowrap"><span class="sd-key" style="background:var(--sd-supply)"></span>Đang tìm việc</th>
                 <th class="text-right whitespace-nowrap"><span class="sd-key" style="background:var(--sd-demand)"></span>Cần tuyển</th>
                 <th class="w-1/3"><span class="sr-only">Biểu đồ so sánh</span></th>
                 <th class="text-right">Chênh lệch</th>
+                <th class="text-right whitespace-nowrap" title="Người đang tìm việc so với số cần tuyển">Đáp ứng</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($rows as $row)
             <tr>
-                <td>{{ $row['name'] }}</td>
-                <td class="text-right tabular-nums">@include('backend.supply-demand._number', ['n' => $row['employed']])</td>
+                <td class="min-w-48">{{ $row['name'] }}</td>
+                @if ($showEmployed)<td class="text-right tabular-nums">@include('backend.supply-demand._number', ['n' => $row['employed']])</td>@endif
                 <td class="text-right tabular-nums">@include('backend.supply-demand._number', ['n' => $row['unemployed']])</td>
                 <td class="text-right tabular-nums">{{ number_format($row['demand'], 0, ',', '.') }}</td>
                 <td title="{{ $row['name'] }}: đang tìm việc {{ $row['unemployed'] ?? 'đã ẩn' }}, cần tuyển {{ $row['demand'] }}">
@@ -32,9 +35,10 @@
                     @elseif ($row['gap'] < 0) Dư {{ number_format(-$row['gap'], 0, ',', '.') }}
                     @else Cân bằng @endif
                 </td>
+                <td class="text-right tabular-nums">{{ $row['gap'] === null || $row['demand'] === 0 ? '—' : min(100, (int) floor($row['unemployed'] / $row['demand'] * 100)) . '%' }}</td>
             </tr>
             @empty
-            <tr><td colspan="6" class="text-center text-base-content/50 py-8">Chưa có số liệu.</td></tr>
+            <tr><td colspan="7" class="text-center text-base-content/50 py-8">Chưa có số liệu.</td></tr>
             @endforelse
         </tbody>
     </table>

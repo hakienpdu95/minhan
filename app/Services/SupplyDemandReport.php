@@ -23,12 +23,13 @@ use App\Models\TrainingOffering;
 use App\Models\Ward;
 use App\Support\SmallCellGuard;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\CompetencyFramework\Models\Competency;
 use Modules\RoleProfile\Models\JobCategory;
 
 /**
  * Số tổng hợp cung (người lao động), cầu (nhu cầu tuyển dụng) và đào tạo của một kỳ. Số người chỉ trả về sau khi đã
- * ẩn nhóm nhỏ; null nghĩa là bị ẩn. Riêng quota và graduates là số cơ sở đào tạo tự khai, null nghĩa là chưa có số liệu. Cố ý không có bộ lọc chéo nghề × xã và chỉ một cấp nghề: mỗi cách cắt thêm là một cách
- * trừ ngược ra nhóm bị ẩn. Đây là số vận hành, không phải chỉ tiêu HPI.
+ * ẩn nhóm nhỏ; null nghĩa là bị ẩn. Riêng quota và graduates là số cơ sở đào tạo tự khai, null nghĩa là chưa có số liệu. Cố ý không có bộ lọc chéo nghề × xã: mỗi cách cắt thêm là một cách
+ * trừ ngược ra nhóm bị ẩn. Bảng theo từng nghề được ẩn theo nhóm nghề chứa nó, xem matches(). Đây là số vận hành, không phải chỉ tiêu HPI.
  */
 class SupplyDemandReport
 {
@@ -45,6 +46,9 @@ class SupplyDemandReport
 
     /** Bảng so với đào tạo: tên => các cột số; cột đầu dùng để sắp xếp. */
     private const TRAINING = ['training_jobs' => ['confirmed', 'quota', 'graduates'], 'training_fields' => ['wants', 'quota']];
+
+    /** Bảng năng lực yêu cầu: tổng số người cần tuyển, và phần yêu cầu từ L3 trở lên. */
+    private const SKILLS = ['needed', 'advanced'];
 
     private const JOB_GROUP = 'COALESCE(LEFT(job_categories.code, 2), \'?\')';
 
@@ -83,7 +87,7 @@ class SupplyDemandReport
             $values[] = ['dimension' => $dimension, 'item_key' => $key, 'item_name' => $name === null ? null : mb_substr($name, 0, 255), 'metric' => $metric, 'value' => $value];
         };
 
-        foreach (['total', 'demand', 'confirmed', 'offerings', 'offerings_confirmed'] as $key) {
+        foreach (['total', 'demand', 'confirmed', 'offerings', 'offerings_confirmed', 'demand_with_skills'] as $key) {
             $add('summary', $key, 'count', $report[$key]);
         }
         foreach (['status', 'formality'] as $dimension) {
@@ -94,6 +98,14 @@ class SupplyDemandReport
         foreach (['jobs', 'wards'] as $dimension) {
             foreach ($report[$dimension] as $row) {
                 foreach (['employed', 'unemployed', 'demand'] as $metric) {
+                    $add($dimension, $row['key'], $metric, $row[$metric], $row['name']);
+                }
+            }
+        }
+
+        foreach (['matches' => ['unemployed', 'demand'], 'skills' => self::SKILLS] as $dimension => $metrics) {
+            foreach ($report[$dimension] as $row) {
+                foreach ($metrics as $metric) {
                     $add($dimension, $row['key'], $metric, $row[$metric], $row['name']);
                 }
             }
@@ -125,14 +137,18 @@ class SupplyDemandReport
         $rows   = fn (string $dimension) => $this->sort(($values[$dimension] ?? collect())->groupBy('item_key')->map(function ($group) {
             $metric = $group->pluck('value', 'metric');
 
-            return $this->row($group[0]->item_key, $metric['employed'], $metric['unemployed'], $metric['demand']) + ['name' => $group[0]->item_name];
+            return $this->row($group[0]->item_key, $metric['employed'] ?? null, $metric['unemployed'], $metric['demand']) + ['name' => $group[0]->item_name];
         })->values()->all());
 
         // Tổ chức không có số liệu lúc chốt thì không có bản lưu: trả về toàn số 0.
         $status  = $counts('status') + $this->fill(EmploymentStatus::cases(), []);
         $summary = $counts('summary') + ['total' => 0, 'demand' => 0, 'confirmed' => 0]
             // Kỳ chốt trước khi có bước xác nhận đào tạo: null = số tự khai.
-            + array_fill_keys(['offerings', 'offerings_confirmed'], $values->isEmpty() ? 0 : null);
+            + array_fill_keys(['offerings', 'offerings_confirmed', 'demand_with_skills'], $values->isEmpty() ? 0 : null);
+        // Kỳ chốt trước khi có phần so khớp theo từng nghề thì không có hai bảng này.
+        $matched = $summary['demand_with_skills'] !== null;
+        $listed  = fn (string $dimension, string $order) => $this->sortBy($order, ($values[$dimension] ?? collect())->groupBy('item_key')
+            ->map(fn ($group) => ['key' => $group[0]->item_key, 'name' => $group[0]->item_name, ...$group->pluck('value', 'metric')->all()])->values()->all());
 
         return [
             ...$summary,
@@ -141,11 +157,12 @@ class SupplyDemandReport
             'rate'      => $this->rate($status[EmploymentStatus::Employed->value], $status[EmploymentStatus::Unemployed->value]),
             'jobs'      => $rows('jobs'),
             'wards'     => $rows('wards'),
+            'matches'   => $matched ? $rows('matches') : null,
+            'skills'    => $matched ? $listed('skills', self::SKILLS[0]) : null,
             'frozen'    => true,
             ...$this->withRates($summary['total'], $legacy ? null : array_combine(array_keys(self::PROFILE), array_map(
                 fn ($dimension) => $counts($dimension) + $this->profileKeys($dimension), array_keys(self::PROFILE)))),
-            ...array_map(fn ($dimension) => $legacy ? null : $this->sortBy(self::TRAINING[$dimension][0], ($values[$dimension] ?? collect())->groupBy('item_key')
-                ->map(fn ($group) => ['key' => $group[0]->item_key, 'name' => $group[0]->item_name, ...$group->pluck('value', 'metric')->all()])->values()->all()),
+            ...array_map(fn ($dimension) => $legacy ? null : $listed($dimension, self::TRAINING[$dimension][0]),
                 array_combine(array_keys(self::TRAINING), array_keys(self::TRAINING))),
         ];
     }
@@ -198,8 +215,53 @@ class SupplyDemandReport
             'confirmed'   => (int) $demand()->where('status', RecruitmentDemandStatus::Confirmed)->sum('quantity'),
             'jobs'        => $this->label($jobs, JobCategory::where('level_depth', 2)->whereIn('code', array_column($jobs, 'key'))->pluck('name', 'code')->all()),
             'wards'       => $this->label($wards, Ward::whereIn('ward_code', array_column($wards, 'key'))->pluck('name', 'ward_code')->all()),
+            'matches'     => $this->matches($jobs, $supply, $demand, $min),
+            ...$this->skills($demand),
             ...$this->withRates($total > 0 && $total < $min ? null : $total, $profile),
             ...$this->training($period, $organizationId, $byJob, $demand, $supply, $profile['wants']['yes'], $min),
+        ];
+    }
+
+    /**
+     * So khớp theo từng nghề cấp 4 có nhu cầu tuyển. Nhóm nghề đã bị ẩn thì mọi nghề trong nhóm cũng ẩn; nhóm đang hiện
+     * thì các nghề của nó được ẩn như một cột có tổng công bố, kể cả nghề không có nhu cầu nên không lên bảng.
+     *
+     * @param  list<array{key: string, unemployed: ?int}>  $groups  bảng theo nhóm nghề, đã ẩn nhóm nhỏ
+     */
+    private function matches(array $groups, callable $supply, callable $demand, int $min): array
+    {
+        $job     = 'LEFT(job_categories.code, 4)';
+        $byJob   = fn ($q) => $q->join('job_categories', 'job_categories.id', '=', 'job_category_id')->selectRaw("{$job} k")->groupByRaw($job);
+        $needed  = $byJob($demand()->toBase())->selectRaw('SUM(quantity) n')->pluck('n', 'k')->all();
+        $seeking = $byJob($supply()->where('employment_status', EmploymentStatus::Unemployed))->selectRaw('COUNT(*) n')->pluck('n', 'k')->map(fn ($n) => (int) $n);
+        $shown   = array_column($groups, 'unemployed', 'key');
+
+        $cells = [];
+        foreach ($seeking->groupBy(fn ($n, $code) => substr((string) $code, 0, 2), true) as $group => $counts) {
+            $cells += ($shown[$group] ?? null) === null ? array_map(fn () => null, $counts->all()) : SmallCellGuard::protect($counts->all(), $min);
+        }
+
+        $rows = [];
+        foreach ($needed as $code => $quantity) {
+            $code   = (string) $code;
+            $free   = array_key_exists($code, $cells) ? $cells[$code] : (($shown[substr($code, 0, 2)] ?? null) === null ? null : 0);
+            $rows[] = $this->row($code, null, $free, (int) $quantity);
+        }
+
+        return $this->label($this->sort($rows), JobCategory::where('level_depth', 4)->whereIn('code', array_map(strval(...), array_keys($needed)))->pluck('name', 'code')->all());
+    }
+
+    /** Năng lực mà nhu cầu tuyển dụng yêu cầu. Chỉ có phía cầu: hồ sơ lao động không lưu năng lực. */
+    private function skills(callable $demand): array
+    {
+        $rows = $demand()->toBase()->join('recruitment_demand_competencies as r', 'r.demand_id', '=', 'recruitment_demands.id')
+            ->groupBy('r.competency_id')->selectRaw('r.competency_id k, SUM(quantity) needed, SUM(CASE WHEN r.min_level >= 3 THEN quantity ELSE 0 END) advanced')->get();
+        $names = Competency::withTrashed()->whereIn('id', $rows->pluck('k'))->withExists(['versions as in_force' => fn ($q) => $q->where('status', 'active')])->get()
+            ->mapWithKeys(fn ($c) => [$c->id => "{$c->code} – {$c->name}" . ($c->in_force ? '' : ' (nháp)')])->all();
+
+        return [
+            'demand_with_skills' => (int) $demand()->whereHas('competencies')->sum('quantity'),
+            'skills'             => $this->label($this->sortBy(self::SKILLS[0], $rows->map(fn ($r) => ['key' => $r->k, 'needed' => (int) $r->needed, 'advanced' => (int) $r->advanced])->all()), $names),
         ];
     }
 

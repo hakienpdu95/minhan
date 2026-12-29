@@ -17,7 +17,8 @@ class RoleProfileCompetencyController extends Controller
     {
         $this->authorize('update', $roleProfile);
 
-        $data = StoreRoleProfileCompetencyData::validateAndCreate($request->all());
+        // Ô không chọn gửi lên chuỗi rỗng.
+        $data = StoreRoleProfileCompetencyData::validateAndCreate(array_map(fn ($value) => $value === '' ? null : $value, $request->all()));
         $action->handle($roleProfile, $data);
 
         return redirect()->route('backend.role-profiles.edit', $roleProfile)
@@ -27,6 +28,7 @@ class RoleProfileCompetencyController extends Controller
     public function destroy(RoleProfile $roleProfile, RoleProfileCompetency $competency, DestroyRoleProfileCompetencyAction $action): RedirectResponse
     {
         $this->authorize('update', $roleProfile);
+        abort_unless($competency->role_profile_id === $roleProfile->id, 404);
 
         $action->handle($competency);
 

@@ -41,6 +41,10 @@
       "salary_min": 18000000,
       "salary_max": 30000000,
       "min_qualification_level": "bachelor"
+    },
+    "supply": {
+      "employed": 6,
+      "unemployed": 8
     }
   },
   {
@@ -85,6 +89,10 @@
       "salary_min": 10000000,
       "salary_max": 16000000,
       "min_qualification_level": "college"
+    },
+    "supply": {
+      "employed": 6,
+      "unemployed": 14
     }
   },
   {
@@ -129,6 +137,10 @@
       "salary_min": 18000000,
       "salary_max": 35000000,
       "min_qualification_level": "bachelor"
+    },
+    "supply": {
+      "employed": 6,
+      "unemployed": 7
     }
   },
   {
@@ -173,6 +185,10 @@
       "salary_min": 15000000,
       "salary_max": 25000000,
       "min_qualification_level": "bachelor"
+    },
+    "supply": {
+      "employed": 6,
+      "unemployed": 6
     }
   },
   {
@@ -211,6 +227,10 @@
       "salary_min": 10000000,
       "salary_max": 17000000,
       "min_qualification_level": "college"
+    },
+    "supply": {
+      "employed": 6,
+      "unemployed": 9
     }
   },
   {
@@ -249,6 +269,10 @@
       "salary_min": 8000000,
       "salary_max": 13000000,
       "min_qualification_level": "intermediate"
+    },
+    "supply": {
+      "employed": 6,
+      "unemployed": 20
     }
   },
   {
@@ -287,6 +311,10 @@
       "salary_min": 8000000,
       "salary_max": 13000000,
       "min_qualification_level": "intermediate"
+    },
+    "supply": {
+      "employed": 6,
+      "unemployed": 15
     }
   },
   {
@@ -325,6 +353,10 @@
       "salary_min": 9000000,
       "salary_max": 16000000,
       "min_qualification_level": "college"
+    },
+    "supply": {
+      "employed": 6,
+      "unemployed": 34
     }
   }
 ]

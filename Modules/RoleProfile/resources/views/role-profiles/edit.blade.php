@@ -227,19 +227,30 @@
             </table>
         </div>
 
-        <form method="POST" action="{{ route('backend.role-profiles.competencies.store', $roleProfile) }}" data-competency-form class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+        <form method="POST" action="{{ route('backend.role-profiles.competencies.store', $roleProfile) }}" data-competency-form class="grid grid-cols-1 sm:grid-cols-6 gap-3 items-end">
             @csrf
-            <div class="form-control sm:col-span-2">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Tên năng lực</span></label>
-                <input type="text" name="competency_label" required class="input input-bordered input-sm w-full">
+            <div class="form-control min-w-0 sm:col-span-3">
+                <label class="label py-0 pb-1" for="competency_id"><span class="label-text text-xs">Bộ chuẩn trong khung năng lực</span></label>
+                <select id="competency_id" name="competency_id" class="select select-bordered select-sm w-full ts-init">
+                    <option value="">Chọn bộ chuẩn</option>
+                    @foreach($standards as $domain => $items)
+                    <optgroup label="{{ $domain }}">
+                        @foreach($items as $item)<option value="{{ $item->id }}" @selected(old('competency_id') === $item->id)>{{ $item->code }} – {{ $item->name }}{{ $item->in_force ? '' : ' (nháp)' }}</option>@endforeach
+                    </optgroup>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-control sm:col-span-3">
+                <label class="label py-0 pb-1" for="competency_label"><span class="label-text text-xs">Hoặc tên năng lực chưa có trong khung (không dùng để chấm điểm)</span></label>
+                <input type="text" id="competency_label" name="competency_label" value="{{ old('competency_label') }}" maxlength="255" class="input input-bordered input-sm w-full">
             </div>
             <div class="form-control">
                 <label class="label py-0 pb-1"><span class="label-text text-xs">Mức tối thiểu (1–5)</span></label>
-                <input type="number" id="min_level" name="min_level" min="1" max="5" required class="input input-bordered input-sm w-full">
+                <input type="number" id="min_level" name="min_level" value="{{ old('min_level') }}" min="1" max="5" required class="input input-bordered input-sm w-full">
             </div>
             <div class="form-control">
                 <label class="label py-0 pb-1"><span class="label-text text-xs">Mức mục tiêu (1–5)</span></label>
-                <input type="number" id="target_level" name="target_level" min="1" max="5" required class="input input-bordered input-sm w-full">
+                <input type="number" id="target_level" name="target_level" value="{{ old('target_level') }}" min="1" max="5" required class="input input-bordered input-sm w-full">
                 <p id="competency-level-error" class="mt-1 text-xs text-error hidden">Mức mục tiêu phải ≥ Mức tối thiểu.</p>
             </div>
             <div class="form-control">
@@ -279,6 +290,13 @@
 
 @endsection
 
+@push('styles')
+    @vite(['Modules/RoleProfile/resources/assets/sass/role-profile.scss'], 'build/backend')
+@endpush
+
 @push('scripts')
-    @vite(['Modules/RoleProfile/resources/assets/js/role-profile.js'], 'build/backend')
+    @vite([
+        'resources/js/modules/tom-select.js',
+        'Modules/RoleProfile/resources/assets/js/role-profile.js',
+    ], 'build/backend')
 @endpush

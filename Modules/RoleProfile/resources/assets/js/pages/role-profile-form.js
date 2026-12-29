@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('[data-competency-form]');
     if (!form) return;
+    initAllTomSelects(form);
 
     const minEl    = form.querySelector('#min_level');
     const targetEl = form.querySelector('#target_level');

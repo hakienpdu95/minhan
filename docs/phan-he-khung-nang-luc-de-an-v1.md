@@ -1,6 +1,6 @@
 # Khung năng lực của Đề án và luồng tính điểm
 
-Bước 1, 2 và 3 của Phân hệ 5 (Giai đoạn 2). Khung năng lực và các màn hình điểm số còn ẩn khỏi menu, bật bằng `SHOW_PHASE_TWO_MENU=true`. Đường dẫn và quyền không đổi.
+Bước 1 đến 4 của Phân hệ 5 (Giai đoạn 2). Khung năng lực và các màn hình điểm số còn ẩn khỏi menu, bật bằng `SHOW_PHASE_TWO_MENU=true`. Đường dẫn và quyền không đổi.
 
 ## Danh mục 56 bộ chuẩn
 
@@ -47,8 +47,22 @@ Phiếu theo khung khác nhau không trộn chung điểm.
 
 - Danh sách vị trí, bộ chuẩn, cấp độ, số lượng và mức lương đều là **giả định**, không lấy từ Đề án.
 - Nhận biết: thuộc tổ chức demo, mã `MAU-`, tên có "(dữ liệu mẫu)", hồ sơ vị trí ở dạng nháp. Nhu cầu nằm trong kỳ `MOCK-2027`, nguồn `MOCK`, trạng thái dự kiến.
-- Hồ sơ nháp không gợi ý năng lực khi nhập nhu cầu, và không dùng để giao đánh giá.
+- Kèm 161 người lao động giả lập thuộc 8 nghề này: số định danh bắt đầu bằng `99998`, phiếu đồng ý `PHIEU-MAU-THI-DIEM`.
+- Bộ chuẩn nháp không được gợi ý khi nhập nhu cầu; hồ sơ nháp không dùng để giao đánh giá.
 - Chạy lại không ghi đè dòng đã có. Muốn đổi theo file mới: gỡ rồi nạp lại. Lệnh gỡ từ chối nếu dữ liệu mẫu đang được dùng hoặc đã xác nhận; dòng người dùng đã sửa mang nguồn khác nên không bị gỡ.
+
+Ở màn hình Hồ sơ vị trí, yêu cầu năng lực chọn từ khung nháp hoặc đang hiệu lực. Vẫn nhập tay được tên chưa có trong khung, nhưng dòng đó không dùng để chấm điểm.
+
+## So khớp cung – cầu
+
+Nằm trong trang Cung – cầu lao động (`SupplyDemandReport`), đóng băng cùng kỳ khi chốt.
+
+- **Theo nghề:** nghề cấp 4 đang có nhu cầu tuyển, so người đang tìm việc với số cần tuyển.
+- **Theo xã, phường:** người lao động tính theo nơi ở, nhu cầu tính theo nơi làm việc.
+- **Đáp ứng** = người đang tìm việc / số cần tuyển, tối đa 100%.
+- **Năng lực được yêu cầu:** chỉ có phía cầu. Hồ sơ lao động không lưu năng lực, nên chưa so được năng lực giữa hai phía.
+- **Ẩn nhóm ít người:** nhóm nghề bị ẩn thì mọi nghề bên trong cũng ẩn. Nhóm nghề đang hiện thì các nghề bên trong được ẩn sao cho không lấy tổng trừ ra được nhóm dưới ngưỡng,
+  kể cả nghề không có nhu cầu nên không lên bảng. Không có bảng chéo nghề × xã.
 
 ## Chờ Sở quyết định (chưa viết vào code)
 

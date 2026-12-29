@@ -16,6 +16,7 @@ use Modules\RoleProfile\Data\UpdateRoleProfileData;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\JobPosition;
 use Modules\RoleProfile\Models\RoleProfile;
+use Modules\RoleProfile\Support\SelectableCompetencies;
 
 class RoleProfileController extends Controller
 {
@@ -75,7 +76,10 @@ class RoleProfileController extends Controller
         $statuses  = collect(RoleProfileStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
         $approvers = User::where('organization_id', $roleProfile->organization_id)->orderBy('name')->get(['id', 'name']);
 
-        return view('roleprofile::role-profiles.edit', compact('roleProfile', 'statuses', 'approvers'));
+        $standards = SelectableCompetencies::for($roleProfile->organization_id)->whereNotIn('id', $roleProfile->competencies->pluck('competency_id')->filter())
+            ->with('domain:id,name')->withExists(['versions as in_force' => fn ($q) => $q->where('status', 'active')])->orderBy('code')->get()->groupBy('domain.name');
+
+        return view('roleprofile::role-profiles.edit', compact('roleProfile', 'statuses', 'approvers', 'standards'));
     }
 
     public function update(Request $request, RoleProfile $roleProfile, UpdateRoleProfileAction $action): RedirectResponse

@@ -21,7 +21,7 @@ class JobRequirementHints
 
         return [
             'qualification' => QualificationLevel::minimumForJob($job)?->value,
-            'competencies'  => $profile?->competencies->whereNotNull('competency_id')
+            'competencies'  => $profile?->competencies->whereIn('competency_id', $this->competencies($organizationId)->modelKeys())
                 ->map(fn ($c) => ['id' => $c->competency_id, 'min_level' => $c->min_level])->values()->all() ?? [],
             'tasks'         => $profile?->tasks->pluck('name')->take(6)->values()->all() ?? [],
         ];
