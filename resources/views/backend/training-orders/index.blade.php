@@ -66,6 +66,10 @@
 </div>
 @endif
 
+@if ($progress)
+@include('backend.training-orders._progress')
+@endif
+
 @if ($canPlace)
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-5 overflow-x-auto">
     <div class="px-4 pt-4">

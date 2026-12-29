@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingOrder;
+use App\Services\TrainingOrderProgress;
 use App\Services\TrainingOrderWriter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,7 @@ class TrainingOrderController extends Controller
 
     public function __construct(private readonly TrainingOrderWriter $writer) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, TrainingOrderProgress $progress): View
     {
         $filters  = $request->validate(['period' => ['nullable', 'uuid'], 'demand' => ['nullable', 'uuid'], 'status' => ['nullable', Rule::enum(ExchangeStatus::class)]]);
         $periods  = ReportingPeriod::orderByDesc('starts_on')->get();
@@ -36,6 +37,7 @@ class TrainingOrderController extends Controller
             'periods'   => $periods,
             'period'    => $period,
             'status'    => $filters['status'] ?? null,
+            'progress'  => $period && $request->user()->can(P::TRAINING_DATA_VIEW->value) ? $progress->forPeriod($period) : null,
             'canPlace'  => $canPlace,
             'writer'    => $this->writer,
             'shortages' => $canPlace ? $this->writer->shortages($period) : [],

@@ -23,6 +23,9 @@ use Modules\RoleProfile\Models\JobCategory;
  */
 class TrainingOrderWriter
 {
+    /** Đơn đã hoàn thành chỉ chiếm số người thực sự đã đào tạo; phần chưa dạy được đặt lại được. */
+    private const TAKEN = 'SUM(COALESCE(trained_quantity, quantity))';
+
     public function __construct(private readonly SupplyDemandReport $report) {}
 
     /**
@@ -33,7 +36,7 @@ class TrainingOrderWriter
     public function shortages(ReportingPeriod $period): array
     {
         $ordered = $this->counted()->where('training_orders.period_id', $period->id)->join('job_categories', 'job_categories.id', '=', 'training_orders.job_category_id')
-            ->groupByRaw('LEFT(job_categories.code, 4)')->selectRaw('LEFT(job_categories.code, 4) k, SUM(quantity) n')->toBase()->pluck('n', 'k');
+            ->groupByRaw('LEFT(job_categories.code, 4)')->selectRaw('LEFT(job_categories.code, 4) k, ' . self::TAKEN . ' n')->toBase()->pluck('n', 'k');
 
         return array_map(fn ($row) => $row['gap'] === null ? null : max(0, $row['gap'] - (int) ($ordered[$row['key']] ?? 0)),
             array_column($this->report->forPeriod($period, null)['matches'] ?? [], null, 'key'));
@@ -42,7 +45,7 @@ class TrainingOrderWriter
     /** Số người của nhu cầu này chưa nằm trong đơn nào. */
     public function unordered(RecruitmentDemand $demand, ?TrainingOrder $except = null): int
     {
-        return max(0, $demand->quantity - (int) $this->counted()->where('recruitment_demand_id', $demand->id)->when($except, fn ($q) => $q->whereKeyNot($except->id))->sum('quantity'));
+        return max(0, $demand->quantity - (int) $this->counted()->where('recruitment_demand_id', $demand->id)->when($except, fn ($q) => $q->whereKeyNot($except->id))->selectRaw(self::TAKEN . ' n')->toBase()->value('n'));
     }
 
     /** Ngành đã xác nhận trong kỳ, dạy ra đúng nghề của nhu cầu, ở tổ chức khác. */

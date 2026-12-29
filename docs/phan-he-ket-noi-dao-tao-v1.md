@@ -17,6 +17,22 @@ Luồng: doanh nghiệp gửi → cơ sở đào tạo nhận hoặc từ chối
 
 "Còn thiếu" lấy từ bảng So khớp theo nghề của `SupplyDemandReport`. Kỳ đã chốt vẫn đặt hàng được, vì đó là lúc số liệu ổn định nhất.
 
+Đơn hoàn thành chỉ chiếm số người thực sự đã đào tạo. Đặt 10 mà dạy được 3 thì đặt lại được 7.
+
+## Bảng theo dõi theo nghề
+
+Ở đầu trang Đặt hàng đào tạo, chỉ hiện với người có `training_data.view` (Sở Nội vụ, super-admin). Tính bằng `TrainingOrderProgress`, không lưu bảng riêng.
+
+| Cột | Cách tính |
+|---|---|
+| Còn thiếu | Cần tuyển (dự kiến và đã xác nhận) trừ người đang tìm việc, lấy từ bảng So khớp theo nghề; nhóm ít người ghi "Không công bố" |
+| Đã đặt | Đơn chờ trả lời, đã nhận, hoàn thành |
+| Cơ sở đã nhận | Đơn đã nhận, hoàn thành |
+| Đã đào tạo | Số cơ sở ghi khi hoàn thành đơn |
+| Vẫn còn thiếu | Còn thiếu trừ đã đào tạo, không xuống dưới 0 |
+
+Kỳ chưa chốt: nếu người học xong lại khai là đang tìm việc thì có thể bị trừ hai lần, vì đơn không gắn với từng người.
+
 ## Quy tắc chung
 
 - Người trả lời phải khác người gửi, và hai bên phải là hai tổ chức khác nhau. Chặn ở model và ở `CHECK` trong CSDL.
