@@ -47,7 +47,7 @@
         <summary class="card-body py-3 cursor-pointer flex-row items-center justify-between gap-3">
             <div>
                 <span class="font-semibold">{{ $group['role_profile_competency']->competency->name ?? $group['role_profile_competency']->competency_label }}</span>
-                <span class="text-xs text-base-content/50 ml-2">Mục tiêu: M{{ $group['role_profile_competency']->target_level }}{{ $group['role_profile_competency']->is_mandatory ? ' · Bắt buộc' : '' }}</span>
+                <span class="text-xs text-base-content/50 ml-2">Mục tiêu: L{{ $group['role_profile_competency']->target_level }}{{ $group['role_profile_competency']->is_mandatory ? ' · Bắt buộc' : '' }}</span>
             </div>
             @if($existing)
                 @if($existing->is_insufficient_data)

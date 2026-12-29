@@ -5,6 +5,7 @@ namespace Modules\CompetencyFramework\Database\Seeders;
 use Illuminate\Database\Seeder;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
+use Modules\RulesEngine\Database\Seeders\RulesEngineDatabaseSeeder;
 
 /**
  * Dữ liệu mẫu để demo/test UI cây 6 tầng — KHÔNG phải "TCF v1.0" thật (chưa xác nhận có
@@ -20,8 +21,8 @@ class CompetencyFrameworkDemoSeeder extends Seeder
 {
     public function run(): void
     {
-        if (CompetencyFramework::query()->exists()) {
-            $this->command?->warn('Đã có dữ liệu competency_frameworks. Bỏ qua.');
+        if (CompetencyFramework::where('code', 'TCF-01')->exists()) {
+            $this->command?->warn('Đã có khung TCF-01. Bỏ qua.');
             return;
         }
 
@@ -46,16 +47,9 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'effective_from' => now(),
         ]);
 
-        $m0 = $aiw02Version->proficiencyLevels()->create([
-            'level_value'             => 0,
-            'level_code'              => 'M0',
-            'general_behavior'        => 'Chưa đủ dữ liệu để đánh giá — chưa từng sử dụng công cụ AI trong công việc.',
-            'autonomy_responsibility' => 'Không áp dụng.',
-        ]);
-
         $m1 = $aiw02Version->proficiencyLevels()->create([
             'level_value'             => 1,
-            'level_code'              => 'M1',
+            'level_code'              => 'L1',
             'general_behavior'        => 'Sử dụng AI cho các tác vụ đơn giản, lặp lại khi được hướng dẫn cụ thể.',
             'autonomy_responsibility' => 'Cần giám sát trực tiếp, không tự đánh giá kết quả AI trả về.',
         ]);
@@ -67,7 +61,7 @@ class CompetencyFrameworkDemoSeeder extends Seeder
 
         $m3 = $aiw02Version->proficiencyLevels()->create([
             'level_value'             => 3,
-            'level_code'              => 'M3',
+            'level_code'              => 'L3',
             'general_behavior'        => 'Chủ động chọn công cụ AI phù hợp, viết prompt có ngữ cảnh rõ ràng, tự kiểm tra và chỉnh sửa kết quả.',
             'autonomy_responsibility' => 'Tự chủ trong phạm vi công việc cá nhân, chịu trách nhiệm về chất lượng đầu ra đã qua AI.',
         ]);
@@ -88,7 +82,7 @@ class CompetencyFrameworkDemoSeeder extends Seeder
 
         $m5 = $aiw02Version->proficiencyLevels()->create([
             'level_value'             => 5,
-            'level_code'              => 'M5',
+            'level_code'              => 'L5',
             'general_behavior'        => 'Thiết kế quy trình làm việc tích hợp AI cho cả nhóm/phòng ban, huấn luyện đồng nghiệp sử dụng AI an toàn, hiệu quả.',
             'autonomy_responsibility' => 'Chịu trách nhiệm về việc áp dụng AI ở cấp đội nhóm, tự quyết định công cụ/quy trình chuẩn.',
         ]);
@@ -129,14 +123,14 @@ class CompetencyFrameworkDemoSeeder extends Seeder
 
         $wse01Version->proficiencyLevels()->create([
             'level_value'             => 1,
-            'level_code'              => 'M1',
+            'level_code'              => 'L1',
             'general_behavior'        => 'Nhận diện được vấn đề khi được chỉ ra, báo cáo lại cho cấp trên.',
             'autonomy_responsibility' => 'Không tự xử lý, cần hướng dẫn từng bước.',
         ]);
 
         $wse01M3 = $wse01Version->proficiencyLevels()->create([
             'level_value'             => 3,
-            'level_code'              => 'M3',
+            'level_code'              => 'L3',
             'general_behavior'        => 'Tự phân tích nguyên nhân gốc rễ, so sánh nhiều phương án và chọn giải pháp phù hợp.',
             'autonomy_responsibility' => 'Tự chủ trong phạm vi công việc được giao.',
         ]);
@@ -153,6 +147,7 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'version'        => 'v1.0',
             'status'         => CompetencyFrameworkStatus::Active->value,
             'effective_from' => now(),
+            'scoring_rule_version_id' => RulesEngineDatabaseSeeder::defaultVersionId(),
             'description'    => 'Dữ liệu mẫu để demo — không phải bản TCF v1.0 chính thức.',
         ]);
 
@@ -165,6 +160,6 @@ class CompetencyFrameworkDemoSeeder extends Seeder
             'is_mandatory'          => true,
         ]);
 
-        $this->command?->info('✓ Đã seed Từ điển (2 miền, 2 năng lực, 6 mức, 4 tiêu chí, 4 minh chứng cơ sở) và Khung TCF-01 v1.0 liên kết qua framework_competencies.');
+        $this->command?->info('✓ Đã seed Từ điển (2 miền, 2 năng lực, 5 mức, 4 tiêu chí, 4 minh chứng cơ sở) và Khung TCF-01 v1.0 liên kết qua framework_competencies.');
     }
 }

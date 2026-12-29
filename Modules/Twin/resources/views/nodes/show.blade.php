@@ -11,7 +11,7 @@
         $x = $count > 1 ? 10 + $i * (($miniW - 20) / max(1, $count - 1)) : $miniW / 2;
         $score = $s->numeric_score !== null ? (float) $s->numeric_score : null;
         $y = $score !== null ? 46 - ($score / 5) * 36 : 46;
-        return ['x' => $x, 'y' => $y, 'isM0' => $score === null];
+        return ['x' => $x, 'y' => $y, 'isEmpty' => $score === null];
     });
 
     $current = $node->currentSnapshot;
@@ -32,7 +32,7 @@
     $recommendation = match(true) {
         $current === null => 'Chưa có Bản sao số nào — cần ít nhất 1 phiếu đánh giá đã được chốt.',
         $current->has_invalidated_inputs => 'Một phần minh chứng làm căn cứ cho điểm này đã bị thu hồi/hết hạn — cần chuyên gia đánh giá lại để xác nhận điểm số vẫn còn đúng.',
-        $current->proficiencyLevel === null => 'Đang ở mức M0 — cần bổ sung minh chứng và hoàn tất thêm phiếu đánh giá để xác định mức năng lực.',
+        $current->proficiencyLevel === null => 'Chưa đủ dữ liệu để xếp cấp độ — cần bổ sung minh chứng và hoàn tất thêm phiếu đánh giá để xác định mức năng lực.',
         $current->confidence_level !== null && $current->confidence_level < 3 => 'Độ tin cậy đang ở C' . $current->confidence_level . ' — bổ sung thêm minh chứng đã xác thực để nâng lên C3.',
         $targetLevel !== null && $currentLevel !== null && $currentLevel < $targetLevel => 'Đang dưới mục tiêu vị trí ' . ($targetLevel - $currentLevel) . ' mức — cần lộ trình phát triển thêm.',
         default => 'Đang đáp ứng tốt yêu cầu — duy trì và cập nhật minh chứng định kỳ.',
@@ -54,7 +54,7 @@
                 <p class="text-xs text-base-content/50 mb-1">Điểm hiện hành</p>
                 <p class="text-3xl font-bold text-base-content">
                     {{ $current?->numeric_score ?? '—' }}
-                    <span class="text-lg font-semibold text-base-content/60">({{ $current?->proficiencyLevel?->level_code ?? 'M0' }})</span>
+                    <span class="text-lg font-semibold text-base-content/60">({{ $current?->proficiencyLevel?->level_code ?? 'chưa đủ dữ liệu' }})</span>
                 </p>
                 <p class="text-xs text-base-content/50 mt-3 mb-1">Độ tin cậy</p>
                 <p class="text-xl font-semibold">
@@ -62,7 +62,7 @@
                     <span class="text-sm font-normal text-base-content/50">({{ ['1' => 'Thấp', '2' => 'Trung bình', '3' => 'Cao'][(string) $current?->confidence_level] ?? '—' }})</span>
                 </p>
                 @if($gapLabel)
-                <span class="badge {{ $gapClass }} mt-3">{{ $gapLabel }}@if($targetLevel !== null) — mục tiêu M{{ $targetLevel }} @endif</span>
+                <span class="badge {{ $gapClass }} mt-3">{{ $gapLabel }}@if($targetLevel !== null) — mục tiêu L{{ $targetLevel }} @endif</span>
                 @endif
                 @if($current?->has_invalidated_inputs)
                 <div class="mt-2">
@@ -81,11 +81,11 @@
                         @continue($i === 0)
                         @php $prev = $miniPoints[$i - 1]; @endphp
                         <line x1="{{ $prev['x'] }}" y1="{{ $prev['y'] }}" x2="{{ $p['x'] }}" y2="{{ $p['y'] }}"
-                              stroke="currentColor" class="{{ $p['isM0'] || $prev['isM0'] ? 'text-base-300' : 'text-primary' }}" stroke-width="2"/>
+                              stroke="currentColor" class="{{ $p['isEmpty'] || $prev['isEmpty'] ? 'text-base-300' : 'text-primary' }}" stroke-width="2"/>
                     @endforeach
                     @endif
                     @foreach($miniPoints as $p)
-                    <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="3" class="{{ $p['isM0'] ? 'fill-neutral' : 'fill-primary' }}"/>
+                    <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="3" class="{{ $p['isEmpty'] ? 'fill-neutral' : 'fill-primary' }}"/>
                     @endforeach
                 </svg>
                 @endif
@@ -163,7 +163,7 @@
                                         <span class="badge badge-success cursor-help">{{ $snapshot->proficiencyLevel->level_code }}</span>
                                     </div>
                                     @else
-                                    <span class="badge badge-neutral badge-lg">M0</span>
+                                    <span class="badge badge-neutral badge-lg">Chưa đủ dữ liệu</span>
                                     @endif
                                     <span class="text-xs text-base-content/50">Điểm: {{ $snapshot->numeric_score ?? '—' }} · Tin cậy: {{ $snapshot->confidence_level ? 'C' . $snapshot->confidence_level : '—' }}</span>
                                 </div>

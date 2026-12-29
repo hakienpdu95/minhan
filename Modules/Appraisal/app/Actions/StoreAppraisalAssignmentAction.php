@@ -11,6 +11,10 @@ use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Enums\AssessmentMethod;
 use Modules\Appraisal\Models\AppraisalAssignment;
 use Modules\Appraisal\Models\AppraisalCycle;
+use Modules\Appraisal\Services\CompetencyScorer;
+use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
+use Modules\CompetencyFramework\Models\CompetencyFramework;
+use Modules\RoleProfile\Models\RoleProfileCompetency;
 
 class StoreAppraisalAssignmentAction
 {
@@ -33,6 +37,8 @@ class StoreAppraisalAssignmentAction
         if ($dueDate->lt($cycle->start_date) || ($cycle->end_date !== null && $dueDate->gt($cycle->end_date))) {
             throw new \DomainException('Hạn chót phải nằm trong khoảng thời gian của đợt đánh giá.');
         }
+
+        $this->ensureFrameworkCanScore($data);
 
         $exists = $cycle->assignments()
             ->where('subject_person_id', $data->subject_person_id)
@@ -61,5 +67,22 @@ class StoreAppraisalAssignmentAction
 
             return $assignment;
         });
+    }
+
+    /** Báo ngay khi giao việc, thay vì để người chấm làm xong mới biết phiếu không chốt được. */
+    private function ensureFrameworkCanScore(StoreAppraisalAssignmentData $data): void
+    {
+        $framework = CompetencyFramework::findOrFail($data->framework_version_id);
+        if ($framework->status !== CompetencyFrameworkStatus::Active) {
+            throw new \DomainException("Khung năng lực {$framework->code} {$framework->version} đang ở trạng thái \"{$framework->status->label()}\", chưa dùng để đánh giá được.");
+        }
+        app(CompetencyScorer::class)->ruleFor($framework->id);
+
+        $covered = $framework->frameworkCompetencies()->with('competencyVersion')->get()->pluck('competencyVersion.competency_id');
+        $missing = RoleProfileCompetency::where('role_profile_id', $data->role_profile_id)->where('is_mandatory', true)
+            ->whereNotNull('competency_id')->whereNotIn('competency_id', $covered)->count();
+        if ($missing > 0) {
+            throw new \DomainException("Khung năng lực {$framework->code} {$framework->version} thiếu {$missing} năng lực bắt buộc của hồ sơ vị trí.");
+        }
     }
 }

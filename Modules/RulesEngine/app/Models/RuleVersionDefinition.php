@@ -16,12 +16,14 @@ class RuleVersionDefinition extends Model
         'variable_name',
         'data_type',
         'is_required',
+        'value',
     ];
 
     protected function casts(): array
     {
         return [
             'is_required' => 'boolean',
+            'value'       => 'decimal:4',
         ];
     }
 

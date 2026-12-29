@@ -2,9 +2,11 @@
 
 namespace Modules\Appraisal\Actions;
 
+use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalForm;
+use Modules\Twin\Actions\ProcessFormVoidedAction;
 
 class VoidAppraisalFormAction
 {
@@ -16,7 +18,14 @@ class VoidAppraisalFormAction
             throw new \DomainException('Phiếu đã bị hủy trước đó.');
         }
 
-        $form->update(['status' => AppraisalFormStatus::Voided->value]);
+        DB::transaction(function () use ($form) {
+            $wasCompleted = $form->status === AppraisalFormStatus::Completed;
+            $form->update(['status' => AppraisalFormStatus::Voided->value]);
+
+            if ($wasCompleted) {
+                app(ProcessFormVoidedAction::class)->handle($form);
+            }
+        });
 
         return $form;
     }

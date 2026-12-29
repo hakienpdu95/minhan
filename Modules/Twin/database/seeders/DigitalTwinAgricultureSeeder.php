@@ -40,6 +40,7 @@ use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\JobCategory;
 use Modules\RoleProfile\Models\JobPosition;
 use Modules\RoleProfile\Models\RoleProfile;
+use Modules\RulesEngine\Database\Seeders\RulesEngineDatabaseSeeder;
 use Modules\Twin\Models\TwinStateNode;
 
 class DigitalTwinAgricultureSeeder extends Seeder
@@ -60,7 +61,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
             [$organization, $personA, $personB, $personC, $userA, $userB, $userC] = $this->seedIam();
             [$framework, $competency, $levels, $criteria] = $this->seedCfm();
             $roleProfile = $this->seedRoleProfile($organization, $competency);
-            [$mapping1, $mapping2] = $this->seedEvidence($personA, $personC, $criteria['M3']);
+            [$mapping1, $mapping2] = $this->seedEvidence($personA, $personC, $criteria['L3']);
             $cycle = $this->seedAppraisalCycle($organization);
 
             $this->runAppraisalPipeline(
@@ -75,7 +76,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
 
             $this->command?->info('✓ Đã seed Digital Twin Nông nghiệp: AgroViet → Nguyễn Văn A/Trần Thị B/Lê Văn C → AGRI-TRC → Appraisal (self/manager/expert) → Twin Snapshot.');
             $this->command?->line('  Snapshot hiện hành: version=' . $node->currentSnapshot->version_number
-                . ' level=' . ($node->currentSnapshot->proficiencyLevel->level_code ?? 'M0')
+                . ' level=' . ($node->currentSnapshot->proficiencyLevel->level_code ?? 'chưa đủ dữ liệu')
                 . ' score=' . $node->currentSnapshot->numeric_score
                 . ' confidence=C' . $node->currentSnapshot->confidence_level
                 . ' hash=' . $node->currentSnapshot->snapshot_hash);
@@ -146,6 +147,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
             'code' => 'AGRI-01', 'name' => 'Khung năng lực Nông nghiệp Công nghệ cao',
             'version' => 'v1.0', 'status' => CompetencyFrameworkStatus::Active->value,
             'effective_from' => now(),
+            'scoring_rule_version_id' => RulesEngineDatabaseSeeder::defaultVersionId(),
         ]);
 
         $framework->frameworkCompetencies()->create([
@@ -153,11 +155,11 @@ class DigitalTwinAgricultureSeeder extends Seeder
         ]);
 
         $levelDefs = [
-            1 => ['M1', 'Ghi chép nhật ký đồng ruộng thủ công theo mẫu có sẵn khi được hướng dẫn.', 'Cần giám sát trực tiếp.'],
-            2 => ['M2', 'Tự ghi chép đầy đủ nhật ký đồng ruộng cho 1 lô sản phẩm quen thuộc.', 'Cần hỗ trợ khi gặp lô sản phẩm mới.'],
-            3 => ['M3', 'Có khả năng thiết lập quy trình ghi chép nhật ký đồng ruộng điện tử và cấp mã QR cho lô sản phẩm.', 'Tự chủ trong phạm vi 1 lô/khu vực canh tác.'],
-            4 => ['M4', 'Vận hành hệ thống truy xuất nguồn gốc điện tử cho nhiều lô sản phẩm, xử lý được sai lệch dữ liệu.', 'Tự chủ toàn bộ khu vực canh tác được giao.'],
-            5 => ['M5', 'Thiết kế quy trình truy xuất nguồn gốc chuẩn GlobalG.A.P cho cả trang trại, đào tạo lại cho nông hộ khác.', 'Chịu trách nhiệm toàn trang trại, tự quyết định quy trình chuẩn.'],
+            1 => ['L1', 'Ghi chép nhật ký đồng ruộng thủ công theo mẫu có sẵn khi được hướng dẫn.', 'Cần giám sát trực tiếp.'],
+            2 => ['L2', 'Tự ghi chép đầy đủ nhật ký đồng ruộng cho 1 lô sản phẩm quen thuộc.', 'Cần hỗ trợ khi gặp lô sản phẩm mới.'],
+            3 => ['L3', 'Có khả năng thiết lập quy trình ghi chép nhật ký đồng ruộng điện tử và cấp mã QR cho lô sản phẩm.', 'Tự chủ trong phạm vi 1 lô/khu vực canh tác.'],
+            4 => ['L4', 'Vận hành hệ thống truy xuất nguồn gốc điện tử cho nhiều lô sản phẩm, xử lý được sai lệch dữ liệu.', 'Tự chủ toàn bộ khu vực canh tác được giao.'],
+            5 => ['L5', 'Thiết kế quy trình truy xuất nguồn gốc chuẩn GlobalG.A.P cho cả trang trại, đào tạo lại cho nông hộ khác.', 'Chịu trách nhiệm toàn trang trại, tự quyết định quy trình chuẩn.'],
         ];
 
         $levels = [];
@@ -268,9 +270,9 @@ class DigitalTwinAgricultureSeeder extends Seeder
         $dueDate = now()->addDays(5)->format('Y-m-d');
 
         $plan = [
-            ['method' => 'self', 'assessor' => $personA, 'criterion' => $criteria['M4'], 'confidence' => 2, 'mappings' => [$mapping1->id]],
-            ['method' => 'manager', 'assessor' => $personB, 'criterion' => $criteria['M3'], 'confidence' => 3, 'mappings' => [$mapping1->id, $mapping2->id]],
-            ['method' => 'expert', 'assessor' => $personC, 'criterion' => $criteria['M3'], 'confidence' => 3, 'mappings' => [$mapping2->id]],
+            ['method' => 'self', 'assessor' => $personA, 'criterion' => $criteria['L4'], 'confidence' => 2, 'mappings' => [$mapping1->id]],
+            ['method' => 'manager', 'assessor' => $personB, 'criterion' => $criteria['L3'], 'confidence' => 3, 'mappings' => [$mapping1->id, $mapping2->id]],
+            ['method' => 'expert', 'assessor' => $personC, 'criterion' => $criteria['L3'], 'confidence' => 3, 'mappings' => [$mapping2->id]],
         ];
 
         foreach ($plan as $step) {

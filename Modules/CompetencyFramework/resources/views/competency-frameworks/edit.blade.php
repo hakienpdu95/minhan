@@ -7,6 +7,7 @@
         'treeUrl'      => route('backend.competency-frameworks.tree', $framework),
         'saveUrl'      => route('backend.competency-frameworks.tree.save', $framework),
         'availableUrl' => route('backend.competency-frameworks.available-competencies'),
+        'ruleId'       => $framework->scoring_rule_version_id ?? '',
         'canEdit'      => $framework->status->isEditable() && auth()->user()->can('update', $framework),
         'csrfToken'    => csrf_token(),
     ]) }})" x-init="init()">
@@ -45,6 +46,26 @@
                 <li x-text="msg"></li>
             </template>
         </ul>
+    </div>
+
+    @if($framework->description)
+    <p class="text-sm text-base-content/70 mb-4">{{ $framework->description }}</p>
+    @endif
+
+    <div class="card bg-base-100 shadow-sm border border-base-200 mb-4">
+        <label class="card-body p-4 flex-row flex-wrap items-center gap-3">
+            <span class="text-sm font-semibold">Quy tắc chấm điểm</span>
+            <select x-model="ruleId" :disabled="!canEdit" class="select select-bordered select-sm w-full sm:w-96">
+                <option value="">Chưa gắn</option>
+                @foreach($rules as $rule)
+                <option value="{{ $rule->id }}">{{ $rule->family->name }} {{ $rule->version_number }} ({{ $rule->rule_template_code->label() }}, {{ $rule->status->label() }})</option>
+                @endforeach
+                @if($framework->scoringRuleVersion && ! $rules->contains($framework->scoringRuleVersion))
+                <option value="{{ $framework->scoring_rule_version_id }}">{{ $framework->scoringRuleVersion->version_number }} ({{ $framework->scoringRuleVersion->status->label() }})</option>
+                @endif
+            </select>
+            <span class="text-xs text-base-content/60">Mọi phiếu chấm theo khung này dùng đúng quy tắc đã chọn. Chưa gắn thì chưa giao đánh giá được.</span>
+        </label>
     </div>
 
     <div x-show="loading" class="text-center text-base-content/50 py-10">Đang tải...</div>
@@ -124,7 +145,7 @@
             <div x-show="canEdit" class="flex justify-end mt-4">
                 <button type="button" @click="save()" :disabled="saving" class="btn btn-primary btn-sm gap-1.5">
                     <span x-show="saving" class="loading loading-spinner loading-xs"></span>
-                    <span x-text="saving ? 'Đang lưu...' : 'Lưu danh sách'"></span>
+                    <span x-text="saving ? 'Đang lưu...' : 'Lưu khung'"></span>
                 </button>
             </div>
 
@@ -158,6 +179,7 @@ function frameworkCompetencyPicker(config) {
         treeUrl: config.treeUrl,
         saveUrl: config.saveUrl,
         availableUrl: config.availableUrl,
+        ruleId: config.ruleId,
         canEdit: config.canEdit,
         csrfToken: config.csrfToken,
         loading: true,
@@ -209,6 +231,7 @@ function frameworkCompetencyPicker(config) {
             this.saving = true;
             this.error = null;
             const payload = {
+                scoring_rule_version_id: this.ruleId || null,
                 items: this.items.map(i => ({
                     competency_version_id: i.competency_version_id,
                     required_level_id: i.required_level_id || null,

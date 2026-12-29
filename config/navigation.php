@@ -14,7 +14,7 @@ use Modules\RulesEngine\Models\ScoringRuleFamily;
 use Modules\Twin\Models\TwinStateNode;
 
 return [
-    // Khung năng lực, quy tắc chấm điểm, chiến dịch, minh chứng, đợt đánh giá: thuộc Giai đoạn 2 của Đề án.
+    // Khung năng lực, quy tắc chấm điểm, chiến dịch, minh chứng, đánh giá, Bản sao số, phân tích khoảng cách: thuộc Giai đoạn 2 của Đề án.
     // Chỉ ẩn khỏi menu; đường dẫn, quyền và dữ liệu vẫn giữ nguyên.
     'show_phase_two' => env('SHOW_PHASE_TWO_MENU', false),
 
@@ -43,9 +43,9 @@ return [
             'items' => [
                 ['label' => 'Đồng ý của tôi', 'route' => 'backend.my-consents.index',
                     'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
-                ['label' => 'Bản sao số của tôi', 'route' => 'backend.twin.my', 'policy' => ['viewSelf', TwinStateNode::class],
+                ['label' => 'Bản sao số của tôi', 'route' => 'backend.twin.my', 'policy' => ['viewSelf', TwinStateNode::class], 'phase' => 2,
                     'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
-                ['label' => 'Phiếu đánh giá của tôi', 'route' => 'backend.appraisal-forms.index',
+                ['label' => 'Phiếu đánh giá của tôi', 'route' => 'backend.appraisal-forms.index', 'phase' => 2,
                     'icon' => 'M9 12h6m-6 4h3m-7 5h10a2 2 0 002-2V7.414a1 1 0 00-.293-.707l-3.414-3.414A1 1 0 0012.586 3H6a2 2 0 00-2 2v13a2 2 0 002 2z'],
                 ['label' => 'Lời mời tham gia chiến dịch', 'route' => 'backend.campaign-invitations.index', 'policy' => ['viewAny', PilotCampaign::class], 'phase' => 2,
                     'icon' => 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7'],
@@ -96,9 +96,9 @@ return [
                     'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
                 ['label' => 'Đợt đánh giá', 'route' => 'backend.appraisal-cycles.index', 'policy' => ['viewAny', AppraisalCycle::class], 'phase' => 2, 'children' => [['label' => 'Danh sách đợt đánh giá', 'route' => 'backend.appraisal-cycles.index'], ['label' => 'Tạo đợt đánh giá', 'route' => 'backend.appraisal-cycles.create']],
                     'icon' => 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z'],
-                ['label' => 'Bản sao số toàn hệ thống', 'route' => 'backend.twin.nodes.index', 'policy' => ['viewAny', TwinStateNode::class],
+                ['label' => 'Bản sao số toàn hệ thống', 'route' => 'backend.twin.nodes.index', 'policy' => ['viewAny', TwinStateNode::class], 'phase' => 2,
                     'icon' => 'M9 3v18m6-18v18M3 9h18M3 15h18'],
-                ['label' => 'Phân tích khoảng cách', 'route' => 'backend.gap-analyses.index', 'policy' => ['viewAny', GapAnalysis::class],
+                ['label' => 'Phân tích khoảng cách', 'route' => 'backend.gap-analyses.index', 'policy' => ['viewAny', GapAnalysis::class], 'phase' => 2,
                     'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
             ],
         ],

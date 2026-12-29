@@ -22,7 +22,7 @@ function buildColumns() {
             title: 'Mức hiện hành', field: 'level_code', width: 150, hozAlign: 'center', headerSort: false,
             formatter(cell) {
                 const d = cell.getRow().getData();
-                let html = '<span class="badge badge-sm ' + (d.level_code ? 'badge-success' : 'badge-neutral') + '">' + esc(d.level_code || 'M0') + '</span>';
+                let html = '<span class="badge badge-sm ' + (d.level_code ? 'badge-success' : 'badge-neutral') + '">' + esc(d.level_code || 'Chưa đủ dữ liệu') + '</span>';
                 if (d.has_invalidated) {
                     html += ' <span class="tooltip" data-tip="Chứa minh chứng đã bị thu hồi/hết hạn"><span class="badge badge-error badge-sm">⚠️</span></span>';
                 }

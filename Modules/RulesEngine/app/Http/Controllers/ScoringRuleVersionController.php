@@ -7,6 +7,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\RulesEngine\Actions\CreateNewRuleVersionAction;
 use Modules\RulesEngine\Actions\StoreScoringRuleVersionAction;
 use Modules\RulesEngine\Data\StoreScoringRuleVersionData;
@@ -55,6 +56,11 @@ class ScoringRuleVersionController extends Controller
     public function destroy(ScoringRuleFamily $family, ScoringRuleVersion $version): RedirectResponse
     {
         $this->authorize('update', $family);
+
+        abort_unless($version->rule_family_id === $family->id, 404);
+        if (! $version->status->isEditable() || CompetencyFramework::where('scoring_rule_version_id', $version->id)->exists()) {
+            throw ValidationException::withMessages(['version_number' => 'Chỉ xóa được bản nháp chưa gắn với khung năng lực nào.']);
+        }
 
         $version->delete();
 

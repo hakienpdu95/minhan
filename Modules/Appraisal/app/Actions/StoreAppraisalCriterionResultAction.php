@@ -9,6 +9,7 @@ use Modules\Appraisal\Enums\AppraisalAssignmentStatus;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
 use Modules\Appraisal\Models\AppraisalForm;
 use Modules\CompetencyFramework\Models\Criterion;
+use Modules\CompetencyFramework\Models\FrameworkCompetency;
 use Modules\Evidence\Enums\EvidenceCriterionMappingStatus;
 use Modules\Evidence\Models\EvidenceCriterionMapping;
 
@@ -22,6 +23,14 @@ class StoreAppraisalCriterionResultAction
             throw new \DomainException('Phiếu đã nộp, không thể chỉnh sửa điểm.');
         }
 
+        $criterion = Criterion::with('proficiencyLevel.competencyVersion')->findOrFail($data->criterion_id);
+        $competencyId = $criterion->proficiencyLevel->competencyVersion->competency_id;
+
+        if (! FrameworkCompetency::where('framework_version_id', $form->framework_version_id)
+            ->where('competency_version_id', $criterion->proficiencyLevel->competency_version_id)->exists()) {
+            throw new \DomainException('Tiêu chí này không thuộc khung năng lực của phiếu.');
+        }
+
         $mappingIds = array_values(array_filter($data->mapping_ids));
 
         if (! $data->is_insufficient_data
@@ -32,7 +41,8 @@ class StoreAppraisalCriterionResultAction
 
         $mappings = collect();
         if ($mappingIds !== []) {
-            $mappings = EvidenceCriterionMapping::query()->whereIn('id', $mappingIds)->get();
+            $mappings = EvidenceCriterionMapping::query()->whereIn('id', $mappingIds)
+                ->with(['evidence.verification', 'criterion.proficiencyLevel.competencyVersion'])->get();
 
             if ($mappings->count() !== count($mappingIds)) {
                 throw new \DomainException('Một hoặc nhiều minh chứng được chọn không tồn tại.');
@@ -41,10 +51,18 @@ class StoreAppraisalCriterionResultAction
             if ($mappings->contains(fn (EvidenceCriterionMapping $m) => $m->status !== EvidenceCriterionMappingStatus::Confirmed)) {
                 throw new \DomainException('Chỉ được viện dẫn ánh xạ minh chứng đã được xác nhận.');
             }
+
+            foreach ($mappings as $mapping) {
+                if ($mapping->evidence->person_id !== $form->assignment->subject_person_id
+                    || $mapping->criterion->proficiencyLevel->competencyVersion->competency_id !== $competencyId) {
+                    throw new \DomainException('Chỉ được viện dẫn minh chứng của chính người được đánh giá, cho đúng năng lực đang chấm.');
+                }
+                if (! $mapping->evidence->isUsableForScoring()) {
+                    throw new \DomainException("Minh chứng \"{$mapping->evidence->title}\" chưa được xác minh, hoặc đã bị từ chối, thu hồi, hết hạn.");
+                }
+            }
         }
 
-        $criterion = Criterion::with('proficiencyLevel.competencyVersion')->findOrFail($data->criterion_id);
-        $competencyId = $criterion->proficiencyLevel->competencyVersion->competency_id;
 
         return DB::transaction(function () use ($form, $data, $criterion, $competencyId, $mappingIds) {
             AppraisalCriterionResult::query()

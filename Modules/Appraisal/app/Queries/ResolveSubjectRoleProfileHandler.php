@@ -7,6 +7,7 @@ use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Modules\Campaign\Enums\ParticipantStatus;
 use Modules\Campaign\Models\CampaignParticipant;
+use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\RoleProfile;
 
@@ -39,7 +40,8 @@ class ResolveSubjectRoleProfileHandler implements QueryHandlerInterface
             ->flatMap(fn ($rpc) => $rpc->competency?->versions ?? collect())
             ->flatMap(fn ($version) => $version->frameworkCompetencies)
             ->map(fn ($fc) => $fc->framework)
-            ->filter()
+            ->filter(fn ($framework) => $framework?->status === CompetencyFrameworkStatus::Active)
+            ->sortByDesc('effective_from')
             ->first();
 
         return [

@@ -45,6 +45,13 @@ class ScoringRuleVersion extends Model
         return $this->hasMany(RuleVersionDefinition::class, 'rule_version_id');
     }
 
+    public function isInForce(): bool
+    {
+        return $this->status === ScoringRuleVersionStatus::Active
+            && ! $this->effective_from?->isFuture()
+            && ! $this->effective_to?->copy()->endOfDay()->isPast();
+    }
+
     public function nextMinorVersion(): string
     {
         [$major] = RuleVersionNumber::parse($this->version_number);

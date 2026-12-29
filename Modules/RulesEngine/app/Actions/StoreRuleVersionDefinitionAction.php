@@ -18,6 +18,7 @@ class StoreRuleVersionDefinitionAction
             'variable_name' => $data->variable_name,
             'data_type'     => $data->data_type,
             'is_required'   => $data->is_required,
+            'value'         => $data->value,
         ]);
     }
 }

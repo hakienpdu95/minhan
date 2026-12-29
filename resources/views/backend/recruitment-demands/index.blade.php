@@ -136,7 +136,7 @@
                     @if ($demand->needed_by)<p>Cần trước {{ $demand->needed_by->format('d/m/Y') }}</p>@endif
                     @if ($demand->min_qualification_level)<p>Trình độ: {{ $demand->min_qualification_level->label() }}</p>@endif
                     @if ($demand->required_skills)<p>Kỹ năng khác: {{ $demand->required_skills }}</p>@endif
-                    @if ($demand->competencies->isNotEmpty())<p>Năng lực: {{ $demand->competencies->map(fn ($c) => $c->name . ($c->pivot->min_level ? " (từ M{$c->pivot->min_level})" : ''))->join('; ') }}</p>@endif
+                    @if ($demand->competencies->isNotEmpty())<p>Năng lực: {{ $demand->competencies->map(fn ($c) => $c->name . ($c->pivot->min_level ? " (từ L{$c->pivot->min_level})" : ''))->join('; ') }}</p>@endif
                 </td>
                 <td><span class="badge badge-sm whitespace-nowrap {{ $demand->status->badgeClass() }}">{{ $demand->status->label() }}</span>
                     @if ($canConfirm && $demand->status === Status::Planned && $demand->entered_by === auth()->id())<p class="text-xs text-base-content/50 mt-1">Bạn nhập, cần người khác xác nhận</p>@endif

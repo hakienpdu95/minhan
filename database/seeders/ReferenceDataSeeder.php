@@ -14,7 +14,7 @@ use RuntimeException;
  * Nguồn là các file JSON trong repo; nạp xong sẽ tự đối chiếu bằng `reference:check` và báo lỗi nếu lệch.
  *
  * Chưa có dữ liệu chính thức nên không nạp: khu công nghiệp, danh mục dân tộc, liên kết nhóm trọng điểm với
- * ngành/nghề, công thức chỉ tiêu.
+ * ngành/nghề, công thức chỉ tiêu. Bộ chuẩn năng lực nạp ở dạng nháp, chờ Sở duyệt.
  */
 class ReferenceDataSeeder extends Seeder
 {
@@ -29,6 +29,7 @@ class ReferenceDataSeeder extends Seeder
         $this->call(JobCategorySeeder::class);
         $this->import('import:regional-catalogs');
         $this->import('import:indicators');
+        $this->import('import:competency-standards');
         $this->dataSources();
         $this->call(RulesEngineDatabaseSeeder::class);
 

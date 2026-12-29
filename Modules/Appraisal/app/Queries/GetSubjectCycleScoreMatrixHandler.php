@@ -7,11 +7,9 @@ use App\Shared\Contracts\QueryInterface;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Enums\AssessmentMethod;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
+use Modules\Appraisal\Services\CompetencyScorer;
 use Modules\RoleProfile\Models\RoleProfile;
 use Modules\RoleProfile\Models\RoleProfileCompetency;
-use Modules\RulesEngine\Engine\RuleExecutor;
-use Modules\RulesEngine\Enums\ScoringRuleVersionStatus;
-use Modules\RulesEngine\Models\ScoringRuleVersion;
 
 class GetSubjectCycleScoreMatrixHandler implements QueryHandlerInterface
 {
@@ -46,11 +44,13 @@ class GetSubjectCycleScoreMatrixHandler implements QueryHandlerInterface
             ->with(['competency', 'proficiencyLevel', 'form.assignment'])
             ->get();
 
-        $ruleVersion = ScoringRuleVersion::query()
-            ->where('status', ScoringRuleVersionStatus::Active->value)
-            ->first();
+        $scorer = app(CompetencyScorer::class);
 
-        $rows = $results->groupBy('competency_id')->map(function ($rowsForCompetency) use ($competencyTargets, $ruleVersion) {
+        $rows = $results->groupBy('competency_id')->map(function ($rowsForCompetency) use ($competencyTargets, $scorer) {
+            // Phiếu theo khung khác không trộn chung thang điểm: chỉ lấy khung của phiếu chốt gần nhất, như Bản sao số.
+            $frameworkId       = $rowsForCompetency->sortByDesc(fn ($r) => $r->form->updated_at)->first()->form->framework_version_id;
+            $rowsForCompetency = $rowsForCompetency->filter(fn ($r) => $r->form->framework_version_id === $frameworkId);
+
             $competency = $rowsForCompetency->first()->competency;
             $targetLevel = $competencyTargets->get($rowsForCompetency->first()->competency_id)?->target_level;
 
@@ -58,17 +58,10 @@ class GetSubjectCycleScoreMatrixHandler implements QueryHandlerInterface
             $assessorRows = $rowsForCompetency->reject(fn ($r) => $r->form->assignment->assessment_method === AssessmentMethod::Self);
             $assessorRow = $assessorRows->first();
 
-            $validRows = $rowsForCompetency->reject(fn ($r) => $r->is_insufficient_data);
-
-            $finalScore = null;
-            $confidence = null;
-            if ($validRows->isNotEmpty() && $ruleVersion !== null) {
-                $result = app(RuleExecutor::class)->execute($ruleVersion, $validRows->map(fn ($r) => [
-                    'id'    => $r->id,
-                    'score' => (float) $r->numeric_score,
-                ])->all());
-                $finalScore = round($result['score'], 2);
-                $confidence = $validRows->min('confidence_level');
+            try {
+                ['score' => $finalScore, 'confidence' => $confidence] = $scorer->score($scorer->ruleFor($frameworkId, mustBeInForce: false), $rowsForCompetency);
+            } catch (\DomainException) {
+                $finalScore = $confidence = null; // khung chưa có quy tắc dùng được thì chưa có điểm tổng hợp
             }
 
             $gap = ($finalScore !== null && $targetLevel !== null) ? round($finalScore - $targetLevel, 2) : null;

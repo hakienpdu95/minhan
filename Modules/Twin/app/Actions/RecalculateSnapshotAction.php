@@ -6,11 +6,12 @@ use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
+use Modules\Appraisal\Services\CompetencyScorer;
 use Modules\CompetencyFramework\Models\FrameworkCompetency;
 use Modules\CompetencyFramework\Models\ProficiencyLevel;
-use Modules\RulesEngine\Engine\RuleExecutor;
-use Modules\RulesEngine\Enums\ScoringRuleVersionStatus;
-use Modules\RulesEngine\Models\ScoringRuleVersion;
+use Modules\Evidence\Enums\EvidenceCriterionMappingStatus;
+use Modules\Evidence\Enums\EvidenceVerificationStatus;
+use Modules\Evidence\Models\EvidenceCriterionMapping;
 use Modules\Twin\Enums\TwinSnapshotStatus;
 use Modules\Twin\Enums\TwinStateNodeStatus;
 use Modules\Twin\Models\TwinSnapshot;
@@ -37,46 +38,20 @@ class RecalculateSnapshotAction
 
         $rows = AppraisalCriterionResult::query()
             ->where('competency_id', $competencyId)
-            ->whereHas('form', function ($q) use ($cycleId, $subjectPersonId) {
+            ->whereHas('form', function ($q) use ($cycleId, $subjectPersonId, $frameworkVersionId) {
                 $q->where('status', AppraisalFormStatus::Completed->value)
+                    ->where('framework_version_id', $frameworkVersionId)
                     ->whereHas('assignment', function ($q2) use ($cycleId, $subjectPersonId) {
                         $q2->where('cycle_id', $cycleId)->where('subject_person_id', $subjectPersonId);
                     });
             })
+            ->with('resultEvidences.mapping.evidence.verification')
             ->get();
 
-        $validRows = $rows->reject(fn (AppraisalCriterionResult $r) => $r->is_insufficient_data);
-
-        $ruleVersion = ScoringRuleVersion::query()
-            ->where('status', ScoringRuleVersionStatus::Active->value)
-            ->first();
-
-        if ($ruleVersion === null) {
-            throw new \DomainException('Chưa có phiên bản quy tắc tính điểm nào đang hiệu lực để tổng hợp Bản sao số.');
-        }
-
-        $weights = [];
-        $candidate = [
-            'proficiency_level_id' => null,
-            'numeric_score'        => null,
-            'confidence_level'     => null,
-        ];
-
-        if ($validRows->isNotEmpty()) {
-            $result = app(RuleExecutor::class)->execute($ruleVersion, $validRows->map(fn ($r) => [
-                'id'    => $r->id,
-                'score' => (float) $r->numeric_score,
-            ])->all());
-
-            $level = $this->roundDownToLevel($frameworkVersionId, $competencyId, $result['score']);
-
-            $candidate = [
-                'proficiency_level_id' => $level?->id,
-                'numeric_score'        => round($result['score'], 2),
-                'confidence_level'     => $validRows->min('confidence_level'),
-            ];
-            $weights = $result['weights'];
-        }
+        $scorer      = app(CompetencyScorer::class);
+        $ruleVersion = $scorer->ruleFor($frameworkVersionId);
+        $result      = $scorer->score($ruleVersion, $rows);
+        $level       = $result['score'] === null ? null : $this->roundDownToLevel($frameworkVersionId, $competencyId, $result['score']);
 
         $inputIds = $rows->pluck('id')->sort()->values();
         $hash = hash('sha256', implode('|', [$stateNode->id, ...$inputIds->all(), $ruleVersion->id]));
@@ -90,7 +65,7 @@ class RecalculateSnapshotAction
             return null;
         }
 
-        return DB::transaction(function () use ($stateNode, $currentActive, $event, $frameworkVersionId, $ruleVersion, $candidate, $hash, $rows, $weights) {
+        return DB::transaction(function () use ($stateNode, $currentActive, $event, $frameworkVersionId, $ruleVersion, $result, $level, $hash, $rows) {
             $snapshot = TwinSnapshot::create([
                 'state_node_id'           => $stateNode->id,
                 'predecessor_snapshot_id' => $currentActive?->id,
@@ -98,10 +73,11 @@ class RecalculateSnapshotAction
                 'trigger_event_id'        => $event->id,
                 'framework_version_id'    => $frameworkVersionId,
                 'scoring_rule_version_id' => $ruleVersion->id,
-                'proficiency_level_id'    => $candidate['proficiency_level_id'],
-                'numeric_score'           => $candidate['numeric_score'],
-                'confidence_level'        => $candidate['confidence_level'],
+                'proficiency_level_id'    => $level?->id,
+                'numeric_score'           => $result['score'],
+                'confidence_level'        => $result['confidence'],
                 'snapshot_hash'           => $hash,
+                'has_invalidated_inputs'  => $rows->contains(fn (AppraisalCriterionResult $row) => $this->citesInvalidEvidence($row)),
                 'status'                  => TwinSnapshotStatus::Active->value,
             ]);
 
@@ -110,7 +86,7 @@ class RecalculateSnapshotAction
                     'snapshot_id'          => $snapshot->id,
                     'input_type'           => 'appraisal_criterion_result',
                     'reference_id'         => $row->id,
-                    'contribution_weight'  => $weights[$row->id] ?? 0,
+                    'contribution_weight'  => $result['weights'][$row->id] ?? 0,
                 ]);
             }
 
@@ -124,6 +100,13 @@ class RecalculateSnapshotAction
 
             return $snapshot;
         });
+    }
+
+    /** Phiếu cũ viện dẫn minh chứng đã bị thu hồi vẫn còn trong đợt: chấm thêm phiếu mới không được làm mất cảnh báo. */
+    private function citesInvalidEvidence(AppraisalCriterionResult $row): bool
+    {
+        return $row->resultEvidences->pluck('mapping')->filter()->contains(fn (EvidenceCriterionMapping $mapping) => $mapping->status === EvidenceCriterionMappingStatus::Rejected
+            || in_array($mapping->evidence?->verification?->verification_status, [EvidenceVerificationStatus::Revoked, EvidenceVerificationStatus::Expired], true));
     }
 
     private function roundDownToLevel(string $frameworkVersionId, string $competencyId, float $score): ?ProficiencyLevel

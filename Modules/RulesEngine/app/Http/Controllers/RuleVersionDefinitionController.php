@@ -19,6 +19,8 @@ class RuleVersionDefinitionController extends Controller
     {
         $this->authorize('update', $family);
 
+        $this->ensureDraft($family, $version);
+
         $data = StoreRuleVersionDefinitionData::validateAndCreate($request->all());
 
         $allowed = $version->rule_template_code->requiredVariableCodes();
@@ -44,9 +46,21 @@ class RuleVersionDefinitionController extends Controller
     {
         $this->authorize('update', $family);
 
+        $this->ensureDraft($family, $version);
+        abort_unless($definition->rule_version_id === $version->id, 404);
+
         $action->handle($definition);
 
         return redirect()->route('backend.scoring-rule-families.edit', $family)
             ->with('success', 'Đã xóa biến số.');
+    }
+
+    /** Quy tắc đã dùng để chấm điểm thì không được đổi trọng số, nếu không điểm cũ không còn tính lại được. */
+    private function ensureDraft(ScoringRuleFamily $family, ScoringRuleVersion $version): void
+    {
+        abort_unless($version->rule_family_id === $family->id, 404);
+        if (! $version->status->isEditable()) {
+            throw ValidationException::withMessages(['variable_code' => 'Phiên bản ' . $version->version_number . ' không còn là bản nháp. Hãy tạo phiên bản mới để đổi trọng số.']);
+        }
     }
 }

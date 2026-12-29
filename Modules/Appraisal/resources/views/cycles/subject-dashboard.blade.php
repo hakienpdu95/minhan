@@ -104,7 +104,7 @@
                 @forelse($rows as $row)
                 <tr>
                     <td class="font-medium">{{ $row['competency']->name ?? '—' }}</td>
-                    <td class="text-right text-xs">{{ $row['target_level'] !== null ? 'M' . $row['target_level'] : '—' }}</td>
+                    <td class="text-right text-xs">{{ $row['target_level'] !== null ? 'L' . $row['target_level'] : '—' }}</td>
                     <td class="text-right text-xs">{{ $row['self_score'] ?? '—' }}</td>
                     <td class="text-right text-xs">{{ $row['assessor_score'] ?? '—' }}</td>
                     <td class="text-right text-xs font-semibold">{{ $row['final_score'] ?? '—' }}</td>
@@ -120,7 +120,7 @@
 </div>
 
 <p class="text-[11px] text-base-content/40 mt-3">
-    Thang điểm 1-5 (M1-M5) theo Khung năng lực. Đạt yêu cầu: Khoảng cách ≥ 0 · Gần đạt: -1 ≤ Khoảng cách &lt; 0 · Chưa đạt: Khoảng cách &lt; -1.
+    Thang điểm 1-5 (L1-L5) theo Khung năng lực. Đạt yêu cầu: Khoảng cách ≥ 0 · Gần đạt: -1 ≤ Khoảng cách &lt; 0 · Chưa đạt: Khoảng cách &lt; -1.
 </p>
 
 @endsection

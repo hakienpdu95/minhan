@@ -29,6 +29,7 @@ class CreateNewRuleVersionAction
                     'variable_name' => $definition->variable_name,
                     'data_type'     => $definition->data_type,
                     'is_required'   => $definition->is_required,
+                    'value'         => $definition->value,
                 ]);
             }
 

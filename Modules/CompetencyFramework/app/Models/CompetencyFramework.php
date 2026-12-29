@@ -4,9 +4,11 @@ namespace Modules\CompetencyFramework\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
+use Modules\RulesEngine\Models\ScoringRuleVersion;
 
 class CompetencyFramework extends Model
 {
@@ -18,6 +20,7 @@ class CompetencyFramework extends Model
         'name',
         'version',
         'status',
+        'scoring_rule_version_id',
         'effective_from',
         'effective_to',
         'description',
@@ -30,6 +33,11 @@ class CompetencyFramework extends Model
             'effective_from' => 'datetime',
             'effective_to'   => 'datetime',
         ];
+    }
+
+    public function scoringRuleVersion(): BelongsTo
+    {
+        return $this->belongsTo(ScoringRuleVersion::class);
     }
 
     public function frameworkCompetencies(): HasMany

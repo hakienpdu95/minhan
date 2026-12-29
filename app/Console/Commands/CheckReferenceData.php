@@ -24,11 +24,15 @@ class CheckReferenceData extends Command
         'Danh mục nghề nghiệp'  => [['Modules/RoleProfile/database/seeders/data/job_categories.json'], 'job_categories', ['code'], ['name', 'level_depth']],
         'Nhóm trọng điểm'       => [['datafiles/priority_groups.json'], 'priority_groups', ['code'], ['name', 'priority_level']],
         'Chỉ tiêu HPI'          => [['datafiles/indicators.json'], 'indicators', ['code'], ['name', 'unit']],
+        'Bộ chuẩn năng lực'     => [['datafiles/competency_standards.json'], 'competencies', ['code'], ['name', 'definition']],
         'Nguồn dữ liệu'         => [['datafiles/data_sources.json'], 'data_sources', ['code'], ['name', 'source_type']],
     ];
 
     /** Mã thêm bởi dữ liệu mẫu, không phải danh mục chính thức. */
     private const IGNORED = ['data_sources' => ['MOCK']];
+
+    /** Bảng dùng chung với dữ liệu khác: chỉ đối chiếu mã có tiền tố này. */
+    private const PREFIXES = ['competencies' => 'PT-'];
 
     /** nhãn => câu đếm số dòng sai quan hệ cha con */
     private const TREES = [
@@ -91,6 +95,7 @@ class CheckReferenceData extends Command
 
         return DB::table($table)
             ->when(in_array('deleted_at', $columns, true), fn ($q) => $q->whereNull('deleted_at'))
+            ->when(self::PREFIXES[$table] ?? null, fn ($q, $prefix) => $q->where('code', 'like', "{$prefix}%"))
             ->when(self::IGNORED[$table] ?? null, fn ($q, $codes) => $q->whereNotIn('code', $codes))
             ->get()->map(fn ($row) => (array) $row)
             ->mapWithKeys(fn (array $row) => [$this->key($row, $keys) => [

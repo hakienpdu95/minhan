@@ -110,7 +110,7 @@ competency-modules" — nếu thấy tài liệu cũ hoặc code cũ nhắc tớ
 | `Campaign` | `pilot_campaigns`, tiêu chí đủ điều kiện, `campaign_participants` (mời/ghi danh, consent tối giản) | Module 1 – IAM/Chiến dịch Pilot |
 | `RoleProfile` | `job_categories` (ISCO-08 phân cấp), `job_positions`, `role_profiles` (có version), `role_profile_tasks/competencies` | Module 2 – CFM/Hồ sơ vị trí |
 | `CompetencyFramework` | `competency_frameworks` (tự thân là bảng version), `competency_domains`, `competencies`, `proficiency_levels`, `criteria` | Module 2 – CFM/Cấu trúc năng lực |
-| `RulesEngine` | `scoring_rule_families/versions`, `evidence_mappings` — trọng số & công thức chấm điểm, có versioning | Module 2 – CFM/Phiên bản & Quy tắc |
+| `RulesEngine` | `scoring_rule_families/versions`, `evidence_mappings` — trọng số & công thức chấm điểm, có versioning; mỗi khung năng lực gắn một phiên bản quy tắc (`docs/phan-he-khung-nang-luc-de-an-v1.md`) | Module 2 – CFM/Phiên bản & Quy tắc |
 | `Evidence` | `evidences` + file/nguồn/xác minh/state machine/yêu cầu làm rõ/quét bảo mật | Module 3 – EVM (đầy đủ nhất trong toàn hệ thống) |
 | `Appraisal` | `appraisal_cycles/assignments/forms/criterion_results` — phiếu chấm điểm đa nguồn (tự đánh giá/quản lý/chuyên gia) theo từng tiêu chí | Module 4 – TWE/Phân hệ Đánh giá (đặt tên `Appraisal` **có chủ đích** để không đụng từ vựng với `Assessment`, xem dưới) |
 | `Twin` | `twin_state_nodes` (person+competency), `twin_snapshots` (**bất biến**, chuỗi version qua `predecessor_snapshot_id`), `twin_update_events` | Module 4 – TWE/Snapshot Bất biến |

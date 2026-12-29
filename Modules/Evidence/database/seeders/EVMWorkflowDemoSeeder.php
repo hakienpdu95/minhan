@@ -24,6 +24,7 @@ use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\JobCategory;
 use Modules\RoleProfile\Models\JobPosition;
 use Modules\RoleProfile\Models\RoleProfile;
+use Modules\RulesEngine\Database\Seeders\RulesEngineDatabaseSeeder;
 
 class EVMWorkflowDemoSeeder extends Seeder
 {
@@ -80,7 +81,7 @@ class EVMWorkflowDemoSeeder extends Seeder
 
         $competencyVersion->proficiencyLevels()->create([
             'level_value'             => 3,
-            'level_code'              => 'M3',
+            'level_code'              => 'L3',
             'general_behavior'        => 'Chủ động ứng dụng AI vào công việc, tự đánh giá và điều chỉnh kết quả.',
             'autonomy_responsibility' => 'Tự chủ trong phạm vi công việc cá nhân.',
         ]);
@@ -91,6 +92,7 @@ class EVMWorkflowDemoSeeder extends Seeder
             'version'        => 'v1.0',
             'status'         => CompetencyFrameworkStatus::Active->value,
             'effective_from' => now(),
+            'scoring_rule_version_id' => RulesEngineDatabaseSeeder::defaultVersionId(),
         ]);
 
         $framework->frameworkCompetencies()->create([
@@ -149,6 +151,6 @@ class EVMWorkflowDemoSeeder extends Seeder
             'responded_at'       => now(),
         ]);
 
-        $this->command?->info('✓ Đã seed EVM workflow demo: THUCHOCVN → nhanvien_test (Individual, Person) → CFM (AIW-01/M3) → JobPosition/RoleProfile → PilotCampaign/Participant.');
+        $this->command?->info('✓ Đã seed EVM workflow demo: THUCHOCVN → nhanvien_test (Individual, Person) → CFM (AIW-01/L3) → JobPosition/RoleProfile → PilotCampaign/Participant.');
     }
 }

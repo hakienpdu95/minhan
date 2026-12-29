@@ -1,0 +1,562 @@
+[
+    {
+        "code": "PT-1.01",
+        "name": "Công dân số",
+        "group_code": "PT-N1",
+        "group_name": "Năng lực nền tảng công dân thời đại số",
+        "definition": "Hình thành năng lực tham gia môi trường số; khai thác dịch vụ số an toàn, có trách nhiệm và hiệu quả",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở GD&ĐT; các sở, ngành liên quan; cơ sở giáo dục, đào tạo; doanh nghiệp công nghệ",
+        "target_audience": "Toàn dân",
+        "assessment_basis": "Kế thừa chuẩn hiện hành; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-1.02",
+        "name": "Kỹ năng số cơ bản",
+        "group_code": "PT-N1",
+        "group_name": "Năng lực nền tảng công dân thời đại số",
+        "definition": "Hình thành năng lực sử dụng công nghệ, thiết bị, dữ liệu và các công cụ số trong học tập, lao động và đời sống",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở GD&ĐT; Sở Nội vụ; cơ sở giáo dục, GDNN; doanh nghiệp",
+        "target_audience": "Người học, người lao động",
+        "assessment_basis": "Kế thừa chuẩn kỹ năng số có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-1.03",
+        "name": "AI ứng dụng cơ bản",
+        "group_code": "PT-N1",
+        "group_name": "Năng lực nền tảng công dân thời đại số",
+        "definition": "Hình thành năng lực hiểu, sử dụng và khai thác AI an toàn, có trách nhiệm nhằm hỗ trợ học tập, công việc và nâng cao năng suất",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở GD&ĐT; trường đại học, cơ sở đào tạo; doanh nghiệp công nghệ; doanh nghiệp sử dụng lao động",
+        "target_audience": "Học sinh, sinh viên, người lao động",
+        "assessment_basis": "Kế thừa/tham chiếu chuẩn, hướng dẫn có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-1.04",
+        "name": "Ngoại ngữ và hội nhập quốc tế",
+        "group_code": "PT-N1",
+        "group_name": "Năng lực nền tảng công dân thời đại số",
+        "definition": "Phát triển năng lực ngoại ngữ, giao tiếp và khả năng học tập, làm việc trong môi trường hội nhập quốc tế",
+        "lead_agencies": "Sở GD&ĐT (đầu mối); Sở Nội vụ; cơ sở giáo dục, GDNN, trường đại học; doanh nghiệp",
+        "target_audience": "Học sinh, sinh viên, người lao động",
+        "assessment_basis": "Kế thừa các khung, chuẩn ngoại ngữ hiện hành; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-1.05",
+        "name": "Học tập suốt đời",
+        "group_code": "PT-N1",
+        "group_name": "Năng lực nền tảng công dân thời đại số",
+        "definition": "Hình thành năng lực tự học, tự cập nhật tri thức, nhận diện nhu cầu phát triển bản thân và thích ứng với thay đổi trong học tập, lao động và đời sống",
+        "lead_agencies": "Sở GD&ĐT (đầu mối); Sở KH&CN; Sở Nội vụ; cơ sở giáo dục, đào tạo; hệ thống thư viện; doanh nghiệp",
+        "target_audience": "Toàn dân, trọng tâm là người lao động",
+        "assessment_basis": "Kế thừa các tiêu chí/khung có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-1.06",
+        "name": "Kỹ năng tài chính cá nhân",
+        "group_code": "PT-N1",
+        "group_name": "Năng lực nền tảng công dân thời đại số",
+        "definition": "Hình thành năng lực lập kế hoạch, quản lý thu – chi, tiết kiệm, sử dụng các sản phẩm và dịch vụ tài chính, tài chính số an toàn và có trách nhiệm",
+        "lead_agencies": "Sở Tài chính (đầu mối); Ngân hàng Nhà nước/đơn vị ngành ngân hàng có liên quan; Sở GD&ĐT; tổ chức tài chính, ngân hàng; cơ sở đào tạo",
+        "target_audience": "Người dân, người lao động",
+        "assessment_basis": "Kế thừa quy định, hướng dẫn và chuẩn có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-1.07",
+        "name": "Khởi nghiệp và đổi mới sáng tạo",
+        "group_code": "PT-N1",
+        "group_name": "Năng lực nền tảng công dân thời đại số",
+        "definition": "Hình thành tư duy đổi mới sáng tạo; năng lực phát hiện cơ hội, phát triển ý tưởng, xây dựng và từng bước triển khai mô hình khởi nghiệp",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở Tài chính; Sở GD&ĐT; trường đại học, cơ sở GDNN; doanh nghiệp; tổ chức hỗ trợ khởi nghiệp, đổi mới sáng tạo",
+        "target_audience": "Thanh niên, học sinh, sinh viên, người lao động, người khởi nghiệp",
+        "assessment_basis": "Kế thừa/tham chiếu các khung có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-2.01",
+        "name": "Năng lực nghề nghiệp cơ bản",
+        "group_code": "PT-N2",
+        "group_name": "Năng lực nghề nghiệp và kỹ năng lao động",
+        "definition": "Hình thành nền tảng kiến thức, kỹ năng và mức độ tự chủ cần thiết để thực hiện nghề hoặc nhóm nghề",
+        "lead_agencies": "Sở GD&ĐT (đầu mối); Sở Nội vụ; các sở quản lý ngành, lĩnh vực; cơ sở GDNN; doanh nghiệp; hiệp hội ngành nghề",
+        "target_audience": "Người học nghề, người lao động",
+        "assessment_basis": "Kế thừa chuẩn nghề nghiệp, chuẩn kỹ năng hiện hành; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-2.02",
+        "name": "Kỹ năng thực hành nghề",
+        "group_code": "PT-N2",
+        "group_name": "Năng lực nghề nghiệp và kỹ năng lao động",
+        "definition": "Hình thành khả năng thực hiện quy trình, thao tác, sử dụng công cụ, thiết bị và kỹ thuật trong thực tế nghề nghiệp",
+        "lead_agencies": "Sở GD&ĐT (đầu mối); các sở quản lý chuyên ngành; cơ sở GDNN; doanh nghiệp; chuyên gia nghề",
+        "target_audience": "Người học nghề, lao động kỹ thuật",
+        "assessment_basis": "Kế thừa chuẩn kỹ năng nghề và chuẩn chuyên ngành; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-2.03",
+        "name": "Kỹ năng nghề theo vị trí việc làm",
+        "group_code": "PT-N2",
+        "group_name": "Năng lực nghề nghiệp và kỹ năng lao động",
+        "definition": "Xác định tổ hợp năng lực, kỹ năng và mức độ thành thạo cần thiết để thực hiện từng vị trí việc làm",
+        "lead_agencies": "Sở Nội vụ (đầu mối); các sở quản lý ngành, lĩnh vực; Sở GD&ĐT; doanh nghiệp; hiệp hội ngành nghề; cơ sở GDNN",
+        "target_audience": "Người lao động",
+        "assessment_basis": "Theo yêu cầu vị trí việc làm và chuẩn nghề liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-2.04",
+        "name": "Năng lực thích ứng nghề nghiệp",
+        "group_code": "PT-N2",
+        "group_name": "Năng lực nghề nghiệp và kỹ năng lao động",
+        "definition": "Hình thành khả năng thích ứng với thay đổi về công nghệ, quy trình, phương thức tổ chức lao động, môi trường làm việc và chuyển đổi nghề",
+        "lead_agencies": "Sở Nội vụ (đầu mối); Sở KH&CN; Sở GD&ĐT; các sở chuyên ngành; doanh nghiệp; cơ sở đào tạo",
+        "target_audience": "Người lao động",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-2.05",
+        "name": "Kỹ năng an toàn và kỷ luật lao động",
+        "group_code": "PT-N2",
+        "group_name": "Năng lực nghề nghiệp và kỹ năng lao động",
+        "definition": "Hình thành năng lực tuân thủ quy trình, yêu cầu an toàn, kỷ luật, trách nhiệm và văn hóa trong môi trường lao động",
+        "lead_agencies": "Sở Nội vụ (đầu mối); các sở quản lý chuyên ngành; Sở GD&ĐT; cơ sở GDNN; doanh nghiệp; đơn vị huấn luyện",
+        "target_audience": "Người lao động",
+        "assessment_basis": "Kế thừa quy định, tiêu chuẩn về an toàn và lao động; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-2.06",
+        "name": "Năng lực làm việc nhóm và giao tiếp nghề nghiệp",
+        "group_code": "PT-N2",
+        "group_name": "Năng lực nghề nghiệp và kỹ năng lao động",
+        "definition": "Phát triển khả năng phối hợp, giao tiếp, chia sẻ thông tin, giải quyết vấn đề và làm việc hiệu quả trong môi trường nghề nghiệp",
+        "lead_agencies": "Sở Nội vụ (đầu mối); Sở GD&ĐT; cơ sở GDNN/cơ sở đào tạo; doanh nghiệp; hiệp hội ngành nghề",
+        "target_audience": "Người lao động",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-2.07",
+        "name": "Năng lực học nghề và đào tạo lại (Reskilling & Upskilling)",
+        "group_code": "PT-N2",
+        "group_name": "Năng lực nghề nghiệp và kỹ năng lao động",
+        "definition": "Hình thành khả năng nhận diện khoảng cách kỹ năng, tiếp nhận kỹ năng mới, đào tạo lại và liên tục nâng cao năng lực nghề nghiệp",
+        "lead_agencies": "Sở GD&ĐT (đầu mối); Sở Nội vụ; Sở KH&CN; cơ sở GDNN/cơ sở đào tạo; doanh nghiệp",
+        "target_audience": "Người lao động",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-3.01",
+        "name": "Năng lực STEM",
+        "group_code": "PT-N3",
+        "group_name": "Năng lực số, STEM và AI",
+        "definition": "Hình thành tư duy khoa học, công nghệ, kỹ thuật và toán học; khả năng vận dụng kiến thức liên ngành để giải quyết vấn đề và đổi mới sáng tạo",
+        "lead_agencies": "Sở GD&ĐT (đầu mối); Sở KH&CN; trường đại học; cơ sở giáo dục, GDNN; viện/tổ chức nghiên cứu; doanh nghiệp công nghệ",
+        "target_audience": "Học sinh, sinh viên, người học",
+        "assessment_basis": "Kế thừa/tham chiếu chuẩn, chương trình có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-3.02",
+        "name": "Năng lực chuyển đổi số",
+        "group_code": "PT-N3",
+        "group_name": "Năng lực số, STEM và AI",
+        "definition": "Hình thành khả năng nhận diện, tổ chức và ứng dụng công nghệ số, dữ liệu và quy trình số để đổi mới phương thức quản lý, sản xuất, kinh doanh và cung cấp dịch vụ",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở Nội vụ; Sở GD&ĐT; các sở quản lý chuyên ngành; cơ sở đào tạo; doanh nghiệp, doanh nghiệp công nghệ",
+        "target_audience": "Cán bộ, người lao động, nhân sự quản lý doanh nghiệp",
+        "assessment_basis": "Kế thừa/tham chiếu các khung, tiêu chí có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-3.03",
+        "name": "Năng lực dữ liệu (Data)",
+        "group_code": "PT-N3",
+        "group_name": "Năng lực số, STEM và AI",
+        "definition": "Hình thành khả năng thu thập, chuẩn hóa, quản trị, phân tích, khai thác và sử dụng dữ liệu phục vụ hoạt động chuyên môn và ra quyết định",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở GD&ĐT; các sở, ngành quản lý dữ liệu chuyên ngành; trường đại học; cơ sở đào tạo; doanh nghiệp công nghệ",
+        "target_audience": "Cán bộ quản lý, nhân lực kỹ thuật, người lao động làm việc với dữ liệu",
+        "assessment_basis": "Kế thừa/tham chiếu chuẩn có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-3.04",
+        "name": "Năng lực trí tuệ nhân tạo (AI)",
+        "group_code": "PT-N3",
+        "group_name": "Năng lực số, STEM và AI",
+        "definition": "Hình thành năng lực ứng dụng, khai thác, phát triển và quản trị AI phù hợp với từng nhóm nhân lực và yêu cầu của ngành, lĩnh vực",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở GD&ĐT; các sở chuyên ngành; trường đại học; cơ sở đào tạo; doanh nghiệp công nghệ/AI; tổ chức đổi mới sáng tạo",
+        "target_audience": "Người lao động, nhân lực kỹ thuật, kỹ sư, chuyên gia",
+        "assessment_basis": "Kế thừa/tham chiếu các khung AI có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-3.05",
+        "name": "Năng lực lập trình và phát triển phần mềm",
+        "group_code": "PT-N3",
+        "group_name": "Năng lực số, STEM và AI",
+        "definition": "Hình thành năng lực phân tích, thiết kế, lập trình, kiểm thử, triển khai, vận hành và phát triển các phần mềm, ứng dụng và nền tảng số",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở GD&ĐT; trường đại học; cơ sở GDNN/đào tạo; doanh nghiệp CNTT, phần mềm",
+        "target_audience": "Học sinh, sinh viên chuyên ngành; nhân lực CNTT; lập trình viên, kỹ sư phần mềm",
+        "assessment_basis": "Kế thừa/tham chiếu chuẩn nghề và chuẩn công nghệ có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-3.06",
+        "name": "Năng lực tự động hóa và IoT",
+        "group_code": "PT-N3",
+        "group_name": "Năng lực số, STEM và AI",
+        "definition": "Hình thành năng lực ứng dụng, vận hành và phát triển các hệ thống tự động hóa, robot, cảm biến, IoT và công nghệ điều khiển trong sản xuất, kinh doanh và quản lý",
+        "lead_agencies": "Sở Công Thương (đầu mối); Sở KH&CN; Sở GD&ĐT; cơ sở GDNN, trường đại học; doanh nghiệp sản xuất và doanh nghiệp công nghệ",
+        "target_audience": "Lao động kỹ thuật, kỹ thuật viên, kỹ sư và nhân lực sản xuất",
+        "assessment_basis": "Kế thừa chuẩn nghề, tiêu chuẩn kỹ thuật có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-3.07",
+        "name": "Năng lực an toàn thông tin và an ninh mạng",
+        "group_code": "PT-N3",
+        "group_name": "Năng lực số, STEM và AI",
+        "definition": "Hình thành năng lực nhận diện rủi ro, bảo vệ dữ liệu, thiết bị, hệ thống và hạ tầng số; phòng ngừa, phát hiện và ứng phó sự cố an toàn thông tin",
+        "lead_agencies": "Sở KH&CN (đầu mối); Công an tỉnh; Sở GD&ĐT; trường đại học; cơ sở đào tạo; các đơn vị có liên quan",
+        "target_audience": "Nhân lực CNTT, kỹ thuật viên, cán bộ phụ trách hệ thống, chuyên gia",
+        "assessment_basis": "Kế thừa quy định, tiêu chuẩn và khung chuyên môn có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-4.01",
+        "name": "Tư duy đổi mới sáng tạo",
+        "group_code": "PT-N4",
+        "group_name": "Năng lực đổi mới sáng tạo và khởi nghiệp",
+        "definition": "Hình thành khả năng phát hiện vấn đề, tư duy sáng tạo, đề xuất ý tưởng và tìm kiếm giải pháp mới tạo ra giá trị",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở GD&ĐT; trường đại học; cơ sở đào tạo; doanh nghiệp; chuyên gia đổi mới sáng tạo",
+        "target_audience": "Học sinh, sinh viên, người lao động, cán bộ quản lý, doanh nhân",
+        "assessment_basis": "Tham chiếu các khung có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-4.02",
+        "name": "Năng lực phát hiện và phát triển cơ hội",
+        "group_code": "PT-N4",
+        "group_name": "Năng lực đổi mới sáng tạo và khởi nghiệp",
+        "definition": "Nhận diện nhu cầu, vấn đề của thị trường và xã hội; đánh giá cơ hội và chuyển hóa thành ý tưởng, sản phẩm, dịch vụ hoặc mô hình tạo giá trị",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở Công Thương; Sở GD&ĐT; doanh nghiệp; trường đại học; tổ chức hỗ trợ khởi nghiệp",
+        "target_audience": "Thanh niên, sinh viên, người lao động, doanh nhân, người khởi nghiệp",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-4.03",
+        "name": "Năng lực phát triển sản phẩm, dịch vụ và mô hình kinh doanh mới",
+        "group_code": "PT-N4",
+        "group_name": "Năng lực đổi mới sáng tạo và khởi nghiệp",
+        "definition": "Chuyển hóa ý tưởng thành sản phẩm, dịch vụ, quy trình hoặc mô hình kinh doanh; thử nghiệm, đánh giá và hoàn thiện theo nhu cầu thị trường",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở Công Thương; trường đại học; doanh nghiệp; tổ chức hỗ trợ đổi mới sáng tạo, khởi nghiệp",
+        "target_audience": "Doanh nghiệp, doanh nhân, nhóm khởi nghiệp, người lao động sáng tạo",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-4.04",
+        "name": "Năng lực khởi nghiệp và quản trị dự án khởi nghiệp",
+        "group_code": "PT-N4",
+        "group_name": "Năng lực đổi mới sáng tạo và khởi nghiệp",
+        "definition": "Hình thành khả năng xây dựng kế hoạch, tổ chức nguồn lực, triển khai và quản trị quá trình hình thành, phát triển dự án/doanh nghiệp khởi nghiệp",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở Tài chính; Sở Công Thương; Sở GD&ĐT; trường đại học; doanh nghiệp; tổ chức hỗ trợ khởi nghiệp",
+        "target_audience": "Người khởi nghiệp, thanh niên, sinh viên, doanh nhân",
+        "assessment_basis": "Tham chiếu các khung có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-4.05",
+        "name": "Năng lực thương mại hóa và phát triển thị trường",
+        "group_code": "PT-N4",
+        "group_name": "Năng lực đổi mới sáng tạo và khởi nghiệp",
+        "definition": "Hình thành khả năng đưa sản phẩm, công nghệ và kết quả đổi mới sáng tạo ra thị trường; xác định khách hàng, giá trị, kênh thị trường và phương thức thương mại hóa",
+        "lead_agencies": "Sở Công Thương (đầu mối); Sở KH&CN; doanh nghiệp; hiệp hội doanh nghiệp; trường đại học, tổ chức hỗ trợ khởi nghiệp",
+        "target_audience": "Doanh nghiệp, nhóm khởi nghiệp, tổ chức/cá nhân đổi mới sáng tạo",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-4.06",
+        "name": "Năng lực huy động và quản trị nguồn lực đổi mới sáng tạo",
+        "group_code": "PT-N4",
+        "group_name": "Năng lực đổi mới sáng tạo và khởi nghiệp",
+        "definition": "Hình thành khả năng xác định, huy động và sử dụng hiệu quả nguồn lực tài chính, công nghệ, tri thức, nhân lực và mạng lưới phục vụ đổi mới sáng tạo, khởi nghiệp",
+        "lead_agencies": "Sở Tài chính (đầu mối); Sở KH&CN; tổ chức tài chính; doanh nghiệp; quỹ/tổ chức hỗ trợ khởi nghiệp và đổi mới sáng tạo",
+        "target_audience": "Doanh nghiệp, doanh nhân, nhóm/dự án khởi nghiệp",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-4.07",
+        "name": "Năng lực quản trị đổi mới sáng tạo trong tổ chức và doanh nghiệp",
+        "group_code": "PT-N4",
+        "group_name": "Năng lực đổi mới sáng tạo và khởi nghiệp",
+        "definition": "Hình thành khả năng tổ chức hoạt động đổi mới, cải tiến liên tục, quản trị ý tưởng, công nghệ và thúc đẩy văn hóa đổi mới sáng tạo trong tổ chức",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở Công Thương; Sở Nội vụ; trường đại học; doanh nghiệp; tổ chức tư vấn, chuyên gia",
+        "target_audience": "Lãnh đạo, cán bộ quản lý, doanh nghiệp, người lao động",
+        "assessment_basis": "Tham chiếu các khung có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-5.01",
+        "name": "Năng lực lãnh đạo và điều hành",
+        "group_code": "PT-N5",
+        "group_name": "Năng lực quản trị và lãnh đạo",
+        "definition": "Hình thành năng lực lãnh đạo, ra quyết định, tổ chức thực hiện và chịu trách nhiệm về kết quả hoạt động của tổ chức",
+        "lead_agencies": "Sở Nội vụ (đầu mối); Trường Chính trị; trường đại học, cơ sở đào tạo; doanh nghiệp; chuyên gia quản trị",
+        "target_audience": "Lãnh đạo, cán bộ quản lý; lãnh đạo, quản lý doanh nghiệp",
+        "assessment_basis": "Kế thừa các chuẩn có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-5.02",
+        "name": "Năng lực quản trị chiến lược",
+        "group_code": "PT-N5",
+        "group_name": "Năng lực quản trị và lãnh đạo",
+        "definition": "Hình thành khả năng phân tích bối cảnh, xây dựng tầm nhìn, xác định mục tiêu, hoạch định chiến lược và quản trị kết quả",
+        "lead_agencies": "Sở Nội vụ (đầu mối); các sở, ngành; Trường Chính trị; trường đại học; viện/tổ chức nghiên cứu; doanh nghiệp",
+        "target_audience": "Lãnh đạo, cán bộ quản lý; lãnh đạo doanh nghiệp",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-5.03",
+        "name": "Năng lực quản trị số",
+        "group_code": "PT-N5",
+        "group_name": "Năng lực quản trị và lãnh đạo",
+        "definition": "Hình thành khả năng quản trị tổ chức dựa trên dữ liệu, quy trình số, nền tảng số và ứng dụng AI hỗ trợ ra quyết định",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở Nội vụ; các sở, ngành; trường đại học/cơ sở đào tạo; doanh nghiệp công nghệ",
+        "target_audience": "Lãnh đạo, cán bộ quản lý; nhân sự quản lý doanh nghiệp",
+        "assessment_basis": "Kế thừa/tham chiếu các khung có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-5.04",
+        "name": "Năng lực quản trị nguồn nhân lực",
+        "group_code": "PT-N5",
+        "group_name": "Năng lực quản trị và lãnh đạo",
+        "definition": "Hình thành khả năng hoạch định nhu cầu, thu hút, bố trí, phát triển, đánh giá và sử dụng hiệu quả nguồn nhân lực",
+        "lead_agencies": "Sở Nội vụ (đầu mối); Sở GD&ĐT; cơ sở đào tạo; doanh nghiệp; hiệp hội doanh nghiệp; chuyên gia nhân sự",
+        "target_audience": "Lãnh đạo, cán bộ quản lý, người làm công tác quản trị nhân lực",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-5.05",
+        "name": "Năng lực quản trị dự án và chương trình",
+        "group_code": "PT-N5",
+        "group_name": "Năng lực quản trị và lãnh đạo",
+        "definition": "Hình thành khả năng lập kế hoạch, tổ chức nguồn lực, điều phối, quản trị tiến độ, chất lượng, rủi ro và đánh giá kết quả chương trình, dự án",
+        "lead_agencies": "Sở Tài chính (đầu mối về năng lực quản trị); Sở Nội vụ và các sở quản lý chuyên ngành; trường đại học/cơ sở đào tạo; doanh nghiệp; đơn vị tư vấn",
+        "target_audience": "Cán bộ quản lý chương trình, dự án; quản lý doanh nghiệp",
+        "assessment_basis": "Kế thừa/tham chiếu các chuẩn quản trị dự án có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-5.06",
+        "name": "Năng lực quản trị tài chính và nguồn lực",
+        "group_code": "PT-N5",
+        "group_name": "Năng lực quản trị và lãnh đạo",
+        "definition": "Hình thành khả năng lập kế hoạch, phân bổ, quản lý và sử dụng hiệu quả tài chính, ngân sách, tài sản và các nguồn lực phục vụ mục tiêu của tổ chức",
+        "lead_agencies": "Sở Tài chính (đầu mối); Sở Nội vụ; các sở, ngành; cơ sở đào tạo; doanh nghiệp; tổ chức/chuyên gia tài chính",
+        "target_audience": "Lãnh đạo, cán bộ quản lý; cán bộ quản lý tài chính; quản lý doanh nghiệp",
+        "assessment_basis": "Kế thừa quy định, chuẩn chuyên môn có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-5.07",
+        "name": "Năng lực quản trị sự thay đổi và chuyển đổi số",
+        "group_code": "PT-N5",
+        "group_name": "Năng lực quản trị và lãnh đạo",
+        "definition": "Hình thành khả năng lãnh đạo thay đổi, tổ chức chuyển đổi, quản trị tác động",
+        "lead_agencies": "Sở Nội vụ (đầu mối); Sở KH&CN; Sở GD&ĐT; các sở, ngành; trường đại học/cơ sở đào tạo; doanh nghiệp; chuyên gia",
+        "target_audience": "Lãnh đạo, cán bộ quản lý; lãnh đạo, quản lý doanh nghiệp",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-6.01",
+        "name": "Năng lực công nghiệp chế biến, chế tạo và công nghệ cao",
+        "group_code": "PT-N6",
+        "group_name": "Năng lực các ngành kinh tế trọng điểm",
+        "definition": "Phát triển năng lực đáp ứng yêu cầu nhân lực trong công nghiệp chế biến, chế tạo, điện tử, bán dẫn, cơ khí chính xác, công nghiệp hỗ trợ và sản xuất thông minh",
+        "lead_agencies": "Sở Công Thương (đầu mối); Sở KH&CN; Sở Nội vụ; Sở GD&ĐT; Ban Quản lý các KCN; doanh nghiệp sản xuất; cơ sở GDNN; trường đại học",
+        "target_audience": "Lao động kỹ thuật, kỹ thuật viên, kỹ sư, chuyên gia",
+        "assessment_basis": "Kế thừa chuẩn nghề, chuẩn ngành và tiêu chuẩn công nghệ có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-6.02",
+        "name": "Năng lực logistics và chuỗi cung ứng",
+        "group_code": "PT-N6",
+        "group_name": "Năng lực các ngành kinh tế trọng điểm",
+        "definition": "Phát triển năng lực tổ chức, vận hành và quản trị logistics, vận tải, kho bãi, phân phối và chuỗi cung ứng phục vụ sản xuất, thương mại",
+        "lead_agencies": "Sở Công Thương (đầu mối); cơ quan quản lý lĩnh vực giao thông; Sở Nội vụ; Sở GD&ĐT; doanh nghiệp logistics, vận tải; cơ sở đào tạo",
+        "target_audience": "Người lao động, nhân sự quản lý và chuyên gia logistics, chuỗi cung ứng",
+        "assessment_basis": "Kế thừa chuẩn nghề và chuẩn ngành có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-6.03",
+        "name": "Năng lực thương mại và dịch vụ hiện đại",
+        "group_code": "PT-N6",
+        "group_name": "Năng lực các ngành kinh tế trọng điểm",
+        "definition": "Phát triển năng lực kinh doanh, phân phối, thương mại điện tử, dịch vụ hiện đại và các hoạt động thương mại có giá trị gia tăng cao",
+        "lead_agencies": "Sở Công Thương (đầu mối); Sở KH&CN; Sở Nội vụ; Sở GD&ĐT; doanh nghiệp thương mại, dịch vụ; trường đại học/cơ sở đào tạo",
+        "target_audience": "Người lao động, nhân sự quản lý trong lĩnh vực thương mại và dịch vụ",
+        "assessment_basis": "Kế thừa/tham chiếu chuẩn nghề, chuẩn ngành có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-6.04",
+        "name": "Năng lực du lịch, văn hóa và kinh tế sáng tạo",
+        "group_code": "PT-N6",
+        "group_name": "Năng lực các ngành kinh tế trọng điểm",
+        "definition": "Phát triển năng lực phục vụ du lịch, lưu trú, lữ hành, văn hóa, dịch vụ trải nghiệm, sản phẩm văn hóa và các hoạt động kinh tế sáng tạo",
+        "lead_agencies": "Sở Văn hóa, Thể thao và Du lịch (đầu mối); Sở Nội vụ; Sở GD&ĐT; Sở KH&CN; doanh nghiệp du lịch, văn hóa; cơ sở đào tạo; hiệp hội nghề nghiệp",
+        "target_audience": "Người lao động, hướng dẫn viên, nhân lực du lịch – dịch vụ, nhân lực văn hóa và sáng tạo",
+        "assessment_basis": "Kế thừa chuẩn nghề, tiêu chuẩn ngành có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-6.05",
+        "name": "Năng lực nông nghiệp công nghệ cao và kinh tế nông thôn",
+        "group_code": "PT-N6",
+        "group_name": "Năng lực các ngành kinh tế trọng điểm",
+        "definition": "Phát triển năng lực sản xuất nông nghiệp hiện đại, ứng dụng công nghệ số và công nghệ cao; tổ chức sản xuất, kinh tế hợp tác, chuỗi giá trị và phát triển sản phẩm OCOP",
+        "lead_agencies": "Sở Nông nghiệp và Môi trường (đầu mối); Sở KH&CN; Sở Công Thương; Sở Nội vụ; Sở GD&ĐT; HTX; doanh nghiệp nông nghiệp; cơ sở đào tạo, tổ chức khuyến nông",
+        "target_audience": "Nông dân, người lao động nông nghiệp, thành viên HTX, cán bộ kỹ thuật, quản lý HTX/doanh nghiệp",
+        "assessment_basis": "Kế thừa chuẩn nghề, quy trình kỹ thuật và tiêu chuẩn ngành có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-6.06",
+        "name": "Năng lực y tế và chăm sóc sức khỏe",
+        "group_code": "PT-N6",
+        "group_name": "Năng lực các ngành kinh tế trọng điểm",
+        "definition": "Phát triển năng lực chuyên môn, kỹ thuật, quản trị và ứng dụng công nghệ phục vụ khám, chữa bệnh, chăm sóc sức khỏe và phát triển các dịch vụ y tế chất lượng cao",
+        "lead_agencies": "Sở Y tế (đầu mối); Sở GD&ĐT; Sở KH&CN; cơ sở đào tạo khối sức khỏe; cơ sở khám, chữa bệnh; doanh nghiệp/tổ chức cung cấp dịch vụ y tế",
+        "target_audience": "Nhân lực y tế, chăm sóc sức khỏe và nhân lực hỗ trợ chuyên môn",
+        "assessment_basis": "Kế thừa chuẩn chức danh, chuẩn nghề nghiệp và quy định chuyên ngành; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-6.07",
+        "name": "Năng lực giáo dục và phát triển nguồn nhân lực",
+        "group_code": "PT-N6",
+        "group_name": "Năng lực các ngành kinh tế trọng điểm",
+        "definition": "Phát triển năng lực của đội ngũ nhà giáo, giảng viên, cán bộ quản lý giáo dục, chuyên gia đào tạo và nhân lực thực hiện hoạt động phát triển con người",
+        "lead_agencies": "Sở GD&ĐT (đầu mối); Sở Nội vụ; Sở KH&CN; trường đại học; cơ sở GDNN; cơ sở giáo dục; chuyên gia đào tạo",
+        "target_audience": "Nhà giáo, giảng viên, cán bộ quản lý giáo dục, chuyên gia và nhân lực đào tạo",
+        "assessment_basis": "Kế thừa chuẩn nghề nghiệp, chức danh và chuẩn chuyên ngành; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-7.01",
+        "name": "Năng lực làm việc trong môi trường quốc tế",
+        "group_code": "PT-N7",
+        "group_name": "Năng lực hội nhập quốc tế và hợp tác toàn cầu",
+        "definition": "Hình thành khả năng thích ứng, phối hợp và làm việc hiệu quả trong môi trường đa quốc gia, đa văn hóa và theo thông lệ quốc tế",
+        "lead_agencies": "Sở Ngoại vụ (đầu mối); Sở Nội vụ; Sở GD&ĐT; doanh nghiệp FDI; trường đại học, cơ sở đào tạo; tổ chức quốc tế",
+        "target_audience": "Người lao động, cán bộ, nhân sự doanh nghiệp",
+        "assessment_basis": "Tham chiếu các khung có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-7.02",
+        "name": "Năng lực hợp tác quốc tế",
+        "group_code": "PT-N7",
+        "group_name": "Năng lực hội nhập quốc tế và hợp tác toàn cầu",
+        "definition": "Hình thành khả năng thiết lập, duy trì, phát triển và khai thác hiệu quả quan hệ hợp tác với các đối tác, tổ chức và mạng lưới quốc tế",
+        "lead_agencies": "Sở Ngoại vụ (đầu mối); các sở, ngành; Sở KH&CN; doanh nghiệp; trường đại học; tổ chức quốc tế",
+        "target_audience": "Cán bộ, lãnh đạo, doanh nghiệp, tổ chức có hoạt động hợp tác quốc tế",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-7.03",
+        "name": "Năng lực chuyển giao và tiếp nhận công nghệ",
+        "group_code": "PT-N7",
+        "group_name": "Năng lực hội nhập quốc tế và hợp tác toàn cầu",
+        "definition": "Hình thành khả năng tìm kiếm, đánh giá, tiếp nhận, thích nghi, làm chủ và chuyển giao công nghệ tiên tiến phục vụ sản xuất và phát triển",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở Ngoại vụ; Sở Công Thương; trường đại học; viện/tổ chức nghiên cứu; doanh nghiệp, doanh nghiệp FDI",
+        "target_audience": "Kỹ sư, chuyên gia, nhân lực kỹ thuật và quản lý công nghệ",
+        "assessment_basis": "Kế thừa quy định, tiêu chuẩn và khung chuyên môn có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-7.04",
+        "name": "Năng lực tham gia chuỗi giá trị toàn cầu",
+        "group_code": "PT-N7",
+        "group_name": "Năng lực hội nhập quốc tế và hợp tác toàn cầu",
+        "definition": "Hình thành khả năng đáp ứng yêu cầu về sản xuất, chất lượng, cung ứng, logistics, quản trị và thị trường để tham gia sâu hơn vào chuỗi giá trị khu vực và toàn cầu",
+        "lead_agencies": "Sở Công Thương (đầu mối); Sở Ngoại vụ; Sở KH&CN; doanh nghiệp; doanh nghiệp FDI; hiệp hội ngành nghề; cơ sở đào tạo",
+        "target_audience": "Doanh nghiệp, cán bộ quản lý, kỹ sư và người lao động trong các ngành tham gia chuỗi cung ứng",
+        "assessment_basis": "Kế thừa/tham chiếu tiêu chuẩn ngành và yêu cầu chuỗi cung ứng; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-7.05",
+        "name": "Năng lực quản trị dự án quốc tế",
+        "group_code": "PT-N7",
+        "group_name": "Năng lực hội nhập quốc tế và hợp tác toàn cầu",
+        "definition": "Hình thành khả năng xây dựng, tổ chức, điều phối, triển khai, theo dõi và đánh giá chương trình, dự án có yếu tố quốc tế",
+        "lead_agencies": "Sở Ngoại vụ (đầu mối); Sở Tài chính; Sở KH&CN; các sở chuyên ngành; trường đại học/cơ sở đào tạo; doanh nghiệp; tổ chức quốc tế",
+        "target_audience": "Cán bộ quản lý, quản lý dự án, nhân sự doanh nghiệp và tổ chức tham gia dự án quốc tế",
+        "assessment_basis": "Tham chiếu các chuẩn quản trị dự án có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-7.06",
+        "name": "Năng lực đàm phán và giao tiếp quốc tế",
+        "group_code": "PT-N7",
+        "group_name": "Năng lực hội nhập quốc tế và hợp tác toàn cầu",
+        "definition": "Hình thành khả năng giao tiếp liên văn hóa, chuẩn bị và thực hiện đàm phán, xử lý tình huống và xây dựng quan hệ với đối tác quốc tế",
+        "lead_agencies": "Sở Ngoại vụ (đầu mối); Sở GD&ĐT; Sở Công Thương; trường đại học/cơ sở đào tạo; doanh nghiệp; tổ chức quốc tế",
+        "target_audience": "Lãnh đạo, cán bộ, doanh nhân, nhà quản lý, chuyên gia",
+        "assessment_basis": "Tham chiếu các khung có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-7.07",
+        "name": "Năng lực hội nhập tiêu chuẩn quốc tế",
+        "group_code": "PT-N7",
+        "group_name": "Năng lực hội nhập quốc tế và hợp tác toàn cầu",
+        "definition": "Hình thành khả năng nhận diện, áp dụng và duy trì các yêu cầu, tiêu chuẩn và thông lệ quốc tế về chất lượng, công nghệ, quản trị, lao động, môi trường và phát triển bền vững",
+        "lead_agencies": "Sở KH&CN (đầu mối); Sở Công Thương; Sở Ngoại vụ; Sở Nông nghiệp và Môi trường; các sở quản lý chuyên ngành; doanh nghiệp; tổ chức đánh giá/chứng nhận",
+        "target_audience": "Doanh nghiệp, cán bộ quản lý, chuyên gia và người lao động có liên quan",
+        "assessment_basis": "Kế thừa tiêu chuẩn quốc gia, quốc tế và chuyên ngành; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-8.01",
+        "name": "Năng lực phát triển xanh",
+        "group_code": "PT-N8",
+        "group_name": "Năng lực thích ứng và phát triển bền vững",
+        "definition": "Hình thành tư duy và khả năng áp dụng các nguyên tắc phát triển xanh, sử dụng hiệu quả tài nguyên, giảm tác động môi trường trong sản xuất và đời sống",
+        "lead_agencies": "Sở Nông nghiệp và Môi trường (đầu mối); Sở KH&CN; Sở Công Thương; Sở GD&ĐT; cơ sở giáo dục, đào tạo; doanh nghiệp; tổ chức xã hội",
+        "target_audience": "Người dân, người lao động, doanh nghiệp",
+        "assessment_basis": "Kế thừa tiêu chí, tiêu chuẩn có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-8.02",
+        "name": "Năng lực kinh tế tuần hoàn",
+        "group_code": "PT-N8",
+        "group_name": "Năng lực thích ứng và phát triển bền vững",
+        "definition": "Hình thành khả năng tổ chức sản xuất, tiêu dùng, tái sử dụng, tái chế và tối ưu dòng tài nguyên theo nguyên tắc kinh tế tuần hoàn",
+        "lead_agencies": "Sở Nông nghiệp và Môi trường (đầu mối); Sở Công Thương; Sở KH&CN; doanh nghiệp; hiệp hội ngành nghề; cơ sở đào tạo",
+        "target_audience": "Người lao động, cán bộ quản lý, doanh nghiệp",
+        "assessment_basis": "Kế thừa/tham chiếu tiêu chuẩn, mô hình liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-8.03",
+        "name": "Năng lực thích ứng với biến đổi khí hậu",
+        "group_code": "PT-N8",
+        "group_name": "Năng lực thích ứng và phát triển bền vững",
+        "definition": "Hình thành khả năng nhận diện tác động, chủ động thích ứng, giảm thiểu rủi ro và điều chỉnh hoạt động sản xuất, sinh kế và đời sống trước biến đổi khí hậu",
+        "lead_agencies": "Sở Nông nghiệp và Môi trường (đầu mối); Sở KH&CN; các sở chuyên ngành; UBND xã/phường; cơ sở đào tạo; tổ chức xã hội, cộng đồng",
+        "target_audience": "Người dân, người lao động, cán bộ quản lý, cộng đồng",
+        "assessment_basis": "Kế thừa các khung, tiêu chí và hướng dẫn có liên quan; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-8.04",
+        "name": "Năng lực trách nhiệm xã hội và đạo đức nghề nghiệp",
+        "group_code": "PT-N8",
+        "group_name": "Năng lực thích ứng và phát triển bền vững",
+        "definition": "Hình thành ý thức trách nhiệm, đạo đức nghề nghiệp, tuân thủ chuẩn mực, văn hóa công vụ, văn hóa doanh nghiệp và trách nhiệm với cộng đồng",
+        "lead_agencies": "Sở Nội vụ (đầu mối); Sở GD&ĐT; các sở quản lý chuyên ngành; doanh nghiệp; cơ sở giáo dục, đào tạo; tổ chức xã hội",
+        "target_audience": "Cán bộ, công chức, viên chức, người lao động, quản lý doanh nghiệp",
+        "assessment_basis": "Kế thừa chuẩn mực, quy tắc ứng xử và quy định chuyên ngành; ánh xạ 05 cấp độ"
+    },
+    {
+        "code": "PT-8.05",
+        "name": "Năng lực thích ứng với thay đổi",
+        "group_code": "PT-N8",
+        "group_name": "Năng lực thích ứng và phát triển bền vững",
+        "definition": "Hình thành khả năng nhận diện thay đổi, điều chỉnh tư duy, hành vi, kỹ năng và phương thức làm việc trước thay đổi về công nghệ, nghề nghiệp",
+        "lead_agencies": "Sở Nội vụ (đầu mối); Sở KH&CN; Sở GD&ĐT; doanh nghiệp; cơ sở GDNN/cơ sở đào tạo",
+        "target_audience": "Lãnh đạo, cán bộ quản lý",
+        "assessment_basis": "05 cấp độ"
+    },
+    {
+        "code": "PT-8.06",
+        "name": "Năng lực quản trị rủi ro",
+        "group_code": "PT-N8",
+        "group_name": "Năng lực thích ứng và phát triển bền vững",
+        "definition": "Hình thành khả năng nhận diện, đánh giá, phòng ngừa, ứng phó rủi ro ảnh hưởng đến phát triển kinh tế - xã hội",
+        "lead_agencies": "Sở Tài chính (đầu mối về năng lực quản trị); Sở Nông nghiệp và Môi trường; Sở Công Thương; Sở Y tế; Sở Nội vụ; các sở chuyên ngành; doanh nghiệp; cơ sở đào tạo",
+        "target_audience": "Lãnh đạo, cán bộ quản lý, quản lý doanh nghiệp, người lao động",
+        "assessment_basis": "Kế thừa các khung quản trị rủi ro; 05 cấp độ"
+    },
+    {
+        "code": "PT-8.07",
+        "name": "Năng lực phát triển cộng đồng bền vững",
+        "group_code": "PT-N8",
+        "group_name": "Năng lực thích ứng và phát triển bền vững",
+        "definition": "Hình thành khả năng thúc đẩy sự tham gia của đồng bào dân tộc thiểu số, miền núi, bảo đảm phát triển bao trùm và không ai bị bỏ lại phía sau",
+        "lead_agencies": "Cơ quan quản lý nhà nước về lĩnh vực xã hội được giao đầu mối; Sở Dân tộc và Tôn giáo; Sở GD&ĐT; UBND xã/phường; MTTQ; các tổ chức chính trị - xã hội; tổ chức xã hội; cộng đồng",
+        "target_audience": "Cán bộ cơ sở, tổ chức cộng đồng, người dân và các chủ thể xã hội",
+        "assessment_basis": "Kế thừa tiêu chí phát triển cộng đồng có liên quan; ánh xạ 05 cấp độ"
+    }
+]

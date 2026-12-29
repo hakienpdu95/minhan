@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use Modules\RulesEngine\Enums\RuleTemplateCode;
 use Modules\RulesEngine\Enums\ScoringRuleVersionStatus;
 use Modules\RulesEngine\Models\ScoringRuleFamily;
+use Modules\RulesEngine\Models\ScoringRuleVersion;
 
 class RulesEngineDatabaseSeeder extends Seeder
 {
@@ -27,5 +28,11 @@ class RulesEngineDatabaseSeeder extends Seeder
                 'effective_from'     => now(),
             ],
         );
+    }
+
+    /** Quy tắc cho các khung mẫu. Khung chính thức do người quản trị chọn quy tắc. */
+    public static function defaultVersionId(): string
+    {
+        return ScoringRuleVersion::where('status', ScoringRuleVersionStatus::Active)->whereHas('family', fn ($q) => $q->where('code', 'RULE-DEFAULT'))->valueOrFail('id');
     }
 }

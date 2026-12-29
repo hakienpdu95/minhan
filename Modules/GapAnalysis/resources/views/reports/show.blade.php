@@ -99,7 +99,7 @@
                 <tr>
                     <td class="font-medium">{{ $rpc->competency->name ?? $rpc->competency_label }}</td>
                     <td>
-                        <div class="tooltip" data-tip="Hiện tại {{ $currentLevel?->level_code ?? 'M0' }} / Mục tiêu M{{ $rpc->target_level }}">
+                        <div class="tooltip" data-tip="Hiện tại {{ $currentLevel?->level_code ?? 'chưa đủ dữ liệu' }} / Mục tiêu L{{ $rpc->target_level }}">
                             <div class="flex gap-0.5">
                                 @for ($i = 1; $i <= 5; $i++)
                                 @php

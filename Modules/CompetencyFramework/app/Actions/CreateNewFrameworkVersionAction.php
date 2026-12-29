@@ -25,6 +25,7 @@ class CreateNewFrameworkVersionAction
                 'version'     => $newVersion,
                 'status'      => CompetencyFrameworkStatus::Draft->value,
                 'description' => $framework->description,
+                'scoring_rule_version_id' => $framework->scoring_rule_version_id,
             ]);
 
             foreach ($framework->frameworkCompetencies as $frameworkCompetency) {

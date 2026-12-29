@@ -144,6 +144,7 @@
                             <th>Mã biến</th>
                             <th>Tên giải thích</th>
                             <th>Kiểu dữ liệu</th>
+                            <th class="text-right">Giá trị</th>
                             <th class="text-center">Bắt buộc</th>
                             @if($version->status->isEditable())
                             <th></th>
@@ -156,6 +157,7 @@
                             <td class="font-mono">{{ $definition->variable_code }}</td>
                             <td>{{ $definition->variable_name }}</td>
                             <td>{{ $definition->data_type }}</td>
+                            <td class="text-right font-mono">{{ $definition->value === null ? '—' : (float) $definition->value }}</td>
                             <td class="text-center">{{ $definition->is_required ? 'Có' : 'Không' }}</td>
                             @if($version->status->isEditable())
                             <td class="text-right">
@@ -169,7 +171,7 @@
                         </tr>
                         @endforeach
                         @if(empty($definedCodes))
-                        <tr><td colspan="5" class="text-center text-base-content/40 py-3">Chưa khai báo biến số nào.</td></tr>
+                        <tr><td colspan="6" class="text-center text-base-content/40 py-3">Chưa khai báo biến số nào.</td></tr>
                         @endif
                     </tbody>
                 </table>
@@ -201,6 +203,10 @@
                                 <option value="integer">integer</option>
                                 <option value="boolean">boolean</option>
                             </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="label py-0 pb-1" for="value-{{ $version->id }}"><span class="label-text text-xs">Giá trị</span></label>
+                            <input type="number" id="value-{{ $version->id }}" name="value" min="0" max="999.9999" step="any" class="input input-bordered input-xs w-24 text-right" required>
                         </div>
                         <label class="label cursor-pointer gap-1.5 py-1">
                             <span class="label-text text-xs">Bắt buộc</span>

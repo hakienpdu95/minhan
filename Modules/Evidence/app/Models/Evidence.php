@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Evidence\Enums\EvidenceCategory;
 use Modules\Evidence\Enums\EvidenceIntakeStatus;
+use Modules\Evidence\Enums\EvidenceVerificationStatus;
 use Modules\Evidence\Observers\EvidenceObserver;
 
 #[ObservedBy(EvidenceObserver::class)]
@@ -63,6 +64,12 @@ class Evidence extends Model
     public function verification(): HasOne
     {
         return $this->hasOne(EvidenceVerification::class);
+    }
+
+    /** Đã xác minh và chưa bị thu hồi hay hết hạn, nên được dùng làm căn cứ chấm điểm. */
+    public function isUsableForScoring(): bool
+    {
+        return in_array($this->verification?->verification_status, [EvidenceVerificationStatus::Verified, EvidenceVerificationStatus::PartiallyVerified], true);
     }
 
     public function stateTransitions(): HasMany

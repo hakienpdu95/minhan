@@ -11,7 +11,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
             <h1 class="text-2xl font-bold text-base-content">Từ điển năng lực (CFM)</h1>
-            <p class="text-sm text-base-content/50 mt-0.5">Khung → Miền → Năng lực → Mức thành thạo (M1–M5) → Tiêu chí</p>
+            <p class="text-sm text-base-content/50 mt-0.5">Khung → Miền → Năng lực → Mức thành thạo (L1–L5) → Tiêu chí</p>
         </div>
         <div class="flex items-center gap-2">
 

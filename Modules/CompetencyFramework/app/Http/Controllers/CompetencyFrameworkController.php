@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\CompetencyFramework\Actions\CreateNewFrameworkVersionAction;
 use Modules\CompetencyFramework\Actions\DestroyCompetencyFrameworkAction;
@@ -15,6 +17,8 @@ use Modules\CompetencyFramework\Data\StoreCompetencyFrameworkData;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\CompetencyFramework\Models\Competency;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
+use Modules\RulesEngine\Enums\ScoringRuleVersionStatus;
+use Modules\RulesEngine\Models\ScoringRuleVersion;
 
 class CompetencyFrameworkController extends Controller
 {
@@ -73,7 +77,9 @@ class CompetencyFrameworkController extends Controller
             ->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
 
         return view('competencyframework::competency-frameworks.edit', [
-            'framework' => $competency_framework,
+            'framework' => $competency_framework->load('scoringRuleVersion.family'),
+            'rules'     => ScoringRuleVersion::with('family')->where('status', '!=', ScoringRuleVersionStatus::Retired)->whereHas('family')->get()
+                ->sortBy(fn ($rule) => $rule->family->code . $rule->version_number)->values(),
             'statuses'  => $statuses,
         ]);
     }
@@ -159,11 +165,13 @@ class CompetencyFrameworkController extends Controller
 
         $data = $request->validate([
             'items'                            => 'array|max:100',
+            'scoring_rule_version_id'          => ['sometimes', 'nullable', 'uuid', Rule::exists('scoring_rule_versions', 'id')->whereNull('deleted_at')->whereNot('status', ScoringRuleVersionStatus::Retired->value)],
             'items.*.competency_version_id'    => 'required|uuid|exists:competency_versions,id',
             'items.*.required_level_id'        => 'nullable|uuid|exists:proficiency_levels,id',
             'items.*.weight'                   => 'nullable|numeric|min:0|max:999.99',
             'items.*.is_mandatory'             => 'boolean',
         ], [
+            'scoring_rule_version_id.exists'               => 'Quy tắc chấm điểm đã chọn không còn dùng được.',
             'items.max'                                    => 'Khung năng lực không được có quá :max năng lực.',
             'items.*.competency_version_id.required'       => 'Có dòng chưa chọn năng lực từ Từ điển.',
             'items.*.competency_version_id.exists'         => 'Có năng lực được chọn không còn tồn tại trong Từ điển.',
@@ -175,11 +183,16 @@ class CompetencyFrameworkController extends Controller
             return response()->json(['message' => 'Một năng lực không được gắn vào cùng 1 khung nhiều hơn 1 lần.'], 422);
         }
 
-        $action->handle($competency_framework, $data['items'] ?? []);
+        DB::transaction(function () use ($action, $competency_framework, $data) {
+            $action->handle($competency_framework, $data['items'] ?? []);
+            if (array_key_exists('scoring_rule_version_id', $data)) {
+                $competency_framework->update(['scoring_rule_version_id' => $data['scoring_rule_version_id']]);
+            }
+        });
 
         return response()->json([
             'success' => true,
-            'message' => 'Đã lưu danh sách năng lực của khung.',
+            'message' => 'Đã lưu khung năng lực.',
         ]);
     }
 

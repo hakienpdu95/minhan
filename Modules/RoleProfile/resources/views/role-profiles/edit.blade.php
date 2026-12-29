@@ -186,7 +186,7 @@
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-6">
     <div class="card-body">
         <h2 class="font-semibold text-base-content mb-1">Yêu cầu năng lực</h2>
-        <p class="text-xs text-base-content/50 mb-4">Mức tối thiểu và mức mục tiêu theo thang 5 cấp độ (M1–M5)</p>
+        <p class="text-xs text-base-content/50 mb-4">Mức tối thiểu và mức mục tiêu theo thang 5 cấp độ (L1–L5)</p>
 
         <div class="overflow-x-auto mb-4">
             <table class="table table-sm">
@@ -203,8 +203,8 @@
                     @forelse($roleProfile->competencies as $competency)
                     <tr>
                         <td class="font-medium">{{ $competency->competency_label }}</td>
-                        <td>M{{ $competency->min_level }}</td>
-                        <td>M{{ $competency->target_level }}</td>
+                        <td>L{{ $competency->min_level }}</td>
+                        <td>L{{ $competency->target_level }}</td>
                         <td>
                             @if($competency->is_mandatory)
                             <span class="badge badge-sm badge-warning">Bắt buộc</span>

@@ -51,7 +51,7 @@
                             @if($snapshot->has_invalidated_inputs)
                             <span class="badge badge-sm badge-warning">Cần chấm lại</span>
                             @elseif($snapshot->proficiencyLevel === null)
-                            <span class="badge badge-sm badge-ghost">M0</span>
+                            <span class="badge badge-sm badge-ghost">Chưa đủ dữ liệu</span>
                             @else
                             <span class="badge badge-sm badge-success">{{ $snapshot->proficiencyLevel->level_code }}</span>
                             @endif

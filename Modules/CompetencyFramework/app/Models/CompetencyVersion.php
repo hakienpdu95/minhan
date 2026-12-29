@@ -22,6 +22,9 @@ class CompetencyVersion extends Model
         'status',
         'effective_from',
         'effective_to',
+        'lead_agencies',
+        'target_audience',
+        'assessment_basis',
     ];
 
     protected function casts(): array

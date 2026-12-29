@@ -20,7 +20,7 @@ function buildColumns() {
                 const d = cell.getRow().getData();
                 let html = d.level_code
                     ? '<span class="badge badge-sm badge-success">' + esc(d.level_code) + '</span>'
-                    : '<span class="badge badge-sm badge-neutral">M0 — Chưa đủ dữ liệu</span>';
+                    : '<span class="badge badge-sm badge-neutral">Chưa đủ dữ liệu</span>';
                 if (d.has_invalidated) {
                     html += ' <span class="tooltip" data-tip="Chứa minh chứng đã bị thu hồi/hết hạn"><span class="badge badge-error badge-sm">⚠️</span></span>';
                 }
