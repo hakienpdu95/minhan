@@ -55,6 +55,8 @@ enum PermissionEnum: string
     case LABOR_MANAGE = 'labor.manage';
     case DEMAND_MANAGE = 'demand.manage';
     case DEMAND_CONFIRM = 'demand.confirm';
+    case TRAINING_DATA_MANAGE = 'training_data.manage';
+    case TRAINING_DATA_VIEW = 'training_data.view';
     case LABOR_STATISTICS = 'labor.statistics';
     case LABOR_SENSITIVE_VIEW = 'labor.sensitive_view';
 
@@ -109,6 +111,8 @@ enum PermissionEnum: string
             self::LABOR_MANAGE => 'Nhập, sửa hồ sơ lao động',
             self::DEMAND_MANAGE => 'Nhập nhu cầu tuyển dụng',
             self::DEMAND_CONFIRM => 'Xác nhận nhu cầu tuyển dụng',
+            self::TRAINING_DATA_MANAGE => 'Nhập dữ liệu đào tạo của tổ chức',
+            self::TRAINING_DATA_VIEW => 'Xem dữ liệu đào tạo toàn tỉnh',
             self::LABOR_STATISTICS => 'Xem số liệu lao động tổng hợp toàn tỉnh',
             self::LABOR_SENSITIVE_VIEW => 'Xem dân tộc, khuyết tật của người lao động',
             self::AI_LIMITED_READ => 'Đọc dữ liệu hạn chế cho tác vụ AI',
@@ -132,7 +136,7 @@ enum PermissionEnum: string
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
             self::CONSENT_RECORD, self::LABOR_VIEW, self::LABOR_MANAGE, self::LABOR_SENSITIVE_VIEW => 'Quyền riêng tư (PRV)',
             self::REPORTING_PERIOD_SUBMIT, self::REPORTING_PERIOD_APPROVE, self::LABOR_STATISTICS,
-            self::DEMAND_MANAGE, self::DEMAND_CONFIRM,
+            self::DEMAND_MANAGE, self::DEMAND_CONFIRM, self::TRAINING_DATA_MANAGE, self::TRAINING_DATA_VIEW,
             self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',
             self::CAMPAIGN_MANAGE, self::CAMPAIGN_MANAGE_OWN => 'Chiến dịch Pilot',
             self::APPRAISAL_MANAGE, self::APPRAISAL_MANAGE_OWN, self::APPRAISAL_SCORE => 'Đánh giá năng lực (TWE)',

@@ -9,7 +9,6 @@ use App\Enums\EmploymentStatus;
 use App\Enums\ImportRowResult;
 use App\Enums\QualificationLevel;
 use App\Enums\SocialInsurance;
-use App\Models\AcademicMajor;
 use App\Models\DataSource;
 use App\Models\ImportBatch;
 use App\Models\LaborProfile;
@@ -19,7 +18,6 @@ use App\Services\LaborProfileWriter;
 use App\Shared\Tenancy\Models\Organization;
 use Carbon\CarbonInterface;
 use DomainException;
-use Modules\RoleProfile\Models\JobCategory;
 
 /**
  * Nạp hồ sơ lao động từ CSV cho những người đã có đồng ý với tổ chức. Ô trống = không có thông tin, giữ nguyên
@@ -27,6 +25,8 @@ use Modules\RoleProfile\Models\JobCategory;
  */
 class LaborProfileImporter
 {
+    use ResolvesCatalogCodes;
+
     public const COLUMNS = ['national_id', 'birth_year', 'employment_status', 'formality', 'is_grassroots_official', 'is_disabled', 'job_category_code', 'ward_code'];
 
     public const OPTIONAL = ['qualification_level', 'major_code', 'digital_skill_level', 'social_insurance', 'wants_training', 'training_level', 'training_major_code'];
@@ -102,24 +102,6 @@ class LaborProfileImporter
             }, $user, self::OPTIONAL);
     }
 
-    private function job(string $code): ?string
-    {
-        return $code === '' ? null : (JobCategory::where('code', $code)->whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->value('id')
-            ?? throw new DomainException('Mã nghề không có trong danh mục cấp 4-5.'));
-    }
-
-    /** Mã ngành GDNN dùng chung nhiều trình độ nên phải có trình độ mới xác định được ngành. */
-    private function major(string $code, ?EducationLevel $level, string $missingLevel): ?string
-    {
-        if ($code === '') {
-            return null;
-        }
-
-        return AcademicMajor::where('code', $code)->where('education_level', $level?->value ?? throw new DomainException("Cột {$missingLevel}."))
-            ->where('major_level', AcademicMajor::ASSIGNABLE_LEVEL)->value('id')
-            ?? throw new DomainException("Mã ngành {$code} không có trong danh mục ở trình độ {$level->label()}.");
-    }
-
     private function year(string $value): ?int
     {
         if ($value !== '' && ! preg_match('/^\d{4}$/D', $value)) {
@@ -127,13 +109,6 @@ class LaborProfileImporter
         }
 
         return $value === '' ? null : (int) $value;
-    }
-
-    /** @param  class-string<\BackedEnum>  $enum */
-    private function enum(string $enum, array $row, string $column): ?\BackedEnum
-    {
-        return $row[$column] === '' ? null : ($enum::tryFrom($row[$column])
-            ?? throw new DomainException("Cột {$column} chỉ nhận: " . implode(', ', array_column($enum::cases(), 'value')) . '.'));
     }
 
     private function flag(array $row, string $column): ?bool

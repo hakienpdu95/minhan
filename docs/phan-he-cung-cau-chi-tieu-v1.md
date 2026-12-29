@@ -1,6 +1,6 @@
 # Phân hệ Nguồn dữ liệu – Nhu cầu tuyển dụng – Chỉ tiêu (v1)
 
-Trạng thái (29/12/2026): đã có schema, lệnh nạp và 31 mã HPI. Chưa có số liệu thật, chưa có màn hình.
+Trạng thái (29/12/2026): đã có schema, lệnh nạp, 31 mã HPI, màn hình nhu cầu tuyển dụng và dữ liệu đào tạo. Chưa có số liệu thật.
 
 ## Bảng
 
@@ -9,6 +9,8 @@ Trạng thái (29/12/2026): đã có schema, lệnh nạp và 31 mã HPI. Chưa 
 | `data_sources` | Ai cung cấp số liệu. |
 | `import_batches` | Mỗi file nạp là một lô: checksum, ngày chốt, số dòng nhận/mới/cập nhật/trùng/lỗi. |
 | `recruitment_demands` | Cầu theo tổ chức + nghề cấp 4-5 + xã + kỳ; `du_kien`/`da_xac_nhan`/`huy`. |
+| `training_offerings` | Ngành đang dạy theo tổ chức + kỳ: chỉ tiêu tuyển sinh, số tốt nghiệp, nghề ra làm (nếu xác định được). |
+| `training_equipment` | Thiết bị thực hành theo tổ chức + kỳ: số lượng, số còn dùng được. |
 | `indicators`, `indicator_values` | Từ điển HPI; tử số/mẫu số gốc theo kỳ, tỉnh và chiều phân tổ. |
 
 ## Quy tắc nạp
@@ -41,6 +43,22 @@ tên cột lạ thì từ chối cả file.
 - Danh mục năng lực hiện chỉ có dữ liệu demo; khung kỹ năng chính thức chờ Sở duyệt.
 - Mỗi tổ chức + nghề + xã + kỳ chỉ có một dòng nhu cầu, nên một mức lương và một thời điểm cần người.
 - `/dashboard/supply-demand` và số đã chốt chưa có các trường này.
+
+## Dữ liệu cơ sở đào tạo (`/dashboard/training-data`)
+
+```bash
+php artisan import:training-data offerings docs/mau-nap-csv/nganh-dang-day.csv --source=MA_NGUON --period=MA_KY --cutoff=2027-06-30
+php artisan import:training-data equipment docs/mau-nap-csv/thiet-bi-thuc-hanh.csv --source=MA_NGUON --period=MA_KY --cutoff=2027-06-30
+```
+
+- Ngành là FK tới `academic_majors` cấp 3. Trình độ đã nằm trong ngành nên không lưu riêng; cùng tên ngành ở hai trình độ là hai dòng.
+- Số trống nghĩa là chưa có số liệu, khác với 0. Số tốt nghiệp được phép lớn hơn chỉ tiêu vì thuộc khóa tuyển trước.
+- Một ngành có thể ra nhiều nghề, nhưng mỗi dòng chỉ gắn một nghề chính. Dòng chưa gắn nghề không so được với nhu cầu tuyển dụng.
+- Chưa có danh mục thiết bị chuẩn nên tên thiết bị là chữ tự do, phân biệt dấu, bỏ qua khác biệt khoảng trắng và chữ đầu.
+- Quyền: `training_data.manage` (`training_center`, `business_admin`) nhập và sửa trong tổ chức mình; `training_data.view` (`labor_department`)
+  chỉ xem, toàn tỉnh. Super-admin làm được cả hai. Không giới hạn loại tổ chức vì Đề án có cả cơ sở đào tạo nội bộ của doanh nghiệp.
+- Khác nhu cầu tuyển dụng, dữ liệu này chưa có bước xác nhận. Kỳ đã gửi duyệt hoặc chốt thì không sửa, xóa được.
+- Đây là số tổng hợp của tổ chức, không có dữ liệu cá nhân, nên không thuộc phạm vi rào `9999`.
 
 ## Chỉ tiêu
 

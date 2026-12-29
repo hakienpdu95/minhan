@@ -21,6 +21,8 @@ use App\Models\Person;
 use App\Models\PersonIdentifier;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
+use App\Models\TrainingEquipment;
+use App\Models\TrainingOffering;
 use App\Models\Ward;
 use App\Shared\Tenancy\Models\Organization;
 use App\Support\RealDataGate;
@@ -28,7 +30,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Modules\RoleProfile\Models\JobCategory;
 
-/** 300 người lao động và nhu cầu tuyển dụng giả lập trong một kỳ nháp, cùng một tổ chức demo. Chạy lại không sinh thêm. */
+/** 300 người lao động, nhu cầu tuyển dụng và dữ liệu đào tạo giả lập trong một kỳ nháp, cùng một tổ chức demo. Chạy lại không sinh thêm. */
 class LaborMockSeeder extends Seeder
 {
     private const PEOPLE = 300;
@@ -103,6 +105,7 @@ class LaborMockSeeder extends Seeder
             }
 
             $this->demands($organization, $period, $source);
+            $this->training($organization, $period, $source, $majors->all());
         });
     }
 
@@ -146,6 +149,39 @@ class LaborMockSeeder extends Seeder
                     ]);
                 }
             }
+        }
+    }
+
+    /**
+     * Mỗi nghề đang có nhu cầu tuyển có một ngành đào tạo ra; thêm các ngành mà người lao động giả lập muốn học.
+     *
+     * @param  array<string, string>  $majors  trình độ => ngành dùng cho hồ sơ lao động
+     */
+    private function training(Organization $organization, ReportingPeriod $period, DataSource $source, array $majors): void
+    {
+        $keys  = ['organization_id' => $organization->id, 'period_id' => $period->id];
+        $major = fn (string $code, EducationLevel $level) => AcademicMajor::where('code', $code)->where('education_level', $level)->firstOrFail()->id;
+        $jobs  = $this->jobs();
+
+        // Dòng đã có thì để nguyên, vì có thể người thử đã sửa tay.
+        foreach ([
+            [$it = $major('7480104', EducationLevel::Bachelor), $jobs[0], 25, 18],
+            [$major('3401011', EducationLevel::Elementary), $jobs[1], 20, 15],
+            [$food = $major('540131', EducationLevel::Intermediate), $jobs[2], 30, 20],
+            [$mining = $major('511004', EducationLevel::College), $jobs[3], 15, 8],
+            ...array_map(fn (EducationLevel $level) => [$majors[$level->value], null, 40, 30], EducationLevel::vocational()),
+        ] as [$majorId, $job, $quota, $graduates]) {
+            TrainingOffering::withoutTenant()->firstOrCreate([...$keys, 'academic_major_id' => $majorId], [
+                'job_category_id' => $job, 'enrollment_quota' => $quota, 'graduates' => $graduates, 'data_source_id' => $source->id,
+            ]);
+        }
+        foreach ([
+            ['Máy tính thực hành (giả lập)', $it, 40, 35], ['Máy xay thịt công nghiệp (giả lập)', $food, 6, 5],
+            ['Máy khoan đá (giả lập)', $mining, 4, 2], ['Máy chiếu (giả lập)', null, 10, null],
+        ] as [$name, $majorId, $quantity, $usable]) {
+            TrainingEquipment::withoutTenant()->firstOrCreate([...$keys, 'name' => $name], [
+                'academic_major_id' => $majorId, 'quantity' => $quantity, 'usable_quantity' => $usable, 'data_source_id' => $source->id,
+            ]);
         }
     }
 

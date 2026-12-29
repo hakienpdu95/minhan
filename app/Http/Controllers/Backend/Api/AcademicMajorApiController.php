@@ -28,11 +28,15 @@ class AcademicMajorApiController extends Controller
         ]);
     }
 
-    /** Tìm ngành, nghề cụ thể theo mã hoặc tên cho ô chọn; level = một trình độ, hoặc "vocational" = từ sơ cấp đến cao đẳng. */
+    /** Tìm ngành, nghề cụ thể theo mã hoặc tên cho ô chọn; level = một trình độ, "vocational" = từ sơ cấp đến cao đẳng, hoặc "any" = mọi trình độ. */
     public function options(Request $request): JsonResponse
     {
         $data   = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'level' => ['nullable', 'string', 'max:30']]);
-        $levels = ($data['level'] ?? '') === 'vocational' ? EducationLevel::vocational() : array_filter([EducationLevel::tryFrom($data['level'] ?? '')]);
+        $levels = match ($data['level'] ?? '') {
+            'vocational' => EducationLevel::vocational(),
+            'any'        => EducationLevel::cases(),
+            default      => array_filter([EducationLevel::tryFrom($data['level'] ?? '')]),
+        };
         $term   = addcslashes(trim($data['q'] ?? ''), '%_\\');
 
         return response()->json(AcademicMajor::where('major_level', AcademicMajor::ASSIGNABLE_LEVEL)->where('is_active', true)

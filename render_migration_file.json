@@ -1704,5 +1704,35 @@
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "__index///unique///__///__///__///demand_id,competency_id|recruitment_demand_competency_unique///__"
+    ],
+    [
+        "training_offerings///__///__///Ngành, nghề mà cơ sở đào tạo đang dạy, chỉ tiêu và số tốt nghiệp theo kỳ",
+        "organization_id///foreignUuid///__///NOT_NULL///__///->constrained('organizations')->onDelete('restrict')///Cơ sở đào tạo",
+        "period_id///foreignUuid///__///NOT_NULL///__///->constrained('reporting_periods')->onDelete('restrict')///Kỳ báo cáo",
+        "academic_major_id///foreignUuid///__///NOT_NULL///__///->constrained('academic_majors')->onDelete('restrict')///Ngành cấp 3; đã gồm trình độ đào tạo",
+        "job_category_id///foreignUuid///__///_NULL///NULL///->constrained('job_categories')->onDelete('restrict')///Nghề cấp 4-5 người học ra làm, để so với nhu cầu tuyển dụng",
+        "enrollment_quota///unsignedInteger///__///_NULL///NULL///__///Chỉ tiêu tuyển sinh (null = chưa có số liệu)",
+        "graduates///unsignedInteger///__///_NULL///NULL///__///Số tốt nghiệp thực tế trong kỳ (null = chưa có số liệu)",
+        "data_source_id///foreignUuid///__///NOT_NULL///__///->constrained('data_sources')->onDelete('restrict')///Nguồn",
+        "import_batch_id///foreignUuid///__///_NULL///NULL///->constrained('import_batches')->onDelete('restrict')///Lô nạp gần nhất đã ghi dòng này",
+        "entered_by///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('restrict')///Người nhập hoặc sửa gần nhất",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///organization_id,period_id,academic_major_id|training_offerings_natural_unique///Chống đếm trùng"
+    ],
+    [
+        "training_equipment///__///__///Thiết bị thực hành của cơ sở đào tạo theo kỳ",
+        "organization_id///foreignUuid///__///NOT_NULL///__///->constrained('organizations')->onDelete('restrict')///Cơ sở đào tạo",
+        "period_id///foreignUuid///__///NOT_NULL///__///->constrained('reporting_periods')->onDelete('restrict')///Kỳ báo cáo",
+        "name///string///255///NOT_NULL///__///__///Tên thiết bị",
+        "academic_major_id///foreignUuid///__///_NULL///NULL///->constrained('academic_majors')->onDelete('restrict')///Ngành dùng thiết bị (null = dùng chung)",
+        "quantity///unsignedInteger///__///NOT_NULL///__///__///Số lượng hiện có",
+        "usable_quantity///unsignedInteger///__///_NULL///NULL///__///Số còn sử dụng được (null = chưa kiểm kê)",
+        "data_source_id///foreignUuid///__///NOT_NULL///__///->constrained('data_sources')->onDelete('restrict')///Nguồn",
+        "import_batch_id///foreignUuid///__///_NULL///NULL///->constrained('import_batches')->onDelete('restrict')///Lô nạp gần nhất đã ghi dòng này",
+        "entered_by///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('restrict')///Người nhập hoặc sửa gần nhất",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///organization_id,period_id,name|training_equipment_natural_unique///Chống đếm trùng"
     ]
 ]

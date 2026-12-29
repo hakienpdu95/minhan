@@ -314,6 +314,13 @@
                 <span class="nav-label">Nhu cầu tuyển dụng</span>
             </a>
             @endif
+            @if(auth()->user()?->hasRole('super-admin') || auth()->user()?->hasAnyPermission(['training_data.manage', 'training_data.view']))
+            <a href="{{ route('backend.training-data.index') }}"
+               class="nav-link {{ request()->routeIs('backend.training-data.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4L2 9l10 5 10-5-10-5zM6 11.5V17c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5.5"/></svg>
+                <span class="nav-label">Dữ liệu đào tạo</span>
+            </a>
+            @endif
             {{-- Không dùng @can: quyền nhạy cảm bị từ chối sẽ ghi nhật ký ở mỗi lần tải trang. --}}
             @if(auth()->user()?->hasRole('super-admin') || auth()->user()?->checkPermissionTo('labor.statistics') || (auth()->user()?->checkPermissionTo('labor.view') && ! auth()->user()->hasRole('ward_officer')))
             <a href="{{ route('backend.supply-demand.index') }}"

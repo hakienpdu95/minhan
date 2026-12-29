@@ -34,6 +34,7 @@ return [
     R::TrainingCenter->value => [
         P::DEV_ACTIVITY_MANAGE->value,
         P::INTERVENTION_RESULT_VIEW->value,
+        P::TRAINING_DATA_MANAGE->value,
     ],
 
     R::Assessor->value => [
@@ -64,6 +65,7 @@ return [
         P::LABOR_VIEW->value,
         P::LABOR_MANAGE->value,
         P::DEMAND_MANAGE->value,
+        P::TRAINING_DATA_MANAGE->value,
     ],
 
     R::SystemAdmin->value => [
@@ -99,6 +101,7 @@ return [
 
     R::LaborDepartment->value => [
         P::DEMAND_CONFIRM->value,
+        P::TRAINING_DATA_VIEW->value,
         P::LABOR_STATISTICS->value,
         P::REPORTS_VIEW->value,
     ],

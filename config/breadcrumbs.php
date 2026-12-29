@@ -129,6 +129,7 @@ return [
         'my-consents'         => 'Đồng ý của tôi',
         'paper-consents'      => 'Phiếu đồng ý giấy',
         'recruitment-demands' => 'Nhu cầu tuyển dụng',
+        'training-data'       => 'Dữ liệu đào tạo',
         'supply-demand'       => 'Cung – cầu lao động',
         'labor-profiles'      => 'Hồ sơ lao động',
         'reveal'              => null,

@@ -8,6 +8,7 @@ use App\Http\Controllers\Backend\PaperConsentController;
 use App\Http\Controllers\Backend\RecruitmentDemandController;
 use App\Http\Controllers\Backend\ReportingPeriodController;
 use App\Http\Controllers\Backend\SupplyDemandController;
+use App\Http\Controllers\Backend\TrainingDataController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
 use App\Http\Controllers\Backend\Api\DashboardChartController;
 use App\Http\Controllers\Backend\Api\ForeignLanguageCertificateApiController;
@@ -118,6 +119,14 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         Route::middleware('can:demand.confirm')->group(function () {
             Route::post('confirm', 'confirm')->name('confirm');
             Route::post('{demand}/reopen', 'reopen')->name('reopen');
+        });
+    });
+    Route::controller(TrainingDataController::class)->prefix('training-data')->name('training-data.')->group(function () {
+        Route::get('/', 'index')->name('index')->middleware('permission:training_data.manage|training_data.view');
+        Route::middleware('can:training_data.manage')->whereIn('type', array_keys(TrainingDataController::TYPES))->group(function () {
+            Route::post('{type}', 'store')->name('store');
+            Route::put('{type}/{record}', 'update')->name('update');
+            Route::delete('{type}/{record}', 'destroy')->name('destroy');
         });
     });
     Route::get('supply-demand', SupplyDemandController::class)->name('supply-demand.index')->middleware('permission:labor.statistics|labor.view');
