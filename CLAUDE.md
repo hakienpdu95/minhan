@@ -32,6 +32,7 @@ php artisan db:seed --class=DemoDataSeeder        # dữ liệu mẫu mọi lu�
 php artisan sample:pilot-positions                # 8 vị trí, nhu cầu và lao động mẫu gắn khung PT-KNL (đã nằm trong DemoDataSeeder); --remove để gỡ
 php artisan sample:training-exchange              # cơ sở đào tạo, đơn đặt hàng mẫu; --remove để gỡ (gỡ trước pilot-positions)
 php artisan sample:previous-period                # kỳ giả lập 2026 đã chốt, để so sánh giữa các kỳ; --remove để gỡ
+php artisan sample:learning-plans                 # kế hoạch học tập mẫu; --remove để gỡ (gỡ trước hai lệnh pilot-positions, training-exchange)
 ```
 
 ## Sản phẩm & tài liệu nguồn
@@ -117,7 +118,7 @@ competency-modules" — nếu thấy tài liệu cũ hoặc code cũ nhắc tớ
 | `Evidence` | `evidences` + file/nguồn/xác minh/state machine/yêu cầu làm rõ/quét bảo mật | Module 3 – EVM (đầy đủ nhất trong toàn hệ thống) |
 | `Appraisal` | `appraisal_cycles/assignments/forms/criterion_results` — phiếu chấm điểm đa nguồn (tự đánh giá/quản lý/chuyên gia) theo từng tiêu chí | Module 4 – TWE/Phân hệ Đánh giá (đặt tên `Appraisal` **có chủ đích** để không đụng từ vựng với `Assessment`, xem dưới) |
 | `Twin` | `twin_state_nodes` (person+competency), `twin_snapshots` (**bất biến**, chuỗi version qua `predecessor_snapshot_id`), `twin_update_events` | Module 4 – TWE/Snapshot Bất biến |
-| `GapAnalysis` | `gap_analyses/items`, `gap_missing_requirements` — so sánh năng lực hiện tại vs `role_profiles` mục tiêu | Module 5 – DEV/Gap Analysis |
+| `GapAnalysis` | `gap_analyses/items`, `gap_missing_requirements` — so sánh năng lực hiện tại vs `role_profiles` mục tiêu; `development_plans/goals/activities` — kế hoạch học tập (`docs/phan-he-ke-hoach-hoc-tap-v1.md`) | Module 5 – DEV/Gap Analysis |
 | `ActivityLog` | Wrapper `spatie/laravel-activitylog`, mở rộng `organization_id/module/action/actor_ip/request_id` | Module 7 – PRV/Audit (một phần) |
 | `Assessment` | **Không thuộc mvp.md** — module cũ, khảo sát/chấm điểm mức trưởng thành doanh nghiệp (TDWCF, 5 trụ cột). Giữ lại vì đang chạy, không liên quan tới năng lực cá nhân | — |
 

@@ -49,7 +49,7 @@ class SeedPilotPositions extends Command
 
     private const NOTE = 'Dữ liệu mẫu, chờ Sở thay thế.';
 
-    private const PROOF = 'PHIEU-MAU-THI-DIEM';
+    public const PROOF = 'PHIEU-MAU-THI-DIEM';
 
     /** Dữ liệu của phân hệ khác gắn với một người. Nhiều bảng xóa dây chuyền hoặc không có khóa ngoại, nên phải tự kiểm tra trước khi gỡ. */
     private const PERSON_LINKS = [

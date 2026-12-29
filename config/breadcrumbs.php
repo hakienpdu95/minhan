@@ -131,6 +131,7 @@ return [
         'recruitment-demands' => 'Nhu cầu tuyển dụng',
         'training-data'       => 'Dữ liệu đào tạo',
         'executive-dashboard' => 'Trang điều hành',
+        'development-plans'   => 'Kế hoạch học tập',
         'training-orders'     => 'Đặt hàng đào tạo',
         'collection-progress' => 'Tiến độ thu thập',
         'data-imports'        => 'Nạp từ file CSV',

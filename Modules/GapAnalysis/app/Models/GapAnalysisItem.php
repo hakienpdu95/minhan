@@ -31,6 +31,13 @@ class GapAnalysisItem extends Model
         ];
     }
 
+    /** Mức lúc phân tích. Báo cáo giả lập không có snapshot nên suy từ chênh lệch đã lưu. */
+    public function currentLevel(): ?int
+    {
+        return $this->currentSnapshot?->proficiencyLevel?->level_value
+            ?? ($this->numeric_gap === null ? null : $this->roleProfileCompetency->target_level - (int) $this->numeric_gap);
+    }
+
     public function gapAnalysis(): BelongsTo
     {
         return $this->belongsTo(GapAnalysis::class);

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\GapAnalysis\Actions\RunGapAnalysisAction;
+use Modules\GapAnalysis\Enums\GapAnalysisStatus;
+use Modules\GapAnalysis\Models\DevelopmentPlan;
 use Modules\GapAnalysis\Models\GapAnalysis;
 use Modules\GapAnalysis\Queries\ListEligiblePersonsHandler;
 use Modules\GapAnalysis\Queries\ListEligiblePersonsQuery;
@@ -13,6 +15,7 @@ use Modules\GapAnalysis\Queries\ListGapAnalysesHandler;
 use Modules\GapAnalysis\Queries\ListGapAnalysesQuery;
 use Modules\GapAnalysis\Queries\ResolvePersonRoleProfileHandler;
 use Modules\GapAnalysis\Queries\ResolvePersonRoleProfileQuery;
+use Modules\GapAnalysis\Services\DevelopmentPlanWriter;
 
 class GapAnalysisController extends Controller
 {
@@ -73,6 +76,12 @@ class GapAnalysisController extends Controller
         $isSubjectViewer = $request->user()->person !== null
             && $request->user()->person->id === $gap_analysis->person_id;
 
-        return view('gapanalysis::reports.show', ['analysis' => $gap_analysis, 'isSubjectViewer' => $isSubjectViewer]);
+        return view('gapanalysis::reports.show', [
+            'analysis'        => $gap_analysis,
+            'isSubjectViewer' => $isSubjectViewer,
+            'plans'           => DevelopmentPlan::where('gap_analysis_id', $gap_analysis->id)->latest()->get(),
+            'canPlan'         => $request->user()->can('gap_dev.manage') && $gap_analysis->status === GapAnalysisStatus::Draft
+                && DevelopmentPlanWriter::gaps($gap_analysis)->isNotEmpty(),
+        ]);
     }
 }

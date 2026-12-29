@@ -29,5 +29,6 @@ class DemoDataSeeder extends Seeder
         $this->command->call('sample:pilot-positions');
         $this->command->call('sample:training-exchange');
         $this->command->call('sample:previous-period');
+        $this->command->call('sample:learning-plans');
     }
 }
