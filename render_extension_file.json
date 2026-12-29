@@ -33,17 +33,9 @@
     [
         "users///add///email///Thêm organization_id và các trường bổ sung vào bảng users",
         "organization_id///foreignUuid///__///_NULL///NULL///->constrained('organizations')->nullOnDelete()///Thuộc tổ chức nào — null nếu super-admin",
-        "department///string///50///_NULL///NULL///->index()///Phòng ban: hr, sales, ops, marketing",
         "last_active_at///timestamp///__///_NULL///NULL///__///Lần hoạt động cuối cùng",
-        "is_active///boolean///__///NOT_NULL///true///->index()///Trạng thái tài khoản",
         "__index///index///__///__///__///organization_id///Index cho FK organization_id",
-        "branch_id///unsignedBigInteger///__///_NULL///NULL///__///__",
-        "department_id///unsignedBigInteger///__///_NULL///NULL///__///__",
-        "account_type///string///20///NOT_NULL///'free'///__///free | org_member | suspended",
-        "current_org_id///unsignedBigInteger///__///_NULL///NULL///__///NULL nếu free",
         "trust_level///unsignedTinyInteger///__///NOT_NULL///0///__///0=unverified, 1=email, 3=cccd, 4=cccd_biometric",
-        "national_id_hash///string///64///_NULL///NULL///->unique()///SHA-256(số_CCCD) — check uniqueness, không lưu số thật",
-        "__index///index///__///__///__///account_type|users_account_type_index///__",
         "__index///index///__///__///__///trust_level|users_trust_level_index///__",
         "status///string///20///NOT_NULL///'active'///__///__",
         "__index///index///__///__///__///status|users_status_index///__"
@@ -133,12 +125,11 @@
         "__index///unique///__///__///__///code///__"
     ],
     [
-        "proficiency_levels///add///__///",
-        "competency_version_id///foreignUuid///__///_NULL///NULL///__///__",
-        "__index///unique///__///__///__///competency_version_id,level_value///__"
-    ],
-    [
         "twin_snapshots///add///__///",
         "has_invalidated_inputs///boolean///__///NOT_NULL///false///__///__"
+    ],
+    [
+        "twin_state_nodes///add///competency_id///Con trỏ tới snapshot hiện hành; đặt ở đây vì hai bảng tham chiếu vòng nhau",
+        "current_snapshot_id///foreignUuid///__///_NULL///NULL///->constrained('twin_snapshots')->onDelete('set null')///FK thật thêm sau ở extensions/ — tránh circular dependency với twin_snapshots"
     ]
 ]
