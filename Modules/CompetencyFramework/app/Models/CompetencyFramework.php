@@ -104,10 +104,14 @@ class CompetencyFramework extends Model
         }
     }
 
+    /** Ghi vào ô định nghĩa khi văn bản nguồn không có; còn dòng này thì chưa gửi duyệt được. */
+    public const NO_DEFINITION = 'Chưa có định nghĩa trong văn bản nguồn.';
+
     /** @return list<string> những gì còn thiếu để gửi duyệt */
     public function missingForReview(): array
     {
         $links = $this->frameworkCompetencies()->with('competencyVersion.proficiencyLevels:id,competency_version_id,level_code', 'competencyVersion.competency:id,code')->get();
+        $undefined = $links->filter(fn ($link) => $link->competencyVersion->definition === self::NO_DEFINITION)->map(fn ($link) => $link->competencyVersion->competency->code);
         $short = $links->filter(fn ($link) => array_diff(ProficiencyScale::codes(), $link->competencyVersion->proficiencyLevels->pluck('level_code')->all()))
             ->map(fn ($link) => $link->competencyVersion->competency->code);
 
@@ -115,8 +119,26 @@ class CompetencyFramework extends Model
             $this->legal_basis ? null : 'Chưa có căn cứ ban hành.',
             $this->effective_from ? null : 'Chưa có ngày hiệu lực.',
             $links->isEmpty() ? 'Chưa có Bộ chuẩn nào.' : null,
+            $undefined->isEmpty() ? null : 'Bộ chuẩn chưa có định nghĩa: ' . $undefined->take(5)->implode(', ') . ($undefined->count() > 5 ? '…' : '') . '.',
             $short->isEmpty() ? null : 'Bộ chuẩn chưa đủ cấp độ L1–L5: ' . $short->take(5)->implode(', ') . ($short->count() > 5 ? '…' : '') . '.',
         ]));
+    }
+
+    /** Gỡ một Bộ chuẩn khỏi bản nháp. Hồ sơ vị trí đang dùng mà không còn khung nào chứa thì không cho gỡ. */
+    public function removeStandard(string $openCode): Competency
+    {
+        $this->assertEditable();
+        $link       = $this->frameworkCompetencies()->whereRelation('competencyVersion.competency', 'open_code', $openCode)->with('competencyVersion.competency')->firstOrFail();
+        $competency = $link->competencyVersion->competency;
+        $elsewhere  = FrameworkCompetency::whereKeyNot($link->id)->whereRelation('competencyVersion', 'competency_id', $competency->id)->exists();
+        $used       = $elsewhere ? 0 : DB::table('role_profile_competencies')->where('competency_id', $competency->id)->distinct()->count('role_profile_id');
+        if ($used) {
+            throw new DomainException("{$competency->code} đang được {$used} hồ sơ vị trí dùng, hãy bỏ khỏi các hồ sơ đó trước.");
+        }
+        $link->delete();
+        ActivityLogger::log('competency', 'framework.standard_removed', $this, ['code' => $competency->code]);
+
+        return $competency;
     }
 
     public function submit(User $user): void
@@ -157,7 +179,7 @@ class CompetencyFramework extends Model
                     $version->update(['status' => 'active', 'effective_from' => $framework->effective_from]);
                 }
                 // Danh mục hiển thị tên của bản vừa ban hành.
-                $version->competency->update($version->only(['name', 'definition', 'scope_and_exclusion']));
+                $version->competency->update($version->only(['name']));
             });
             foreach ($previous as $old) {
                 $end = $framework->effective_from->copy()->subDay();

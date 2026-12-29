@@ -93,7 +93,12 @@ class CheckReferenceData extends Command
     {
         $columns = DB::getSchemaBuilder()->getColumnListing($table);
 
-        return DB::table($table)
+        // Định nghĩa của Bộ chuẩn nằm ở phiên bản mới nhất.
+        $definition = $table === 'competencies' ? DB::table('competency_versions as v')->whereColumn('v.competency_id', 'competencies.id')->whereNull('v.deleted_at')
+            ->latest('v.created_at')->latest('v.id')->limit(1)->select('v.definition') : null;
+
+        return DB::table($table)->select("{$table}.*")
+            ->when($definition, fn ($q) => $q->selectSub($definition, 'definition'))
             ->when(in_array('deleted_at', $columns, true), fn ($q) => $q->whereNull('deleted_at'))
             ->when(self::PREFIXES[$table] ?? null, fn ($q, $prefix) => $q->where('code', 'like', "{$prefix}%"))
             ->when(self::IGNORED[$table] ?? null, fn ($q, $codes) => $q->whereNotIn('code', $codes))

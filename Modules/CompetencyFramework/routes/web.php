@@ -26,23 +26,15 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     Route::get('competency-frameworks/{competency_framework}/export/{format}', [FrameworkImportController::class, 'export'])
         ->whereIn('format', ['json', 'csv'])->name('competency-frameworks.export');
 
-    Route::resource('competency-frameworks', CompetencyFrameworkController::class);
+    Route::resource('competency-frameworks', CompetencyFrameworkController::class)->except('show');
 
     Route::prefix('competency-frameworks/{competency_framework}')->name('competency-frameworks.')->controller(CompetencyFrameworkController::class)->group(function () {
         Route::post('submit', 'submit')->name('submit');
         Route::post('approve', 'approve')->name('approve');
         Route::post('return', 'sendBack')->name('return');
+        Route::delete('standards/{code}', 'removeStandard')->name('standards.destroy');
     });
-
-    Route::get('competency-frameworks/{competency_framework}/tree', [CompetencyFrameworkController::class, 'getTree'])
-        ->name('competency-frameworks.tree');
-
-    Route::post('competency-frameworks/{competency_framework}/tree', [CompetencyFrameworkController::class, 'saveTree'])
-        ->name('competency-frameworks.tree.save');
 
     Route::post('competency-frameworks/{competency_framework}/new-version', [CompetencyFrameworkController::class, 'newVersion'])
         ->name('competency-frameworks.new-version');
-
-    Route::get('competency-frameworks-available-competencies', [CompetencyFrameworkController::class, 'availableCompetencies'])
-        ->name('competency-frameworks.available-competencies');
 });

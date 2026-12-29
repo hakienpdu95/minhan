@@ -31,6 +31,19 @@ class RoleProfileTaskController extends Controller
             ->with('success', 'Đã thêm nhiệm vụ.');
     }
 
+    public function update(Request $request, RoleProfile $roleProfile, RoleProfileTask $task): RedirectResponse
+    {
+        $this->authorize('update', $roleProfile);
+        $task->update($request->validate([
+            'name'                => ['required', 'string', 'max:255'],
+            'description'         => ['nullable', 'string', 'max:20000'],
+            'expected_output'     => ['nullable', 'string', 'max:20000'],
+            'evaluation_criteria' => ['nullable', 'string', 'max:20000'],
+        ]));
+
+        return redirect()->route('backend.role-profiles.edit', $roleProfile)->with('success', 'Đã lưu nhiệm vụ.');
+    }
+
     public function destroy(RoleProfile $roleProfile, RoleProfileTask $task, DestroyRoleProfileTaskAction $action): RedirectResponse
     {
         $this->authorize('update', $roleProfile);

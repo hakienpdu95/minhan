@@ -6,7 +6,7 @@ Bước 1 đến 4 của Phân hệ 5 (Giai đoạn 2). Quy tắc chấm điểm
 
 - Nguồn: Phụ biểu 6 của Đề án, chép vào `datafiles/competency_standards.json`. Nạp: `php artisan import:competency-standards` (đã nằm trong `db:seed`).
 - Kết quả: khung `PT-KNL` v0.1 ở trạng thái **nháp**, 8 nhóm × 7 bộ chuẩn, mỗi bộ có 5 cấp độ chung (`ProficiencyScale`, L1–L5).
-- Chạy lại không ghi đè trọng số, mức yêu cầu đã nhập. Khung không còn là nháp thì lệnh không sửa gì.
+- Khung không còn là nháp thì lệnh không sửa gì.
 - Bộ chuẩn nháp không hiện ở các chỗ chọn năng lực đang hiệu lực, và khung nháp không dùng để giao đánh giá được.
 - Thang cũ M1–M5 đổi thành L1–L5. M0 không phải một cấp độ, nay hiện là "Chưa đủ dữ liệu".
 

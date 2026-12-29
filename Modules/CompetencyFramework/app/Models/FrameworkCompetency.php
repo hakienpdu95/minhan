@@ -13,19 +13,8 @@ class FrameworkCompetency extends Model
     protected $fillable = [
         'framework_version_id',
         'competency_version_id',
-        'required_level_id',
-        'weight',
-        'is_mandatory',
         'sort_order',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'weight'       => 'decimal:2',
-            'is_mandatory' => 'boolean',
-        ];
-    }
 
     public function framework(): BelongsTo
     {
@@ -35,10 +24,5 @@ class FrameworkCompetency extends Model
     public function competencyVersion(): BelongsTo
     {
         return $this->belongsTo(CompetencyVersion::class);
-    }
-
-    public function requiredLevel(): BelongsTo
-    {
-        return $this->belongsTo(ProficiencyLevel::class, 'required_level_id');
     }
 }

@@ -17,10 +17,10 @@ final class FrameworkCsv
         'row_type', 'framework_code', 'version', 'legal_basis', 'effective_from', 'effective_to',
         'group_code', 'group_name', 'standard_code', 'standard_ref', 'skill_code', 'skill_ref', 'level',
         'name', 'content', 'autonomy', 'is_critical', 'replaced_by_code',
-        'scope_and_exclusion', 'lead_agencies', 'target_audience', 'assessment_basis', 'required_level', 'is_mandatory', 'weight',
+        'scope_and_exclusion', 'lead_agencies', 'target_audience', 'assessment_basis',
     ];
 
-    private const STANDARD = ['scope_and_exclusion', 'lead_agencies', 'target_audience', 'assessment_basis', 'required_level', 'is_mandatory', 'weight'];
+    private const STANDARD = ['scope_and_exclusion', 'lead_agencies', 'target_audience', 'assessment_basis'];
 
     public function __construct(private readonly ImportBatchRunner $reader) {}
 

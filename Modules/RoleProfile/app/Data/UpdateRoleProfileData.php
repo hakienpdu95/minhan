@@ -3,6 +3,7 @@
 namespace Modules\RoleProfile\Data;
 
 use Modules\RoleProfile\Enums\RoleProfileStatus;
+use Modules\RoleProfile\Models\RoleProfile;
 use Spatie\LaravelData\Attributes\Validation\AfterOrEqual;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Exists;
@@ -33,7 +34,14 @@ class UpdateRoleProfileData extends Data
         public readonly ?string $approver_id,
 
         public readonly RoleProfileStatus $status,
+        /** Không gửi thì giữ nguyên. */
+        public readonly ?array $job_description = null,
     ) {}
+
+    public static function rules(): array
+    {
+        return ['job_description' => ['nullable', 'array:' . implode(',', array_keys(RoleProfile::SECTIONS))], 'job_description.*' => ['nullable', 'string', 'max:20000']];
+    }
 
     public static function messages(): array
     {

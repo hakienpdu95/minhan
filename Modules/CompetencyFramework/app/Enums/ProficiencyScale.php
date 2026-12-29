@@ -28,6 +28,12 @@ enum ProficiencyScale: int
         return ['behavior' => "{$this->label()}: {$this->standard()}", 'autonomy' => "Khả năng tham gia thị trường lao động: {$this->labourMarket()}"];
     }
 
+    /** Cấp độ của một Bộ chuẩn có mô tả riêng, hay chỉ chép mô tả chung. @param array{level: string, behavior: ?string, autonomy: ?string} $level */
+    public static function isGeneric(array $level): bool
+    {
+        return self::tryFrom((int) substr($level['level'], 1))?->defaults() === ['behavior' => $level['behavior'], 'autonomy' => $level['autonomy']];
+    }
+
     public function label(): string
     {
         return match ($this) {

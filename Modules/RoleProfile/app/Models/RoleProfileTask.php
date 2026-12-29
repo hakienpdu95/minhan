@@ -13,10 +13,13 @@ class RoleProfileTask extends Model
     use HasUuids;
 
     protected $fillable = [
+        'order_column',
         'role_profile_id',
         'name',
         'frequency',
         'description',
+        'expected_output',
+        'evaluation_criteria',
         'complexity_level',
         'risk_level',
     ];

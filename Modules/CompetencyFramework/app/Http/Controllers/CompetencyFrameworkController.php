@@ -5,19 +5,15 @@ namespace Modules\CompetencyFramework\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Closure;
 use DomainException;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\CompetencyFramework\Actions\CreateNewFrameworkVersionAction;
 use Modules\CompetencyFramework\Actions\DestroyCompetencyFrameworkAction;
 use Modules\CompetencyFramework\Actions\StoreCompetencyFrameworkAction;
-use Modules\CompetencyFramework\Actions\SyncFrameworkCompetenciesAction;
 use Modules\CompetencyFramework\Data\StoreCompetencyFrameworkData;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
-use Modules\CompetencyFramework\Models\Competency;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\CompetencyFramework\Services\FrameworkContent;
 use Modules\CompetencyFramework\Services\FrameworkLookup;
@@ -73,34 +69,28 @@ class CompetencyFrameworkController extends Controller
             ->with('success', 'Khung năng lực "' . $framework->code . '" phiên bản "' . $framework->version . '" đã được tạo.');
     }
 
-    public function edit(CompetencyFramework $competency_framework): View
+    /** Một trang cho cả sửa thông tin, duyệt và đọc nội dung; mọi trạng thái đều mở được. */
+    public function edit(Request $request, CompetencyFramework $competency_framework): View
     {
         $this->authorize('view', $competency_framework);
-
-        $statuses = collect(CompetencyFrameworkStatus::cases())
-            ->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
+        $filters = $request->validate(FrameworkLookup::RULES);
 
         return view('competencyframework::competency-frameworks.edit', [
             'framework' => $competency_framework->load(['scoringRuleVersion.family', 'submitter:id,name', 'approver:id,name']),
             'missing'   => $competency_framework->status->isEditable() ? $competency_framework->missingForReview() : [],
             'rules'     => ScoringRuleVersion::with('family')->where('status', '!=', ScoringRuleVersionStatus::Retired)->whereHas('family')->get()
                 ->sortBy(fn ($rule) => $rule->family->code . $rule->version_number)->values(),
-            'statuses'  => $statuses,
-        ]);
-    }
-
-    /** Nội dung chỉ đọc của mọi trạng thái, để người duyệt xem trước khi duyệt. */
-    public function show(Request $request, CompetencyFramework $competency_framework): View
-    {
-        $this->authorize('view', $competency_framework);
-        $filters = $request->validate(FrameworkLookup::RULES);
-
-        return view('competencyframework::competency-frameworks.show', [
-            'framework' => $competency_framework,
             'groups'    => FrameworkContent::groups($competency_framework),
             'filters'   => $filters,
             'standards' => FrameworkLookup::standards($competency_framework, $filters, publicOnly: false)->withQueryString(),
         ]);
+    }
+
+    public function removeStandard(CompetencyFramework $competency_framework, string $code): RedirectResponse
+    {
+        $this->authorize('update', $competency_framework);
+
+        return $this->attempt($competency_framework, 'Đã gỡ Bộ chuẩn khỏi khung.', fn () => $competency_framework->removeStandard($code));
     }
 
     /** Thông tin ban hành của bản nháp. */
@@ -114,7 +104,9 @@ class CompetencyFrameworkController extends Controller
             'legal_basis'    => ['nullable', 'string', 'max:500'],
             'effective_from' => ['nullable', 'date_format:Y-m-d'],
             'effective_to'   => ['nullable', 'date_format:Y-m-d', 'after_or_equal:effective_from'],
+            'scoring_rule_version_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('scoring_rule_versions', 'id')->whereNull('deleted_at')->whereNot('status', ScoringRuleVersionStatus::Retired->value)],
         ], [
+            'scoring_rule_version_id.*'   => 'Quy tắc chấm điểm đã chọn không còn dùng được.',
             'name.required'               => 'Nhập tên khung.',
             'effective_to.after_or_equal' => 'Ngày hết hiệu lực phải từ ngày hiệu lực trở đi.',
         ])));
@@ -152,118 +144,6 @@ class CompetencyFrameworkController extends Controller
         }
 
         return $back->with('success', $message);
-    }
-
-    // ── GET danh sách năng lực đã gắn vào framework (JSON, dùng cho Alpine load trang edit) ──
-
-    public function getTree(CompetencyFramework $competency_framework): JsonResponse
-    {
-        $this->authorize('view', $competency_framework);
-
-        $competency_framework->load([
-            'frameworkCompetencies' => fn ($q) => $q->orderBy('sort_order'),
-            'frameworkCompetencies.competencyVersion.competency.domain',
-            'frameworkCompetencies.competencyVersion.proficiencyLevels' => fn ($q) => $q->orderBy('level_value'),
-            'frameworkCompetencies.requiredLevel',
-        ]);
-
-        $items = $competency_framework->frameworkCompetencies->map(fn ($fc) => [
-            'id'                    => $fc->id,
-            'competency_version_id' => $fc->competency_version_id,
-            'competency_code'       => $fc->competencyVersion->competency->code,
-            'competency_name'       => $fc->competencyVersion->competency->name,
-            'domain_name'           => $fc->competencyVersion->competency->domain->name,
-            'version_number'        => $fc->competencyVersion->version_number,
-            'weight'                => $fc->weight,
-            'is_mandatory'          => $fc->is_mandatory,
-            'required_level_id'     => $fc->required_level_id,
-            'available_levels'      => $fc->competencyVersion->proficiencyLevels->map(fn ($level) => [
-                'id'         => $level->id,
-                'level_code' => $level->level_code,
-            ])->values(),
-        ])->values();
-
-        return response()->json([
-            'framework' => [
-                'code'        => $competency_framework->code,
-                'name'        => $competency_framework->name,
-                'version'     => $competency_framework->version,
-                'status'      => $competency_framework->status->value,
-                'description' => $competency_framework->description,
-            ],
-            'items' => $items,
-        ]);
-    }
-
-    // ── GET danh mục năng lực trong Từ điển để chọn thêm vào framework ──────────
-
-    public function availableCompetencies(): JsonResponse
-    {
-        $this->authorize('viewAny', CompetencyFramework::class);
-
-        $competencies = Competency::query()
-            ->with(['domain', 'versions' => fn ($q) => $q->where('status', 'active')])
-            ->get()
-            ->map(function (Competency $competency) {
-                $version = $competency->versions->first();
-
-                return $version === null ? null : [
-                    'competency_version_id' => $version->id,
-                    'code'                  => $competency->code,
-                    'name'                  => $competency->name,
-                    'domain_name'           => $competency->domain->name,
-                    'version_number'        => $version->version_number,
-                ];
-            })
-            ->filter()
-            ->values();
-
-        return response()->json(['competencies' => $competencies]);
-    }
-
-    // ── POST đồng bộ danh sách năng lực gắn vào framework ───────────────────────
-
-    public function saveTree(Request $request, CompetencyFramework $competency_framework, SyncFrameworkCompetenciesAction $action): JsonResponse
-    {
-        $this->authorize('update', $competency_framework);
-
-        if (! $competency_framework->status->isEditable()) {
-            return response()->json([
-                'message' => 'Framework đã "' . $competency_framework->status->label() . '" — không thể sửa trực tiếp. Hãy tạo phiên bản mới trước.',
-            ], 422);
-        }
-
-        $data = $request->validate([
-            'items'                            => 'array|max:100',
-            'scoring_rule_version_id'          => ['sometimes', 'nullable', 'uuid', Rule::exists('scoring_rule_versions', 'id')->whereNull('deleted_at')->whereNot('status', ScoringRuleVersionStatus::Retired->value)],
-            'items.*.competency_version_id'    => 'required|uuid|exists:competency_versions,id',
-            'items.*.required_level_id'        => 'nullable|uuid|exists:proficiency_levels,id',
-            'items.*.weight'                   => 'nullable|numeric|min:0|max:999.99',
-            'items.*.is_mandatory'             => 'boolean',
-        ], [
-            'scoring_rule_version_id.exists'               => 'Quy tắc chấm điểm đã chọn không còn dùng được.',
-            'items.max'                                    => 'Khung năng lực không được có quá :max năng lực.',
-            'items.*.competency_version_id.required'       => 'Có dòng chưa chọn năng lực từ Từ điển.',
-            'items.*.competency_version_id.exists'         => 'Có năng lực được chọn không còn tồn tại trong Từ điển.',
-            'items.*.required_level_id.exists'             => 'Mức yêu cầu đã chọn không thuộc năng lực này.',
-        ]);
-
-        $versionIds = collect($data['items'] ?? [])->pluck('competency_version_id');
-        if ($versionIds->count() !== $versionIds->unique()->count()) {
-            return response()->json(['message' => 'Một năng lực không được gắn vào cùng 1 khung nhiều hơn 1 lần.'], 422);
-        }
-
-        DB::transaction(function () use ($action, $competency_framework, $data) {
-            $action->handle($competency_framework, $data['items'] ?? []);
-            if (array_key_exists('scoring_rule_version_id', $data)) {
-                $competency_framework->update(['scoring_rule_version_id' => $data['scoring_rule_version_id']]);
-            }
-        });
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Đã lưu khung năng lực.',
-        ]);
     }
 
     // ── POST tạo phiên bản mới ────────────────────────────────────────────────

@@ -51,19 +51,17 @@ class EVMWorkflowDemoSeeder extends Seeder
         $domain = \Modules\CompetencyFramework\Models\CompetencyDomain::create([
             'code'       => 'AI',
             'name'       => 'Miền AI',
-            'focus_area' => 'Ứng dụng trí tuệ nhân tạo trong công việc',
         ]);
 
         $competency = $domain->competencies()->create([
             'code'       => 'AIW-01',
             'name'       => 'Ứng dụng AI vào công việc',
-            'definition' => 'Ứng dụng công cụ AI để hỗ trợ, tăng hiệu quả công việc hàng ngày.',
         ]);
 
         $competencyVersion = $competency->versions()->create([
             'version_number' => '1.0',
             'name'           => $competency->name,
-            'definition'     => $competency->definition,
+            'definition'     => 'Ứng dụng công cụ AI để hỗ trợ, tăng hiệu quả công việc hàng ngày.',
             'status'         => 'active',
             'effective_from' => now(),
         ]);
@@ -86,7 +84,6 @@ class EVMWorkflowDemoSeeder extends Seeder
 
         $framework->frameworkCompetencies()->create([
             'competency_version_id' => $competencyVersion->id,
-            'is_mandatory'          => true,
         ]);
         $framework->update(['status' => CompetencyFrameworkStatus::Active]); // sau bước này CSDL khóa nội dung
 

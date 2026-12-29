@@ -1,10 +1,15 @@
-{{-- Một Bộ chuẩn, nhận mảng $standard của FrameworkContent::link(). Dùng cho trang tra cứu và trang xem trước khi duyệt. --}}
-@php($byLevel = fn (array $criteria) => collect($criteria)->groupBy('level'))
+{{-- Một Bộ chuẩn, nhận mảng $standard của FrameworkContent::standard(). $removeUrl: địa chỉ gỡ khỏi khung, chỉ có ở bản nháp. --}}
+@php
+    $byLevel  = fn (array $criteria) => collect($criteria)->groupBy('level');
+    $generic  = fn (array $level) => \Modules\CompetencyFramework\Enums\ProficiencyScale::isGeneric($level);
+    $criteria = $byLevel($standard['criteria']);
+    $levels   = array_filter($standard['levels'], fn ($level) => ! $generic($level) || $criteria->has($level['level']));
+@endphp
 <details class="card bg-base-100 border border-base-200 shadow-sm mb-3 group" @if ($open ?? false) open @endif>
     <summary class="cursor-pointer p-4 list-none flex flex-wrap items-start gap-x-3 gap-y-1">
         <span class="font-mono text-xs badge badge-ghost badge-sm mt-0.5">{{ $standard['ref_code'] }}</span>
         <span class="font-semibold grow basis-60">{{ $standard['name'] }}</span>
-        <span class="text-xs text-base-content/70">{{ $standard['group']['name'] }} · {{ count($standard['skills']) }} kỹ năng @if ($standard['required_level'])· yêu cầu {{ $standard['required_level'] }}@endif</span>
+        <span class="text-xs text-base-content/70">{{ $standard['group']['name'] }} · {{ count($standard['skills']) }} kỹ năng</span>
         <span class="text-sm text-base-content/80 basis-full">{{ $standard['definition'] }}</span>
     </summary>
     <div class="px-4 pb-4 text-sm space-y-4">
@@ -31,17 +36,25 @@
             @endforelse
         </div>
 
+        {{-- Mô tả chung đã giải thích một lần ở _scale, ở đây chỉ hiện phần riêng của Bộ chuẩn. --}}
+        @if ($levels)
         <div class="overflow-x-auto">
             <h3 class="font-semibold mb-1">Cấp độ</h3>
-            @php($criteria = $byLevel($standard['criteria']))
             <table class="table table-xs">
-                <tbody>@foreach ($standard['levels'] as $level)
+                <tbody>@foreach ($levels as $level)
                     <tr><th class="align-top w-10">{{ $level['level'] }}</th><td>
-                        <p>{{ $level['behavior'] }}</p><p class="text-base-content/70">{{ $level['autonomy'] }}</p>
+                        @unless ($generic($level))<p>{{ $level['behavior'] }}</p><p class="text-base-content/70">{{ $level['autonomy'] }}</p>@endunless
                         @if ($criteria->has($level['level']))<ul class="list-disc list-inside mt-1">@foreach ($criteria[$level['level']] as $item)<li>{{ $item['description'] }}@if ($item['is_critical']) <span class="text-xs">(bắt buộc)</span>@endif</li>@endforeach</ul>@endif
                     </td></tr>@endforeach
                 </tbody>
             </table>
         </div>
+        @elseif (! array_filter(array_column($standard['skills'], 'criteria')))
+        <p class="text-base-content/70">Chưa có mô tả riêng cho từng cấp độ.</p>
+        @endif
+        @isset ($removeUrl)
+        <form method="POST" action="{{ $removeUrl }}" class="text-right" onsubmit="return confirm('Gỡ Bộ chuẩn này khỏi khung?')">@csrf @method('DELETE')
+            <button class="btn btn-ghost btn-xs text-error">Gỡ khỏi khung</button></form>
+        @endisset
     </div>
 </details>

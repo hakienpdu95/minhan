@@ -6,7 +6,7 @@
 <div class="flex items-center justify-between mb-6">
     <div>
         <h1 class="text-2xl font-bold text-base-content">Tạo khung năng lực mới</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">Tạo bản nháp trống — thêm miền/năng lực/mức thành thạo ở bước sau</p>
+        <p class="text-sm text-base-content/50 mt-0.5">Tạo bản nháp trống, sau đó nhập các Bộ chuẩn từ file</p>
     </div>
     <a href="{{ route('backend.competency-frameworks.index') }}" class="btn btn-ghost btn-sm gap-1.5">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

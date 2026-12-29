@@ -47,7 +47,8 @@ return new class extends Migration
             DB::table('proficiency_levels')->where('level_value', 0)->where('level_code', 'M0')->whereNull('deleted_at')
                 ->whereNotIn('id', DB::table('criteria')->select('proficiency_level_id'))
                 ->whereNotIn('id', DB::table('twin_snapshots')->whereNotNull('proficiency_level_id')->select('proficiency_level_id'))
-                ->whereNotIn('id', DB::table('framework_competencies')->whereNotNull('required_level_id')->select('required_level_id'))
+                ->when(Schema::hasColumn('framework_competencies', 'required_level_id'), fn ($q) => $q
+                    ->whereNotIn('id', DB::table('framework_competencies')->whereNotNull('required_level_id')->select('required_level_id')))
                 ->update(['deleted_at' => now()]);
         }
     }

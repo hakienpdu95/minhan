@@ -30,6 +30,14 @@ Phần B của lộ trình. Khung dùng lại được cho tỉnh, ngành khác:
 - Phiên bản mới dùng chung Bộ chuẩn với bản cũ; sửa Bộ chuẩn nào thì Bộ chuẩn đó được nhân bản, bản cũ không đổi.
 - Kỹ năng thôi dùng: giữ dòng, ghi `replaced_by_code` trỏ tới kỹ năng đang dùng trong cùng khung.
 
+## Tinh gọn (29/12/2026)
+
+- Khung chỉ nói **có những Bộ chuẩn nào và nội dung ra sao**. Cần mức mấy, bắt buộc hay không là của **hồ sơ vị trí** (`role_profile_competencies`).
+- Đã bỏ `required_level_id`, `weight`, `is_mandatory` ở `framework_competencies`: không phép tính nào đọc. Định nghĩa, phạm vi chỉ còn ở `competency_versions`.
+- Bỏ ô "Thêm năng lực từ Từ điển": nó chỉ liệt kê năng lực đã ban hành của khung khác. Thêm, sửa Bộ chuẩn bằng nhập file; gỡ ngay trên trang khung.
+- Trang khung và trang xem nội dung gộp làm một.
+- Thang L1–L5 giải thích một lần đầu danh sách. Trong từng Bộ chuẩn chỉ hiện cấp độ có mô tả hoặc tiêu chí riêng. CSDL, file xuất và API vẫn đủ 5 cấp độ.
+
 ## Nhập, xuất
 
 `/dashboard/competency-frameworks/import`, JSON hoặc CSV, tối đa 2 MB. Mẫu: `docs/mau-khung-nang-luc/khung-nang-luc.json` (CSV sinh từ file này).
@@ -50,7 +58,7 @@ không qua duyệt, nên không hiện. Hiện chưa có khung nào được cô
 | `GET /api/v1/open-frameworks` | `code`, `version`, `page`, `per_page` |
 | `GET /api/v1/open-frameworks/{mã khung}/standards` | `version`, `group`, `code` (mã Bộ chuẩn hoặc kỹ năng), `q`, `page`, `per_page` (tối đa 100) |
 
-Giới hạn mỗi phút: API 30 lần theo IP (120 khi đăng nhập), trang web 60 lần. Không trả trọng số, người gửi, người duyệt, hay bất cứ dữ liệu nào về người lao động và đánh giá.
+Giới hạn mỗi phút: API 30 lần theo IP (120 khi đăng nhập), trang web 60 lần. Không trả người gửi, người duyệt, hay bất cứ dữ liệu nào về người lao động và đánh giá.
 
 Xem thử trên máy dev: `php artisan sample:open-framework`, gỡ bằng `--remove`.
 

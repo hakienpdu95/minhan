@@ -41,7 +41,7 @@ class FrameworkImporter
 
     private const LABELS = [
         'name' => 'tên', 'definition' => 'định nghĩa', 'scope_and_exclusion' => 'phạm vi', 'lead_agencies' => 'chủ thể kiến tạo', 'target_audience' => 'đối tượng',
-        'assessment_basis' => 'chuẩn đánh giá', 'levels' => 'mô tả cấp độ', 'required_level_id' => 'mức yêu cầu', 'is_mandatory' => 'bắt buộc', 'weight' => 'trọng số',
+        'assessment_basis' => 'chuẩn đánh giá', 'levels' => 'mô tả cấp độ',
         'description' => 'mô tả', 'legal_basis' => 'căn cứ', 'effective_from' => 'ngày hiệu lực', 'effective_to' => 'ngày hết hiệu lực',
     ];
 
@@ -166,7 +166,7 @@ class FrameworkImporter
 
             return null;
         }
-        $this->keys($row, ['code', 'ref_code', 'group', ...array_keys(self::STANDARD), 'levels', 'criteria', 'skills', 'required_level', 'is_mandatory', 'weight'], $where);
+        $this->keys($row, ['code', 'ref_code', 'group', ...array_keys(self::STANDARD), 'levels', 'criteria', 'skills'], $where);
         ['code' => $code, 'ref_code' => $ref] = $this->texts($row, ['code' => 20, 'ref_code' => 50], $where) + ['code' => null, 'ref_code' => null];
         $group = is_array($row['group'] ?? null) ? $row['group'] : [];
         $this->keys($group, ['code', 'name'], $where);
@@ -215,7 +215,7 @@ class FrameworkImporter
             return null;
         }
 
-        return $domain->competencies()->create(['open_code' => $code, 'code' => $ref] + array_intersect_key($texts, array_flip(['name', 'definition', 'scope_and_exclusion'])));
+        return $domain->competencies()->create(['open_code' => $code, 'code' => $ref, 'name' => $texts['name']]);
     }
 
     private function standard(CompetencyFramework $framework, Competency $competency, array $row, string $where, int &$order): void
@@ -237,26 +237,19 @@ class FrameworkImporter
         if ($before != $after) {
             $this->apply($version, $after);
             if ($competency->versions()->count() === 1) {
-                $competency->update(array_intersect_key($after, array_flip(['name', 'definition', 'scope_and_exclusion'])));
+                $competency->update(['name' => $after['name']]);
             }
         }
 
-        $settings = $this->settings($row, $version, $link?->requiredLevel()->value('level_code'), $where);
         $changes  = $before === null ? [] : $this->difference($before, $after);
         if ($link === null) {
-            $framework->frameworkCompetencies()->create(['competency_version_id' => $version->id, 'sort_order' => ++$order] + $settings);
+            $framework->frameworkCompetencies()->create(['competency_version_id' => $version->id, 'sort_order' => ++$order]);
             $this->report->created++;
             $this->report->changes[] = "Thêm {$title}: " . count($after['skills']) . ' kỹ năng, ' . $this->criteriaCount($after) . ' tiêu chí.' . ($changes ? ' Khác bản đang lưu: ' . implode('; ', $changes) . '.' : '');
 
             return;
         }
-        $link->fill(['competency_version_id' => $version->id] + $settings);
-        // Nhân bản làm đổi mã dòng cấp độ, nhưng cấp độ yêu cầu vẫn vậy thì không tính là thay đổi.
-        $dirty = array_diff(array_keys($link->getDirty()), ['competency_version_id', ...(array_key_exists('required_level_id', $settings) && ! isset($row['required_level']) ? ['required_level_id'] : [])]);
-        $link->save();
-        if ($dirty) {
-            $changes[] = 'sửa ' . $this->labels($dirty);
-        }
+        $link->update(['competency_version_id' => $version->id]);
         if ($changes) {
             $this->report->updated++;
             $this->report->changes[] = "Sửa {$title}: " . implode('; ', $changes) . '.';
@@ -378,26 +371,6 @@ class FrameworkImporter
         usort($criteria, fn ($a, $b) => $a['level'] <=> $b['level']); // cùng cấp độ thì giữ thứ tự trong file
 
         return $criteria;
-    }
-
-    private function settings(array $row, CompetencyVersion $version, ?string $currentLevel, string $where): array
-    {
-        $settings = [];
-        $level    = isset($row['required_level']) && $row['required_level'] !== '' ? $this->level(['level' => $row['required_level']], $where) : $currentLevel;
-        if ($level !== null) {
-            $settings['required_level_id'] = $version->proficiencyLevels()->where('level_code', $level)->value('id');
-            $settings['required_level_id'] ?? $this->report->error($where, "Bộ chuẩn chưa có cấp độ {$level}.");
-        }
-        if (($mandatory = $this->boolean($row, 'is_mandatory', $where)) !== null) {
-            $settings['is_mandatory'] = $mandatory;
-        }
-        if (isset($row['weight']) && $row['weight'] !== '') {
-            is_numeric($row['weight']) && $row['weight'] >= 0 && $row['weight'] < 1000
-                ? $settings['weight'] = round((float) $row['weight'], 2)
-                : $this->report->error($where, 'Trọng số phải là số từ 0 đến 999,99, dùng dấu chấm thập phân.');
-        }
-
-        return $settings;
     }
 
     private function apply(CompetencyVersion $version, array $after): void

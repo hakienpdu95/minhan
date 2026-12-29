@@ -24,6 +24,8 @@ class CreateNewRoleProfileVersionAction
                 'target_output'        => $roleProfile->target_output,
                 'responsibility_scope' => $roleProfile->responsibility_scope,
                 'review_cycle_months'  => $roleProfile->review_cycle_months,
+                'job_description'      => $roleProfile->job_description,
+                'source_reference'     => $roleProfile->source_reference,
                 'approver_id'          => null,
             ]);
 
@@ -34,6 +36,9 @@ class CreateNewRoleProfileVersionAction
                     'description'      => $task->description,
                     'complexity_level' => $task->complexity_level?->value,
                     'risk_level'       => $task->risk_level?->value,
+                    'expected_output'     => $task->expected_output,
+                    'evaluation_criteria' => $task->evaluation_criteria,
+                    'order_column'        => $task->order_column,
                 ]);
             }
 
@@ -45,6 +50,11 @@ class CreateNewRoleProfileVersionAction
                     'target_level'     => $competency->target_level,
                     'is_mandatory'     => $competency->is_mandatory,
                 ]);
+            }
+
+            // Điểm chưa xử lý đi theo bản mới, để không lách được việc rà soát bằng cách tạo phiên bản.
+            foreach ($roleProfile->issues()->open()->get() as $issue) {
+                $newProfile->issues()->save($issue->replicate());
             }
 
             return $newProfile;

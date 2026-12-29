@@ -29,6 +29,9 @@
 </div>
 @include('competencyframework::competency-frameworks._filters', ['action' => route('open-frameworks.index')])
 <p class="text-sm mb-3">{{ $standards->total() }} Bộ chuẩn</p>
+@if ($standards->isNotEmpty())
+@include('competencyframework::competency-frameworks._scale')
+@endif
 @foreach ($standards as $standard)
 @include('competencyframework::competency-frameworks._standard')
 @endforeach

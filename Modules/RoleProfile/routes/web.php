@@ -8,6 +8,7 @@ use Modules\RoleProfile\Http\Controllers\JobCategoryController;
 use Modules\RoleProfile\Http\Controllers\JobPositionController;
 use Modules\RoleProfile\Http\Controllers\RoleProfileCompetencyController;
 use Modules\RoleProfile\Http\Controllers\RoleProfileController;
+use Modules\RoleProfile\Http\Controllers\RoleProfileIssueController;
 use Modules\RoleProfile\Http\Controllers\RoleProfileTaskController;
 use Modules\RoleProfile\Http\Controllers\RoleProfileVersionController;
 
@@ -23,6 +24,10 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
 
     Route::post('role-profiles/{role_profile}/tasks', [RoleProfileTaskController::class, 'store'])
         ->name('role-profiles.tasks.store');
+    Route::put('role-profiles/{role_profile}/tasks/{task}', [RoleProfileTaskController::class, 'update'])->scopeBindings()
+        ->name('role-profiles.tasks.update');
+    Route::put('role-profiles/{role_profile}/issues/{issue}', [RoleProfileIssueController::class, 'update'])->scopeBindings()
+        ->name('role-profiles.issues.update');
     Route::delete('role-profiles/{role_profile}/tasks/{task}', [RoleProfileTaskController::class, 'destroy'])
         ->name('role-profiles.tasks.destroy');
 

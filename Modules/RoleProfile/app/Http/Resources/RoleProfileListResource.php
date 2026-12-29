@@ -12,10 +12,12 @@ class RoleProfileListResource extends JsonResource
         return [
             'id'                 => $this->id,
             'job_position_name'  => $this->jobPosition->name,
+            'job_position_code'  => $this->jobPosition->code,
             'version'            => $this->version,
             'organization_name'  => $this->organization?->name,
             'tasks_count'        => $this->tasks_count,
             'competencies_count' => $this->competencies_count,
+            'open_issues_count'  => $this->open_issues_count,
 
             'status_value' => $this->status->value,
             'status_label' => $this->status->label(),

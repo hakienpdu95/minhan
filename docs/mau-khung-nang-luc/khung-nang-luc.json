@@ -15,8 +15,6 @@
             "name": "Sử dụng dịch vụ số (ví dụ)",
             "definition": "Dùng được các dịch vụ số phổ biến một cách an toàn.",
             "target_audience": "Toàn dân",
-            "required_level": "L2",
-            "is_mandatory": true,
             "criteria": [
                 { "level": "L1", "description": "Kể được các dịch vụ số thường dùng.", "is_critical": false }
             ],

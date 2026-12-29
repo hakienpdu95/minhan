@@ -16,6 +16,7 @@ use Modules\RoleProfile\Data\UpdateRoleProfileData;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\JobPosition;
 use Modules\RoleProfile\Models\RoleProfile;
+use Modules\RoleProfile\Models\RoleProfileIssue;
 use Modules\RoleProfile\Support\SelectableCompetencies;
 
 class RoleProfileController extends Controller
@@ -72,14 +73,17 @@ class RoleProfileController extends Controller
 
     public function edit(RoleProfile $roleProfile)
     {
-        $roleProfile->load(['organization:id,name', 'jobPosition:id,name', 'approver:id,name', 'tasks', 'competencies']);
+        $roleProfile->load(['organization:id,name', 'jobPosition:id,name,code', 'approver:id,name', 'tasks', 'competencies', 'issues.resolver:id,name']);
         $statuses  = collect(RoleProfileStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
         $approvers = User::where('organization_id', $roleProfile->organization_id)->orderBy('name')->get(['id', 'name']);
 
         $standards = SelectableCompetencies::for($roleProfile->organization_id)->whereNotIn('id', $roleProfile->competencies->pluck('competency_id')->filter())
             ->with('domain:id,name')->withExists(['versions as in_force' => fn ($q) => $q->where('status', 'active')])->orderBy('code')->get()->groupBy('domain.name');
 
-        return view('roleprofile::role-profiles.edit', compact('roleProfile', 'statuses', 'approvers', 'standards'));
+        // Số hồ sơ có cùng một lỗi, để xử lý một lần.
+        $repeated = RoleProfileIssue::open()->has('roleProfile')->whereIn('issue_key', $roleProfile->issues->pluck('issue_key'))->groupBy('issue_key')->selectRaw('issue_key, COUNT(*) AS total')->pluck('total', 'issue_key');
+
+        return view('roleprofile::role-profiles.edit', compact('roleProfile', 'statuses', 'approvers', 'standards', 'repeated'));
     }
 
     public function update(Request $request, RoleProfile $roleProfile, UpdateRoleProfileAction $action): RedirectResponse

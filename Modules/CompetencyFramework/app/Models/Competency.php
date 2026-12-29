@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\CompetencyFramework\Support\OpenCode;
 
-/** Bộ chuẩn năng lực. open_code là mã bất biến; code (PT-1.01…) là mã tham chiếu để hiển thị. */
+/** Bộ chuẩn năng lực. open_code là mã bất biến; code (PT-1.01…) là mã tham chiếu để hiển thị. Định nghĩa nằm ở từng phiên bản. */
 class Competency extends Model
 {
     use HasUuids;
@@ -21,8 +21,6 @@ class Competency extends Model
         'open_code',
         'code',
         'name',
-        'definition',
-        'scope_and_exclusion',
     ];
 
     protected static function booted(): void

@@ -16,10 +16,10 @@ final class FrameworkContent
 
     private const WITH = ['competency.domain', 'proficiencyLevels.criteria', 'skillVersions.skill'];
 
-    /** Các quan hệ cần nạp sẵn trên FrameworkCompetency trước khi gọi link(). */
+    /** Các quan hệ cần nạp sẵn trên FrameworkCompetency trước khi gọi standard(). */
     public static function linkRelations(): array
     {
-        return ['requiredLevel', ...array_map(fn ($path) => "competencyVersion.{$path}", self::WITH)];
+        return array_map(fn ($path) => "competencyVersion.{$path}", self::WITH);
     }
 
     public static function document(CompetencyFramework $framework): array
@@ -28,7 +28,7 @@ final class FrameworkContent
             'format'    => self::FORMAT,
             'framework' => self::header($framework),
             'standards' => $framework->frameworkCompetencies()->with(self::linkRelations())->orderBy('sort_order')->orderBy('id')->get()
-                ->map(fn (FrameworkCompetency $link) => [...self::link($link), 'weight' => $link->weight === null ? null : (float) $link->weight])->all(),
+                ->map(fn (FrameworkCompetency $link) => self::standard($link->competencyVersion))->all(),
         ];
     }
 
@@ -39,11 +39,6 @@ final class FrameworkContent
             'effective_from' => $framework->effective_from?->toDateString(),
             'effective_to'   => $framework->effective_to?->toDateString(),
         ];
-    }
-
-    public static function link(FrameworkCompetency $link): array
-    {
-        return [...self::standard($link->competencyVersion), 'required_level' => $link->requiredLevel?->level_code, 'is_mandatory' => $link->is_mandatory];
     }
 
     public static function standard(CompetencyVersion $version): array

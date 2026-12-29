@@ -81,7 +81,7 @@ class ImportCompetencyStandards extends Command
         $domain     = CompetencyDomain::updateOrCreate(['code' => $row['group_code']], ['name' => $row['group_name']]);
         $competency = $domain->competencies()->firstOrNew(['code' => $row['code']]);
         $competency->open_code ??= OpenCode::from(OpenCode::STANDARD, "{$row['group_code']}|{$row['code']}"); // cùng mã trên mọi máy
-        $competency->fill(['name' => $row['name'], 'definition' => $row['definition']])->save();
+        $competency->fill(['name' => $row['name']])->save();
         $version    = $competency->versions()->firstOrNew(['version_number' => '0.1'], ['status' => 'draft']);
         if ($version->status === 'draft') {
             $version->fill(array_intersect_key($row, array_flip(['name', 'definition', 'lead_agencies', 'target_audience', 'assessment_basis'])))->save();
@@ -93,7 +93,6 @@ class ImportCompetencyStandards extends Command
                 ]);
             }
         }
-        // firstOrCreate: không ghi đè trọng số và mức yêu cầu người dùng đã nhập trên bản nháp.
-        $framework->frameworkCompetencies()->firstOrCreate(['competency_version_id' => $version->id], ['is_mandatory' => false, 'sort_order' => $order]);
+        $framework->frameworkCompetencies()->firstOrCreate(['competency_version_id' => $version->id], ['sort_order' => $order]);
     }
 }

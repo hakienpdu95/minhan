@@ -24,7 +24,7 @@ final class FrameworkLookup
     ];
 
     /**
-     * Mỗi phần tử có cấu trúc của FrameworkContent::link().
+     * Mỗi phần tử có cấu trúc của FrameworkContent::standard().
      *
      * @param  array{group?: ?string, code?: ?string, q?: ?string, per_page?: ?int}  $filters  code nhận mã bất biến hoặc mã tham chiếu của Bộ chuẩn, kỹ năng
      * @param  bool  $publicOnly  bỏ Bộ chuẩn riêng của một tổ chức
@@ -46,6 +46,6 @@ final class FrameworkLookup
                     ->orWhereHas('skillVersions', fn ($s) => $s->where('name', 'like', $term)))))
             ->with(FrameworkContent::linkRelations())->orderBy('sort_order')->orderBy('id')
             ->paginate($filters['per_page'] ?? self::PER_PAGE)
-            ->through(fn (FrameworkCompetency $link) => FrameworkContent::link($link));
+            ->through(fn (FrameworkCompetency $link) => FrameworkContent::standard($link->competencyVersion));
     }
 }

@@ -16,7 +16,6 @@ class CompetencyDomain extends Model
         'owner_org_id',
         'code',
         'name',
-        'focus_area',
     ];
 
     public function competencies(): HasMany

@@ -29,20 +29,18 @@ class CompetencyFrameworkDemoSeeder extends Seeder
         $aiw = \Modules\CompetencyFramework\Models\CompetencyDomain::create([
             'code'       => 'AIW',
             'name'       => 'Năng lực số & AI trong công việc',
-            'focus_area' => 'Ứng dụng AI vào quy trình làm việc hàng ngày',
         ]);
 
         $aiw02 = $aiw->competencies()->create([
             'code'                => 'AIW-02',
             'name'                => 'Tương tác và sử dụng AI',
-            'definition'          => 'Xác định nhiệm vụ, cung cấp ngữ cảnh, hướng dẫn AI hiệu quả để đạt kết quả công việc mong muốn.',
-            'scope_and_exclusion' => 'Không bao gồm việc huấn luyện (fine-tune) mô hình AI.',
         ]);
 
         $aiw02Version = $aiw02->versions()->create([
             'version_number' => '1.0',
             'name'           => $aiw02->name,
-            'definition'     => $aiw02->definition,
+            'definition'     => 'Xác định nhiệm vụ, cung cấp ngữ cảnh, hướng dẫn AI hiệu quả để đạt kết quả công việc mong muốn.',
+            'scope_and_exclusion' => 'Không bao gồm việc huấn luyện (fine-tune) mô hình AI.',
             'status'         => 'active',
             'effective_from' => now(),
         ]);
@@ -104,19 +102,17 @@ class CompetencyFrameworkDemoSeeder extends Seeder
         $wse = \Modules\CompetencyFramework\Models\CompetencyDomain::create([
             'code'       => 'WSE',
             'name'       => 'Làm việc và tự quản trị',
-            'focus_area' => 'Thực hiện công việc, giải quyết vấn đề và tự tổ chức công việc cá nhân',
         ]);
 
         $wse01 = $wse->competencies()->create([
             'code'       => 'WSE-01',
             'name'       => 'Giải quyết vấn đề',
-            'definition' => 'Xác định, phân tích nguyên nhân và đề xuất giải pháp cho các vấn đề phát sinh trong công việc.',
         ]);
 
         $wse01Version = $wse01->versions()->create([
             'version_number' => '1.0',
             'name'           => $wse01->name,
-            'definition'     => $wse01->definition,
+            'definition'     => 'Xác định, phân tích nguyên nhân và đề xuất giải pháp cho các vấn đề phát sinh trong công việc.',
             'status'         => 'active',
             'effective_from' => now(),
         ]);
@@ -153,11 +149,9 @@ class CompetencyFrameworkDemoSeeder extends Seeder
 
         $framework->frameworkCompetencies()->create([
             'competency_version_id' => $aiw02Version->id,
-            'is_mandatory'          => true,
         ]);
         $framework->frameworkCompetencies()->create([
             'competency_version_id' => $wse01Version->id,
-            'is_mandatory'          => true,
         ]);
         $framework->update(['status' => CompetencyFrameworkStatus::Active]); // sau bước này CSDL khóa nội dung
 

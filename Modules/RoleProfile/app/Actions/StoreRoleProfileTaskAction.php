@@ -19,6 +19,8 @@ class StoreRoleProfileTaskAction
             'description'      => $data->description,
             'complexity_level' => $data->complexity_level?->value,
             'risk_level'       => $data->risk_level?->value,
+            'expected_output'     => $data->expected_output,
+            'evaluation_criteria' => $data->evaluation_criteria,
         ]);
     }
 }

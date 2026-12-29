@@ -19,8 +19,8 @@ class ListRoleProfilesHandler implements QueryHandlerInterface
         $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
 
         $q = RoleProfile::query()
-            ->withCount(['tasks', 'competencies'])
-            ->with(['organization:id,name', 'jobPosition:id,name']);
+            ->withCount(['tasks', 'competencies', 'issues as open_issues_count' => fn ($issues) => $issues->open()])
+            ->with(['organization:id,name', 'jobPosition:id,name,code']);
 
         if ($query->organizationId !== null) {
             $q->where('organization_id', $query->organizationId);
@@ -28,7 +28,7 @@ class ListRoleProfilesHandler implements QueryHandlerInterface
 
         if ($query->search !== null && $query->search !== '') {
             $q->whereHas('jobPosition', function ($builder) use ($query) {
-                $builder->where('name', 'like', '%' . $query->search . '%');
+                $builder->where('name', 'like', '%' . $query->search . '%')->orWhere('code', 'like', '%' . $query->search . '%');
             });
         }
 

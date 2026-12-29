@@ -130,16 +130,14 @@ class DigitalTwinAgricultureSeeder extends Seeder
     {
         $domain = \Modules\CompetencyFramework\Models\CompetencyDomain::create([
             'code' => 'AGRI', 'name' => 'Miền Nông nghiệp Công nghệ cao',
-            'focus_area' => 'Quản lý chất lượng và truy xuất nguồn gốc nông sản',
         ]);
 
         $competency = $domain->competencies()->create([
             'code' => 'AGRI-TRC', 'name' => 'Năng lực thiết lập hệ thống truy xuất nguồn gốc',
-            'definition' => 'Thiết lập, vận hành hệ thống ghi chép và truy xuất nguồn gốc cho nông sản từ đồng ruộng đến người tiêu dùng.',
         ]);
 
         $competencyVersion = $competency->versions()->create([
-            'version_number' => '1.0', 'name' => $competency->name, 'definition' => $competency->definition,
+            'version_number' => '1.0', 'name' => $competency->name, 'definition' => 'Thiết lập, vận hành hệ thống ghi chép và truy xuất nguồn gốc cho nông sản từ đồng ruộng đến người tiêu dùng.',
             'status' => 'active', 'effective_from' => now(),
         ]);
 
@@ -151,7 +149,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
         ]);
 
         $framework->frameworkCompetencies()->create([
-            'competency_version_id' => $competencyVersion->id, 'is_mandatory' => true,
+            'competency_version_id' => $competencyVersion->id,
         ]);
 
         $levelDefs = [

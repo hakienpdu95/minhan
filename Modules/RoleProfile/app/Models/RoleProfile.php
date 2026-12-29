@@ -17,6 +17,22 @@ class RoleProfile extends Model
 
     use SoftDeletes;
 
+    /** Các mục của bản mô tả công việc, ngoài mục tiêu, nhiệm vụ và năng lực đã có chỗ riêng. */
+    public const SECTIONS = [
+        'rank'               => 'Ngạch tương ứng',
+        'location'           => 'Địa điểm làm việc',
+        'process'            => 'Quy trình công việc liên quan',
+        'internal_relations' => 'Quan hệ bên trong',
+        'external_relations' => 'Quan hệ bên ngoài',
+        'authority'          => 'Phạm vi quyền hạn',
+        'working_conditions' => 'Điều kiện làm việc',
+        'education'          => 'Trình độ đào tạo',
+        'training'           => 'Bồi dưỡng, chứng chỉ',
+        'experience'         => 'Kinh nghiệm, thành tích công tác',
+        'qualities'          => 'Phẩm chất cá nhân',
+        'other_requirements' => 'Các yêu cầu khác',
+    ];
+
     protected $table = 'role_profiles';
 
     protected $fillable = [
@@ -28,6 +44,8 @@ class RoleProfile extends Model
         'effective_to',
         'target_output',
         'responsibility_scope',
+        'job_description',
+        'source_reference',
         'review_cycle_months',
         'approver_id',
     ];
@@ -39,6 +57,7 @@ class RoleProfile extends Model
             'effective_from'      => 'datetime',
             'effective_to'        => 'datetime',
             'review_cycle_months' => 'integer',
+            'job_description'     => 'array',
         ];
     }
 
@@ -59,7 +78,13 @@ class RoleProfile extends Model
 
     public function tasks(): HasMany
     {
-        return $this->hasMany(RoleProfileTask::class);
+        // Nhiệm vụ thêm tay sau này không có số thứ tự, xếp cuối.
+        return $this->hasMany(RoleProfileTask::class)->orderByRaw('order_column IS NULL')->orderBy('order_column')->orderBy('id');
+    }
+
+    public function issues(): HasMany
+    {
+        return $this->hasMany(RoleProfileIssue::class)->orderBy('order_column');
     }
 
     public function competencies(): HasMany

@@ -12,7 +12,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
             <h1 class="text-2xl font-bold text-base-content">Hồ sơ vị trí</h1>
-            <p class="text-sm text-base-content/50 mt-0.5">Nhiệm vụ và yêu cầu năng lực theo từng phiên bản, theo bối cảnh doanh nghiệp</p>
+            <p class="text-sm text-base-content/50 mt-0.5">Nhiệm vụ và yêu cầu năng lực theo từng phiên bản</p>
         </div>
         <div class="flex items-center gap-2">
 
@@ -60,7 +60,7 @@
                 <div class="form-control flex-1 min-w-52">
                     <label class="label py-0.5">
                         <span class="label-text text-xs font-medium">Tìm kiếm</span>
-                        <span class="label-text-alt text-xs text-base-content/40">Tên vị trí</span>
+                        <span class="label-text-alt text-xs text-base-content/40">Tên hoặc mã vị trí</span>
                     </label>
                     <div class="input input-sm input-bordered flex items-center gap-2 bg-base-100">
                         <svg class="w-3.5 h-3.5 text-base-content/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -69,7 +69,7 @@
                         <input id="filter-search" type="text"
                                x-model="filters.search"
                                @input.debounce.350ms="onFilterChange()"
-                               placeholder="Nhập tên vị trí..."
+                               placeholder="Nhập tên hoặc mã vị trí..."
                                class="grow bg-transparent outline-none text-sm"/>
                         <button x-show="filters.search" @click="clearSearch()"
                                 class="text-base-content/30 hover:text-base-content transition-colors">

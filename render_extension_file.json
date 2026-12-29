@@ -109,12 +109,16 @@
     [
         "role_profiles///add///__///",
         "review_cycle_months///unsignedSmallInteger///__///_NULL///NULL///__///Chu kỳ rà soát hồ sơ (số tháng)",
-        "approver_id///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('set null')///Người phê duyệt phiên bản này"
+        "approver_id///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('set null')///Người phê duyệt phiên bản này",
+        "job_description///json///__///_NULL///NULL///__///Các mục của bản mô tả công việc, khóa theo RoleProfile::SECTIONS",
+        "source_reference///string///500///_NULL///NULL///__///Văn bản nguồn và số trang"
     ],
     [
         "role_profile_tasks///add///__///",
         "complexity_level///string///20///_NULL///NULL///__///Độ phức tạp của nhiệm vụ",
-        "risk_level///string///20///_NULL///NULL///__///Độ rủi ro của nhiệm vụ"
+        "risk_level///string///20///_NULL///NULL///__///Độ rủi ro của nhiệm vụ",
+        "expected_output///text///__///_NULL///NULL///__///Mục tiêu, kết quả đầu ra",
+        "evaluation_criteria///text///__///_NULL///NULL///__///Tiêu chí đánh giá hoàn thành công việc"
     ],
     [
         "evidences///add///__///Liên kết bản ghi nộp lại — giữ nguyên bản gốc bị từ chối, tuân thủ bất biến lịch sử",

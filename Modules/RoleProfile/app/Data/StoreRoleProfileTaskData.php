@@ -25,5 +25,9 @@ class StoreRoleProfileTaskData extends Data
         public readonly ?TaskComplexityLevel $complexity_level = null,
 
         public readonly ?TaskRiskLevel $risk_level = null,
+        #[Nullable, StringType]
+        public readonly ?string $expected_output = null,
+        #[Nullable, StringType]
+        public readonly ?string $evaluation_criteria = null,
     ) {}
 }

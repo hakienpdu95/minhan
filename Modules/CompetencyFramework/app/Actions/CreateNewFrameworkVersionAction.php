@@ -31,9 +31,6 @@ class CreateNewFrameworkVersionAction
             foreach ($framework->frameworkCompetencies as $frameworkCompetency) {
                 $newFramework->frameworkCompetencies()->create([
                     'competency_version_id' => $frameworkCompetency->competency_version_id,
-                    'required_level_id'     => $frameworkCompetency->required_level_id,
-                    'weight'                => $frameworkCompetency->weight,
-                    'is_mandatory'          => $frameworkCompetency->is_mandatory,
                     'sort_order'            => $frameworkCompetency->sort_order,
                 ]);
             }

@@ -7,9 +7,10 @@
     <div>
         <h1 class="text-2xl font-bold text-base-content">{{ $roleProfile->jobPosition->name }} — {{ $roleProfile->version }}</h1>
         <p class="text-sm text-base-content/50 mt-0.5">
-            {{ $roleProfile->organization?->name }}
+            @if($roleProfile->jobPosition->code){{ $roleProfile->jobPosition->code }} · @endif{{ $roleProfile->organization?->name }}
             · <span class="badge badge-sm {{ $roleProfile->status->badgeClass() }}">{{ $roleProfile->status->label() }}</span>
         </p>
+        @if($roleProfile->source_reference)<p class="text-sm text-base-content/60 mt-0.5">Nguồn: {{ $roleProfile->source_reference }}</p>@endif
     </div>
     <a href="{{ route('backend.role-profiles.index') }}" class="btn btn-ghost btn-sm">Quay lại</a>
 </div>
@@ -26,6 +27,8 @@
 </div>
 @endif
 
+@includeWhen($roleProfile->issues->isNotEmpty(), 'roleprofile::role-profiles._issues')
+
 <form method="POST" action="{{ route('backend.role-profiles.update', $roleProfile) }}" class="card bg-base-100 shadow-sm border border-base-200 mb-6">
     @csrf @method('PUT')
     <div class="card-body space-y-4">
@@ -39,6 +42,19 @@
             <label class="label py-0 pb-1.5"><span class="label-text font-medium">Phạm vi trách nhiệm</span></label>
             <textarea name="responsibility_scope" rows="3" class="textarea textarea-bordered textarea-sm w-full">{{ old('responsibility_scope', $roleProfile->responsibility_scope) }}</textarea>
         </div>
+
+        <details class="border border-base-200 rounded-box" @if($roleProfile->job_description || $errors->has('job_description*')) open @endif>
+            <summary class="cursor-pointer px-4 py-3 font-medium text-sm">Bản mô tả công việc</summary>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 px-4 pb-4">
+                @foreach(\Modules\RoleProfile\Models\RoleProfile::SECTIONS as $key => $label)
+                @php($text = old("job_description.$key", $roleProfile->job_description[$key] ?? ''))
+                <div class="form-control">
+                    <label class="label py-0 pb-1.5" for="jd-{{ $key }}"><span class="label-text font-medium">{{ $label }}</span></label>
+                    <textarea id="jd-{{ $key }}" name="job_description[{{ $key }}]" rows="{{ min(10, max(2, substr_count($text, "\n") + intdiv(mb_strlen($text), 70) + 1)) }}" class="textarea textarea-bordered textarea-sm w-full">{{ $text }}</textarea>
+                </div>
+                @endforeach
+            </div>
+        </details>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="form-control">
@@ -97,54 +113,9 @@
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-6">
     <div class="card-body">
         <h2 class="font-semibold text-base-content mb-1">Nhiệm vụ chính</h2>
-        <p class="text-xs text-base-content/50 mb-4">Các nhiệm vụ chủ yếu của vị trí này, theo bối cảnh doanh nghiệp</p>
+        <p class="text-xs text-base-content/50 mb-4">Bấm vào một nhiệm vụ để xem và sửa nội dung</p>
 
-        <div class="overflow-x-auto mb-4">
-            <table class="table table-sm">
-                <thead>
-                    <tr>
-                        <th>Nhiệm vụ</th>
-                        <th>Tần suất</th>
-                        <th>Mô tả</th>
-                        <th>Độ phức tạp</th>
-                        <th>Độ rủi ro</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($roleProfile->tasks as $task)
-                    <tr>
-                        <td class="font-medium">{{ $task->name }}</td>
-                        <td class="text-xs">{{ $task->frequency ?? '—' }}</td>
-                        <td class="text-xs">{{ $task->description ?? '—' }}</td>
-                        <td>
-                            @if($task->complexity_level)
-                            <span class="badge badge-sm {{ $task->complexity_level->badgeClass() }}">{{ $task->complexity_level->label() }}</span>
-                            @else
-                            <span class="text-base-content/30 text-xs">—</span>
-                            @endif
-                        </td>
-                        <td>
-                            @if($task->risk_level)
-                            <span class="badge badge-sm {{ $task->risk_level->badgeClass() }}">{{ $task->risk_level->label() }}</span>
-                            @else
-                            <span class="text-base-content/30 text-xs">—</span>
-                            @endif
-                        </td>
-                        <td class="text-right">
-                            <form method="POST" action="{{ route('backend.role-profiles.tasks.destroy', [$roleProfile, $task]) }}"
-                                  onsubmit="return confirm('Xóa nhiệm vụ này?');">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-ghost btn-xs text-error">Xóa</button>
-                            </form>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr><td colspan="6" class="text-center text-base-content/40 py-4">Chưa có nhiệm vụ nào.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+        @include('roleprofile::role-profiles._tasks')
 
         <form method="POST" action="{{ route('backend.role-profiles.tasks.store', $roleProfile) }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
             @csrf
@@ -177,6 +148,14 @@
             <div class="form-control sm:col-span-3">
                 <label class="label py-0 pb-1"><span class="label-text text-xs">Mô tả</span></label>
                 <input type="text" name="description" class="input input-bordered input-sm w-full">
+            </div>
+            <div class="form-control sm:col-span-2">
+                <label class="label py-0 pb-1"><span class="label-text text-xs">Kết quả đầu ra</span></label>
+                <input type="text" name="expected_output" class="input input-bordered input-sm w-full">
+            </div>
+            <div class="form-control sm:col-span-2">
+                <label class="label py-0 pb-1"><span class="label-text text-xs">Tiêu chí đánh giá</span></label>
+                <input type="text" name="evaluation_criteria" class="input input-bordered input-sm w-full">
             </div>
             <button type="submit" class="btn btn-outline btn-sm">Thêm nhiệm vụ</button>
         </form>

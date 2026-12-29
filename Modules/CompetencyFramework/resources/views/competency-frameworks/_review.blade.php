@@ -23,6 +23,11 @@
             <input type="date" name="effective_from" value="{{ old('effective_from', $framework->effective_from?->toDateString()) }}" class="input input-bordered input-sm w-full"></label>
         <label class="flex flex-col"><span class="text-xs font-medium mb-1">Đến ngày (nếu có)</span>
             <input type="date" name="effective_to" value="{{ old('effective_to', $framework->effective_to?->toDateString()) }}" class="input input-bordered input-sm w-full"></label>
+        <label class="flex flex-col sm:col-span-2"><span class="text-xs font-medium mb-1">Quy tắc chấm điểm</span>
+            <select name="scoring_rule_version_id" class="select select-bordered select-sm w-full" title="Chưa gắn thì chưa giao đánh giá được. Duyệt khung rồi thì không đổi được.">
+                <option value="">Chưa gắn</option>
+                @foreach ($rules as $rule)<option value="{{ $rule->id }}" @selected(old('scoring_rule_version_id', $framework->scoring_rule_version_id) === $rule->id)>{{ $rule->family->name }} {{ $rule->version_number }} ({{ $rule->status->label() }})</option>@endforeach
+            </select></label>
         <label class="flex flex-col sm:col-span-4"><span class="text-xs font-medium mb-1">Mô tả</span>
             <textarea name="description" rows="2" maxlength="5000" class="textarea textarea-bordered textarea-sm w-full">{{ old('description', $framework->description) }}</textarea></label>
         <div class="sm:col-span-4"><button class="btn btn-outline btn-sm">Lưu thông tin</button></div>
@@ -33,6 +38,7 @@
         @foreach ([
             'Căn cứ ban hành' => $framework->legal_basis,
             'Hiệu lực'        => $framework->effective_from ? 'từ ' . $framework->effective_from->format('d/m/Y') . ($framework->effective_to ? ' đến ' . $framework->effective_to->format('d/m/Y') : '') : null,
+            'Quy tắc chấm điểm' => $framework->scoringRuleVersion ? trim($framework->scoringRuleVersion->family?->name . ' ' . $framework->scoringRuleVersion->version_number) : null,
             'Người gửi duyệt' => $framework->submitter ? $framework->submitter->name . ', ' . $framework->submitted_at->format('d/m/Y H:i') : null,
             'Người duyệt'     => $framework->approver ? $framework->approver->name . ', ' . $framework->approved_at->format('d/m/Y H:i') : null,
             'Thay bằng'       => $framework->replaced_by_code,

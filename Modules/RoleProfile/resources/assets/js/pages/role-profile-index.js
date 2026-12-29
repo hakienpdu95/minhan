@@ -11,38 +11,45 @@ function buildColumns(canDelete) {
             title: 'Vị trí', field: 'job_position_name', minWidth: 220, sorter: 'string', frozen: true,
             formatter(cell) {
                 const d = cell.getRow().getData();
-                return '<a href="' + esc(d.edit_url) + '" class="font-semibold text-sm hover:text-primary transition-colors">' + esc(d.job_position_name) + '</a>';
+                return '<a href="' + esc(d.edit_url) + '" class="font-semibold text-sm hover:text-primary transition-colors">' + esc(d.job_position_name) + '</a>'
+                    + (d.job_position_code ? '<div class="text-xs text-base-content/60">' + esc(d.job_position_code) + '</div>' : '');
             },
         },
-        { title: 'Phiên bản', field: 'version', width: 110, sorter: 'string' },
+        { title: 'Phiên bản', field: 'version', width: 95, sorter: 'string' },
         {
-            title: 'Tổ chức', field: 'organization_name', minWidth: 160, headerSort: false,
+            title: 'Tổ chức', field: 'organization_name', minWidth: 140, headerSort: false,
             formatter(cell) {
                 return esc(cell.getValue()) || '<span class="text-base-content/25 text-xs">Dùng chung toàn hệ thống</span>';
             },
         },
         {
-            title: 'Nhiệm vụ', field: 'tasks_count', width: 100, hozAlign: 'center', sorter: 'number',
+            title: 'Nhiệm vụ', field: 'tasks_count', width: 95, hozAlign: 'center', sorter: 'number',
             formatter(cell) {
                 return '<span class="badge badge-ghost badge-sm">' + esc(cell.getValue()) + '</span>';
             },
         },
         {
-            title: 'Yêu cầu năng lực', field: 'competencies_count', width: 130, hozAlign: 'center', headerSort: false,
+            title: 'Năng lực', field: 'competencies_count', width: 90, hozAlign: 'center', headerSort: false,
             formatter(cell) {
                 return '<span class="badge badge-ghost badge-sm">' + esc(cell.getValue()) + '</span>';
             },
         },
         {
-            title: 'Trạng thái', field: 'status_value', width: 140, hozAlign: 'center', sorter: 'string',
+            title: 'Cần rà soát', field: 'open_issues_count', width: 105, hozAlign: 'center', headerSort: false,
+            formatter(cell) {
+                return cell.getValue() ? '<span class="badge badge-warning badge-sm">' + esc(cell.getValue()) + '</span>' : '<span class="text-base-content/30">0</span>';
+            },
+        },
+        {
+            title: 'Trạng thái', field: 'status_value', width: 115, hozAlign: 'center', sorter: 'string',
             formatter(cell) {
                 const d = cell.getRow().getData();
                 return '<span class="badge badge-sm badge-soft ' + esc(d.status_badge) + '">' + esc(d.status_label) + '</span>';
             },
         },
-        { title: 'Ngày tạo', field: 'created_at', width: 110, hozAlign: 'center', sorter: 'string' },
+        { title: 'Ngày tạo', field: 'created_at', width: 100, hozAlign: 'center', sorter: 'string' },
         {
-            title: 'Thao tác', field: 'id', width: 100, hozAlign: 'center', headerSort: false, frozen: true,
+            title: 'Thao tác', field: 'id', width: 90, hozAlign: 'center', headerSort: false, frozen: true,
             formatter(cell) {
                 const d = cell.getRow().getData();
                 let html = '<div class="flex items-center justify-center gap-1">';
