@@ -36,7 +36,7 @@ class JobPositionController extends Controller
         $isGlobalManager = $request->user()->can('cfm.full');
         $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
         $statuses        = collect(JobPositionStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
-        $jobCategories   = JobCategory::orderBy('code')->get(['code', 'name', 'administrative_skill_level']);
+        $jobCategories   = JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['code', 'name', 'administrative_skill_level']);
 
         return view('roleprofile::job-positions.create', compact('organizations', 'statuses', 'isGlobalManager', 'jobCategories'));
     }
@@ -54,7 +54,10 @@ class JobPositionController extends Controller
     {
         $jobPosition->load(['organization:id,name', 'jobCategory:id,code,name']);
         $statuses      = collect(JobPositionStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
-        $jobCategories = JobCategory::orderBy('code')->get(['code', 'name', 'administrative_skill_level']);
+        // Giữ nhóm nghề hiện tại trong danh sách dù ở cấp 1-3, để form không âm thầm xóa liên kết cũ.
+        $jobCategories = JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)
+            ->when($jobPosition->job_category_id, fn ($q, $id) => $q->orWhere('id', $id))
+            ->orderBy('code')->get(['code', 'name', 'administrative_skill_level']);
 
         return view('roleprofile::job-positions.edit', compact('jobPosition', 'statuses', 'jobCategories'));
     }

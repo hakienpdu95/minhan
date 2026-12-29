@@ -102,8 +102,8 @@ class UserController extends Controller
         $orgRoles        = $this->orgRoles();
         $currentOrgRole  = $user->organizationMembership?->role?->value;
         $matrix          = $this->permissionMatrix();
-        $jobPositions    = $this->jobPositionsFor();
         $currentPosition = $user->person?->activeMembership()?->position_id;
+        $jobPositions    = $this->jobPositionsFor($currentPosition);
 
         return view('user::edit', compact(
             'user', 'organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'currentRole', 'currentOrgRole',
@@ -203,10 +203,13 @@ class UserController extends Controller
             ->all();
     }
 
-    private function jobPositionsFor(): array
+    /** @param  ?string  $currentId  vị trí đang gán, luôn giữ lại để form sửa không làm mất liên kết */
+    private function jobPositionsFor(?string $currentId = null): array
     {
         return JobPosition::query()
-            ->where('status', JobPositionStatus::Active->value)
+            ->where(fn ($q) => $q
+                ->where(fn ($a) => $a->where('status', JobPositionStatus::Active->value)->assignable())
+                ->when($currentId, fn ($c, $id) => $c->orWhere('id', $id)))
             ->orderBy('name')
             ->get(['id', 'organization_id', 'name'])
             ->map(fn ($p) => ['id' => $p->id, 'organization_id' => $p->organization_id, 'name' => $p->name])

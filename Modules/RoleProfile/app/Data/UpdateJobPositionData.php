@@ -2,9 +2,10 @@
 
 namespace Modules\RoleProfile\Data;
 
+use Illuminate\Validation\Rule;
 use Modules\RoleProfile\Enums\JobPositionSectorType;
 use Modules\RoleProfile\Enums\JobPositionStatus;
-use Spatie\LaravelData\Attributes\Validation\Exists;
+use Modules\RoleProfile\Models\JobCategory;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -20,12 +21,23 @@ class UpdateJobPositionData extends Data
         #[Nullable, StringType, Max(50)]
         public readonly ?string $code,
 
-        #[Nullable, StringType, Exists('job_categories', 'code')]
         public readonly ?string $job_category_code,
 
         public readonly ?JobPositionSectorType $sector_type,
         public readonly JobPositionStatus $status,
     ) {}
+
+    public static function rules(): array
+    {
+        return [
+            'job_category_code' => [
+                'nullable', 'string',
+                Rule::exists('job_categories', 'code')
+                    ->whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)
+                    ->whereNull('deleted_at'),
+            ],
+        ];
+    }
 
     public static function messages(): array
     {
@@ -33,7 +45,7 @@ class UpdateJobPositionData extends Data
             'name.required'             => 'Vui lòng nhập tên vị trí.',
             'name.max'                  => 'Tên vị trí không được vượt quá :max ký tự.',
             'code.max'                  => 'Mã nội bộ không được vượt quá :max ký tự.',
-            'job_category_code.exists' => 'Mã nhóm nghề quốc gia không hợp lệ.',
+            'job_category_code.exists' => 'Vui lòng chọn nghề ở cấp 4 hoặc cấp 5 của danh mục nghề nghiệp quốc gia.',
         ];
     }
 }

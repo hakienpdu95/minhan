@@ -14,7 +14,7 @@ class GetOrganizationHandler implements QueryHandlerInterface
         /** @var GetOrganizationQuery $query */
         $organization = $query->organization;
 
-        $organization->loadCount('members')->load(['province', 'ward', 'parent']);
+        $organization->loadCount('members')->load(['province', 'ward', 'parent', 'industrySector', 'industrialZone']);
 
         $organization->setRelation(
             'latestMembers',

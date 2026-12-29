@@ -6,9 +6,9 @@
 <div x-data="{
     tab: 'basic',
     tabFields: {
-        basic:   ['name', 'tax_code', 'industry'],
+        basic:   ['name', 'tax_code', 'industry_sector_id'],
         contact: ['phone', 'email', 'website'],
-        address: ['province_code', 'ward_code', 'address']
+        address: ['province_code', 'ward_code', 'industrial_zone_id', 'address']
     },
     errs: {{ Js::from($errors->keys()) }},
     errCount(t) {
@@ -135,20 +135,27 @@
                             </label>
                             <input type="text" name="tax_code" value="{{ old('tax_code') }}"
                                    data-req="Vui lòng nhập mã số thuế"
-                                   data-val-maxlength="20"
+                                   data-val-pattern="^\d{10}(-\d{3})?$"
+                                   data-val-pattern-msg="Mã số thuế gồm 10 số, hoặc 10 số-3 số cho đơn vị phụ thuộc"
                                    class="input input-bordered input-sm w-full font-mono @error('tax_code') input-error @enderror"
-                                   placeholder="0123456789" maxlength="20">
-                            <p class="mt-1 text-xs text-base-content/40">10 hoặc 13 chữ số, tối đa 20 ký tự</p>
+                                   placeholder="0123456789" maxlength="14">
+                            <p class="mt-1 text-xs text-base-content/40">10 chữ số; đơn vị phụ thuộc dạng 0123456789-001</p>
                             @error('tax_code')<p class="mt-1 text-xs text-error form-val-msg">{{ $message }}</p>@enderror
                         </div>
 
                         <div class="form-control">
                             <label class="label py-0 pb-1.5">
-                                <span class="label-text font-medium">Ngành nghề</span>
+                                <span class="label-text font-medium">Ngành kinh tế</span>
                             </label>
-                            <input type="text" name="industry" value="{{ old('industry') }}"
-                                   class="input input-bordered input-sm w-full"
-                                   placeholder="VD: Công nghệ thông tin, Bán lẻ...">
+                            <select id="ts-industry_sector_id" name="industry_sector_id"
+                                    class="select select-bordered select-sm w-full ts-init @error('industry_sector_id') select-error @enderror"
+                                    data-ts-placeholder="— Gõ mã hoặc tên ngành —">
+                                <option value="">— Chọn ngành kinh tế —</option>
+                                @foreach($industrySectors as $sector)
+                                <option value="{{ $sector->id }}" {{ old('industry_sector_id') === $sector->id ? 'selected' : '' }}>{{ $sector->code }} — {{ $sector->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('industry_sector_id')<p class="mt-1 text-xs text-error form-val-msg">{{ $message }}</p>@enderror
                         </div>
 
                     </div>
@@ -246,6 +253,25 @@
                         instance-id="org-c"
                         :required="true"
                     />
+
+                    {{-- Ẩn khi chưa nạp danh mục khu công nghiệp (import:regional-catalogs) --}}
+                    @if ($industrialZones->isNotEmpty())
+                    <div class="form-control">
+                        <label class="label py-0 pb-1.5">
+                            <span class="label-text font-medium">Khu công nghiệp / khu kinh tế</span>
+                            <span class="label-text-alt text-xs text-base-content/40">Để trống nếu nằm ngoài khu</span>
+                        </label>
+                        <select id="ts-industrial_zone_id" name="industrial_zone_id"
+                                class="select select-bordered select-sm w-full ts-init @error('industrial_zone_id') select-error @enderror"
+                                data-ts-placeholder="— Gõ tên khu —">
+                            <option value="">— Ngoài khu công nghiệp —</option>
+                            @foreach ($industrialZones as $zone)
+                            <option value="{{ $zone->id }}" {{ old('industrial_zone_id') === $zone->id ? 'selected' : '' }}>{{ $zone->name }} ({{ $zone->province?->name }})</option>
+                            @endforeach
+                        </select>
+                        @error('industrial_zone_id')<p class="mt-1 text-xs text-error form-val-msg">{{ $message }}</p>@enderror
+                    </div>
+                    @endif
 
                     <div class="form-control">
                         <label class="label py-0 pb-1.5">

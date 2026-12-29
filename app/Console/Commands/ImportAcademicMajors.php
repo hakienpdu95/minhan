@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\EducationLevel;
 use App\Models\AcademicMajor; // Đảm bảo bạn đã tạo Model này
 use Carbon\Carbon;
 use Illuminate\Console\Command;
@@ -39,6 +40,23 @@ class ImportAcademicMajors extends Command
             return self::FAILURE;
         }
 
+        // Danh mục GDNN (TT 77/2026/TT-BGDĐT) nằm ở file riêng, trích bằng docs/trungcap/extract_vocational_majors.py.
+        $vocational = json_decode((string) @file_get_contents(base_path('datafiles/vocational_majors.json')), true);
+        if (!is_array($vocational)) {
+            $this->error('Thiếu hoặc hỏng file datafiles/vocational_majors.json.');
+            return self::FAILURE;
+        }
+        $data = array_merge($data, $vocational);
+
+        $errors = $this->validateRows($data);
+        if ($errors !== []) {
+            $this->error('Danh mục không hợp lệ (' . count($errors) . ' lỗi) — không nạp dữ liệu:');
+            foreach (array_slice($errors, 0, 20) as $error) {
+                $this->line('  - ' . $error);
+            }
+            return self::FAILURE;
+        }
+
         $chunkSize = max(1, (int) $this->option('chunk'));
         $now       = Carbon::now();
 
@@ -63,7 +81,7 @@ class ImportAcademicMajors extends Command
         foreach ($data as $item) {
             $rows[] = [
                 // Dùng thuộc tính 'code' làm hạt giống sinh UUID cố định
-                'id'              => $this->deterministicUuid('major:' . $item['code']),
+                'id'              => $this->deterministicUuid($this->uuidSeed($item)),
                 'code'            => $item['code'],
                 'name'            => $item['name'],
                 'education_level' => $item['education_level'],
@@ -83,10 +101,9 @@ class ImportAcademicMajors extends Command
             $this->withProgressBar($chunks, function (array $chunk) {
                 AcademicMajor::upsert(
                     $chunk,
-                    ['code'], // Cột làm khóa Unique để đối chiếu
+                    ['education_level', 'code'], // Cột làm khóa Unique để đối chiếu
                     [
                         'name', 
-                        'education_level', 
                         'major_level', 
                         'effective_info', 
                         'note', 
@@ -105,6 +122,40 @@ class ImportAcademicMajors extends Command
     // ──────────────────────────────────────────────────────────────
     // HELPERS
     // ──────────────────────────────────────────────────────────────
+
+    /** Mã GDNN dùng chung nhiều trình độ nên phải kèm trình độ; mã đại học giữ seed cũ để không đổi id. */
+    private function uuidSeed(array $item): string
+    {
+        return in_array($item['education_level'], ['bachelor', 'master', 'doctorate'], true)
+            ? 'major:' . $item['code']
+            : 'major:' . $item['education_level'] . ':' . $item['code'];
+    }
+
+    /** @return list<string> */
+    private function validateRows(array $data): array
+    {
+        $errors = [];
+        $seen   = [];
+
+        foreach ($data as $item) {
+            $level = EducationLevel::tryFrom($item['education_level'] ?? '');
+            $code  = (string) ($item['code'] ?? '');
+            $key   = ($item['education_level'] ?? '') . ':' . $code;
+
+            if ($level === null || !ctype_digit($code) || strlen($code) !== ($level->codeLengths()[$item['major_level'] ?? 0] ?? 0)) {
+                $errors[] = "{$key}: trình độ, cấp hoặc độ dài mã không hợp lệ.";
+            }
+            if (trim((string) ($item['name'] ?? '')) === '') {
+                $errors[] = "{$key}: thiếu tên.";
+            }
+            if (isset($seen[$key])) {
+                $errors[] = "{$key}: bị trùng.";
+            }
+            $seen[$key] = true;
+        }
+
+        return $errors;
+    }
 
     /** UUID hình thức hợp lệ, ổn định theo $seed — giữ import idempotent. */
     private function deterministicUuid(string $seed): string

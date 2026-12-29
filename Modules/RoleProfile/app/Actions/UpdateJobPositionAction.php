@@ -29,7 +29,7 @@ class UpdateJobPositionAction
         return $jobPosition;
     }
 
-    private function resolveJobCategoryId(?string $code): ?int
+    private function resolveJobCategoryId(?string $code): ?string
     {
         if ($code === null) {
             return null;

@@ -50,9 +50,9 @@
                     <select x-model="filters.educationLevel" @change="applyFilter()"
                             class="select select-sm select-bordered bg-base-100 min-w-[160px]">
                         <option value="">Tất cả trình độ</option>
-                        <option value="bachelor">Đại học</option>
-                        <option value="master">Thạc sĩ</option>
-                        <option value="doctorate">Tiến sĩ</option>
+                        @foreach (\App\Enums\EducationLevel::labels() as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
                     </select>
                 </div>
             </div>
@@ -112,7 +112,7 @@
             let flatData  = [];
 
             const LEVEL_LABELS = ['', 'Nhóm ngành', 'Nhóm ngành hẹp', 'Ngành'];
-            const EDU_LABELS   = { bachelor: 'Đại học', master: 'Thạc sĩ', doctorate: 'Tiến sĩ' };
+            const EDU_LABELS   = @json(\App\Enums\EducationLevel::labels());
 
             const COLUMNS = [
                 {

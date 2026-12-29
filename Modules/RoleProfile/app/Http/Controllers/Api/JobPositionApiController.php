@@ -45,6 +45,7 @@ class JobPositionApiController extends Controller
         $positions = JobPosition::query()
             ->whereNull('organization_id')
             ->whereIn('sector_type', $allowedSectors)
+            ->assignable()
             ->with('jobCategory:id,code')
             ->orderBy('name')
             ->get(['id', 'name', 'code', 'job_category_id']);

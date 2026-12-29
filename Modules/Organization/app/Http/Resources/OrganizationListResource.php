@@ -27,7 +27,7 @@ class OrganizationListResource extends JsonResource
             'name'          => $this->name,
             'slug'          => $this->slug,
             'tax_code'      => $this->tax_code,
-            'industry'      => $this->industry,
+            'industry'      => $this->industryLabel(),
             'email'         => $this->email,
             'phone'         => $this->phone,
             'province_name' => $this->province?->name,

@@ -15,6 +15,9 @@ class JobCategory extends Model
 
     use SoftDeletes;
 
+    /** Cấp đủ chi tiết để gắn với một vị trí việc làm; cấp 1-3 chỉ là nhóm nghề để tổng hợp. */
+    public const ASSIGNABLE_LEVELS = [4, 5];
+
     protected $fillable = [
         'parent_id',
         'level_depth',

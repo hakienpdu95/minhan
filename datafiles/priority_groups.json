@@ -1,0 +1,56 @@
+[
+  {
+    "code": "CNCB",
+    "name": "Công nghiệp công nghệ cao và chế biến chế tạo",
+    "priority_level": "very_high",
+    "investment_share": 30,
+    "legal_basis": "Đề án ban hành kèm Quyết định 2973/QĐ-UBND ngày 29/8/2026",
+    "effective_from": "2026-08-29",
+    "effective_to": "2030-12-31"
+  },
+  {
+    "code": "LOGISTICS",
+    "name": "Logistics, thương mại và dịch vụ hiện đại",
+    "priority_level": "very_high",
+    "investment_share": 20,
+    "legal_basis": "Đề án ban hành kèm Quyết định 2973/QĐ-UBND ngày 29/8/2026",
+    "effective_from": "2026-08-29",
+    "effective_to": "2030-12-31"
+  },
+  {
+    "code": "DULICH",
+    "name": "Du lịch, văn hóa và kinh tế dịch vụ bản địa",
+    "priority_level": "high",
+    "investment_share": 10,
+    "legal_basis": "Đề án ban hành kèm Quyết định 2973/QĐ-UBND ngày 29/8/2026",
+    "effective_from": "2026-08-29",
+    "effective_to": "2030-12-31"
+  },
+  {
+    "code": "NONGNGHIEP",
+    "name": "Nông nghiệp công nghệ cao và kinh tế nông thôn",
+    "priority_level": "high",
+    "investment_share": 15,
+    "legal_basis": "Đề án ban hành kèm Quyết định 2973/QĐ-UBND ngày 29/8/2026",
+    "effective_from": "2026-08-29",
+    "effective_to": "2030-12-31"
+  },
+  {
+    "code": "SO_AI",
+    "name": "Chuyển đổi số, AI và khoa học công nghệ",
+    "priority_level": "very_high",
+    "investment_share": 15,
+    "legal_basis": "Đề án ban hành kèm Quyết định 2973/QĐ-UBND ngày 29/8/2026",
+    "effective_from": "2026-08-29",
+    "effective_to": "2030-12-31"
+  },
+  {
+    "code": "QUANTRI",
+    "name": "Quản trị phát triển và lãnh đạo đổi mới",
+    "priority_level": "high",
+    "investment_share": 10,
+    "legal_basis": "Đề án ban hành kèm Quyết định 2973/QĐ-UBND ngày 29/8/2026",
+    "effective_from": "2026-08-29",
+    "effective_to": "2030-12-31"
+  }
+]

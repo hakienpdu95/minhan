@@ -30,6 +30,7 @@ class ListOrganizationsHandler implements QueryHandlerInterface
             ->with([
                 'province:province_code,name',
                 'ward:ward_code,name',
+                'industrySector:id,code,name',
                 'planSubscriptions' => fn ($q) => $q->with('plan:id,name,slug')->latest('starts_at')->limit(1),
             ]);
 
@@ -72,6 +73,9 @@ class ListOrganizationsHandler implements QueryHandlerInterface
             'members_count' => $q->orderBy('members_count', $sortDir),
             'province_name' => $q->leftJoin('provinces as prov_sort', 'organizations.province_code', '=', 'prov_sort.province_code')
                                   ->orderBy('prov_sort.name', $sortDir),
+            'industry'      => $q->leftJoin('industry_sectors as sector_sort', 'organizations.industry_sector_id', '=', 'sector_sort.id')
+                                  ->orderBy('sector_sort.code', $sortDir)
+                                  ->orderBy('organizations.industry', $sortDir),
             default         => $q->orderBy('organizations.' . $sortField, $sortDir),
         };
 

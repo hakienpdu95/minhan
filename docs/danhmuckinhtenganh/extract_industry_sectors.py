@@ -1,68 +1,93 @@
-import re
+"""Trích xuất Hệ thống ngành kinh tế Việt Nam từ data.html ra industry_sectors.json.
+
+Trong bảng gốc, một dòng có thể mang mã của NHIỀU cấp khi cấp con chỉ có đúng một
+ngành trùng tên với cấp cha (VD: "0111 | 01110 | Trồng lúa"). Mỗi mã là một nút riêng
+của cây — không được bỏ mã cấp trung gian, nếu không số liệu theo cấp 2-4 sẽ hụt.
+
+Cách chạy: python3 extract_industry_sectors.py [đường-dẫn-output]
+"""
 import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
 from bs4 import BeautifulSoup
 
-# Đọc nội dung HTML
-with open('data.html', 'r', encoding='utf-8') as f:
-    soup = BeautifulSoup(f, 'html.parser')
+HERE = Path(__file__).resolve().parent
+# Số ký tự của mã theo cấp: cấp 1 là chữ cái, cấp 2-5 là 2-5 chữ số.
+CODE_PATTERN = {1: r'[A-Z]', 2: r'\d{2}', 3: r'\d{3}', 4: r'\d{4}', 5: r'\d{5}'}
 
-sectors = []
-seen_codes = set()
-# Biến lưu vết mã của các cấp độ trên các dòng trước đó
-last_codes = {0: None, 1: None, 2: None, 3: None, 4: None, 5: None}
 
-for table in soup.find_all('table'):
-    # Bỏ qua dòng tiêu đề
-    for row in table.find_all('tr')[1:]:
-        cols = row.find_all('td')
-        if len(cols) < 6: continue
-        
-        # Cột cuối cùng (index 5) là Tên Ngành
-        name = re.sub(r'\s+', ' ', cols[5].text.strip())
-        
-        if not name or name == '':
-            continue
-            
-        # Tìm tất cả các mã có mặt trên dòng này
-        codes_in_row = []
+def extract(html: str) -> tuple[list[dict], list[str]]:
+    soup = BeautifulSoup(html, 'html.parser')
+    nodes: dict[str, dict] = {}
+    errors: list[str] = []
+    section = None
+    totals: dict[int, int] = {}
 
-        for i in range(5):
-            cell_text = cols[i].text.strip()
-            code = re.sub(r'\s+', '', cell_text)
-            if code:
-                # Cấp độ tương ứng với vị trí cột (Cột 1 -> Cấp 1...)
-                codes_in_row.append((i + 1, code))
-                
-        if not codes_in_row:
-            continue
-            
-        # 1. Cập nhật lịch sử mã để các dòng sau biết ai là cha
-        for lvl, c in codes_in_row:
-            last_codes[lvl] = c
-            
-        # 2. LOGIC CHỐNG TRÙNG LẶP:
-        # Nếu dòng có nhiều mã (VD: có cả Cấp 4 và Cấp 5), ta chỉ trích xuất mã có Cấp độ cao nhất (chi tiết nhất)
-        first_level, first_code = codes_in_row[0]
-        last_level, last_code = codes_in_row[-1]
-        
-        # Parent của mã này sẽ là mã của Cấp liền kề trước Cấp đầu tiên trên dòng này
-        parent_level = first_level - 1
-        parent_code = last_codes[parent_level] if parent_level > 0 else None
-        
-        if last_code not in seen_codes:
-            sectors.append({
-                "code": last_code,
-                "name": name,
-                "level": last_level,
-                "parent_code": parent_code,
-                "is_active": True
-            })
-            seen_codes.add(last_code)
+    for table in soup.find_all('table'):
+        for row in table.find_all('tr')[1:]:
+            cols = row.find_all('td')
+            if len(cols) < 6:
+                continue
+            cells = [re.sub(r'\s+', ' ', col.text).strip() for col in cols[:6]]
+            # Dòng cuối bảng: tổng số ngành từng cấp — dùng để tự kiểm tra kết quả.
+            if all(re.fullmatch(r'\d+', cell) for cell in cells[:5]) and not cells[5]:
+                totals = {i + 1: int(cell) for i, cell in enumerate(cells[:5])}
+                continue
 
-# Xuất dữ liệu
-output_file = 'industry_sectors.json'
-with open(output_file, 'w', encoding='utf-8') as f:
-    json.dump(sectors, f, ensure_ascii=False, indent=2)
+            # Suy cấp từ độ dài mã thay vì vị trí cột: nguồn có dòng bị lệch cột (66122).
+            codes, names = [], []
+            for cell in cells:
+                level = next((l for l, p in CODE_PATTERN.items() if re.fullmatch(p, cell)), None)
+                if level:
+                    codes.append((level, cell))
+                elif cell:
+                    names.append(cell)
+            if len(names) != 1 or not codes:
+                if names or codes:
+                    errors.append(f'dòng không đọc được: {cells}')
+                continue
+            name = names[0]
 
-print(f"✓ Đã trích xuất thành công {len(sectors)} ngành!")
-print("Cây dữ liệu đã được tối ưu hóa, triệt tiêu các node dư thừa.")
+            for level, code in codes:
+                if level == 1:
+                    section = code
+                if code in nodes:
+                    errors.append(f'trùng mã {code}: {nodes[code]["name"]!r} / {name!r}')
+                    continue
+                nodes[code] = {
+                    'code': code,
+                    'name': name,
+                    'level': level,
+                    # Cấp 2 thuộc ngành cấp 1 đang mở; từ cấp 3 cha là chính tiền tố của mã.
+                    'parent_code': None if level == 1 else section if level == 2 else code[:-1],
+                    'is_active': True,
+                }
+
+    for node in nodes.values():
+        parent = node['parent_code']
+        if parent is not None and parent not in nodes:
+            errors.append(f'mã {node["code"]} thiếu cha {parent} ({node["name"]})')
+    parents = {node['parent_code'] for node in nodes.values()}
+    for node in nodes.values():
+        if node['level'] < 5 and node['code'] not in parents:
+            errors.append(f'mã {node["code"]} cấp {node["level"]} không có cấp con ({node["name"]})')
+
+    counts = dict(sorted(Counter(node['level'] for node in nodes.values()).items()))
+    if counts != totals:
+        errors.append(f'số ngành theo cấp {counts} khác dòng tổng của nguồn {totals}')
+
+    return list(nodes.values()), errors
+
+
+if __name__ == '__main__':
+    output = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[1] / 'datafiles/industry_sectors.json'
+    sectors, problems = extract((HERE / 'data.html').read_text(encoding='utf-8'))
+    print('Số ngành theo cấp:', dict(sorted(Counter(s['level'] for s in sectors).items())))
+    if problems:
+        print('✗ Không ghi file, nguồn có lỗi:', *problems, sep='\n  - ')
+        sys.exit(1)
+    output.write_text(json.dumps(sectors, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(f'✓ Đã ghi {len(sectors)} ngành vào {output}')

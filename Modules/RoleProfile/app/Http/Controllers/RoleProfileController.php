@@ -38,8 +38,8 @@ class RoleProfileController extends Controller
         $isGlobalManager = $request->user()->can('cfm.full');
         $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
         $jobPositions    = $isGlobalManager
-            ? JobPosition::orderBy('name')->get(['id', 'name'])
-            : JobPosition::query()
+            ? JobPosition::assignable()->orderBy('name')->get(['id', 'name'])
+            : JobPosition::assignable()
                 ->where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $request->user()->organization_id))
                 ->orderBy('name')
                 ->get(['id', 'name']);

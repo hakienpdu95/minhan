@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Backend\Api;
 
+use App\Enums\EducationLevel;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicMajor;
 use Illuminate\Http\JsonResponse;
@@ -10,35 +11,45 @@ use Illuminate\Support\Collection;
 class AcademicMajorApiController extends Controller
 {
     /**
-     * academic_majors không có cột parent_id — phân cấp được suy ra từ tiền
-     * tố mã ngành: nhóm cấp 1 (3 ký tự) → nhóm cấp 2 (5 ký tự, tiền tố khớp
-     * nhóm cấp 1) → ngành cấp 3 (7 ký tự, tiền tố khớp nhóm cấp 2).
+     * academic_majors không có cột parent_id — phân cấp được suy ra từ tiền tố mã, với độ dài mã
+     * tùy trình độ (đại học 3/5/7, GDNN 2/4/6, sơ cấp 2/4/7). Mã GDNN lặp lại giữa các trình độ
+     * nên khóa tra cứu luôn kèm trình độ.
      */
     public function index(): JsonResponse
     {
         $majors = AcademicMajor::query()->orderBy('order_column')->orderBy('code')->get();
-        $byCode = $majors->keyBy('code');
+        $byKey  = $majors->keyBy(fn (AcademicMajor $major) => $this->key($major->education_level, $major->code));
 
-        $byParent = $majors->groupBy(fn (AcademicMajor $major) => $this->resolveParentCode($major, $byCode));
+        $byParent = $majors->groupBy(fn (AcademicMajor $major) => $this->resolveParentKey($major, $byKey) ?? '');
 
         return response()->json([
-            'data' => $this->buildTree($byParent, null),
+            'data' => $this->buildTree($byParent, ''),
         ]);
     }
 
-    private function resolveParentCode(AcademicMajor $major, Collection $byCode): ?string
+    private function key(string $educationLevel, string $code): string
     {
-        return match ($major->major_level) {
-            3 => $byCode->has($p5 = substr($major->code, 0, 5)) ? $p5
-                : ($byCode->has($p3 = substr($major->code, 0, 3)) ? $p3 : null),
-            2 => $byCode->has($p3 = substr($major->code, 0, 3)) ? $p3 : null,
-            default => null,
-        };
+        return $educationLevel . ':' . $code;
     }
 
-    private function buildTree(Collection $byParent, ?string $parentCode): array
+    private function resolveParentKey(AcademicMajor $major, Collection $byKey): ?string
     {
-        return $byParent->get($parentCode, collect())
+        $lengths = EducationLevel::from($major->education_level)->codeLengths();
+
+        for ($level = $major->major_level - 1; $level >= 1; $level--) {
+            $key = $this->key($major->education_level, substr($major->code, 0, $lengths[$level]));
+
+            if ($byKey->has($key)) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
+    private function buildTree(Collection $byParent, string $parentKey): array
+    {
+        return $byParent->get($parentKey, collect())
             ->map(function (AcademicMajor $major) use ($byParent) {
                 $node = [
                     'id'              => $major->id,
@@ -49,7 +60,7 @@ class AcademicMajorApiController extends Controller
                     'is_active'       => (bool) $major->is_active,
                 ];
 
-                $children = $this->buildTree($byParent, $major->code);
+                $children = $this->buildTree($byParent, $this->key($major->education_level, $major->code));
                 if (! empty($children)) {
                     $node['_children'] = $children;
                 }

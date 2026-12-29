@@ -3,6 +3,7 @@
 namespace Modules\RoleProfile\Models;
 
 use App\Shared\Tenancy\Models\Organization;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,14 @@ class JobPosition extends Model
             'status'      => JobPositionStatus::class,
             'sector_type' => JobPositionSectorType::class,
         ];
+    }
+
+    /** Bỏ các vị trí mẫu cũ gắn nhóm nghề cấp 1-3: chúng chồng lên nghề cấp 4-5 nên gây đếm trùng. */
+    public function scopeAssignable(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q
+            ->whereNull('job_category_id')
+            ->orWhereHas('jobCategory', fn ($c) => $c->whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)));
     }
 
     public function organization(): BelongsTo

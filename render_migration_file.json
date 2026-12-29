@@ -81,15 +81,16 @@
     ],
     [
         "academic_majors///__///__///Bảng danh mục mã ngành đào tạo các trình độ",
-        "code///string///20///NOT_NULL///__///->unique()->index()///Mã ngành đào tạo (VD: 7140201, 8140201, 9140201)",
+        "code///string///20///NOT_NULL///__///->index()///Mã ngành đào tạo (VD: 7140201, 8140201; GDNN 140201 — một mã dùng chung nhiều trình độ)",
         "name///string///255///NOT_NULL///__///__///Tên ngành hoặc nhóm ngành",
-        "education_level///enum///[bachelor,master,doctorate]///NOT_NULL///'bachelor'///->index()///Trình độ: bachelor (Đại học - mã 7), master (Thạc sĩ - mã 8), doctorate (Tiến sĩ - mã 9)",
+        "education_level///enum///[elementary,vocational_secondary,intermediate,college,bachelor,master,doctorate]///NOT_NULL///'bachelor'///->index()///Trình độ: elementary (Sơ cấp), vocational_secondary (Trung học nghề), intermediate (Trung cấp), college (Cao đẳng), bachelor (Đại học - mã 7), master (Thạc sĩ - mã 8), doctorate (Tiến sĩ - mã 9)",
         "major_level///tinyInteger///__///NOT_NULL///3///->index()///Cấp độ phân loại: 1 (Nhóm cấp 1 - 3 số), 2 (Nhóm cấp 2 - 5 số), 3 (Ngành cấp 3 - 7 số)",
         "effective_info///string///255///_NULL///NULL///__///Thông tin hiệu lực áp dụng (nếu có ghi chú từ Bộ)",
         "note///text///__///_NULL///NULL///__///Ghi chú thêm về sự thay đổi, chuyển đổi mã ngành",
         "is_active///boolean///__///NOT_NULL///true///->index()///Trạng thái sử dụng",
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///education_level,code///Một mã GDNN dùng chung nhiều trình độ",
         "__index///index///__///__///__///education_level, major_level///Index hỗ trợ lọc cây thư mục theo trình độ và cấp độ phân loại"
     ],
     [
@@ -119,7 +120,9 @@
         "credential_type///enum///[diploma, certificate]///NOT_NULL///'diploma'///->index()///Loại giấy tờ: diploma (Văn bằng tốt nghiệp), certificate (Chứng chỉ ngắn hạn)",
         "name///string///255///NOT_NULL///__///__///Tên văn bằng/chứng chỉ (VD: Bằng Cử nhân, Chứng chỉ Ứng dụng CNTT cơ bản)",
         "major///string///255///_NULL///NULL///__///Ngành/Chuyên ngành đào tạo (nếu có)",
+        "academic_major_id///foreignUuid///__///_NULL///NULL///->constrained('academic_majors')->nullOnDelete()///Ngành theo danh mục; cột major giữ nguyên chữ in trên bằng",
         "issuer_name///string///255///NOT_NULL///__///__///Tên cơ quan/trường cấp bằng (VD: Đại học Công đoàn)",
+        "university_id///foreignUuid///__///_NULL///NULL///->constrained('universities')->nullOnDelete()///Trường cấp theo danh mục; cột issuer_name giữ nguyên chữ in trên bằng",
         "training_form///string///100///_NULL///NULL///__///Hệ/Hình thức đào tạo (VD: Chính quy, Vừa làm vừa học)",
         "graduation_year///year///__///_NULL///NULL///__///Năm tốt nghiệp (Dành cho văn bằng)",
         "classification///string///50///_NULL///NULL///__///Xếp loại/Hạng tốt nghiệp (VD: Giỏi, Khá, Xuất sắc)",
@@ -1433,5 +1436,75 @@
         "__index///index///__///__///__///contract_end_date///__",
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
+    ],
+    [
+        "area_classifications///__///__///Phân loại vùng của xã theo thời gian (DTTS, miền núi, vùng động lực, ưu tiên)",
+        "ward_code///char///5///NOT_NULL///__///->references('ward_code')->constrained('wards')->onDelete('restrict')///Xã/phường được phân loại",
+        "type///string///30///NOT_NULL///__///__///Loại phân loại — App\\Enums\\AreaClassificationType",
+        "value///string///50///NOT_NULL///__///__///Giá trị (VD: I, II, III với xã khu vực)",
+        "legal_basis///string///255///NOT_NULL///__///__///Văn bản căn cứ",
+        "effective_from///date///__///NOT_NULL///__///__///Ngày bắt đầu hiệu lực",
+        "effective_to///date///__///_NULL///NULL///__///Ngày hết hiệu lực (null = chưa xác định)",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///ward_code,type,effective_from///Mỗi loại chỉ một giá trị tại một mốc",
+        "__index///index///__///__///__///type,value,effective_from///Lọc xã theo vùng"
+    ],
+    [
+        "industrial_zones///__///__///Danh mục khu kinh tế, khu công nghiệp, cụm công nghiệp",
+        "code///string///50///NOT_NULL///__///->unique()///Mã khu",
+        "name///string///255///NOT_NULL///__///__///Tên khu",
+        "zone_type///string///30///NOT_NULL///__///->index()///economic_zone/industrial_park/industrial_cluster",
+        "province_code///char///2///NOT_NULL///__///->references('province_code')->constrained('provinces')->onDelete('restrict')///Tỉnh quản lý",
+        "area_ha///decimal///12,2///_NULL///NULL///__///Diện tích quy hoạch (ha)",
+        "legal_basis///string///255///NOT_NULL///__///__///Quyết định thành lập/quy hoạch",
+        "is_active///boolean///__///NOT_NULL///true///->index()///Trạng thái sử dụng",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
+    ],
+    [
+        "industrial_zone_wards///__///__///Khu công nghiệp nằm trên những xã nào",
+        "industrial_zone_id///foreignUuid///__///NOT_NULL///__///->constrained('industrial_zones')->cascadeOnDelete()///__",
+        "ward_code///char///5///NOT_NULL///__///->references('ward_code')->constrained('wards')->onDelete('restrict')///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///industrial_zone_id,ward_code///__"
+    ],
+    [
+        "priority_groups///__///__///Nhóm ngành, lĩnh vực trọng điểm về nhân lực",
+        "code///string///50///NOT_NULL///__///->unique()///Mã nhóm",
+        "name///string///255///NOT_NULL///__///__///Tên nhóm",
+        "priority_level///string///20///NOT_NULL///__///__///Mức ưu tiên: very_high/high",
+        "investment_share///decimal///5,2///_NULL///NULL///__///Tỷ trọng định hướng đầu tư (%)",
+        "legal_basis///string///255///NOT_NULL///__///__///Văn bản căn cứ",
+        "effective_from///date///__///NOT_NULL///__///__///Ngày bắt đầu hiệu lực",
+        "effective_to///date///__///_NULL///NULL///__///Ngày hết hiệu lực",
+        "is_active///boolean///__///NOT_NULL///true///->index()///Trạng thái sử dụng",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
+    ],
+    [
+        "priority_group_industry_sectors///__///__///Nhóm trọng điểm — ngành kinh tế",
+        "priority_group_id///foreignUuid///__///NOT_NULL///__///->constrained('priority_groups')->cascadeOnDelete()///__",
+        "industry_sector_id///foreignUuid///__///NOT_NULL///__///->constrained('industry_sectors')->cascadeOnDelete()///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///priority_group_id,industry_sector_id|priority_group_industry_sectors_unique///__"
+    ],
+    [
+        "priority_group_job_categories///__///__///Nhóm trọng điểm — nghề",
+        "priority_group_id///foreignUuid///__///NOT_NULL///__///->constrained('priority_groups')->cascadeOnDelete()///__",
+        "job_category_id///foreignUuid///__///NOT_NULL///__///->constrained('job_categories')->cascadeOnDelete()///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///priority_group_id,job_category_id|priority_group_job_categories_unique///__"
+    ],
+    [
+        "priority_group_academic_majors///__///__///Nhóm trọng điểm — ngành đào tạo",
+        "priority_group_id///foreignUuid///__///NOT_NULL///__///->constrained('priority_groups')->cascadeOnDelete()///__",
+        "academic_major_id///foreignUuid///__///NOT_NULL///__///->constrained('academic_majors')->cascadeOnDelete()///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///priority_group_id,academic_major_id|priority_group_academic_majors_unique///__"
     ]
 ]

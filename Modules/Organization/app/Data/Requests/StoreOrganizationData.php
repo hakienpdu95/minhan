@@ -4,6 +4,7 @@ namespace Modules\Organization\Data\Requests;
 
 use App\Enums\OrganizationType;
 use App\Shared\Tenancy\Enums\OrganizationStatus;
+use Modules\Organization\Data\Requests\Concerns\ValidatesOrganizationReferences;
 use Spatie\LaravelData\Attributes\Validation\Email;
 use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -15,9 +16,12 @@ use Spatie\LaravelData\Attributes\Validation\StringType;
 use Spatie\LaravelData\Attributes\Validation\Unique;
 use Spatie\LaravelData\Attributes\Validation\Url;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Support\Validation\ValidationContext;
 
 class StoreOrganizationData extends Data
 {
+    use ValidatesOrganizationReferences;
+
     public function __construct(
         #[Required, StringType, Max(255)]
         public readonly string $name,
@@ -32,7 +36,6 @@ class StoreOrganizationData extends Data
         #[Nullable, Exists('organizations', 'id')]
         public readonly ?string $parent_id,
 
-        #[Required, StringType, Max(20)]
         public readonly string $tax_code,
 
         #[Nullable, StringType, Max(20)]
@@ -44,8 +47,9 @@ class StoreOrganizationData extends Data
         #[Nullable, Url, Max(255)]
         public readonly ?string $website,
 
-        #[Nullable, StringType, Max(100)]
-        public readonly ?string $industry,
+        public readonly ?string $industry_sector_id,
+
+        public readonly ?string $industrial_zone_id,
 
         #[Nullable, StringType]
         public readonly ?string $description,
@@ -56,7 +60,6 @@ class StoreOrganizationData extends Data
         #[Required, StringType, Size(2), Exists('provinces', 'province_code')]
         public readonly string $province_code,
 
-        #[Required, StringType, Size(5), Exists('wards', 'ward_code')]
         public readonly string $ward_code,
 
         #[Nullable, StringType]
@@ -74,4 +77,9 @@ class StoreOrganizationData extends Data
         #[Nullable, StringType, Max(20)]
         public readonly ?string $postal_code = null,
     ) {}
+
+    public static function rules(ValidationContext $context): array
+    {
+        return self::referenceRules($context->payload);
+    }
 }

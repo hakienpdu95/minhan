@@ -21,8 +21,8 @@
                     <span class="badge {{ $organization->org_type->badgeClass() }} badge-sm">{{ $organization->org_type->label() }}</span>
                 @endif
                 <span class="badge {{ $organization->status->badgeClass() }} badge-sm">{{ $organization->status->label() }}</span>
-                @if ($organization->industry)
-                    <span class="text-sm text-base-content/50">{{ $organization->industry }}</span>
+                @if ($organization->industryLabel())
+                    <span class="text-sm text-base-content/50">{{ $organization->industryLabel() }}</span>
                 @endif
             </div>
         </div>
@@ -86,7 +86,7 @@
                         <div>
                             <dt class="text-xs font-semibold text-base-content/40 uppercase tracking-wide mb-1">Lĩnh vực / Ngành nghề</dt>
                             <dd class="font-medium">
-                                {{ $organization->industry ?: 'Chưa cập nhật' }}
+                                {{ $organization->industryLabel() ?: 'Chưa cập nhật' }}
                             </dd>
                         </div>
 
@@ -132,6 +132,13 @@
                                 @endif
                             </dd>
                         </div>
+
+                        @if ($organization->industrialZone)
+                        <div>
+                            <dt class="text-xs font-semibold text-base-content/40 uppercase tracking-wide mb-1">Khu công nghiệp / khu kinh tế</dt>
+                            <dd class="font-medium">{{ $organization->industrialZone->name }}</dd>
+                        </div>
+                        @endif
 
                         <div>
                             <dt class="text-xs font-semibold text-base-content/40 uppercase tracking-wide mb-1">Website</dt>

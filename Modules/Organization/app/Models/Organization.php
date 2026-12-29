@@ -3,6 +3,8 @@
 namespace Modules\Organization\Models;
 
 use App\Enums\OrganizationType;
+use App\Models\IndustrialZone;
+use App\Models\IndustrySector;
 use App\Models\Province;
 use App\Models\User;
 use App\Models\Ward;
@@ -29,6 +31,8 @@ class Organization extends BaseOrganization implements HasMedia
         'email',
         'website',
         'industry',
+        'industry_sector_id',
+        'industrial_zone_id',
         'description',
         'logo_path',
         'address',
@@ -62,6 +66,24 @@ class Organization extends BaseOrganization implements HasMedia
         return $this->belongsToMany(User::class, 'organization_members', 'organization_id', 'user_id')
             ->withPivot(['role', 'joined_at'])
             ->withTimestamps();
+    }
+
+    public function industrialZone(): BelongsTo
+    {
+        return $this->belongsTo(IndustrialZone::class);
+    }
+
+    public function industrySector(): BelongsTo
+    {
+        return $this->belongsTo(IndustrySector::class);
+    }
+
+    /** Tên ngành theo danh mục chuẩn; bản ghi cũ chưa gán mã thì dùng chữ tự do đã nhập. */
+    public function industryLabel(): ?string
+    {
+        return $this->industrySector
+            ? $this->industrySector->code . ' — ' . $this->industrySector->name
+            : $this->industry;
     }
 
     public function province(): BelongsTo

@@ -7,7 +7,10 @@ use App\Shared\Tenancy\Enums\OrganizationStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Models\IndustrialZone;
+use App\Models\IndustrySector;
 use App\Models\Province;
+use Illuminate\Support\Collection;
 use Modules\Organization\Actions\Backend\DestroyOrganizationAction;
 use Modules\Organization\Actions\Backend\StoreOrganizationAction;
 use Modules\Organization\Actions\Backend\UpdateOrganizationAction;
@@ -56,7 +59,10 @@ class OrganizationController extends Controller
 
     public function create()
     {
-        return view('organization::create');
+        return view('organization::create', [
+            'industrySectors' => $this->industrySectorOptions(),
+            'industrialZones' => $this->industrialZoneOptions(),
+        ]);
     }
 
     public function store(Request $request, StoreOrganizationAction $action): RedirectResponse
@@ -81,7 +87,22 @@ class OrganizationController extends Controller
     {
         $organization->loadCount('members');
 
-        return view('organization::edit', compact('organization'));
+        return view('organization::edit', [
+            'organization'    => $organization,
+            'industrySectors' => $this->industrySectorOptions(),
+            'industrialZones' => $this->industrialZoneOptions(),
+        ]);
+    }
+
+    private function industrialZoneOptions(): Collection
+    {
+        return IndustrialZone::where('is_active', true)->with('province:province_code,name')
+            ->orderBy('province_code')->orderBy('name')->get(['id', 'name', 'province_code']);
+    }
+
+    private function industrySectorOptions(): Collection
+    {
+        return IndustrySector::assignable()->orderBy('code')->get(['id', 'code', 'name']);
     }
 
     public function update(Request $request, Organization $organization, UpdateOrganizationAction $action): RedirectResponse

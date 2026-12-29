@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Ward extends Model
@@ -20,6 +21,11 @@ class Ward extends Model
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];
+    }
+
+    public function areaClassifications(): HasMany
+    {
+        return $this->hasMany(AreaClassification::class, 'ward_code', 'ward_code');
     }
 
     public function province(): BelongsTo
