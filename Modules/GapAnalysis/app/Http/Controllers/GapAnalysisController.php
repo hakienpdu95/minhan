@@ -24,10 +24,16 @@ class GapAnalysisController extends Controller
         $this->authorize('viewAny', GapAnalysis::class);
 
         $canViewAll = $request->user()->hasAnyRole(['super-admin', 'business_admin']);
-        $organizationId = $canViewAll ? null : $request->user()->organization_id;
-
-        $analyses = $handler->handle(new ListGapAnalysesQuery($organizationId));
-        $eligiblePersons = $personsHandler->handle(new ListEligiblePersonsQuery($organizationId));
+        // Chuỗi rỗng = không khớp gì: null ở hai truy vấn dưới nghĩa là không giới hạn.
+        if ($canViewAll || $request->user()->can('gap_dev.manage')) {
+            $organizationId  = $canViewAll ? null : (string) $request->user()->organization_id;
+            $analyses        = $handler->handle(new ListGapAnalysesQuery($organizationId));
+            $eligiblePersons = $personsHandler->handle(new ListEligiblePersonsQuery($organizationId));
+        } else {
+            // Người chỉ có quyền xem của mình không được thấy báo cáo hay tên của người khác.
+            $analyses        = $handler->handle(new ListGapAnalysesQuery(personId: (string) $request->user()->person?->id));
+            $eligiblePersons = collect();
+        }
 
         return view('gapanalysis::reports.index', compact('analyses', 'eligiblePersons'));
     }
