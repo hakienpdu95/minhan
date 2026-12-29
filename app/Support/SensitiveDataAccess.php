@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\PermissionEnum as P;
+use App\Models\Consent;
 use App\Models\LaborProfile;
 use App\Models\Person;
 use App\Models\PersonIdentifier;
@@ -24,6 +25,7 @@ final class SensitiveDataAccess
         P::TWIN_MANAGE->value,
         P::TWIN_MANAGE_OWN->value,
         P::PROFILE_MANAGE->value,
+        P::LABOR_SENSITIVE_VIEW->value,
         P::CONSENT_MANAGE->value,
         P::GAP_DEV_MANAGE->value,
         P::GAP_DEV_VIEW_OWN->value,
@@ -33,6 +35,7 @@ final class SensitiveDataAccess
         Person::class,
         PersonIdentifier::class,
         LaborProfile::class,
+        Consent::class,
         Evidence::class,
         EvidenceFile::class,
         EvidenceVerification::class,

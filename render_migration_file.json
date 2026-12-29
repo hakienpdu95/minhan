@@ -1632,5 +1632,30 @@
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "__index///unique///__///__///__///indicator_id,period_id,province_code,dimension_type,dimension_key|indicator_values_natural_unique///__"
+    ],
+    [
+        "consents///__///__///Căn cứ xử lý dữ liệu cá nhân theo mục đích",
+        "person_id///foreignUuid///__///NOT_NULL///__///->constrained('persons')->onDelete('restrict')///Chủ thể dữ liệu",
+        "organization_id///foreignUuid///__///NOT_NULL///__///->constrained('organizations')->onDelete('restrict')///Tổ chức thu thập",
+        "purpose///string///50///NOT_NULL///__///__///Mục đích xử lý",
+        "legal_basis///string///20///NOT_NULL///'consent'///__///consent (đồng ý) hoặc statutory (theo quy định pháp luật)",
+        "policy_version///string///50///NOT_NULL///__///__///Phiên bản điều khoản đã đưa cho người dân",
+        "proof_reference///string///255///NOT_NULL///__///__///Mã phiếu đồng ý hoặc văn bản căn cứ",
+        "granted_at///timestamp///__///_NULL///NULL///__///Thời điểm đồng ý",
+        "expires_at///timestamp///__///_NULL///NULL///__///Hết hạn (null = không thời hạn)",
+        "withdrawn_at///timestamp///__///_NULL///NULL///__///Thời điểm rút lại",
+        "recorded_by///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('restrict')///Người ghi nhận",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///index///__///__///__///person_id,purpose,withdrawn_at///__"
+    ],
+    [
+        "consent_scopes///__///__///Nhóm dữ liệu nằm trong phạm vi đồng ý",
+        "consent_id///foreignUuid///__///NOT_NULL///__///->constrained('consents')->cascadeOnDelete()///__",
+        "data_category///string///30///NOT_NULL///__///__///national_id/labor_profile/ethnicity/disability",
+        "is_allowed///boolean///__///NOT_NULL///true///__///false khi rút một phần",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///consent_id,data_category///__"
     ]
 ]

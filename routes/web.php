@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\MediaJoditUploadController;
 use App\Http\Controllers\Api\MediaUploadController;
+use App\Http\Controllers\Backend\MyConsentController;
+use App\Http\Controllers\Backend\ReportingPeriodController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
 use App\Http\Controllers\Backend\Api\DashboardChartController;
 use App\Http\Controllers\Backend\Api\ForeignLanguageCertificateApiController;
@@ -88,6 +90,21 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         Route::post('/read-all',    [NotificationCenterController::class,    'markAllRead']) ->name('read-all');
         Route::delete('/{uuid}',    [NotificationCenterController::class,    'destroy'])     ->name('destroy');
     });
+
+    // ── Kỳ báo cáo & đồng ý xử lý dữ liệu ───────────────────────────────
+    Route::controller(ReportingPeriodController::class)->prefix('reporting-periods')->name('reporting-periods.')->group(function () {
+        Route::middleware('permission:reporting_period.submit|reporting_period.approve')->get('/', 'index')->name('index');
+        Route::middleware('can:reporting_period.submit')->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::post('{period}/submit', 'submit')->name('submit');
+        });
+        Route::middleware('can:reporting_period.approve')->group(function () {
+            Route::post('{period}/approve', 'approve')->name('approve');
+            Route::post('{period}/return', 'returnToDraft')->name('return');
+        });
+    });
+    Route::get('my-consents', [MyConsentController::class, 'index'])->name('my-consents.index');
+    Route::post('my-consents/{consent}/withdraw', [MyConsentController::class, 'withdraw'])->name('my-consents.withdraw');
 
     // ── Danh mục dùng chung ─────────────────────────────────────────────
     Route::get('industry-sectors', [IndustrySectorController::class, 'index'])->name('industry-sectors.index');

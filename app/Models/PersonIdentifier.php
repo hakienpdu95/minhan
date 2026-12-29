@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\ConsentPurpose;
+use App\Enums\DataCategory;
 use App\Support\RealDataGate;
 use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -46,6 +48,7 @@ class PersonIdentifier extends Model
 
             $identifier->is_synthetic = RealDataGate::isSynthetic($value);
             RealDataGate::assertAllowed($identifier->is_synthetic);
+            Person::findOrFail($identifier->person_id)->assertAllows(DataCategory::NationalId, ConsentPurpose::LaborStatistics);
             $identifier->value_hash = self::hash($value);
         });
     }

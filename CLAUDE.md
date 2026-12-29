@@ -131,9 +131,9 @@ competency-modules" — nếu thấy tài liệu cũ hoặc code cũ nhắc tớ
 
 ### Khoảng trống đã biết, có chủ đích (không phải TODO ngầm)
 
-- **Consent đầy đủ** (`consents`/`consent_scopes`/`share_grants`) chưa tồn tại — hiện chỉ có
-  `consented_at`/`consent_version` tối giản trên `campaign_participants`, có sẵn kế hoạch di dời khi module
-  PRV được xây (`docs/phan-he-chien-dich-pilot-v2.md` §3.4).
+- **Consent**: đã có `consents`/`consent_scopes` cho hồ sơ lao động (`docs/phan-he-ky-bao-cao-ho-so-lao-dong-v1.md`).
+  Chưa có `share_grants`; Campaign vẫn dùng `consented_at`/`consent_version` trên `campaign_participants`.
+- **Dữ liệu thật của người lao động đang bị chặn** bởi `App\Support\RealDataGate` và `CHECK` trong CSDL — chủ đích.
 - **Cohort đa tổ chức**: `pilot_campaigns.organization_id` chỉ nhận một tổ chức chủ trì (hoặc `null` = toàn
   hệ thống) — chưa có bảng nối kiểu `campaign_organizations` cho một đợt có nhiều đơn vị phối hợp cùng lúc.
 - **AI Orchestrator (Module 6 – AIM)**: chưa có module nào triển khai (OCR minh chứng, gợi ý ánh xạ, kill-

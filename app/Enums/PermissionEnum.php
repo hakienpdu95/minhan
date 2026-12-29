@@ -48,6 +48,10 @@ enum PermissionEnum: string
     case REPORTS_VIEW = 'reports.view';
     case FORECAST_VIEW = 'forecast.view';
 
+    case REPORTING_PERIOD_SUBMIT = 'reporting_period.submit';
+    case REPORTING_PERIOD_APPROVE = 'reporting_period.approve';
+    case LABOR_SENSITIVE_VIEW = 'labor.sensitive_view';
+
     case AI_LIMITED_READ = 'ai.limited_read';
     case AI_DRAFT_WRITE = 'ai.draft_write';
 
@@ -92,6 +96,9 @@ enum PermissionEnum: string
             self::SYS_CONFIG_MANAGE => 'Cấu hình hệ thống & Audit Log',
             self::REPORTS_VIEW => 'Xem báo cáo tổng hợp toàn hệ thống',
             self::FORECAST_VIEW => 'Xem dự báo nhu cầu kỹ năng',
+            self::REPORTING_PERIOD_SUBMIT => 'Lập và gửi duyệt kỳ báo cáo',
+            self::REPORTING_PERIOD_APPROVE => 'Duyệt chốt kỳ báo cáo',
+            self::LABOR_SENSITIVE_VIEW => 'Xem dân tộc, khuyết tật của người lao động',
             self::AI_LIMITED_READ => 'Đọc dữ liệu hạn chế cho tác vụ AI',
             self::AI_DRAFT_WRITE => 'Ghi gợi ý nháp (AI draft)',
             self::SUBSCRIPTION_VIEW => 'Xem gói dịch vụ',
@@ -111,6 +118,8 @@ enum PermissionEnum: string
             self::CFM_FULL, self::ROLE_PROFILE_MANAGE_OWN, self::RULES_MANAGE => 'Khung năng lực (CFM)',
             self::GAP_DEV_MANAGE, self::GAP_DEV_VIEW_OWN, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
+            self::LABOR_SENSITIVE_VIEW => 'Quyền riêng tư (PRV)',
+            self::REPORTING_PERIOD_SUBMIT, self::REPORTING_PERIOD_APPROVE,
             self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',
             self::CAMPAIGN_MANAGE, self::CAMPAIGN_MANAGE_OWN => 'Chiến dịch Pilot',
             self::APPRAISAL_MANAGE, self::APPRAISAL_MANAGE_OWN, self::APPRAISAL_SCORE => 'Đánh giá năng lực (TWE)',

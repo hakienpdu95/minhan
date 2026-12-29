@@ -16,13 +16,23 @@ Trạng thái (29/12/2026): đã có schema và cơ chế bảo vệ; **chưa đ
 `App\Support\RealDataGate` chỉ nhận số định danh bắt đầu bằng `9999` (không thể là số thật). `is_synthetic`
 do model tự tính, không nhận từ người nhập. CSDL có thêm `CHECK (is_synthetic = 1)` trên hai bảng.
 
-Điều kiện mở: có consent (`consents`/`consent_scopes`), có phân quyền xem trường nhạy cảm và nhật ký truy cập
-kèm mục đích. Cách mở: xem chú thích trong `RealDataGate`.
+Đã có consent và phân quyền xem (bên dưới). Trước khi mở còn cần: mẫu điều khoản được duyệt, quyết định ai được
+xem dữ liệu nhạy cảm, và cách xử lý dữ liệu đã lưu khi người dân rút đồng ý. Cách mở: xem `RealDataGate`.
+
+## Đồng ý và quyền xem
+
+- `consents` + `consent_scopes`: căn cứ theo mục đích, từng nhóm dữ liệu (số định danh, lao động, dân tộc, khuyết
+  tật). Thiếu căn cứ còn hiệu lực thì model từ chối ghi.
+- Rút đồng ý có hiệu lực ngay với việc ghi và xem; dữ liệu đã lưu chưa bị xóa.
+- Dân tộc, khuyết tật chỉ đọc qua `SensitiveLaborDataReader`: cần quyền `labor.sensitive_view` (chưa gán cho vai
+  trò nào), lý do, căn cứ còn hiệu lực. Không ghi được nhật ký thì không trả dữ liệu.
+- Màn hình: `/dashboard/reporting-periods` (gửi: `business_admin`, duyệt: `regulator`), `/dashboard/my-consents`.
 
 ## Giới hạn đã biết
 
 - Khóa kỳ nằm ở model. Câu `DB::table(...)->update()` hoặc SQL thẳng không bị chặn; code ghi hàng loạt phải tự
   gọi `ReportingPeriod::assertEditable()`.
-- Chưa có màn hình, route hay quyền riêng cho việc duyệt kỳ.
+- Chưa có màn hình ghi nhận đồng ý cho người không có tài khoản, và chưa có màn hình xem hồ sơ lao động.
+- `campaign_participants.consented_at` chưa di dời sang `consents`.
 - `ethnicity_code` chưa có danh mục dân tộc.
 - `labor_profile_groups` chưa tạo: chưa có danh sách nhóm đối tượng chính thức.

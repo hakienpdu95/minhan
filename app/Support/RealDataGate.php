@@ -10,7 +10,7 @@ use DomainException;
  * "Giả lập" được suy ra từ chính con số, không dựa vào khai báo của người nhập: 3 số đầu của số định danh
  * là mã nơi sinh (999 không tồn tại), số thứ tư là giới tính + thế kỷ (9 = nữ sinh sau năm 2300).
  *
- * Chỉ mở khi đã có consent và phân quyền xem dữ liệu nhạy cảm. Mở gồm hai việc, cố ý không có biến .env:
+ * Điều kiện mở: docs/phan-he-ky-bao-cao-ho-so-lao-dong-v1.md. Mở gồm hai việc, cố ý không có biến .env:
  * bỏ lời gọi assertAllowed() ở PersonIdentifier/LaborProfile và viết migration gỡ hai ràng buộc
  * CHECK *_synthetic_only trong CSDL.
  */
@@ -27,7 +27,7 @@ final class RealDataGate
     {
         if (! $isSynthetic) {
             throw new DomainException(
-                'Hệ thống chưa được phép nhận dữ liệu thật của người lao động: chưa có cơ chế đồng ý và phân quyền xem.',
+                'Hệ thống chưa được phép nhận dữ liệu thật của người lao động: rào chắn chưa được mở.',
             );
         }
     }

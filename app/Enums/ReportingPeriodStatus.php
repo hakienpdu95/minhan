@@ -17,6 +17,15 @@ enum ReportingPeriodStatus: string
         };
     }
 
+    public function badgeClass(): string
+    {
+        return match ($this) {
+            self::Draft   => 'badge-ghost',
+            self::Pending => 'badge-warning',
+            self::Locked  => 'badge-success',
+        };
+    }
+
     public function canTransitionTo(self $next): bool
     {
         return match ($this) {

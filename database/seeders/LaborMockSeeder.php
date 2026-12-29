@@ -2,12 +2,16 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ConsentPurpose;
+use App\Enums\DataCategory;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
+use App\Models\Consent;
 use App\Models\LaborProfile;
 use App\Models\Person;
 use App\Models\PersonIdentifier;
 use App\Models\ReportingPeriod;
+use App\Shared\Tenancy\Models\Organization;
 use App\Support\RealDataGate;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +37,10 @@ class LaborMockSeeder extends Seeder
 
                 if ($person === null) {
                     $person = Person::create(['full_name' => sprintf('Người giả lập %03d', $i)]);
+                    $this->consent($person);
                     PersonIdentifier::register($person, $number);
+                } elseif (! $person->allows(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics)) {
+                    $this->consent($person);
                 }
 
                 $employment = match (true) {
@@ -53,5 +60,13 @@ class LaborMockSeeder extends Seeder
                 ]);
             }
         });
+    }
+
+    private function consent(Person $person): void
+    {
+        Consent::grant(
+            $person, Organization::where('is_system', true)->firstOrFail(), ConsentPurpose::LaborStatistics,
+            DataCategory::cases(), 'mock-v1', 'PHIEU-GIA-LAP',
+        );
     }
 }

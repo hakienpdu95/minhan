@@ -58,6 +58,7 @@ return [
         P::ASSESSMENT_RESULTS->value,
         P::ASSESSMENT_REPROCESS->value,
         P::SUBSCRIPTION_VIEW->value,
+        P::REPORTING_PERIOD_SUBMIT->value,
     ],
 
     R::SystemAdmin->value => [
@@ -76,6 +77,7 @@ return [
     R::Regulator->value => [
         P::REPORTS_VIEW->value,
         P::FORECAST_VIEW->value,
+        P::REPORTING_PERIOD_APPROVE->value,
     ],
 
     R::AiAgent->value => [
