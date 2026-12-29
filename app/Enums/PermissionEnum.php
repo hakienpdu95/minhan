@@ -14,13 +14,6 @@ enum PermissionEnum: string
     case USERS_HR = 'users.hr';
     case USERS_MANAGE = 'users.manage';
 
-    case ASSESSMENT_VIEW = 'assessment.view';
-    case ASSESSMENT_CONFIG = 'assessment.config';
-    case ASSESSMENT_RESULTS = 'assessment.results';
-    case ASSESSMENT_REPROCESS = 'assessment.reprocess';
-    case ASSESSMENT_MANAGE = 'assessment.manage';
-    case ASSESSMENT_EXECUTE = 'assessment.execute';
-
     case GAP_DEV_MANAGE = 'gap_dev.manage';
     case GAP_DEV_VIEW_OWN = 'gap_dev.view_own';
     case CEO_DASH_FULL = 'ceo_dashboard.full';
@@ -35,8 +28,6 @@ enum PermissionEnum: string
     case CFM_FULL = 'cfm.full';
     case ROLE_PROFILE_MANAGE_OWN = 'role_profile.manage_own';
     case RULES_MANAGE = 'rules.manage';
-    case CAMPAIGN_MANAGE = 'campaign.manage';
-    case CAMPAIGN_MANAGE_OWN = 'campaign.manage_own';
     case APPRAISAL_MANAGE = 'appraisal.manage';
     case APPRAISAL_MANAGE_OWN = 'appraisal.manage_own';
     case APPRAISAL_SCORE = 'appraisal.score';
@@ -66,8 +57,6 @@ enum PermissionEnum: string
     case AI_LIMITED_READ = 'ai.limited_read';
     case AI_DRAFT_WRITE = 'ai.draft_write';
 
-    case SUBSCRIPTION_VIEW = 'subscription.view';
-
     public function label(): string
     {
         return match ($this) {
@@ -80,12 +69,6 @@ enum PermissionEnum: string
             self::USERS_VIEW => 'Xem danh sách tài khoản',
             self::USERS_HR => 'Tạo tài khoản nội bộ (onboarding)',
             self::USERS_MANAGE => 'Quản lý toàn bộ tài khoản',
-            self::ASSESSMENT_VIEW => 'Xem danh sách đợt đánh giá',
-            self::ASSESSMENT_CONFIG => 'Cấu hình đợt đánh giá',
-            self::ASSESSMENT_RESULTS => 'Xem kết quả đánh giá',
-            self::ASSESSMENT_REPROCESS => 'Tính lại kết quả đánh giá',
-            self::ASSESSMENT_MANAGE => 'Tổ chức & xác nhận đợt đánh giá',
-            self::ASSESSMENT_EXECUTE => 'Thực hiện chấm điểm/thẩm định',
             self::GAP_DEV_MANAGE => 'Phân tích khoảng cách & lộ trình phát triển',
             self::GAP_DEV_VIEW_OWN => 'Xem phân tích khoảng cách năng lực của bản thân',
             self::CEO_DASH_FULL => 'Xem báo cáo tổng quan doanh nghiệp',
@@ -97,8 +80,6 @@ enum PermissionEnum: string
             self::CFM_FULL => 'Quản trị Khung năng lực (CFM)',
             self::ROLE_PROFILE_MANAGE_OWN => 'Quản lý Hồ sơ vị trí nội bộ tổ chức',
             self::RULES_MANAGE => 'Cấu hình quy tắc tính điểm & trọng số',
-            self::CAMPAIGN_MANAGE => 'Quản lý chiến dịch Pilot',
-            self::CAMPAIGN_MANAGE_OWN => 'Quản lý chiến dịch Pilot nội bộ tổ chức',
             self::APPRAISAL_MANAGE => 'Quản lý đợt đánh giá năng lực',
             self::APPRAISAL_MANAGE_OWN => 'Quản lý đợt đánh giá năng lực nội bộ tổ chức',
             self::APPRAISAL_SCORE => 'Chấm điểm phiếu đánh giá năng lực',
@@ -123,7 +104,6 @@ enum PermissionEnum: string
             self::LABOR_SENSITIVE_VIEW => 'Xem dân tộc, khuyết tật của người lao động',
             self::AI_LIMITED_READ => 'Đọc dữ liệu hạn chế cho tác vụ AI',
             self::AI_DRAFT_WRITE => 'Ghi gợi ý nháp (AI draft)',
-            self::SUBSCRIPTION_VIEW => 'Xem gói dịch vụ',
         };
     }
 
@@ -135,8 +115,6 @@ enum PermissionEnum: string
             self::TWIN_VIEW, self::TWIN_MANAGE, self::TWIN_MANAGE_OWN => 'Bản sao số (TWE)',
             self::CONSENT_MANAGE => 'Quyền riêng tư (PRV)',
             self::USERS_VIEW, self::USERS_HR, self::USERS_MANAGE, self::IAM_FULL => 'Tài khoản (IAM)',
-            self::ASSESSMENT_VIEW, self::ASSESSMENT_CONFIG, self::ASSESSMENT_RESULTS,
-            self::ASSESSMENT_REPROCESS, self::ASSESSMENT_MANAGE, self::ASSESSMENT_EXECUTE,
             self::CFM_FULL, self::ROLE_PROFILE_MANAGE_OWN, self::RULES_MANAGE => 'Khung năng lực (CFM)',
             self::GAP_DEV_MANAGE, self::GAP_DEV_VIEW_OWN, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW,
             self::TRAINING_ORDER_PLACE, self::TRAINING_ORDER_RESPOND => 'Phát triển (DEV)',
@@ -145,11 +123,9 @@ enum PermissionEnum: string
             self::REPORTING_PERIOD_SUBMIT, self::REPORTING_PERIOD_APPROVE, self::LABOR_STATISTICS,
             self::DEMAND_MANAGE, self::DEMAND_CONFIRM, self::TRAINING_DATA_MANAGE, self::TRAINING_DATA_VIEW, self::TRAINING_DATA_CONFIRM,
             self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',
-            self::CAMPAIGN_MANAGE, self::CAMPAIGN_MANAGE_OWN => 'Chiến dịch Pilot',
             self::APPRAISAL_MANAGE, self::APPRAISAL_MANAGE_OWN, self::APPRAISAL_SCORE => 'Đánh giá năng lực (TWE)',
             self::PROMPT_MGMT, self::AI_LIMITED_READ, self::AI_DRAFT_WRITE => 'Điều phối AI (AIM)',
             self::SYS_CONFIG_MANAGE => 'Hệ thống',
-            self::SUBSCRIPTION_VIEW => 'Gói dịch vụ',
         };
     }
 

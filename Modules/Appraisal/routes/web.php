@@ -15,8 +15,6 @@ Route::middleware(['auth'])->prefix('backend/api')->name('backend.api.')->group(
 Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
     Route::resource('appraisal-cycles', AppraisalCycleController::class)->except(['show', 'update']);
 
-    Route::get('appraisal-cycles-campaigns', [AppraisalCycleController::class, 'campaignsForOrganization'])
-        ->name('appraisal-cycles.campaigns-for-organization');
 
     Route::get('appraisal-cycles/{appraisal_cycle}/resolve-subject', [AppraisalCycleController::class, 'resolveSubjectRoleProfile'])
         ->name('appraisal-cycles.resolve-subject');

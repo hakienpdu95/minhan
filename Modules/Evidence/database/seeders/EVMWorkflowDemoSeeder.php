@@ -9,12 +9,7 @@ use App\Shared\Tenancy\Enums\OrganizationStatus;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Modules\Assessment\Services\MembershipSyncService;
-use Modules\Campaign\Enums\CampaignStatus;
-use Modules\Campaign\Enums\ParticipantStatus;
-use Modules\Campaign\Models\CampaignParticipant;
-use Modules\Campaign\Models\CampaignTargetPosition;
-use Modules\Campaign\Models\PilotCampaign;
+use Modules\Organization\Services\MembershipSyncService;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\Organization\Enums\MemberRole;
@@ -52,12 +47,6 @@ class EVMWorkflowDemoSeeder extends Seeder
         ]);
 
         $membershipSyncService = app(MembershipSyncService::class);
-        $person = $membershipSyncService->ensurePerson($user);
-        $membershipSyncService->join($user, $organization, MemberRole::Member);
-
-        setPermissionsTeamId($organization->id);
-        $user->syncRoles([RoleEnum::Individual->value]);
-        setPermissionsTeamId(null);
 
         $domain = \Modules\CompetencyFramework\Models\CompetencyDomain::create([
             'code'       => 'AI',
@@ -128,29 +117,11 @@ class EVMWorkflowDemoSeeder extends Seeder
             'is_mandatory'     => true,
         ]);
 
-        $campaign = PilotCampaign::create([
-            'organization_id' => $organization->id,
-            'created_by'      => $user->id,
-            'name'            => 'Chiến dịch Pilot — Đánh giá năng lực AI',
-            'start_date'      => now(),
-            'status'          => CampaignStatus::Active->value,
-        ]);
+        $membershipSyncService->join($user, $organization, MemberRole::Member, ['position_id' => $jobPosition->id]);
+        setPermissionsTeamId($organization->id);
+        $user->syncRoles([RoleEnum::Individual->value]);
+        setPermissionsTeamId(null);
 
-        CampaignTargetPosition::create([
-            'campaign_id'  => $campaign->id,
-            'position_id'  => $jobPosition->id,
-            'target_quota' => 1,
-        ]);
-
-        CampaignParticipant::create([
-            'campaign_id'        => $campaign->id,
-            'person_id'          => $person->id,
-            'target_position_id' => $jobPosition->id,
-            'status'             => ParticipantStatus::Active->value,
-            'invited_at'         => now(),
-            'responded_at'       => now(),
-        ]);
-
-        $this->command?->info('✓ Đã seed EVM workflow demo: THUCHOCVN → nhanvien_test (Individual, Person) → CFM (AIW-01/L3) → JobPosition/RoleProfile → PilotCampaign/Participant.');
+        $this->command?->info('✓ Đã seed EVM workflow demo: THUCHOCVN → nhanvien_test (Individual, Person) → CFM (AIW-01/L3) → JobPosition/RoleProfile.');
     }
 }

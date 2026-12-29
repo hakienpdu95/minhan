@@ -23,9 +23,6 @@ class StoreAppraisalCycleData extends Data
         #[Nullable, Date]
         public readonly ?string $end_date = null,
 
-        #[Nullable, Uuid, Exists('pilot_campaigns', 'id')]
-        public readonly ?string $campaign_id = null,
-
         #[Nullable, Uuid, Exists('organizations', 'id')]
         public readonly ?string $organization_id = null,
     ) {}

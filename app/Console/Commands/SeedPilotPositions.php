@@ -49,11 +49,11 @@ class SeedPilotPositions extends Command
 
     private const NOTE = 'Dữ liệu mẫu, chờ Sở thay thế.';
 
-    public const PROOF = 'PHIEU-MAU-THI-DIEM';
+    private const PROOF = 'PHIEU-MAU-THI-DIEM';
 
     /** Dữ liệu của phân hệ khác gắn với một người. Nhiều bảng xóa dây chuyền hoặc không có khóa ngoại, nên phải tự kiểm tra trước khi gỡ. */
     private const PERSON_LINKS = [
-        'memberships' => ['person_id'], 'campaign_participants' => ['person_id'], 'twin_state_nodes' => ['person_id'], 'gap_analyses' => ['person_id'],
+        'memberships' => ['person_id'], 'twin_state_nodes' => ['person_id'], 'gap_analyses' => ['person_id'],
         'evidences' => ['person_id'], 'evidence_mappings' => ['person_id'], 'evidence_sources' => ['provider_person_id'], 'evidence_verifications' => ['verifier_person_id'],
         'evidence_clarification_requests' => ['requester_id'], 'evidence_clarification_replies' => ['sender_id'],
         'appraisal_assignments' => ['subject_person_id', 'assessor_person_id'],
@@ -196,8 +196,7 @@ class SeedPilotPositions extends Command
         // Các bảng này không có khóa ngoại chặn xóa, nên phải tự kiểm tra để không làm mất liên kết của người dùng.
         foreach ([
             'appraisal_assignments' => ['role_profile_id', $profiles], 'gap_analyses' => ['role_profile_id', $profiles],
-            'memberships' => ['position_id', $positions->modelKeys()], 'campaign_target_positions' => ['position_id', $positions->modelKeys()],
-            'campaign_participants' => ['target_position_id', $positions->modelKeys()],
+            'memberships' => ['position_id', $positions->modelKeys()],
         ] as $table => [$column, $ids]) {
             if (DB::table($table)->whereIn($column, $ids)->exists()) {
                 throw new DomainException("Vị trí mẫu đang được dùng ở bảng {$table}, chưa gỡ gì.");

@@ -5,7 +5,7 @@ namespace Modules\Evidence\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Modules\Assessment\Services\MembershipSyncService;
+use Modules\Organization\Services\MembershipSyncService;
 use Modules\Evidence\Actions\ResolveClarificationRequestAction;
 use Modules\Evidence\Actions\StoreClarificationRequestAction;
 use Modules\Evidence\Data\StoreClarificationRequestData;

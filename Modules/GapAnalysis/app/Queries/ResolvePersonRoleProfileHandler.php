@@ -6,8 +6,6 @@ use App\Models\Membership;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Modules\Appraisal\Models\AppraisalAssignment;
-use Modules\Campaign\Enums\ParticipantStatus;
-use Modules\Campaign\Models\CampaignParticipant;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\RoleProfile;
 
@@ -33,15 +31,6 @@ class ResolvePersonRoleProfileHandler implements QueryHandlerInterface
             ->activeNow()
             ->whereNotNull('position_id')
             ->value('position_id');
-
-        if ($positionId === null) {
-            $positionId = CampaignParticipant::query()
-                ->where('person_id', $query->personId)
-                ->whereNotIn('status', [ParticipantStatus::Withdrawn->value])
-                ->whereNotNull('target_position_id')
-                ->latest('invited_at')
-                ->value('target_position_id');
-        }
 
         if ($positionId === null) {
             return null;

@@ -1,3 +1,7 @@
+> **Phạm vi hiện tại theo Đề án phát triển nguồn nhân lực tỉnh Phú Thọ.** Đã bỏ hai phân hệ không có trong Đề án: *Chiến dịch Pilot* (Module 1)
+> và *Kế hoạch phát triển* cá nhân (Module 5). Phần còn lại phục vụ nhiệm vụ 12 (bộ chuẩn nhân lực, đánh giá năng lực, khoảng cách kỹ năng) và
+> Hồ sơ năng lực số. Đối chiếu từng phân hệ: `docs/doi-chieu-de-an.md`.
+
 ### 1. Tổng hợp thông tin cốt lõi của dự án
 
 Dự án nhằm xây dựng một hệ thống tạo lập, duy trì và cập nhật biểu diễn số có cấu trúc về trạng thái năng lực của cá nhân tại từng thời điểm (Bản sao số năng lực).
@@ -88,7 +92,6 @@ Hệ thống được thiết kế theo kiến trúc 5 lớp (Thu thập, Chuẩ
 
 * *Phân hệ Tài khoản:* Đăng ký, đăng nhập, MFA, quản lý mã định danh nội bộ (pseudonymization).
 * *Phân hệ Tổ chức & Quan hệ:* Quản lý doanh nghiệp, cơ sở đào tạo, quan hệ lao động (ngày bắt đầu/kết thúc), tự động thu hồi quyền khi kết thúc quan hệ.
-* *Phân hệ Chiến dịch Pilot:* Quản lý lời mời, theo dõi trạng thái tham gia (onboarding) của người dùng.
 
 **Module 2: CFM (Quản trị Khung năng lực - Competency Framework)**
 
@@ -119,7 +122,6 @@ Hệ thống được thiết kế theo kiến trúc 5 lớp (Thu thập, Chuẩ
 **Module 5: DEV (Phân tích khoảng cách & Phát triển)**
 
 * *Phân hệ Gap Analysis:* So sánh năng lực hiện tại với vị trí mục tiêu, bóc tách giữa việc "thiếu năng lực" và "chưa đủ dữ liệu".
-* *Phân hệ Kế hoạch phát triển:* Tạo lộ trình học tập, gán khóa học/nhiệm vụ, theo dõi tiến độ (planned, in-progress, completed).
 
 **Module 6: AIM (Điều phối AI - AI Orchestrator)**
 
@@ -260,7 +262,6 @@ Dựa trên tài liệu Đặc tả kỹ thuật MVP v0.1 và Bản thuyết min
 * **Theo dõi quan hệ theo thời gian (IAM-03):** Quan hệ giữa cá nhân và tổ chức phải có ngày bắt đầu (`effective_from`) và ngày kết thúc (`effective_to`); khi kết thúc quan hệ, quyền truy cập của tổ chức tự động bị thu hồi.
 
 
-* **Chiến dịch thử nghiệm (IAM-04):** Cần theo dõi trạng thái tham gia của người dùng qua các bước: được mời (invited), chấp nhận (accepted), đang tham gia (active), rút lui (withdrawn), hoàn thành (completed).
 
 
 * **Sự đồng ý & Chia sẻ dữ liệu (SEC-01):** Việc chia sẻ phải gắn với mục đích, phạm vi dữ liệu, bên nhận, thời hạn và có thể thu hồi. (Vì không dùng JSON, ta phải thiết kế các bảng phụ (child tables) để lưu chi tiết các hạng mục được chia sẻ).
@@ -314,31 +315,6 @@ Bảng này liên kết bảng `persons` (từ phân hệ Tài khoản) với `o
 
 
 
-#### Nhóm 2.3: Chiến dịch Pilot & Onboarding (Campaigns)
-
-**Bảng 3: `pilot_campaigns` (Chiến dịch Thử nghiệm)**
-
-* `id` (UUID, Primary)
-* `organization_id` (UUID, Foreign Key -> `organizations.id`): Tổ chức chủ trì chiến dịch.
-* `name` (String): Tên chiến dịch (VD: Đánh giá năng lực NV Kho 2026).
-
-
-* `start_date` (Date)
-* `end_date` (Date, Nullable)
-* `status` (Enum/String): `draft`, `active`, `completed`, `cancelled`.
-
-
-
-**Bảng 4: `campaign_participants` (Theo dõi trạng thái người tham gia)**
-
-* `id` (UUID, Primary)
-* `campaign_id` (UUID, Foreign Key -> `pilot_campaigns.id`)
-* `person_id` (UUID, Foreign Key -> `persons.id`)
-* `status` (Enum/String): `invited` (đã mời), `accepted` (đã chấp nhận), `active` (đang tham gia), `withdrawn` (rút lui), `completed` (đã hoàn thành).
-
-
-* `invited_at` (Datetime)
-* `responded_at` (Datetime, Nullable): Thời điểm người dùng phản hồi lời mời.
 
 #### Nhóm 2.4: Sự Đồng ý & Phân quyền Chia sẻ (Consent & Share Grants)
 
@@ -420,106 +396,6 @@ Thiết kế này đã chuẩn bị nền tảng hoàn hảo để gắn kết v
 
 -------------------------------------------------------------------------------
 
-Dựa trên tài liệu Đặc tả kỹ thuật MVP v0.1 (đặc biệt là yêu cầu **IAM-04**) và Bản thuyết minh chi tiết về thiết kế thử nghiệm, **Phân hệ Chiến dịch Pilot (Pilot Campaign Management)** đóng vai trò là "phễu lọc" để tuyển chọn, theo dõi và quản lý vòng đời tham gia của người dùng.
-
-Để giải quyết triệt để yêu cầu **KHÔNG sử dụng JSON** đối với các trường dữ liệu phức tạp như "nhóm đối tượng" hay "điều kiện tham gia", thiết kế cơ sở dữ liệu dưới đây sẽ thực hiện chuẩn hóa (Normalization) mức cao bằng cách chia nhỏ thành các bảng quan hệ (Relational Tables).
-
-Dưới đây là phân tích và thiết kế CSDL chi tiết cho Phân hệ Chiến dịch Pilot:
-
-### 1. Phân tích nguyên tắc thiết kế từ tài liệu
-
-* **Quản lý chiến dịch và đối tượng (IAM-04):** Hệ thống cần tạo được chiến dịch pilot, xác định nhóm đối tượng mục tiêu, điều kiện tham gia và phát hành lời mời.
-
-
-* **Theo dõi trạng thái Onboarding (IAM-04):** Bắt buộc phải theo dõi sát sao tiến trình của từng cá nhân qua các trạng thái: `invited` (đã mời), `accepted` (đã chấp nhận), `active` (đang tham gia), `withdrawn` (rút lui), `completed` (đã hoàn thành).
-
-
-* **Sự đồng ý và tự nguyện:** Việc tham gia pilot phải dựa trên sự tự nguyện và người dùng phải xác nhận đồng ý với các điều khoản xử lý dữ liệu.
-
-
-* **Liên kết vị trí mục tiêu:** Mỗi chiến dịch sẽ nhắm đến một hoặc một vài vị trí việc làm mục tiêu (ví dụ: Nhân sự kho, Tư vấn viên) để kích hoạt phiên bản khung năng lực tương ứng.
-
-
-
----
-
-### 2. Thiết kế Cơ sở dữ liệu (Database Schema)
-
-Các bảng thiết kế sử dụng ULID/UUID v7 làm khóa chính (thay UUID v4 truyền thống — xem khuyến nghị hiệu chỉnh hiệu năng tại phân hệ Đồ thị phụ thuộc, Mục 4), tích hợp `timestamps()` và `softDeletes()` để bảo toàn lịch sử dữ liệu.
-
-#### Bảng 1: `pilot_campaigns` (Thông tin gốc của Chiến dịch)
-
-Lưu trữ thông tin tổng quan, thời hạn và trạng thái của chiến dịch.
-
-* `id` (UUID, Primary)
-* `organization_id` (UUID, Nullable, Foreign Key -> `organizations.id`): Đơn vị chủ trì (Nếu THUCHOCVN chủ trì toàn hệ thống thì để null, nếu một doanh nghiệp cụ thể tự chạy pilot nội bộ thì điền ID doanh nghiệp).
-
-
-* `name` (String): Tên chiến dịch (VD: "Đánh giá năng lực Khối Vận hành 2026").
-* `description` (Text, Nullable): Mô tả mục tiêu chiến dịch.
-* `start_date` (Date): Ngày bắt đầu.
-* `end_date` (Date, Nullable): Ngày kết thúc.
-* `status` (Enum/String): `draft` (bản nháp), `active` (đang chạy), `completed` (đã hoàn thành), `cancelled` (đã hủy).
-
-
-
-#### Bảng 2: `campaign_target_positions` (Nhóm đối tượng / Vị trí mục tiêu)
-
-*Giải quyết việc không dùng JSON array để lưu danh sách các vị trí áp dụng trong chiến dịch.*
-
-* `id` (UUID, Primary)
-* `campaign_id` (UUID, Foreign Key -> `pilot_campaigns.id`)
-* `position_id` (UUID, Foreign Key): Trỏ đến bảng Vị trí việc làm (sẽ định nghĩa ở module Khung năng lực).
-
-
-* `target_quota` (Integer, Nullable): Số lượng chỉ tiêu hồ sơ dự kiến cho vị trí này (VD: Cần 50 hồ sơ Nhân viên QC).
-
-#### Bảng 3: `campaign_eligibility_rules` (Điều kiện tham gia chiến dịch)
-
-Đây là bảng quan trọng để thay thế trường JSON `eligibility_conditions`. Thay vì lưu object `{"age": ">18", "org_type": "enterprise"}`, ta chuẩn hóa thành các dòng logic.
-
-* `id` (UUID, Primary)
-* `campaign_id` (UUID, Foreign Key -> `pilot_campaigns.id`)
-* `attribute_name` (String): Tên thuộc tính cần kiểm tra (VD: `employment_status`, `age`, `department`).
-* `operator` (Enum/String): Toán tử so sánh (`=`, `>`, `<`, `IN`, `NOT IN`).
-* `attribute_value` (String): Giá trị điều kiện để hệ thống đối chiếu lọc danh sách.
-
-#### Bảng 4: `campaign_participants` (Quản lý trạng thái Onboarding của Cá nhân)
-
-Bảng này đáp ứng trực tiếp yêu cầu theo dõi vòng đời người tham gia (IAM-04). Liên kết giữa cá nhân (`persons`) và chiến dịch (`pilot_campaigns`).
-
-* `id` (UUID, Primary)
-* `campaign_id` (UUID, Foreign Key -> `pilot_campaigns.id`)
-* `person_id` (UUID, Foreign Key -> `persons.id`)
-* `target_position_id` (UUID, Nullable, Foreign Key): Vị trí cụ thể mà cá nhân này được gán trong chiến dịch.
-* `status` (Enum/String): `invited` (hệ thống đã gửi lời mời), `accepted` (người dùng đồng ý), `active` (đã hoàn thiện hồ sơ ban đầu/T0), `withdrawn` (người dùng xin rút lui), `completed` (đã hoàn thành chu trình T1/Tn).
-
-
-* `invited_at` (Datetime): Thời điểm phát hành lời mời.
-* `responded_at` (Datetime, Nullable): Thời điểm người dùng click "Chấp nhận" hoặc "Từ chối".
-* `completed_at` (Datetime, Nullable): Thời điểm chốt kết quả đợt pilot cho cá nhân này.
-
-#### Bảng 5: `campaign_consent_records` (Hồ sơ pháp lý: Sự đồng ý tham gia)
-
-Bảo đảm tính tuân thủ pháp lý theo thiết kế Privacy by Design. Cá nhân tham gia phải xác nhận đồng ý xử lý dữ liệu.
-
-* `id` (UUID, Primary)
-* `campaign_participant_id` (UUID, Foreign Key -> `campaign_participants.id`)
-* `consent_id` (UUID, Foreign Key -> `consents.id` - liên kết với bảng `consents` ở Phân hệ Quan hệ & Tổ chức đã thiết kế trước đó).
-* `agreed_at` (Datetime): Thời điểm ký/xác nhận điện tử.
-
----
-
-### 3. Đánh giá tính tối ưu và ứng dụng của Thiết kế
-
-1. **Tuân thủ tuyệt đối quy tắc Anti-JSON:** Thay vì nhồi nhét "Nhóm đối tượng" và "Điều kiện lọc" vào các cột JSON (gây khó khăn cho Query Builder của Laravel khi muốn lọc dữ liệu lớn), thiết kế bảng `campaign_eligibility_rules` và `campaign_target_positions` cho phép dùng các truy vấn `JOIN` hoặc `EXISTS` thuần túy trong SQL. Điều này tăng tốc độ truy vấn khi hệ thống dùng Cronjob để quét danh sách và gửi hàng loạt email lời mời (invited).
-2. **Tracking vòng đời Onboarding rõ nét (IAM-04):** Bảng `campaign_participants` đóng vai trò là "Sổ điểm danh". Quản trị viên (THUCHOCVN hoặc Doanh nghiệp) nhìn vào bảng này có thể vẽ được phễu chuyển đổi (Funnel): Bao nhiêu người được mời (`invited`) $\rightarrow$ Bao nhiêu người phản hồi (`responded_at`) $\rightarrow$ Bao nhiêu người đang hoạt động tạo minh chứng (`active`) $\rightarrow$ Bao nhiêu người rụng (`withdrawn`).
-
-
-3. **Chuẩn bị dữ liệu cho Module Kế tiếp (Khung năng lực & Đánh giá):** Bảng `campaign_participants` đã chốt được `person_id` và `target_position_id`. Ngay khi trạng thái chuyển sang `active`, hệ thống sẽ kích hoạt Module Khung Năng Lực (CFM) để kéo chính xác phiên bản khung năng lực tương ứng với vị trí đó, làm cơ sở để người dùng bắt đầu nộp minh chứng thiết lập trạng thái T0.
-
--------------------------------------------------------------------------------
-
 Dựa trên bản Đặc tả MVP v0.1 (Yêu cầu CF-01, CF-02) và Khung năng lực mẫu TCF v1.0 (Mục 8: Mẫu hồ sơ yêu cầu theo vị trí việc làm), Phân hệ **Hồ sơ vị trí (Role Profile)** đóng vai trò là "Lớp thứ 3" trong kiến trúc khung năng lực. Nó kết nối các năng lực trừu tượng (Lớp 1 & Lớp 2) với bối cảnh thực tế của một doanh nghiệp (Nhiệm vụ, Mức yêu cầu, Loại minh chứng bắt buộc).
 
 Đặc biệt, hệ thống yêu cầu quản lý phiên bản nghiêm ngặt (không ghi đè bản cũ). Để tuân thủ nguyên tắc **KHÔNG sử dụng JSON**, chúng ta phải phân rã các mảng dữ liệu (như danh sách nhiệm vụ, danh sách năng lực yêu cầu, quy định minh chứng) thành các bảng quan hệ (Relational Tables).
@@ -540,7 +416,7 @@ Dưới đây là thiết kế CSDL chi tiết cho Phân hệ Hồ sơ vị trí
 * **Quy định Minh chứng:** Xác định rõ vị trí này cần nộp loại minh chứng nào, số lượng bao nhiêu, nguồn từ đâu và thời hạn hiệu lực.
 
 
-* **Liên kết module trước:** `job_position_id` của phân hệ này chính là khóa ngoại được gọi từ bảng `memberships` (Phân hệ IAM) và `campaign_target_positions` (Phân hệ Pilot) đã thiết kế trước đó.
+* **Liên kết module trước:** `job_position_id` của phân hệ này chính là khóa ngoại được gọi từ bảng `memberships` (Phân hệ IAM) đã thiết kế trước đó.
 
 ---
 
@@ -680,7 +556,7 @@ Kiểm soát chặt chẽ người dùng phải nộp đúng loại giấy tờ 
 2. **Khả năng mở rộng cho AI (AI Orchestrator):** Vì chúng ta không dùng JSON, các bảng `role_profile_tasks` và `role_profile_competencies` có cấu trúc rất tường minh. Khi AI (Use case AI-04) thực hiện chấm điểm, hệ thống có thể dễ dàng lấy danh sách text từ các bảng này ghép vào Prompt: *"Đối chiếu minh chứng tải lên với nhiệm vụ {task_name} và kiểm tra xem có đạt mức {target_level} không"*.
 
 
-3. **Tích hợp hoàn hảo với module kề trước:** Trong phân hệ Pilot Campaign đã có bảng `campaign_participants` lưu trường `target_position_id`. Khi một chiến dịch bắt đầu, hệ thống chỉ cần query `SELECT * FROM role_profiles WHERE job_position_id = ? AND status = 'active'` để hiển thị chính xác bộ tiêu chuẩn chấm điểm cho người tham gia đó.
+3. **Tích hợp hoàn hảo với module kề trước:** Bảng `memberships` lưu trường `position_id`. Khi một đợt đánh giá bắt đầu, hệ thống chỉ cần query `SELECT * FROM role_profiles WHERE job_position_id = ? AND status = 'active'` để hiển thị chính xác bộ tiêu chuẩn chấm điểm cho người tham gia đó.
 
 -------------------------------------------------------------------------------
 Dựa trên các tài liệu Đặc tả kỹ thuật MVP v0.1 (yêu cầu CF-02, CF-04, BR-06), Khung năng lực mẫu TCF v1.0 (kiến trúc phân cấp từ Miền năng lực đến Chỉ báo), và Bản mô tả sáng chế (quản lý phiên bản từ điển năng lực), **Phân hệ Cấu trúc năng lực (Competency Framework Management - CFM)** chính là "Từ điển gốc" (Dictionary) của toàn bộ hệ thống.
@@ -1328,7 +1204,6 @@ Lưu trữ thông tin về một kỳ đánh giá định kỳ hoặc đột xu�
 
 * `id` (UUID, Primary)
 * `organization_id` (UUID, Foreign Key $\rightarrow$ `organizations.id`): Đơn vị tổ chức.
-* `campaign_id` (UUID, Nullable, Foreign Key $\rightarrow$ `pilot_campaigns.id`): Nếu đợt đánh giá này thuộc một chiến dịch Pilot.
 
 
 * `name` (String): Tên đợt (VD: "Đánh giá năng lực cuối năm 2026").
@@ -1718,7 +1593,7 @@ Dưới đây là phân tích ngữ cảnh và thiết kế CSDL chi tiết cho 
 * **Chỉ rõ nguyên nhân (Missing Evidences/Criteria):** Yêu cầu GAP-01 chỉ rõ phải hiển thị được minh chứng nào còn thiếu. Do đó, ta cần một bảng con để liệt kê chính xác các "lỗ hổng" (ví dụ: thiếu chứng chỉ ISO, hoặc điểm tự đánh giá thấp) thay vì lưu vào một mảng JSON.
 
 
-* **Kích hoạt Kế hoạch phát triển (Triggering DEV):** Kết quả từ phân hệ này là cơ sở trực tiếp để tạo ra Kế hoạch phát triển (Development Plan) ở bước tiếp theo.
+* **Đầu ra:** Kết quả từ phân hệ này là căn cứ tổng hợp nhu cầu đào tạo theo nghề.
 
 
 
@@ -1740,7 +1615,6 @@ Lưu trữ thông tin tổng quan của một lần chạy phân tích cho một
 * `role_profile_id` (UUID, Foreign Key $\rightarrow$ `role_profiles.id`): Hồ sơ vị trí mục tiêu được dùng làm hệ quy chiếu.
 
 
-* `campaign_id` (UUID, Nullable, Foreign Key $\rightarrow$ `pilot_campaigns.id`): Nếu việc phân tích này nằm trong một chiến dịch Pilot.
 
 
 * `analyzed_at` (Datetime): Thời điểm chốt báo cáo phân tích.
@@ -1773,7 +1647,7 @@ Bảng này đối chiếu 1-1 giữa Mức hiện tại và Mức mục tiêu. 
 
 #### Nhóm 2.3: Bóc tách Nguyên nhân Khoảng cách (The Missing Pieces)
 
-Để không lưu mảng JSON các lý do thiếu sót, ta thiết kế một bảng con chi tiết. Bảng này cực kỳ hữu ích cho AI Orchestrator khi đọc dữ liệu để sinh ra lời gợi ý Kế hoạch phát triển (Use case AI-05).
+Để không lưu mảng JSON các lý do thiếu sót, ta thiết kế một bảng con chi tiết.
 
 **Bảng 3: `gap_missing_requirements` (Chi tiết các yêu cầu còn thiếu)**
 
@@ -1800,125 +1674,3 @@ Bảng này đối chiếu 1-1 giữa Mức hiện tại và Mức mục tiêu. 
 
 
 2. **Xử lý bài toán "Chưa đủ dữ liệu":** Bảng 2 giải quyết triệt để yêu cầu nghiệp vụ: Phân biệt rõ "Thiếu năng lực" và "Chưa đủ dữ liệu". Nếu `current_snapshot_id` trỏ về một Snapshot có mức `M0` (Insufficient Data), cột `gap_category` sẽ được gán là `insufficient_data`. Hệ thống sẽ không trừ điểm, mà ở Bảng 3 sẽ tự động generate ra các dòng `missing_evidence` yêu cầu nhân viên bổ sung hồ sơ thay vì ép đi học.
-
-
-3. **Kích hoạt Module Liền kề (Kế hoạch phát triển):** Dữ liệu từ bảng `gap_missing_requirements` là đầu vào hoàn hảo cho module Lập Kế hoạch Phát triển (DEV-01, DEV-02). Nếu Bảng 3 báo `missing_evidence` (Thiếu sản phẩm thực tế), hệ thống/Kế hoạch sẽ tự động gợi ý "Giao nhiệm vụ thực hành". Nếu Bảng 3 báo `failed_criterion` (Thiếu kiến thức), hệ thống sẽ gợi ý "Khóa học ngắn hạn". Mọi thứ được liên kết logic bằng ID mà không cần AI phải nội suy lại từ đầu.
-
--------------------------------------------------------------------------------
-Dựa trên Đặc tả kỹ thuật MVP v0.1 (Yêu cầu DEV-01 đến DEV-04) và Bản thuyết minh chi tiết (Mục VII.4: Thực hiện hoạt động phát triển), **Phân hệ Kế hoạch phát triển (Development Plan)** là bước chuyển hóa mang tính hành động (Actionable) của toàn bộ hệ thống.
-
-Nếu Phân hệ *Gap Analysis* chỉ ra "bạn đang thiếu gì", thì Phân hệ này trả lời câu hỏi "bạn cần làm gì, trong bao lâu, ai hỗ trợ và kết quả tạo ra là gì để bù đắp khoảng trống đó".
-
-Đặc biệt, hệ thống quy định nguyên tắc cốt lõi: *"Không mặc nhiên coi việc hoàn thành khóa học hoặc hoạt động là đã nâng mức năng lực; trạng thái chỉ được cập nhật khi có minh chứng phù hợp và đủ điều kiện đánh giá"* (Quy tắc sinh ra trạng thái T1).
-
-Để tuân thủ yêu cầu **KHÔNG sử dụng JSON**, dưới đây là phân tích ngữ cảnh và thiết kế CSDL chuẩn hóa chi tiết:
-
-### 1. Phân tích ngữ cảnh chi tiết và Luồng nghiệp vụ
-
-* **Tính kế thừa (Inheritance):** Kế hoạch phát triển kế thừa trực tiếp từ Báo cáo Khoảng cách (Gap Analysis). Mỗi mục tiêu trong kế hoạch phải neo vào một năng lực cần cải thiện đã được phát hiện trước đó.
-
-
-* **Đa dạng loại hình hoạt động (DEV-02):** Hoạt động không chỉ là "đi học". Nó có thể là khóa học, bài thực hành, nhiệm vụ thực tế tại nơi làm việc, dự án cải tiến, hoặc quá trình được kèm cặp/cố vấn (mentoring). Mỗi hoạt động phải có KPI và thời hạn rõ ràng.
-
-
-* **Người hỗ trợ (Mentorship):** Cần lưu rõ ai là người hướng dẫn, cố vấn hoặc xác nhận cho hoạt động đó.
-
-
-* **Human-in-the-loop (DEV-04):** AI có thể đọc kết quả Gap Analysis và gợi ý một lộ trình học tập, nhưng Kế hoạch này ban đầu chỉ ở trạng thái "nháp" (draft). Người dùng hoặc Quản lý phải trực tiếp chọn, sửa và phê duyệt (approved) thì kế hoạch mới chính thức có hiệu lực.
-
-
-* **Khép kín vòng lặp (Closing the loop):** Đầu ra của một Hoạt động phát triển bắt buộc phải là một hoặc nhiều **Minh chứng mới** (New Evidences). Các minh chứng này sẽ được đẩy ngược lại Phân hệ Intake $\rightarrow$ Workflow $\rightarrow$ Assessment để chấm điểm lại, từ đó Động cơ Bản sao số sinh ra trạng thái T1.
-
-
-
----
-
-### 2. Thiết kế Cơ sở dữ liệu (Database Schema)
-
-Sử dụng khóa chính dạng ULID/UUID v7 (thay UUID v4 truyền thống — xem khuyến nghị hiệu chỉnh hiệu năng tại phân hệ Đồ thị phụ thuộc, Mục 4), tích hợp `timestamps()` và `softDeletes()`.
-
-#### Nhóm 2.1: Kế hoạch Tổng thể (The Plan Header)
-
-**Bảng 1: `development_plans` (Kế hoạch Phát triển Tổng thể)**
-Lưu trữ thông tin bao trùm của một bản kế hoạch, đáp ứng yêu cầu DEV-01.
-
-* `id` (UUID, Primary)
-* `person_id` (UUID, Foreign Key $\rightarrow$ `persons.id`): Chủ thể thực hiện kế hoạch.
-* `gap_analysis_id` (UUID, Nullable, Foreign Key $\rightarrow$ `gap_analyses.id`): Liên kết trực tiếp về bản báo cáo khoảng cách đã kích hoạt kế hoạch này.
-* `name` (String): Tên kế hoạch (VD: "Lộ trình hoàn thiện năng lực QC Quý 4/2026").
-* `status` (Enum/String): `draft` (bản nháp do AI hoặc hệ thống tạo), `approved` (đã được duyệt), `in_progress` (đang thực hiện), `completed` (đã hoàn thành), `cancelled` (đã hủy).
-
-
-* `approved_by_id` (UUID, Nullable, Foreign Key $\rightarrow$ `persons.id`): Người quản lý phê duyệt kế hoạch này.
-
-
-* `start_date` (Date): Ngày bắt đầu.
-* `target_date` (Date): Ngày mục tiêu hoàn thành toàn bộ.
-
-#### Nhóm 2.2: Mục tiêu Kế hoạch (The Goals)
-
-**Bảng 2: `development_plan_goals` (Các mục tiêu năng lực cần cải thiện)**
-*Không dùng JSON mảng mục tiêu. Bảng này bóc tách từng năng lực cần học.*
-
-* `id` (UUID, Primary)
-* `plan_id` (UUID, Foreign Key $\rightarrow$ `development_plans.id`)
-* `role_profile_competency_id` (UUID, Foreign Key $\rightarrow$ `role_profile_competencies.id`): Trỏ về yêu cầu năng lực cụ thể của vị trí.
-
-
-* `baseline_snapshot_id` (UUID, Nullable, Foreign Key $\rightarrow$ `twin_snapshots.id`): Lưu lại trạng thái T0 (Đường cơ sở) tại thời điểm lập kế hoạch để sau này lấy ra so sánh trước-sau.
-
-
-* `target_proficiency_level_id` (UUID, Foreign Key $\rightarrow$ `proficiency_levels.id`): Mức thành thạo muốn đạt tới (VD: M3).
-
-#### Nhóm 2.3: Hoạt động Hành động (The Actionable Activities)
-
-**Bảng 3: `development_activities` (Chi tiết các hoạt động)**
-Bảng này giải quyết yêu cầu DEV-02. Một mục tiêu (Goal) có thể cần nhiều Hoạt động (Activities) để hoàn thành.
-
-* `id` (UUID, Primary)
-* `plan_goal_id` (UUID, Foreign Key $\rightarrow$ `development_plan_goals.id`)
-* `activity_type` (Enum/String): `course` (khóa học), `practical_task` (nhiệm vụ thực tế), `mentoring` (kèm cặp), `project` (dự án), `process_improvement` (cải tiến quy trình).
-
-
-* `name` (String): Tên hoạt động (VD: "Khóa học Ứng dụng AI cho công việc").
-* `provider_org_id` (UUID, Nullable, Foreign Key $\rightarrow$ `organizations.id`): Đơn vị tổ chức (Cơ sở đào tạo hoặc Doanh nghiệp nội bộ).
-
-
-* `supporter_person_id` (UUID, Nullable, Foreign Key $\rightarrow$ `persons.id`): Người hướng dẫn, mentor hoặc quản lý giám sát.
-
-
-* `kpi_description` (Text): Mô tả kết quả cần đạt/KPI (VD: "Phải hoàn thành 3 kịch bản video bằng AI").
-
-
-* `status` (Enum/String): `planned`, `in_progress`, `completed`, `cancelled`.
-
-
-* `start_date` (Date)
-* `due_date` (Date)
-
-#### Nhóm 2.4: Vòng lặp Minh chứng (Closing the Loop to EVM)
-
-Đây là bảng quan trọng nhất để nối Phân hệ Phát triển trở lại Phân hệ Thu thập (Intake), hiện thực hóa quy tắc "Hoàn thành khóa học chưa chắc đã tăng điểm, phải có minh chứng".
-
-**Bảng 4: `development_activity_outcomes` (Minh chứng Đầu ra của Hoạt động)**
-
-* `id` (UUID, Primary)
-* `activity_id` (UUID, Foreign Key $\rightarrow$ `development_activities.id`)
-* `expected_evidence_type` (String): Loại minh chứng kỳ vọng hệ thống đòi hỏi (VD: `certificate`, `work_product`).
-
-
-* `actual_evidence_id` (UUID, Nullable, Foreign Key $\rightarrow$ `evidences.id`): Khi cá nhân upload tài liệu lên hệ thống (ở Phân hệ Intake), ID của minh chứng đó được update ngược vào đây để đánh dấu là đã nộp bài.
-
-
-
----
-
-### 3. Đánh giá luồng dữ liệu (Data Flow) và Giá trị của Thiết kế
-
-1. **AI Orchestrator Tích hợp (DEV-04):** Khi chạy tác vụ AI (AI-05: Gợi ý kế hoạch phát triển), AI sẽ truy vấn bảng `gap_missing_requirements` (Phân hệ Gap) và sinh ra các bản ghi INSERT trực tiếp vào bảng `development_activities` với trạng thái `status = planned` và thuộc một Kế hoạch có trạng thái `draft`. Quản lý vào xem, có thể sửa `supporter_person_id` (phân công mentor) hoặc xóa bớt hoạt động, sau đó nhấn "Approve". Điều này loại bỏ hoàn toàn việc phải lưu raw JSON của AI, dữ liệu lập tức trở thành dữ liệu có cấu trúc.
-
-
-2. **So sánh Trước - Sau (Pre/Post Intervention - DEV-03):** Nhờ việc lưu `baseline_snapshot_id` (T0) ngay tại Bảng `development_plan_goals`, khi toàn bộ minh chứng mới được duyệt và Động cơ Bản sao số sinh ra trạng thái T1, hệ thống có thể dễ dàng query: *"Lấy điểm số của T1 trừ đi điểm số của T0 (baseline) để ra mức độ tăng trưởng năng lực của khóa học này"*. Từ đó đo lường được ROI (Return on Investment) của hoạt động đào tạo cho cơ sở giáo dục và doanh nghiệp.
-
-
-3. **Hệ thống thông báo và Tracking (NT-01):** Cấu trúc bảng `development_activities` có chứa `due_date` và `status`. Việc này cho phép cấu hình các Laravel Console Commands (Cronjobs) chạy hằng ngày. Nếu một hoạt động sắp đến `due_date` mà Bảng 4 (`development_activity_outcomes`) vẫn có `actual_evidence_id` là NULL, hệ thống sẽ tự động trigger Email/Zalo nhắc nhở nhân viên nộp minh chứng.

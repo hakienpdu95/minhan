@@ -20,7 +20,6 @@ return new class extends Migration
             $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
             $table->foreignUuid('person_id');
             $table->foreignUuid('role_profile_id');
-            $table->foreignUuid('campaign_id')->nullable();
             $table->dateTime('analyzed_at');
             $table->string('status', 20)->default('draft');
             $table->timestamps();

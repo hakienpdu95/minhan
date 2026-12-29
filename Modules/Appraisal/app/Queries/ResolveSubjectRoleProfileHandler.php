@@ -5,8 +5,6 @@ namespace Modules\Appraisal\Queries;
 use App\Models\Membership;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
-use Modules\Campaign\Enums\ParticipantStatus;
-use Modules\Campaign\Models\CampaignParticipant;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\RoleProfile;
@@ -57,34 +55,11 @@ class ResolveSubjectRoleProfileHandler implements QueryHandlerInterface
 
     private function resolvePositionId(\Modules\Appraisal\Models\AppraisalCycle $cycle, string $personId): ?string
     {
-        if ($cycle->campaign_id !== null) {
-            $positionId = CampaignParticipant::query()
-                ->where('campaign_id', $cycle->campaign_id)
-                ->where('person_id', $personId)
-                ->whereNotNull('target_position_id')
-                ->value('target_position_id');
-
-            if ($positionId !== null) {
-                return $positionId;
-            }
-        }
-
-        $positionId = Membership::query()
+        return Membership::query()
             ->where('organization_id', $cycle->organization_id)
             ->where('person_id', $personId)
             ->activeNow()
             ->whereNotNull('position_id')
             ->value('position_id');
-
-        if ($positionId !== null) {
-            return $positionId;
-        }
-
-        return CampaignParticipant::query()
-            ->where('person_id', $personId)
-            ->whereNotIn('status', [ParticipantStatus::Withdrawn->value])
-            ->whereNotNull('target_position_id')
-            ->latest('invited_at')
-            ->value('target_position_id');
     }
 }

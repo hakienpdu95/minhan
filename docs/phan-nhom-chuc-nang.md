@@ -6,12 +6,11 @@ policy chặn. Đổi nhóm không đổi đường dẫn, tên route, quyền h
 | Nhóm | Mục | Module / code |
 |---|---|---|
 | Tổng quan | Dashboard, Trang điều hành (`docs/phan-he-trang-dieu-hanh-v1.md`), Thông báo | `app/` |
-| Của tôi | Đồng ý của tôi; Bản sao số của tôi, Phiếu đánh giá của tôi, Lời mời chiến dịch (GĐ2) | `app/`, `Twin`, `Appraisal`, `Campaign` |
+| Của tôi | Đồng ý của tôi; Bản sao số của tôi, Phiếu đánh giá của tôi (GĐ2) | `app/`, `Twin`, `Appraisal` |
 | Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Nạp từ file CSV, Tiến độ thu thập, Cung – cầu lao động | `app/` |
 | Kết nối đào tạo | Đặt hàng đào tạo (`docs/phan-he-ket-noi-dao-tao-v1.md`) | `app/` |
 | Vị trí & khung năng lực | Vị trí việc làm, Từ điển năng lực (GĐ2), Hồ sơ vị trí, Phiên bản & Quy tắc (GĐ2) | `RoleProfile`, `CompetencyFramework`, `RulesEngine` |
-| Đánh giá & phát triển | (GĐ2) Chiến dịch Pilot, Minh chứng, Hàng chờ xác minh, Đợt đánh giá, Bản sao số toàn hệ thống, Phân tích khoảng cách, Kế hoạch học tập (`docs/phan-he-ke-hoach-hoc-tap-v1.md`) | `Campaign`, `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |
-| Khảo sát doanh nghiệp | Mức độ trưởng thành | `Assessment` (sản phẩm cũ, không thuộc Bản sao số) |
+| Đánh giá & phát triển | (GĐ2) Minh chứng, Hàng chờ xác minh, Đợt đánh giá, Bản sao số toàn hệ thống, Phân tích khoảng cách | `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |
 | Danh mục dùng chung | Nghề nghiệp, Kinh tế ngành, Ngành đào tạo, Trường, Chứng chỉ ngoại ngữ | `RoleProfile`, `app/` |
 | Quản trị hệ thống | Tổ chức & Quan hệ, Tài khoản, Nhật ký hoạt động | `Organization`, `User`, `ActivityLog` |
 

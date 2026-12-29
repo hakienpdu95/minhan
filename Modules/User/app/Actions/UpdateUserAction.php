@@ -9,7 +9,7 @@ use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Lorisleiva\Actions\Concerns\AsAction;
-use Modules\Assessment\Services\MembershipSyncService;
+use Modules\Organization\Services\MembershipSyncService;
 use Modules\Organization\Enums\MemberRole;
 use Modules\User\Data\UpdateUserData;
 use Modules\User\Events\UserRoleAssigned;

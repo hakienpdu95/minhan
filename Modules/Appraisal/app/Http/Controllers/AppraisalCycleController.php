@@ -19,8 +19,6 @@ use Modules\Appraisal\Queries\ListEligibleSubjectsHandler;
 use Modules\Appraisal\Queries\ListEligibleSubjectsQuery;
 use Modules\Appraisal\Queries\ResolveSubjectRoleProfileHandler;
 use Modules\Appraisal\Queries\ResolveSubjectRoleProfileQuery;
-use Modules\Campaign\Enums\CampaignStatus;
-use Modules\Campaign\Models\PilotCampaign;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\RoleProfile\Models\RoleProfile;
 use App\Models\Person;
@@ -64,34 +62,8 @@ class AppraisalCycleController extends Controller
     {
         $isGlobalManager = $request->user()->can('appraisal.manage');
         $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
-        $initialCampaigns = $isGlobalManager
-            ? collect()
-            : $this->activeCampaignsFor($request->user()->organization_id);
 
-        return view('appraisal::cycles.create', compact('isGlobalManager', 'organizations', 'initialCampaigns'));
-    }
-
-    public function campaignsForOrganization(Request $request)
-    {
-        $this->authorize('create', AppraisalCycle::class);
-
-        $organizationId = $request->query('organization_id') ?: null;
-
-        return response()->json(['campaigns' => $this->activeCampaignsFor($organizationId)]);
-    }
-
-    private function activeCampaignsFor(?string $organizationId)
-    {
-        return PilotCampaign::query()
-            ->where('status', CampaignStatus::Active->value)
-            ->where(function ($q) use ($organizationId) {
-                $q->whereNull('organization_id');
-                if ($organizationId !== null) {
-                    $q->orWhere('organization_id', $organizationId);
-                }
-            })
-            ->orderBy('name')
-            ->get(['id', 'name']);
+        return view('appraisal::cycles.create', compact('isGlobalManager', 'organizations'));
     }
 
     public function store(Request $request, StoreAppraisalCycleAction $action): RedirectResponse
@@ -110,7 +82,7 @@ class AppraisalCycleController extends Controller
 
     public function edit(AppraisalCycle $appraisal_cycle, ListEligibleSubjectsHandler $handler)
     {
-        $appraisal_cycle->load(['campaign', 'assignments.subject', 'assignments.assessor', 'assignments.roleProfile.jobPosition', 'assignments.form']);
+        $appraisal_cycle->load(['assignments.subject', 'assignments.assessor', 'assignments.roleProfile.jobPosition', 'assignments.form']);
 
         $eligibleSubjects = $handler->handle(new ListEligibleSubjectsQuery($appraisal_cycle));
         $roleProfiles     = RoleProfile::query()->where('organization_id', $appraisal_cycle->organization_id)->with('jobPosition')->get();

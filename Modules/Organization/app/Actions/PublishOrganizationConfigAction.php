@@ -11,8 +11,7 @@ use Modules\Organization\Models\OrganizationVersion;
 
 /**
  * SRS01-FR-ORG-008 (GAP_ANALYSIS_v1.0.md §3.3 ORG-03): "deployment snapshot" khi
- * activate/publish config tổ chức — tái dùng ý tưởng CreateConfigSnapshotAction
- * (Modules/Assessment). Version mới luôn tạo 'active', bản active cũ (nếu có)
+ * activate/publish config tổ chức. Version mới luôn tạo 'active', bản active cũ (nếu có)
  * chuyển 'superseded' — Approved/Active immutable (SRS01-BR-003-ish): sửa phải
  * qua version mới, không patch version cũ.
  */

@@ -36,7 +36,7 @@
 </div>
 
 {{-- Groups --}}
-@foreach($groups as $groupLabel => $types)
+@forelse($groups as $groupLabel => $types)
 <div class="card bg-base-100 border border-base-200 shadow-sm overflow-hidden mb-4">
     {{-- Group header --}}
     <div class="px-4 py-2.5 bg-base-200/50 border-b border-base-200">
@@ -119,7 +119,9 @@
     </div>
     @endforeach
 </div>
-@endforeach
+@empty
+<div class="card bg-base-100 border border-base-200 shadow-sm p-8 text-center text-sm text-base-content/60">Hiện chưa có loại thông báo nào cần cài đặt.</div>
+@endforelse
 
 <p class="text-xs text-base-content/35 mt-2 text-center">
     Thay đổi được lưu tự động. Cài đặt áp dụng riêng cho từng tài khoản.

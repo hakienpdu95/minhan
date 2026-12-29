@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
-use Modules\Assessment\Services\MembershipSyncService;
+use Modules\Organization\Services\MembershipSyncService;
 use Modules\Organization\Enums\MemberRole;
 use Modules\User\Data\StoreUserData;
 use Modules\User\Events\UserCreated;

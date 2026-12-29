@@ -63,7 +63,7 @@ class SecurityHeaders
             "'self'",
             "'unsafe-inline'",
             'https://fonts.bunny.net',       // Figtree font (module layouts)
-            'https://fonts.googleapis.com',  // Inter font (Assessment passport)
+            'https://fonts.googleapis.com',  // Inter font
         ]);
 
         // connect-src: ws://localhost cho Vite HMR chỉ trên dev

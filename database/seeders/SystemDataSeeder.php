@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Modules\ActivityLog\Database\Seeders\ActivityLogPermissionsSeeder;
-use Modules\Assessment\Database\Seeders\AssessmentDatabaseSeeder;
 use Modules\Auth\Database\Seeders\AuthDatabaseSeeder;
 use Modules\Organization\Database\Seeders\OrganizationRolePermissionSeeder;
 use Modules\RoleProfile\Database\Seeders\RoleProfileTaskSeeder;
@@ -56,13 +55,10 @@ class SystemDataSeeder extends Seeder
             // ── 6-7. Tổ chức demo + 1 tài khoản/vai trò, mật khẩu ai cũng biết: không tạo trên production ──
             ...(app()->isProduction() ? [] : [OrganizationSeeder::class, UserSeeder::class]),
 
-            // ── 8. Assessment: TDWCF, 5-Pillar ────────────────────────────
-            AssessmentDatabaseSeeder::class,
-
-            // ── 9. Toàn bộ danh mục tham chiếu (địa bàn, ngành, nghề, trường, chỉ tiêu…) ──
+            // ── 8. Toàn bộ danh mục tham chiếu (địa bàn, ngành, nghề, trường, chỉ tiêu…) ──
             ReferenceDataSeeder::class,
 
-            // ── 10. Hồ sơ vị trí mẫu + nhiệm vụ chuẩn quốc gia (từ Phần II Phụ lục II) ──
+            // ── 9. Hồ sơ vị trí mẫu + nhiệm vụ chuẩn quốc gia (từ Phần II Phụ lục II) ──
             RoleProfileTaskSeeder::class,
         ]);
 

@@ -3,10 +3,8 @@
 use App\Models\User;
 use App\Support\AreaScope;
 use Modules\Appraisal\Models\AppraisalCycle;
-use Modules\Campaign\Models\PilotCampaign;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\Evidence\Models\Evidence;
-use Modules\GapAnalysis\Models\DevelopmentPlan;
 use Modules\GapAnalysis\Models\GapAnalysis;
 use Modules\Organization\Models\Organization;
 use Modules\RoleProfile\Models\JobPosition;
@@ -50,8 +48,6 @@ return [
                     'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
                 ['label' => 'Phiếu đánh giá của tôi', 'route' => 'backend.appraisal-forms.index', 'phase' => 2,
                     'icon' => 'M9 12h6m-6 4h3m-7 5h10a2 2 0 002-2V7.414a1 1 0 00-.293-.707l-3.414-3.414A1 1 0 0012.586 3H6a2 2 0 00-2 2v13a2 2 0 002 2z'],
-                ['label' => 'Lời mời tham gia chiến dịch', 'route' => 'backend.campaign-invitations.index', 'policy' => ['viewAny', PilotCampaign::class], 'phase' => 2,
-                    'icon' => 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7'],
             ],
         ],
         'data' => [
@@ -98,8 +94,6 @@ return [
         'assess' => [
             'label' => 'Đánh giá & phát triển',
             'items' => [
-                ['label' => 'Chiến dịch Pilot', 'route' => 'backend.campaigns.index', 'policy' => ['viewAny', PilotCampaign::class], 'phase' => 2, 'children' => [['label' => 'Danh sách chiến dịch', 'route' => 'backend.campaigns.index'], ['label' => 'Tạo chiến dịch', 'route' => 'backend.campaigns.create']],
-                    'icon' => 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7'],
                 ['label' => 'Minh chứng', 'route' => 'backend.evidences.index', 'policy' => ['viewAny', Evidence::class], 'phase' => 2,
                     'icon' => 'M9 12h6m-6 4h3m-7 5h10a2 2 0 002-2V7.414a1 1 0 00-.293-.707l-3.414-3.414A1 1 0 0012.586 3H6a2 2 0 00-2 2v13a2 2 0 002 2z'],
                 ['label' => 'Hàng chờ xác minh', 'route' => 'backend.evidence-verifications.index', 'permissions' => ['evidence.verify'], 'phase' => 2,
@@ -109,15 +103,6 @@ return [
                 ['label' => 'Bản sao số toàn hệ thống', 'route' => 'backend.twin.nodes.index', 'policy' => ['viewAny', TwinStateNode::class], 'phase' => 2,
                     'icon' => 'M9 3v18m6-18v18M3 9h18M3 15h18'],
                 ['label' => 'Phân tích khoảng cách', 'route' => 'backend.gap-analyses.index', 'policy' => ['viewAny', GapAnalysis::class], 'phase' => 2,
-                    'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
-                ['label' => 'Kế hoạch học tập', 'route' => 'backend.development-plans.index', 'policy' => ['viewAny', DevelopmentPlan::class], 'phase' => 2,
-                    'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
-            ],
-        ],
-        'survey' => [
-            'label' => 'Khảo sát doanh nghiệp',
-            'items' => [
-                ['label' => 'Mức độ trưởng thành', 'route' => 'assessments.index', 'permissions' => ['assessment.view', 'assessment.config', 'assessment.results'], 'children' => [['label' => 'Danh sách khảo sát', 'route' => 'assessments.index', 'permissions' => ['assessment.view']], ['label' => 'Tạo khảo sát', 'route' => 'assessments.create', 'permissions' => ['assessment.config']]],
                     'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
             ],
         ],

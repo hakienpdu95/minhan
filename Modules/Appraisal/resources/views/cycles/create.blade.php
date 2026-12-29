@@ -45,24 +45,6 @@
         <div class="alert alert-info py-2 px-3 text-xs">Đợt đánh giá sẽ thuộc tổ chức của bạn.</div>
         @endif
 
-        <div class="form-control">
-            <label class="label py-0 pb-1.5">
-                <span class="label-text font-medium">Chiến dịch Pilot</span>
-                <span class="label-text-alt text-xs text-base-content/40">Để trống nếu đây là đợt đánh giá định kỳ nội bộ, không thuộc Pilot</span>
-            </label>
-            <select name="campaign_id" id="campaign_id" class="select select-bordered select-sm w-full @error('campaign_id') select-error @enderror"
-                    {{ $isGlobalManager ? 'disabled' : '' }}>
-                <option value="">— Không thuộc chiến dịch nào —</option>
-                @foreach($initialCampaigns as $c)
-                <option value="{{ $c->id }}" {{ old('campaign_id') == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
-                @endforeach
-            </select>
-            @if($isGlobalManager)
-            <p class="mt-1 text-xs text-base-content/40">Chọn tổ chức trước để nạp danh sách chiến dịch.</p>
-            @endif
-            @error('campaign_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-        </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="form-control">
                 <label class="label py-0 pb-1.5"><span class="label-text font-medium">Ngày bắt đầu <span class="text-error">*</span></span></label>
@@ -83,41 +65,5 @@
 
     </div>
 </form>
-
-@if($isGlobalManager)
-<script>
-(function () {
-    const orgSelect      = document.getElementById('organization_id');
-    const campaignSelect = document.getElementById('campaign_id');
-    const campaignsUrl   = @json(route('backend.appraisal-cycles.campaigns-for-organization'));
-
-    orgSelect?.addEventListener('change', function () {
-        campaignSelect.innerHTML = '<option value="">— Đang tải... —</option>';
-        campaignSelect.disabled = true;
-
-        if (!this.value) {
-            campaignSelect.innerHTML = '<option value="">— Không thuộc chiến dịch nào —</option>';
-            return;
-        }
-
-        fetch(campaignsUrl + '?organization_id=' + encodeURIComponent(this.value), {
-            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-        })
-            .then((r) => r.json())
-            .then((data) => {
-                let html = '<option value="">— Không thuộc chiến dịch nào —</option>';
-                (data.campaigns || []).forEach((c) => {
-                    html += '<option value="' + c.id + '">' + c.name + '</option>';
-                });
-                campaignSelect.innerHTML = html;
-                campaignSelect.disabled = false;
-            })
-            .catch(() => {
-                campaignSelect.innerHTML = '<option value="">— Không tải được danh sách —</option>';
-            });
-    });
-})();
-</script>
-@endif
 
 @endsection

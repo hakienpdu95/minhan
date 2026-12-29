@@ -16,7 +16,6 @@ class AppraisalCycleListResource extends JsonResource
         return [
             'id'                 => $this->id,
             'name'               => $this->name,
-            'campaign_name'      => $this->campaign?->name,
             'organization_name'  => $this->organization?->name,
             'start_date'         => $this->start_date?->format('d/m/Y'),
             'end_date'           => $this->end_date?->format('d/m/Y'),

@@ -343,7 +343,7 @@ class GenerateMigration extends Command
                 continue;
             }
             // Override PK mặc định (bigIncrements) — vd bảng cần ulid('id')->primary()
-            // để làm FK target cho foreignUlid ở bảng khác (xem persons/campaign_participants).
+            // để làm FK target cho foreignUlid ở bảng khác (xem persons).
             if ($colName === '__pk') {
                 $pkType = trim($colType) ?: 'ulid';
                 continue;

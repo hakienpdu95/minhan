@@ -69,13 +69,11 @@ const JS_OUTPUT = {
   // Module JS — named [module] to avoid chunk name collision
   'user':                 'assets/modules/user.[hash].js',
   'organization':         'assets/modules/organization.[hash].js',
-  'campaign':             'assets/modules/campaign.[hash].js',
   'competencyframework':  'assets/modules/competencyframework.[hash].js',
   'rulesengine':          'assets/modules/rulesengine.[hash].js',
   'evidence':             'assets/modules/evidence.[hash].js',
   'appraisal':            'assets/modules/appraisal.[hash].js',
   'twin':                 'assets/modules/twin.[hash].js',
-  'assessment':           'assets/modules/assessment.[hash].js',
   'activity-log':           'assets/modules/activity-log.[hash].js',
   'role-profile':         'assets/modules/role-profile.[hash].js',
 };
@@ -97,13 +95,11 @@ const CSS_OUTPUT = {
   // asset.name là tên sau khi compile: 'user.css', không phải 'user.scss'
   'user.css':                 'assets/modules/user.[hash].css',
   'organization.css':         'assets/modules/organization.[hash].css',
-  'campaign.css':             'assets/modules/campaign.[hash].css',
   'competencyframework.css':  'assets/modules/competencyframework.[hash].css',
   'rulesengine.css':          'assets/modules/rulesengine.[hash].css',
   'evidence.css':              'assets/modules/evidence.[hash].css',
   'appraisal.css':             'assets/modules/appraisal.[hash].css',
   'twin.css':                  'assets/modules/twin.[hash].css',
-  'assessment.css':           'assets/modules/assessment.[hash].css',
   'activity-log.css':           'assets/modules/activity-log.[hash].css',
   'role-profile.css':           'assets/modules/role-profile.[hash].css',
 };
@@ -120,9 +116,6 @@ const MODULE_ENTRIES = [
   // Organization
   'Modules/Organization/resources/assets/sass/organization.scss',
   'Modules/Organization/resources/assets/js/organization.js',
-  // Campaign
-  'Modules/Campaign/resources/assets/sass/campaign.scss',
-  'Modules/Campaign/resources/assets/js/campaign.js',
   // CompetencyFramework
   'Modules/CompetencyFramework/resources/assets/sass/competencyframework.scss',
   'Modules/CompetencyFramework/resources/assets/js/competencyframework.js',
@@ -138,9 +131,6 @@ const MODULE_ENTRIES = [
   // Twin
   'Modules/Twin/resources/assets/sass/twin.scss',
   'Modules/Twin/resources/assets/js/twin.js',
-  // Assessment
-  'Modules/Assessment/resources/assets/sass/assessment.scss',
-  'Modules/Assessment/resources/assets/js/assessment.js',
   // ActivityLog
   'Modules/ActivityLog/resources/assets/sass/activity-log.scss',
   'Modules/ActivityLog/resources/assets/js/activity-log.js',

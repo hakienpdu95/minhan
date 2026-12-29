@@ -32,7 +32,6 @@ php artisan db:seed --class=DemoDataSeeder        # dữ liệu mẫu mọi lu�
 php artisan sample:pilot-positions                # 8 vị trí, nhu cầu và lao động mẫu gắn khung PT-KNL (đã nằm trong DemoDataSeeder); --remove để gỡ
 php artisan sample:training-exchange              # cơ sở đào tạo, đơn đặt hàng mẫu; --remove để gỡ (gỡ trước pilot-positions)
 php artisan sample:previous-period                # kỳ giả lập 2026 đã chốt, để so sánh giữa các kỳ; --remove để gỡ
-php artisan sample:learning-plans                 # kế hoạch học tập mẫu; --remove để gỡ (gỡ trước hai lệnh pilot-positions, training-exchange)
 ```
 
 ## Sản phẩm & tài liệu nguồn
@@ -40,8 +39,8 @@ php artisan sample:learning-plans                 # kế hoạch học tập m�
 Đây **không còn** là hệ thống BCOS/CRM đa mục đích của các phiên bản trước. Dự án hiện tại xây dựng
 **"Bản sao số năng lực"** (competency digital twin) — biểu diễn số có cấu trúc, có phiên bản, không ghi đè
 lịch sử, về trạng thái năng lực của một cá nhân tại từng thời điểm (T0…Tn), dựa trên minh chứng truy xuất
-được nguồn gốc. Bối cảnh thử nghiệm ban đầu: phối hợp với Học viện Nông nghiệp Việt Nam (VNUA), quy mô
-100–200 hồ sơ, 5–10 vị trí, 18 tháng.
+được nguồn gốc. Phạm vi bám theo Đề án phát triển nguồn nhân lực tỉnh Phú Thọ: phân hệ nào ứng với nhiệm vụ nào, phần nào đã bỏ
+vì ngoài Đề án, xem `docs/doi-chieu-de-an.md`. **Đọc file đó trước khi thêm phân hệ mới.**
 
 - **`mvp.md`** (gốc repo) là bản thiết kế chủ — chia hệ thống thành 7 module nghiệp vụ: **IAM** (tài khoản
   & tổ chức), **CFM** (khung năng lực), **EVM** (minh chứng), **TWE** (động cơ Bản sao số), **DEV** (phân
@@ -51,8 +50,7 @@ lịch sử, về trạng thái năng lực của một cá nhân tại từng t
   khi sửa** — mỗi file nêu vấn đề, đối chiếu hạ tầng có sẵn, thiết kế đề xuất, quyết định đã chốt và (nếu đã
   code) log thực thi. **Luôn đọc file `phan-he-*` liên quan trước khi kết luận một bảng/field "còn thiếu"**
   — phần lớn khoảng trống tưởng như bị bỏ sót thực ra đã được bàn và **hoãn có chủ đích** (ví dụ: `consents`
-  đầy đủ hoãn tới khi làm PRV, xem `phan-he-to-chuc-quan-he-v2.md` §5 và `phan-he-chien-dich-pilot-v2.md`
-  §3.4), không phải thiếu sót cần vá ngay.
+  đầy đủ hoãn tới khi làm PRV, xem `phan-he-to-chuc-quan-he-v2.md` §5), không phải thiếu sót cần vá ngay.
 
 ## Architecture Overview
 
@@ -97,11 +95,11 @@ tự resolve: subdomain → header `X-Organization-ID` → `auth()->user()` → 
    trả lời "trong tổ chức X, người này giữ vai trò gì", lưu ở `memberships.role_id`. Không liên quan tới (1).
 
 Gán role hệ thống (1) hiện **không có `effective_from/to`** như `memberships` — nếu cần một vai trò (vd.
-`Assessor`) chỉ có hiệu lực trong một đợt/campaign nhất định, cơ chế thời hạn hiện chưa có ở tầng này.
+`Assessor`) chỉ có hiệu lực trong một đợt nhất định, cơ chế thời hạn hiện chưa có ở tầng này.
 
 ### Module System (NWIDART)
 
-`Modules/` hiện có đúng **13 module** (`modules_statuses.json`), tất cả bật. Danh sách module thương mại đa
+`Modules/` hiện có đúng **11 module** (`modules_statuses.json`), tất cả bật. Danh sách module thương mại đa
 ngành trước đây (BusinessProject, Lead, Customer, Employee, Department, Branch, OrgChart, JobTitle,
 Marketplace, Recruitment, Leave, Subscription…) **đã bị gỡ bỏ hoàn toàn** trong đợt "cleanup/remove-non-
 competency-modules" — nếu thấy tài liệu cũ hoặc code cũ nhắc tới các module này, coi là đã lỗi thời.
@@ -110,25 +108,27 @@ competency-modules" — nếu thấy tài liệu cũ hoặc code cũ nhắc tớ
 |---|---|---|
 | `Auth` | Đăng ký/đăng nhập, Fortify actions, social login | Module 1 – IAM/Tài khoản |
 | `User` | CRUD tài khoản, actions/queries cho `users` | Module 1 – IAM/Tài khoản |
-| `Organization` | CRUD tổ chức, `organization_members` (HR/offboarding), settings | Module 1 – IAM/Tổ chức & Quan hệ |
-| `Campaign` | `pilot_campaigns`, tiêu chí đủ điều kiện, `campaign_participants` (mời/ghi danh, consent tối giản) | Module 1 – IAM/Chiến dịch Pilot |
+| `Organization` | CRUD tổ chức, `organization_members` (HR/offboarding), `MembershipSyncService`, settings | Module 1 – IAM/Tổ chức & Quan hệ |
 | `RoleProfile` | `job_categories` (ISCO-08 phân cấp), `job_positions`, `role_profiles` (có version), `role_profile_tasks/competencies` | Module 2 – CFM/Hồ sơ vị trí |
 | `CompetencyFramework` | `competency_frameworks` (tự thân là bảng version), `competency_domains`, `competencies`, `proficiency_levels`, `criteria` | Module 2 – CFM/Cấu trúc năng lực |
 | `RulesEngine` | `scoring_rule_families/versions`, `evidence_mappings` — trọng số & công thức chấm điểm, có versioning; mỗi khung năng lực gắn một phiên bản quy tắc (`docs/phan-he-khung-nang-luc-de-an-v1.md`) | Module 2 – CFM/Phiên bản & Quy tắc |
 | `Evidence` | `evidences` + file/nguồn/xác minh/state machine/yêu cầu làm rõ/quét bảo mật | Module 3 – EVM (đầy đủ nhất trong toàn hệ thống) |
-| `Appraisal` | `appraisal_cycles/assignments/forms/criterion_results` — phiếu chấm điểm đa nguồn (tự đánh giá/quản lý/chuyên gia) theo từng tiêu chí | Module 4 – TWE/Phân hệ Đánh giá (đặt tên `Appraisal` **có chủ đích** để không đụng từ vựng với `Assessment`, xem dưới) |
+| `Appraisal` | `appraisal_cycles/assignments/forms/criterion_results` — phiếu chấm điểm đa nguồn (tự đánh giá/quản lý/chuyên gia) theo từng tiêu chí | Module 4 – TWE/Phân hệ Đánh giá |
 | `Twin` | `twin_state_nodes` (person+competency), `twin_snapshots` (**bất biến**, chuỗi version qua `predecessor_snapshot_id`), `twin_update_events` | Module 4 – TWE/Snapshot Bất biến |
-| `GapAnalysis` | `gap_analyses/items`, `gap_missing_requirements` — so sánh năng lực hiện tại vs `role_profiles` mục tiêu; `development_plans/goals/activities` — kế hoạch học tập (`docs/phan-he-ke-hoach-hoc-tap-v1.md`) | Module 5 – DEV/Gap Analysis |
+| `GapAnalysis` | `gap_analyses/items`, `gap_missing_requirements` — so sánh năng lực hiện tại vs `role_profiles` mục tiêu | Module 5 – DEV/Gap Analysis |
 | `ActivityLog` | Wrapper `spatie/laravel-activitylog`, mở rộng `organization_id/module/action/actor_ip/request_id` | Module 7 – PRV/Audit (một phần) |
-| `Assessment` | **Không thuộc mvp.md** — module cũ, khảo sát/chấm điểm mức trưởng thành doanh nghiệp (TDWCF, 5 trụ cột). Giữ lại vì đang chạy, không liên quan tới năng lực cá nhân | — |
 
-**Ba khái niệm "đánh giá" khác nhau — đừng gộp khi đọc/sửa code:**
-1. `Modules\Assessment` = khảo sát mức độ trưởng thành **của một tổ chức** (Survey/ScoreRule/Persona/
-   MaturityLevel) — sản phẩm cũ, độc lập hoàn toàn với Bản sao số năng lực.
-2. `Modules\Appraisal` = phiếu chấm điểm **năng lực cá nhân** theo tiêu chí, thu thập điểm thành phần
+**Hai khái niệm "đánh giá" khác nhau — đừng gộp khi đọc/sửa code:**
+1. `Modules\Appraisal` = phiếu chấm điểm **năng lực cá nhân** theo tiêu chí, thu thập điểm thành phần
    (chưa phải trạng thái cuối).
-3. `Evidence → RulesEngine → Twin` = pipeline biến minh chứng + điểm thành phần thành `TwinSnapshot` bất
+2. `Evidence → RulesEngine → Twin` = pipeline biến minh chứng + điểm thành phần thành `TwinSnapshot` bất
    biến (T0…Tn) — đây là lõi sản phẩm.
+
+### Cấu trúc bảng: file JSON nguồn
+
+`render_migration_file.json` và `render_extension_file.json` (gốc repo) là nguồn sinh `database/migrations/generated` và `extensions`. Bỏ một bảng
+thì gỡ ở cả JSON, file migration đã sinh, và thêm migration xóa bảng cho máy đã cài. Không tin hẳn `php artisan migration:sync`: lệnh này bỏ sót
+cột khai báo phức tạp (vd. `training_orders`), xem `--dry-run` rồi sửa tay.
 
 ### Menu và quy trình
 
@@ -138,10 +138,8 @@ Bảng nhóm và quy trình một kỳ số liệu: `docs/phan-nhom-chuc-nang.md
 ### Khoảng trống đã biết, có chủ đích (không phải TODO ngầm)
 
 - **Consent**: đã có `consents`/`consent_scopes` cho hồ sơ lao động (`docs/phan-he-ky-bao-cao-ho-so-lao-dong-v1.md`).
-  Chưa có `share_grants`; Campaign vẫn dùng `consented_at`/`consent_version` trên `campaign_participants`.
+  Chưa có `share_grants`.
 - **Dữ liệu thật của người lao động đang bị chặn** bởi `App\Support\RealDataGate` và `CHECK` trong CSDL — chủ đích.
-- **Cohort đa tổ chức**: `pilot_campaigns.organization_id` chỉ nhận một tổ chức chủ trì (hoặc `null` = toàn
-  hệ thống) — chưa có bảng nối kiểu `campaign_organizations` cho một đợt có nhiều đơn vị phối hợp cùng lúc.
 - **AI Orchestrator (Module 6 – AIM)**: chưa có module nào triển khai (OCR minh chứng, gợi ý ánh xạ, kill-
   switch, human-in-the-loop review).
 - **Portal/Dashboard riêng theo vai trò** (Module 7 – PRV) và audit đạt chuẩn "actor + acting_role + purpose

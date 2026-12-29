@@ -4,7 +4,6 @@ namespace Modules\Organization\Queries;
 
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
-use Modules\Campaign\Models\PilotCampaign;
 use Modules\Organization\Models\Organization;
 
 class GetOrganizationHandler implements QueryHandlerInterface
@@ -19,11 +18,6 @@ class GetOrganizationHandler implements QueryHandlerInterface
         $organization->setRelation(
             'latestMembers',
             $organization->members()->with('user')->latest()->limit($query->membersLimit)->get()
-        );
-
-        $organization->setRelation(
-            'recentCampaigns',
-            PilotCampaign::where('organization_id', $organization->id)->latest()->limit(5)->get()
         );
 
         return $organization;

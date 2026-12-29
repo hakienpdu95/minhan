@@ -8,7 +8,6 @@
         <h1 class="text-2xl font-bold text-base-content">{{ $cycle->name }}</h1>
         <p class="text-sm text-base-content/50 mt-0.5">
             <span class="badge badge-sm {{ $cycle->status->badgeClass() }}">{{ $cycle->status->label() }}</span>
-            @if($cycle->campaign) — Chiến dịch: {{ $cycle->campaign->name }} @endif
         </p>
     </div>
     <div class="flex gap-2">

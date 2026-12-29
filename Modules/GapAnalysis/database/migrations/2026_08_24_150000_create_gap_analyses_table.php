@@ -16,7 +16,6 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('person_id')->constrained('persons')->cascadeOnDelete();
             $table->foreignUuid('role_profile_id')->constrained('role_profiles')->restrictOnDelete();
-            $table->foreignUuid('campaign_id')->nullable()->constrained('pilot_campaigns')->nullOnDelete();
             $table->dateTime('analyzed_at');
             $table->string('status', 20)->default('draft');
             $table->timestamps();

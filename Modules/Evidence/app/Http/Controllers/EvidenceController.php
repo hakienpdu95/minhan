@@ -7,7 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Modules\Assessment\Services\MembershipSyncService;
+use Modules\Organization\Services\MembershipSyncService;
 use Modules\Evidence\Actions\DestroyEvidenceAction;
 use Modules\Evidence\Actions\UploadEvidenceFileAction;
 use Modules\Evidence\Data\UploadEvidenceFileData;

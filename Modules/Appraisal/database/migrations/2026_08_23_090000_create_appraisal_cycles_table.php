@@ -15,7 +15,6 @@ return new class extends Migration
         Schema::create('appraisal_cycles', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('organization_id')->constrained('organizations')->cascadeOnDelete();
-            $table->foreignUuid('campaign_id')->nullable()->constrained('pilot_campaigns')->nullOnDelete();
             $table->string('name');
             $table->dateTime('start_date');
             $table->dateTime('end_date')->nullable();
@@ -24,7 +23,6 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->index(['organization_id', 'status']);
-            $table->index('campaign_id');
         });
     }
 

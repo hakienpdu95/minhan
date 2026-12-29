@@ -19,7 +19,6 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
             $table->foreignUuid('organization_id');
-            $table->foreignUuid('campaign_id')->nullable();
             $table->string('name');
             $table->dateTime('start_date');
             $table->dateTime('end_date')->nullable();
@@ -30,7 +29,6 @@ return new class extends Migration
 
             // Indexes
             $table->index(['organization_id', 'status']);
-            $table->index('campaign_id');
         });
 
         

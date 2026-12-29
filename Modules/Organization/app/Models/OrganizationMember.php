@@ -76,7 +76,7 @@ class OrganizationMember extends Model
         }
 
         throw new ReadOnlyModelException(
-            'OrganizationMember chỉ được ghi qua Modules\\Assessment\\Services\\MembershipSyncService.'
+            'OrganizationMember chỉ được ghi qua Modules\\Organization\\Services\\MembershipSyncService.'
         );
     }
 

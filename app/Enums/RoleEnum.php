@@ -64,13 +64,13 @@ enum RoleEnum: string
     {
         return match($this) {
             self::Individual     => ['dashboard'],
-            self::OrgManager     => ['dashboard', 'organization', 'users', 'assessment'],
+            self::OrgManager     => ['dashboard', 'organization', 'users'],
             self::TrainingCenter => ['dashboard'],
             self::Assessor       => ['dashboard'],
-            self::BusinessAdmin  => ['dashboard', 'users', 'assessment'],
-            self::SystemAdmin    => ['dashboard', 'organization', 'users', 'activity_log', 'assessment'],
+            self::BusinessAdmin  => ['dashboard', 'users'],
+            self::SystemAdmin    => ['dashboard', 'organization', 'users', 'activity_log'],
             self::Regulator      => ['dashboard'],
-            self::AiAgent        => ['dashboard', 'assessment'],
+            self::AiAgent        => ['dashboard'],
             self::WardOfficer, self::ZoneManager, self::LaborDepartment => ['dashboard'],
         };
     }
@@ -82,7 +82,6 @@ enum RoleEnum: string
             'organization' => 'Tổ chức',
             'users'        => 'Tài khoản',
             'activity_log' => 'Activity Log',
-            'assessment'   => 'Chấm điểm',
             default        => $key,
         };
     }

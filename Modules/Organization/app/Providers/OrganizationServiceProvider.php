@@ -4,6 +4,8 @@ namespace Modules\Organization\Providers;
 
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
+use Modules\Organization\Console\Commands\AutoSuspendExpiredMembershipsCommand;
+use Modules\Organization\Console\Commands\FlagInactiveMembersCommand;
 use Modules\Organization\Http\Middleware\SetCurrentOrganization;
 use Modules\Organization\Models\Organization;
 use Modules\Organization\Policies\OrganizationPolicy;
@@ -40,6 +42,7 @@ class OrganizationServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->commands([AutoSuspendExpiredMembershipsCommand::class, FlagInactiveMembersCommand::class]);
 
         Gate::policy(Organization::class, OrganizationPolicy::class);
 

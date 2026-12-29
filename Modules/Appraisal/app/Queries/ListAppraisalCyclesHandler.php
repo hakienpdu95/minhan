@@ -19,7 +19,7 @@ class ListAppraisalCyclesHandler implements QueryHandlerInterface
         $sortField = in_array($query->sortField, self::SORTABLE, true) ? $query->sortField : 'start_date';
         $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
 
-        $q = AppraisalCycle::query()->with(['campaign', 'organization'])->withCount([
+        $q = AppraisalCycle::query()->with(['organization'])->withCount([
             'assignments',
             'assignments as submitted_assignments_count' => fn ($builder) => $builder->whereIn('status', [
                 AppraisalAssignmentStatus::Submitted->value,

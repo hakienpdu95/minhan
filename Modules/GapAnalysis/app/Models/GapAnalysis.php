@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Modules\Campaign\Models\PilotCampaign;
 use Modules\GapAnalysis\Enums\GapAnalysisStatus;
 use Modules\RoleProfile\Models\RoleProfile;
 
@@ -20,7 +19,6 @@ class GapAnalysis extends Model
     protected $fillable = [
         'person_id',
         'role_profile_id',
-        'campaign_id',
         'analyzed_at',
         'status',
     ];
@@ -41,11 +39,6 @@ class GapAnalysis extends Model
     public function roleProfile(): BelongsTo
     {
         return $this->belongsTo(RoleProfile::class);
-    }
-
-    public function campaign(): BelongsTo
-    {
-        return $this->belongsTo(PilotCampaign::class);
     }
 
     public function items(): HasMany

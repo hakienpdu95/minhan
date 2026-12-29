@@ -3,9 +3,7 @@
 namespace Modules\GapAnalysis\Providers;
 
 use Illuminate\Support\Facades\Gate;
-use Modules\GapAnalysis\Models\DevelopmentPlan;
 use Modules\GapAnalysis\Models\GapAnalysis;
-use Modules\GapAnalysis\Policies\DevelopmentPlanPolicy;
 use Modules\GapAnalysis\Policies\GapAnalysisPolicy;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -54,6 +52,5 @@ class GapAnalysisServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Gate::policy(GapAnalysis::class, GapAnalysisPolicy::class);
-        Gate::policy(DevelopmentPlan::class, DevelopmentPlanPolicy::class);
     }
 }

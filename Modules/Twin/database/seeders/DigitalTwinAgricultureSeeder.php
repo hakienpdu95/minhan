@@ -18,7 +18,7 @@ use Modules\Appraisal\Data\StoreAppraisalAssignmentData;
 use Modules\Appraisal\Data\StoreAppraisalCriterionResultData;
 use Modules\Appraisal\Enums\AppraisalCycleStatus;
 use Modules\Appraisal\Models\AppraisalCycle;
-use Modules\Assessment\Services\MembershipSyncService;
+use Modules\Organization\Services\MembershipSyncService;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\Evidence\Actions\VerifyEvidenceAction;

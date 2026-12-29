@@ -14,12 +14,6 @@ function buildColumns(canDelete, isGlobalManager) {
                 return '<a href="' + esc(d.edit_url) + '" class="font-semibold text-sm hover:text-primary transition-colors">' + esc(d.name) + '</a>';
             },
         },
-        {
-            title: 'Chiến dịch Pilot', field: 'campaign_name', minWidth: 180, headerSort: false,
-            formatter(cell) {
-                return esc(cell.getValue()) || '<span class="text-base-content/25 text-xs">—</span>';
-            },
-        },
     ];
 
     if (isGlobalManager) {
