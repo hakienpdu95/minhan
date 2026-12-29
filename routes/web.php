@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\MediaJoditUploadController;
 use App\Http\Controllers\Api\MediaUploadController;
 use App\Http\Controllers\Backend\CollectionProgressController;
 use App\Http\Controllers\Backend\DataImportController;
+use App\Http\Controllers\Backend\ExecutiveDashboardController;
 use App\Http\Controllers\Backend\LaborProfileController;
 use App\Http\Controllers\Backend\MyConsentController;
 use App\Http\Controllers\Backend\PaperConsentController;
@@ -162,6 +163,7 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
                 Route::get('batches/{batch}', 'show')->name('show')->defaults('type', $type->value);
             });
     }
+    Route::get('executive-dashboard', ExecutiveDashboardController::class)->name('executive-dashboard.index')->middleware('permission:labor.statistics');
     Route::get('collection-progress', CollectionProgressController::class)->name('collection-progress.index')->middleware('permission:labor.statistics|reporting_period.submit');
     Route::get('supply-demand', SupplyDemandController::class)->name('supply-demand.index')->middleware('permission:labor.statistics|labor.view');
     // breakglass: super-admin phải nêu lý do trước khi vào các trang dữ liệu cá nhân.

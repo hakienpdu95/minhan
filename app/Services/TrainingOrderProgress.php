@@ -15,10 +15,13 @@ class TrainingOrderProgress
 {
     public function __construct(private readonly SupplyDemandReport $report) {}
 
-    /** @return array{known: bool, rows: list<array{key: string, name: string, shortage: ?int, ordered: int, taken: int, trained: int, remaining: ?int, state: string}>} */
-    public function forPeriod(ReportingPeriod $period): array
+    /**
+     * @param  array|null  $report  số toàn tỉnh của kỳ nếu nơi gọi đã tính sẵn
+     * @return array{known: bool, rows: list<array{key: string, name: string, shortage: ?int, ordered: int, taken: int, trained: int, remaining: ?int, state: string}>}
+     */
+    public function forPeriod(ReportingPeriod $period, ?array $report = null): array
     {
-        $matches = $this->report->forPeriod($period, null)['matches'];
+        $matches = ($report ?? $this->report->forPeriod($period, null))['matches'];
         $gaps    = array_column($matches ?? [], null, 'key');
         $orders  = TrainingOrder::where('training_orders.period_id', $period->id)->whereIn('training_orders.status', Status::COUNTED)
             ->join('job_categories', 'job_categories.id', '=', 'training_orders.job_category_id')->groupByRaw('LEFT(job_categories.code, 4)')
