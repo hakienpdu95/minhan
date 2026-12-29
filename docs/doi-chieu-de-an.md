@@ -22,6 +22,7 @@
 | Kế hoạch học tập cá nhân | Đề án giao đào tạo theo nghề và đơn đặt hàng, không có lộ trình riêng từng người |
 | Module `Assessment` (khảo sát mức trưởng thành doanh nghiệp) | Sản phẩm cũ, Đề án không có |
 | Module `Campaign` (chiến dịch Pilot) | Của kế hoạch thử nghiệm trước Đề án; Đề án thu thập theo kỳ báo cáo |
+| Bảng theo dõi 15 nhiệm vụ và chỉ tiêu của Đề án | Chủ dự án quyết định không làm |
 | Trang trống sản phẩm, đơn hàng, khách hàng, danh mục, cài đặt, báo cáo; gói thuê bao; quy trình phê duyệt cũ | Còn sót của hệ thống bán hàng cũ |
 
 - `MembershipSyncService` và hai lệnh `passport:*` chuyển từ `Assessment` sang `Organization`, không đổi cách chạy.

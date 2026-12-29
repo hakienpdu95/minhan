@@ -51,6 +51,11 @@ class GapAnalysisController extends Controller
             return back()->withErrors(['error' => 'Không xác định được nhân sự để chạy phân tích.']);
         }
 
+        // Quản lý tổ chức chỉ chạy cho người đang thuộc tổ chức mình; chạy lại sẽ thay thế báo cáo cũ của người đó.
+        $manageAll = $request->user()->hasAnyRole(['super-admin', 'business_admin']);
+        abort_if($canManageAll && ! $manageAll && ! \App\Models\Membership::where('person_id', $personId)
+            ->where('organization_id', (string) $request->user()->organization_id)->activeNow()->exists(), 403);
+
         $person = \App\Models\Person::find($personId);
         $roleProfile = $person !== null ? $resolveHandler->handle(new ResolvePersonRoleProfileQuery($person->id)) : null;
 
