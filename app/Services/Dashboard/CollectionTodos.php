@@ -37,6 +37,11 @@ class CollectionTodos
                 $items[] = $this->item($period, 'workflow_approval', 'Kỳ đang chờ duyệt, chốt', route('backend.reporting-periods.index'), 'Duyệt');
             }
         }
+        if ($this->holds($user, P::REPORTING_PERIOD_SUBMIT)) {
+            foreach (ReportingPeriod::where('status', ReportingPeriodStatus::Draft)->whereNotNull('returned_at')->orderBy('returned_at')->get() as $period) {
+                $items[] = $this->item($period, 'data_missing', "Kỳ bị trả lại: {$period->returned_reason}", route('backend.reporting-periods.index'), 'Sửa, gửi lại');
+            }
+        }
         foreach (ReportingPeriod::where('status', ReportingPeriodStatus::Draft)->orderByDesc('starts_on')->limit(self::MAX_DRAFTS)->get() as $period) {
             array_push($items, ...$this->entry($user, $period), ...$this->confirmation($user, $period), ...$this->oversight($user, $period));
         }

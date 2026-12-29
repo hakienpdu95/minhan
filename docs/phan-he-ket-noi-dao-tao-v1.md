@@ -19,6 +19,8 @@ Luồng: doanh nghiệp gửi → cơ sở đào tạo nhận hoặc từ chối
 
 Đơn hoàn thành chỉ chiếm số người thực sự đã đào tạo. Đặt 10 mà dạy được 3 thì đặt lại được 7.
 
+Cơ sở đã nhận đơn thì nhu cầu làm căn cứ không đưa về dự kiến hay hủy được; phải hủy đơn trước.
+
 ## Bảng theo dõi theo nghề
 
 Ở đầu trang Đặt hàng đào tạo, chỉ hiện với người có `training_data.view` (Sở Nội vụ, super-admin). Tính bằng `TrainingOrderProgress`, không lưu bảng riêng.

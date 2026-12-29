@@ -23,7 +23,7 @@ class ReportingPeriod extends Model
 
     protected $fillable = ['code', 'name', 'starts_on', 'ends_on'];
 
-    protected $attributes = ['status' => Status::Draft->value];
+    protected $attributes = ['status' => Status::Draft->value, 'returned_reason' => null, 'returned_at' => null];
 
     protected function casts(): array
     {
@@ -33,6 +33,7 @@ class ReportingPeriod extends Model
             'ends_on'      => 'date',
             'submitted_at' => 'datetime',
             'locked_at'    => 'datetime',
+            'returned_at'  => 'datetime',
         ];
     }
 
@@ -69,12 +70,12 @@ class ReportingPeriod extends Model
 
     public function submit(User $user): void
     {
-        $this->transition(Status::Pending, $user, ['submitted_by' => $user->id, 'submitted_at' => now()]);
+        $this->transition(Status::Pending, $user, ['submitted_by' => $user->id, 'submitted_at' => now(), 'returned_reason' => null, 'returned_at' => null]);
     }
 
     public function returnToDraft(User $user, string $reason): void
     {
-        $this->transition(Status::Draft, $user, ['submitted_by' => null, 'submitted_at' => null], $reason);
+        $this->transition(Status::Draft, $user, ['submitted_by' => null, 'submitted_at' => null, 'returned_reason' => $reason, 'returned_at' => now()], $reason);
     }
 
     /** Chốt kỳ và đóng băng số tổng hợp trong cùng một giao dịch: không lưu được số thì không chốt. */

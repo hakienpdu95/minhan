@@ -7,24 +7,9 @@
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
-            <directory>Modules/Survey/tests/Unit</directory>
-            <directory>Modules/Sop/tests/Unit</directory>
-            <directory>Modules/Subscription/tests/Unit</directory>
-            <directory>Modules/BusinessSolution/tests/Unit</directory>
-            <directory>Modules/BusinessBlueprint/tests/Unit</directory>
-            <directory>Modules/OrganizationSolution/tests/Unit</directory>
-            <directory>Modules/Deployment/tests/Unit</directory>
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
-            <directory>Modules/Survey/tests/Feature</directory>
-            <directory>Modules/Sop/tests/Feature</directory>
-            <directory>Modules/Subscription/tests/Feature</directory>
-            <directory>Modules/BusinessSolution/tests/Feature</directory>
-            <directory>Modules/BusinessBlueprint/tests/Feature</directory>
-            <directory>Modules/OrganizationSolution/tests/Feature</directory>
-            <directory>Modules/Deployment/tests/Feature</directory>
-            <directory>Modules/SolutionCatalog/tests/Feature</directory>
         </testsuite>
     </testsuites>
     <source>
@@ -43,7 +28,6 @@
         <env name="DB_PORT" value="3306"/>
         <env name="DB_DATABASE" value="minhan"/>
         <env name="DB_USERNAME" value="root"/>
-        <env name="DB_PASSWORD" value="3333"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

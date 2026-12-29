@@ -13,6 +13,7 @@ use App\Models\TrainingOrder;
 use App\Services\TrainingOrderProgress;
 use App\Services\TrainingOrderWriter;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -29,7 +30,7 @@ class TrainingOrderController extends Controller
     {
         $filters  = $request->validate(['period' => ['nullable', 'uuid'], 'demand' => ['nullable', 'uuid'], 'status' => ['nullable', Rule::enum(ExchangeStatus::class)]]);
         $periods  = ReportingPeriod::orderByDesc('starts_on')->get();
-        $period   = ($filters['period'] ?? null) ? $periods->firstWhere('id', $filters['period']) ?? abort(404) : $periods->first();
+        $period   = ($filters['period'] ?? null) ? $periods->firstWhere('id', $filters['period']) ?? abort(404) : $this->currentPeriod($periods);
         $canPlace = $period && $request->user()->can(P::TRAINING_ORDER_PLACE->value);
         $chosen   = $canPlace && ($filters['demand'] ?? null) ? $this->demands()->where('period_id', $period->id)->with(['jobCategory', 'ward'])->findOrFail($filters['demand']) : null;
 
@@ -96,6 +97,17 @@ class TrainingOrderController extends Controller
         $note = $this->note();
 
         return $this->attempt(fn () => $this->writer->cancel($found, $note, $request->user()), 'Đã hủy đơn.');
+    }
+
+    /** Kỳ mới nhất có đơn hoặc có nhu cầu đặt hàng được. Kỳ vừa lập còn trống không được che đơn đang chờ của kỳ trước. */
+    private function currentPeriod(Collection $periods): ?ReportingPeriod
+    {
+        $used = $this->visible()->distinct()->pluck('period_id');
+        if (request()->user()->can(P::TRAINING_ORDER_PLACE->value)) {
+            $used = $used->merge($this->demands()->distinct()->pluck('period_id'));
+        }
+
+        return $periods->first(fn (ReportingPeriod $period) => $used->contains($period->id)) ?? $periods->first();
     }
 
     private function demands(): Builder

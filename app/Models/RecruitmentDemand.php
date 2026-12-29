@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\QualificationLevel;
+use App\Enums\ExchangeStatus;
 use App\Enums\RecruitmentDemandStatus as Status;
 use App\Models\Concerns\BelongsToReportingPeriod;
 use App\Services\JobRequirementHints;
@@ -103,6 +104,11 @@ class RecruitmentDemand extends Model
     {
         if (! in_array($this->status, $allowed, true)) {
             throw new DomainException("Không thể chuyển nhu cầu từ \"{$this->status->label()}\" sang \"{$next->label()}\".");
+        }
+
+        // Cơ sở đào tạo đã nhận dạy theo nhu cầu này. Đơn còn chờ thì không giữ: lúc nhận đơn sẽ kiểm tra lại nhu cầu.
+        if ($this->status === Status::Confirmed && TrainingOrder::where('recruitment_demand_id', $this->id)->where('status', ExchangeStatus::Accepted)->exists()) {
+            throw new DomainException('Đã có cơ sở nhận đào tạo theo nhu cầu này. Phải hủy đơn đặt hàng trước.');
         }
 
         $this->forceFill(['status' => $next, ...$attributes])->save();

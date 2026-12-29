@@ -45,7 +45,8 @@
                 <td><p class="font-medium">{{ $period->code }}</p><p class="text-xs text-base-content/50">{{ $period->name }}</p></td>
                 <td class="text-xs whitespace-nowrap">{{ $period->starts_on->format('d/m/Y') }} – {{ $period->ends_on->format('d/m/Y') }}</td>
                 <td>{{ $period->labor_profiles_count }}</td>
-                <td><span class="badge badge-sm whitespace-nowrap {{ $period->status->badgeClass() }}">{{ $period->status->label() }}</span></td>
+                <td><span class="badge badge-sm whitespace-nowrap {{ $period->status->badgeClass() }}">{{ $period->status->label() }}</span>
+                    @if ($period->returned_at)<p class="text-xs mt-1 max-w-56"><b>Bị trả lại {{ $period->returned_at->format('d/m/Y H:i') }}:</b> {{ $period->returned_reason }}</p>@endif</td>
                 <td class="text-xs">{{ $period->submitter?->name ?? '—' }}</td>
                 <td class="text-xs">{{ $period->approver?->name ?? '—' }}<br>{{ $period->locked_at?->format('d/m/Y H:i') }}</td>
                 <td class="text-right">
