@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\MediaJoditUploadController;
 use App\Http\Controllers\Api\MediaUploadController;
 use App\Http\Controllers\Backend\CollectionProgressController;
 use App\Http\Controllers\Backend\DataImportController;
+use App\Http\Controllers\Backend\EquipmentShareController;
 use App\Http\Controllers\Backend\LaborProfileController;
 use App\Http\Controllers\Backend\MyConsentController;
 use App\Http\Controllers\Backend\PaperConsentController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Backend\RecruitmentDemandController;
 use App\Http\Controllers\Backend\ReportingPeriodController;
 use App\Http\Controllers\Backend\SupplyDemandController;
 use App\Http\Controllers\Backend\TrainingDataController;
+use App\Http\Controllers\Backend\TrainingOrderController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
 use App\Http\Controllers\Backend\Api\DashboardChartController;
 use App\Http\Controllers\Backend\Api\ForeignLanguageCertificateApiController;
@@ -134,6 +136,27 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::post('{type}', 'store')->name('store');
             Route::put('{type}/{record}', 'update')->name('update');
             Route::delete('{type}/{record}', 'destroy')->name('destroy');
+        });
+    });
+    // ── Kết nối đào tạo ─────────────────────────────────────────────────
+    Route::controller(TrainingOrderController::class)->prefix('training-orders')->name('training-orders.')->group(function () {
+        Route::get('/', 'index')->name('index')->middleware('permission:training_order.place|training_order.respond|training_data.view');
+        Route::post('/', 'store')->name('store')->middleware('can:training_order.place');
+        Route::post('{order}/cancel', 'cancel')->name('cancel')->middleware('permission:training_order.place|training_order.respond');
+        Route::middleware('can:training_order.respond')->group(function () {
+            Route::post('{order}/accept', 'accept')->name('accept');
+            Route::post('{order}/reject', 'reject')->name('reject');
+            Route::post('{order}/complete', 'complete')->name('complete');
+        });
+    });
+    Route::controller(EquipmentShareController::class)->prefix('equipment-shares')->name('equipment-shares.')->group(function () {
+        Route::get('/', 'index')->name('index')->middleware('permission:equipment_share.manage|training_data.view');
+        Route::middleware('can:equipment_share.manage')->group(function () {
+            Route::put('equipment/{equipment}', 'share')->name('share');
+            Route::post('{share}/bookings', 'book')->name('book');
+            Route::post('bookings/{booking}/accept', 'accept')->name('bookings.accept');
+            Route::post('bookings/{booking}/reject', 'reject')->name('bookings.reject');
+            Route::post('bookings/{booking}/cancel', 'cancel')->name('bookings.cancel');
         });
     });
     // Mỗi loại file CSV một nhóm route, để quyền nằm ngay ở route. Hồ sơ lao động thêm breakglass như trang hồ sơ.

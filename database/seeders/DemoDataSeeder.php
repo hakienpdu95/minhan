@@ -27,5 +27,6 @@ class DemoDataSeeder extends Seeder
 
         // Cần khung PT-KNL và kỳ giả lập có trước.
         $this->command->call('sample:pilot-positions');
+        $this->command->call('sample:training-exchange');
     }
 }

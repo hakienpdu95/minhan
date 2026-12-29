@@ -207,7 +207,7 @@ class SeedPilotPositions extends Command
         $period  = $this->period();
         $demands = $this->demands($organization, $period);
         if ((clone $demands)->where('status', '!=', RecruitmentDemandStatus::Planned)->exists()) {
-            throw new DomainException('Có nhu cầu mẫu đã được xác nhận hoặc hủy. Đưa về dự kiến rồi gỡ lại.');
+            throw new DomainException('Có nhu cầu mẫu đã được xác nhận hoặc hủy. Chạy sample:training-exchange --remove hoặc đưa về dự kiến, rồi gỡ lại.');
         }
         $people = $this->removeWorkers($period);
         $count  = $demands->get()->each->delete()->count();

@@ -25,6 +25,7 @@ return [
         P::CEO_DASH_FULL->value,
         P::CAMPAIGN_MANAGE_OWN->value,
         P::DEMAND_MANAGE->value,
+        P::TRAINING_ORDER_PLACE->value,
         P::ROLE_PROFILE_MANAGE_OWN->value,
         P::APPRAISAL_MANAGE_OWN->value,
         P::APPRAISAL_SCORE->value,
@@ -35,6 +36,8 @@ return [
         P::DEV_ACTIVITY_MANAGE->value,
         P::INTERVENTION_RESULT_VIEW->value,
         P::TRAINING_DATA_MANAGE->value,
+        P::TRAINING_ORDER_RESPOND->value,
+        P::EQUIPMENT_SHARE_MANAGE->value,
     ],
 
     R::Assessor->value => [
@@ -66,6 +69,9 @@ return [
         P::LABOR_MANAGE->value,
         P::DEMAND_MANAGE->value,
         P::TRAINING_DATA_MANAGE->value,
+        P::TRAINING_ORDER_PLACE->value,
+        P::TRAINING_ORDER_RESPOND->value,
+        P::EQUIPMENT_SHARE_MANAGE->value,
     ],
 
     R::SystemAdmin->value => [

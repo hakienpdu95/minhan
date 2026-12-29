@@ -7,6 +7,7 @@ use App\Models\Concerns\IsTrainingData;
 use DomainException;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 use Normalizer;
 
@@ -33,6 +34,11 @@ class TrainingEquipment extends Model
 
     protected static function booted(): void
     {
+        static::deleting(function (self $equipment) {
+            if ($equipment->share()->exists()) {
+                throw new DomainException('Thiết bị đã đăng ký chia sẻ, không xóa được.');
+            }
+        });
         static::saving(function (self $equipment) {
             if ($equipment->name === '' || mb_strlen($equipment->name) > 255) {
                 throw new DomainException('Tên thiết bị phải có từ 1 đến 255 ký tự.');
@@ -45,6 +51,11 @@ class TrainingEquipment extends Model
                 self::assertMajor($equipment->academic_major_id, EducationLevel::cases(), 'Chọn ngành, nghề cụ thể đang có hiệu lực trong danh mục.');
             }
         });
+    }
+
+    public function share(): HasOne
+    {
+        return $this->hasOne(EquipmentShare::class);
     }
 
     /** Cùng một tên gõ khác khoảng trắng, chữ đầu hoặc bộ gõ dấu thì vẫn là một thiết bị. */

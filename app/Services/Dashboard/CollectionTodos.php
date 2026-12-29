@@ -2,16 +2,19 @@
 
 namespace App\Services\Dashboard;
 
+use App\Enums\ExchangeStatus;
 use App\Enums\PermissionEnum as P;
 use App\Enums\RecruitmentDemandStatus;
 use App\Enums\ReportingPeriodStatus;
 use App\Enums\RoleEnum;
 use App\Enums\TrainingDataStatus;
+use App\Models\EquipmentBooking;
 use App\Models\LaborProfile;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingEquipment;
 use App\Models\TrainingOffering;
+use App\Models\TrainingOrder;
 use App\Models\User;
 use App\Services\CollectionProgress;
 use App\Services\PeriodChecklist;
@@ -37,6 +40,28 @@ class CollectionTodos
         }
         foreach (ReportingPeriod::where('status', ReportingPeriodStatus::Draft)->orderByDesc('starts_on')->limit(self::MAX_DRAFTS)->get() as $period) {
             array_push($items, ...$this->entry($user, $period), ...$this->confirmation($user, $period), ...$this->oversight($user, $period));
+        }
+
+        return [...$items, ...$this->exchanges($user)];
+    }
+
+    /** Đơn của tổ chức khác đang chờ tổ chức mình trả lời; không tính đơn do chính người này gửi. */
+    private function exchanges(User $user): array
+    {
+        if (! TenantContext::isSet()) {
+            return [];
+        }
+        $items = [];
+        foreach ([
+            [P::TRAINING_ORDER_RESPOND, TrainingOrder::class, 'đơn đặt hàng đào tạo', route('backend.training-orders.index', ['status' => ExchangeStatus::Pending->value])],
+            [P::EQUIPMENT_SHARE_MANAGE, EquipmentBooking::class, 'đơn mượn thiết bị', route('backend.equipment-shares.index', ['tab' => 'bookings'])],
+        ] as [$permission, $model, $label, $link]) {
+            $pending = fn () => $model::where('provider_id', TenantContext::getOrganizationId())->where('status', ExchangeStatus::Pending)->where('sent_by', '!=', $user->id);
+            if ($this->holds($user, $permission) && $count = $pending()->count()) {
+                // Đơn đặt hàng xem theo kỳ, nên mở đúng kỳ của đơn chờ lâu nhất.
+                $period  = $model === TrainingOrder::class ? '&period=' . $pending()->oldest()->value('period_id') : '';
+                $items[] = ['type' => 'workflow_approval', 'title' => "{$count} {$label} chờ trả lời", 'subtitle' => 'Kết nối đào tạo', 'link' => $link . $period, 'badge' => 'Trả lời', 'badge_color' => 'info'];
+            }
         }
 
         return $items;

@@ -58,6 +58,9 @@ enum PermissionEnum: string
     case TRAINING_DATA_MANAGE = 'training_data.manage';
     case TRAINING_DATA_VIEW = 'training_data.view';
     case TRAINING_DATA_CONFIRM = 'training_data.confirm';
+    case TRAINING_ORDER_PLACE = 'training_order.place';
+    case TRAINING_ORDER_RESPOND = 'training_order.respond';
+    case EQUIPMENT_SHARE_MANAGE = 'equipment_share.manage';
     case LABOR_STATISTICS = 'labor.statistics';
     case LABOR_SENSITIVE_VIEW = 'labor.sensitive_view';
 
@@ -115,6 +118,9 @@ enum PermissionEnum: string
             self::TRAINING_DATA_MANAGE => 'Nhập dữ liệu đào tạo của tổ chức',
             self::TRAINING_DATA_VIEW => 'Xem dữ liệu đào tạo toàn tỉnh',
             self::TRAINING_DATA_CONFIRM => 'Xác nhận dữ liệu đào tạo',
+            self::TRAINING_ORDER_PLACE => 'Gửi đơn đặt hàng đào tạo',
+            self::TRAINING_ORDER_RESPOND => 'Nhận đơn đặt hàng đào tạo',
+            self::EQUIPMENT_SHARE_MANAGE => 'Cho mượn và mượn thiết bị thực hành',
             self::LABOR_STATISTICS => 'Xem số liệu lao động tổng hợp toàn tỉnh',
             self::LABOR_SENSITIVE_VIEW => 'Xem dân tộc, khuyết tật của người lao động',
             self::AI_LIMITED_READ => 'Đọc dữ liệu hạn chế cho tác vụ AI',
@@ -134,7 +140,8 @@ enum PermissionEnum: string
             self::ASSESSMENT_VIEW, self::ASSESSMENT_CONFIG, self::ASSESSMENT_RESULTS,
             self::ASSESSMENT_REPROCESS, self::ASSESSMENT_MANAGE, self::ASSESSMENT_EXECUTE,
             self::CFM_FULL, self::ROLE_PROFILE_MANAGE_OWN, self::RULES_MANAGE => 'Khung năng lực (CFM)',
-            self::GAP_DEV_MANAGE, self::GAP_DEV_VIEW_OWN, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW => 'Phát triển (DEV)',
+            self::GAP_DEV_MANAGE, self::GAP_DEV_VIEW_OWN, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW,
+            self::TRAINING_ORDER_PLACE, self::TRAINING_ORDER_RESPOND, self::EQUIPMENT_SHARE_MANAGE => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
             self::CONSENT_RECORD, self::LABOR_VIEW, self::LABOR_MANAGE, self::LABOR_SENSITIVE_VIEW => 'Quyền riêng tư (PRV)',
             self::REPORTING_PERIOD_SUBMIT, self::REPORTING_PERIOD_APPROVE, self::LABOR_STATISTICS,
