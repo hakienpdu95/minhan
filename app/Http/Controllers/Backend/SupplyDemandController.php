@@ -27,7 +27,7 @@ class SupplyDemandController extends Controller
             'periods'  => $periods,
             'period'   => $period,
             'province' => $province,
-            'report'   => $period ? $report->build($period, $province ? null : TenantContext::getOrganizationId()) : null,
+            'report'   => $period ? $report->forPeriod($period, $province ? null : TenantContext::getOrganizationId()) : null,
         ]);
     }
 }

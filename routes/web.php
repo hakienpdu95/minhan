@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\MediaUploadController;
 use App\Http\Controllers\Backend\LaborProfileController;
 use App\Http\Controllers\Backend\MyConsentController;
 use App\Http\Controllers\Backend\PaperConsentController;
+use App\Http\Controllers\Backend\RecruitmentDemandController;
 use App\Http\Controllers\Backend\ReportingPeriodController;
 use App\Http\Controllers\Backend\SupplyDemandController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
@@ -104,6 +105,18 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         Route::middleware('can:reporting_period.approve')->group(function () {
             Route::post('{period}/approve', 'approve')->name('approve');
             Route::post('{period}/return', 'returnToDraft')->name('return');
+        });
+    });
+    Route::controller(RecruitmentDemandController::class)->prefix('recruitment-demands')->name('recruitment-demands.')->group(function () {
+        Route::get('/', 'index')->name('index')->middleware('permission:demand.manage|demand.confirm');
+        Route::middleware('can:demand.manage')->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::put('{demand}', 'update')->name('update');
+            Route::post('{demand}/cancel', 'cancel')->name('cancel');
+        });
+        Route::middleware('can:demand.confirm')->group(function () {
+            Route::post('confirm', 'confirm')->name('confirm');
+            Route::post('{demand}/reopen', 'reopen')->name('reopen');
         });
     });
     Route::get('supply-demand', SupplyDemandController::class)->name('supply-demand.index')->middleware('permission:labor.statistics|labor.view');

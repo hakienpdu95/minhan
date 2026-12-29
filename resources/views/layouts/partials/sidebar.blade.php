@@ -306,6 +306,13 @@
                 <span class="nav-label">Kỳ báo cáo</span>
             </a>
             @endif
+            @if(auth()->user()?->hasRole('super-admin') || auth()->user()?->hasAnyPermission(['demand.manage', 'demand.confirm']))
+            <a href="{{ route('backend.recruitment-demands.index') }}"
+               class="nav-link {{ request()->routeIs('backend.recruitment-demands.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18 9v6m3-3h-6M13 7a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                <span class="nav-label">Nhu cầu tuyển dụng</span>
+            </a>
+            @endif
             {{-- Không dùng @can: quyền nhạy cảm bị từ chối sẽ ghi nhật ký ở mỗi lần tải trang. --}}
             @if(auth()->user()?->hasRole('super-admin') || auth()->user()?->hasAnyPermission(['labor.statistics', 'labor.view']))
             <a href="{{ route('backend.supply-demand.index') }}"

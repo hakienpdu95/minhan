@@ -24,6 +24,7 @@ return [
         P::GAP_DEV_MANAGE->value,
         P::CEO_DASH_FULL->value,
         P::CAMPAIGN_MANAGE_OWN->value,
+        P::DEMAND_MANAGE->value,
         P::ROLE_PROFILE_MANAGE_OWN->value,
         P::APPRAISAL_MANAGE_OWN->value,
         P::APPRAISAL_SCORE->value,
@@ -62,6 +63,8 @@ return [
         P::CONSENT_RECORD->value,
         P::LABOR_VIEW->value,
         P::LABOR_MANAGE->value,
+        P::DEMAND_MANAGE->value,
+        P::DEMAND_CONFIRM->value,
     ],
 
     R::SystemAdmin->value => [

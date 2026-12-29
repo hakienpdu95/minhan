@@ -128,6 +128,7 @@ return [
         'reporting-periods'   => 'Kỳ báo cáo',
         'my-consents'         => 'Đồng ý của tôi',
         'paper-consents'      => 'Phiếu đồng ý giấy',
+        'recruitment-demands' => 'Nhu cầu tuyển dụng',
         'supply-demand'       => 'Cung – cầu lao động',
         'labor-profiles'      => 'Hồ sơ lao động',
         'reveal'              => null,

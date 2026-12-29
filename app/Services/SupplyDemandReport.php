@@ -2,12 +2,17 @@
 
 namespace App\Services;
 
+use App\Enums\ConsentPurpose;
+use App\Enums\DataCategory;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
 use App\Enums\RecruitmentDemandStatus;
+use App\Enums\ReportingPeriodStatus;
+use App\Models\Consent;
 use App\Models\LaborProfile;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
+use App\Models\ReportingPeriodSnapshot;
 use App\Models\Ward;
 use App\Support\SmallCellGuard;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,8 +30,87 @@ class SupplyDemandReport
 
     private const JOB_GROUP = 'COALESCE(LEFT(job_categories.code, 2), \'?\')';
 
+    /** Kỳ đã chốt đọc bản đóng băng; kỳ chưa chốt tính trực tiếp. */
+    public function forPeriod(ReportingPeriod $period, ?string $organizationId): array
+    {
+        $frozen = $period->status === ReportingPeriodStatus::Locked
+            ? ReportingPeriodSnapshot::where('period_id', $period->id)->exists() : false;
+
+        return $frozen ? $this->thaw($period, $organizationId) : $this->build($period, $organizationId) + ['frozen' => false];
+    }
+
+    /** Lưu số của toàn tỉnh và của từng tổ chức có số liệu. Chỉ lưu số đã ẩn nhóm nhỏ, không lưu số gốc. */
+    public function freeze(ReportingPeriod $period): void
+    {
+        $organizations = Consent::covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics)
+            ->whereIn('person_id', LaborProfile::where('period_id', $period->id)->select('person_id'))
+            ->distinct()->pluck('organization_id')
+            ->merge(RecruitmentDemand::withoutTenant()->where('period_id', $period->id)->distinct()->pluck('organization_id'))
+            ->unique();
+
+        foreach ([null, ...$organizations] as $organizationId) {
+            $snapshot = ReportingPeriodSnapshot::create([
+                'period_id' => $period->id, 'organization_id' => $organizationId,
+                'scope_key' => $organizationId ?? ReportingPeriodSnapshot::PROVINCE, 'min_cell_size' => config('reporting.min_cell_size'),
+            ]);
+            $snapshot->values()->createMany($this->flatten($this->build($period, $organizationId)));
+        }
+    }
+
+    private function flatten(array $report): array
+    {
+        $values = [];
+        $add    = function (string $dimension, string $key, string $metric, ?int $value, ?string $name = null) use (&$values) {
+            $values[] = ['dimension' => $dimension, 'item_key' => $key, 'item_name' => $name === null ? null : mb_substr($name, 0, 255), 'metric' => $metric, 'value' => $value];
+        };
+
+        foreach (['total', 'demand', 'confirmed'] as $key) {
+            $add('summary', $key, 'count', $report[$key]);
+        }
+        foreach (['status', 'formality'] as $dimension) {
+            foreach ($report[$dimension] as $key => $value) {
+                $add($dimension, $key, 'count', $value);
+            }
+        }
+        foreach (['jobs', 'wards'] as $dimension) {
+            foreach ($report[$dimension] as $row) {
+                foreach (['employed', 'unemployed', 'demand'] as $metric) {
+                    $add($dimension, $row['key'], $metric, $row[$metric], $row['name']);
+                }
+            }
+        }
+
+        return $values;
+    }
+
+    private function thaw(ReportingPeriod $period, ?string $organizationId): array
+    {
+        $values = ReportingPeriodSnapshot::where('period_id', $period->id)
+            ->where('scope_key', $organizationId ?? ReportingPeriodSnapshot::PROVINCE)->first()?->values()->get()->groupBy('dimension') ?? collect();
+        $counts = fn (string $dimension) => ($values[$dimension] ?? collect())->pluck('value', 'item_key')->all();
+        $rows   = fn (string $dimension) => $this->sort(($values[$dimension] ?? collect())->groupBy('item_key')->map(function ($group) {
+            $metric = $group->pluck('value', 'metric');
+
+            return $this->row($group[0]->item_key, $metric['employed'], $metric['unemployed'], $metric['demand']) + ['name' => $group[0]->item_name];
+        })->values()->all());
+
+        // Tổ chức không có số liệu lúc chốt thì không có bản lưu: trả về toàn số 0.
+        $status  = $counts('status') + $this->fill(EmploymentStatus::cases(), []);
+        $summary = $counts('summary') + ['total' => 0, 'demand' => 0, 'confirmed' => 0];
+
+        return [
+            ...$summary,
+            'status'    => $status,
+            'formality' => $counts('formality') + $this->fill(EmploymentFormality::cases(), []),
+            'rate'      => $this->rate($status[EmploymentStatus::Employed->value], $status[EmploymentStatus::Unemployed->value]),
+            'jobs'      => $rows('jobs'),
+            'wards'     => $rows('wards'),
+            'frozen'    => true,
+        ];
+    }
+
     /** @param  string|null  $organizationId  null = toàn tỉnh */
-    public function build(ReportingPeriod $period, ?string $organizationId): array
+    private function build(ReportingPeriod $period, ?string $organizationId): array
     {
         $min    = config('reporting.min_cell_size');
         $supply = fn () => LaborProfile::query()->toBase()->whereIn('labor_profiles.id',
@@ -62,8 +146,7 @@ class SupplyDemandReport
             'total'       => $total > 0 && $total < $min ? null : $total,
             'status'      => $shown,
             'formality'   => $employed === null ? array_map(fn () => null, $formality) : SmallCellGuard::protect($formality, $min),
-            'rate'        => $employed !== null && $unemployed !== null && $employed + $unemployed > 0
-                ? round($unemployed / ($employed + $unemployed) * 100, 1) : null,
+            'rate'        => $this->rate($employed, $unemployed),
             'demand'      => (int) $demand()->sum('quantity'),
             'confirmed'   => (int) $demand()->where('status', RecruitmentDemandStatus::Confirmed)->sum('quantity'),
             'jobs'        => $this->label($jobs, JobCategory::where('level_depth', 2)->whereIn('code', array_column($jobs, 'key'))->pluck('name', 'code')->all()),
@@ -88,15 +171,31 @@ class SupplyDemandReport
         // PHP đổi khóa "25" thành số nguyên nên phải ép lại chuỗi.
         foreach (array_map(strval(...), array_keys($employed + $unemployed + $demand)) as $key) {
             $free   = array_key_exists($key, $unemployed) ? $unemployed[$key] : 0;
-            $needed = $demand[$key] ?? 0;
-            $rows[] = [
-                'key'        => $key,
-                'employed'   => array_key_exists($key, $employed) ? $employed[$key] : 0,
-                'unemployed' => $free,
-                'demand'     => $needed,
-                'gap'        => $free === null || $key === self::UNKNOWN ? null : $needed - $free,
-            ];
+            $rows[] = $this->row($key, array_key_exists($key, $employed) ? $employed[$key] : 0, $free, $demand[$key] ?? 0);
         }
+
+        return $this->sort($rows);
+    }
+
+    private function row(string $key, ?int $employed, ?int $unemployed, int $demand): array
+    {
+        return [
+            'key'        => $key,
+            'employed'   => $employed,
+            'unemployed' => $unemployed,
+            'demand'     => $demand,
+            'gap'        => $unemployed === null || $key === self::UNKNOWN ? null : $demand - $unemployed,
+        ];
+    }
+
+    private function rate(?int $employed, ?int $unemployed): ?float
+    {
+        return $employed !== null && $unemployed !== null && $employed + $unemployed > 0
+            ? round($unemployed / ($employed + $unemployed) * 100, 1) : null;
+    }
+
+    private function sort(array $rows): array
+    {
         usort($rows, fn ($a, $b) => [$a['key'] === self::UNKNOWN, -$a['demand'], $a['key']] <=> [$b['key'] === self::UNKNOWN, -$b['demand'], $b['key']]);
 
         return $rows;

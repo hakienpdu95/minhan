@@ -44,6 +44,7 @@ final class SensitiveDataAccess
         P::LABOR_MANAGE->value,
         P::LABOR_SENSITIVE_VIEW->value,
         P::LABOR_STATISTICS->value,
+        P::DEMAND_CONFIRM->value,
         P::REPORTING_PERIOD_SUBMIT->value,
         P::REPORTING_PERIOD_APPROVE->value,
     ];

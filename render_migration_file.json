@@ -1657,5 +1657,27 @@
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "__index///unique///__///__///__///consent_id,data_category///__"
+    ],
+    [
+        "reporting_period_snapshots///__///__///Bản số tổng hợp cung - cầu đóng băng lúc chốt kỳ, không chứa dữ liệu cá nhân",
+        "period_id///foreignUuid///__///NOT_NULL///__///->constrained('reporting_periods')->onDelete('restrict')///Kỳ đã chốt",
+        "organization_id///foreignUuid///__///_NULL///NULL///->constrained('organizations')->onDelete('restrict')///Phạm vi (null = toàn tỉnh)",
+        "scope_key///string///36///NOT_NULL///__///__///province hoặc id tổ chức — để chặn trùng cả khi organization_id null",
+        "min_cell_size///unsignedTinyInteger///__///NOT_NULL///__///__///Ngưỡng ẩn nhóm nhỏ đã áp dụng",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///period_id,scope_key///__"
+    ],
+    [
+        "reporting_period_snapshot_values///__///__///Từng con số của bản đóng băng, đã ẩn nhóm nhỏ",
+        "snapshot_id///foreignUuid///__///NOT_NULL///__///->constrained('reporting_period_snapshots')->onDelete('restrict')///__",
+        "dimension///string///20///NOT_NULL///__///__///summary/status/formality/jobs/wards",
+        "item_key///string///20///NOT_NULL///__///__///Mã nhóm nghề, mã xã hoặc tên trạng thái",
+        "item_name///string///255///_NULL///NULL///__///Tên tại thời điểm chốt",
+        "metric///string///20///NOT_NULL///__///__///count/employed/unemployed/demand",
+        "value///unsignedInteger///__///_NULL///NULL///__///null = đã ẩn để không lộ danh tính",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///snapshot_id,dimension,item_key,metric|period_snapshot_values_unique///__"
     ]
 ]

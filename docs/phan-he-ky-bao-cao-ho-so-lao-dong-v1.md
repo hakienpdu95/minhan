@@ -17,7 +17,8 @@ Trạng thái (29/12/2026): đã có schema và cơ chế bảo vệ; **chưa đ
 do model tự tính, không nhận từ người nhập. CSDL có thêm `CHECK (is_synthetic = 1)` trên hai bảng.
 
 Đã có consent và phân quyền xem (bên dưới). Trước khi mở còn cần: mẫu điều khoản được duyệt, quyết định ai được
-xem dữ liệu nhạy cảm, và cách xử lý dữ liệu đã lưu khi người dân rút đồng ý. Cách mở: xem `RealDataGate`.
+xem dữ liệu nhạy cảm, cách xử lý dữ liệu đã lưu khi người dân rút đồng ý, và **xác nhận của Sở hoặc
+pháp chế cho quy tắc "số đã chốt vẫn tính cả người rút đồng ý sau đó"**. Cách mở: xem `RealDataGate`.
 
 ## Đồng ý và quyền xem
 
@@ -37,8 +38,12 @@ xem dữ liệu nhạy cảm, và cách xử lý dữ liệu đã lưu khi ngư�
 - Hồ sơ có nghề (đang làm, hoặc đang tìm nếu thất nghiệp) và xã nơi ở.
 - `/dashboard/supply-demand`: cung – cầu theo nhóm nghề và theo xã. `labor.statistics` (`regulator`) xem toàn tỉnh,
   `labor.view` xem trong tổ chức mình. Nhóm dưới 5 người bị ẩn (`SmallCellGuard`, ngưỡng ở `config/reporting.php`);
-  đừng thêm bộ lọc chéo nghề × xã vì sẽ trừ ngược ra được nhóm bị ẩn. Số người tính lúc xem, nên kỳ đã chốt vẫn
-  giảm khi có người rút đồng ý.
+  đừng thêm bộ lọc chéo nghề × xã vì sẽ trừ ngược ra được nhóm bị ẩn. Kỳ chưa chốt tính lúc xem.
+- Chốt kỳ lưu luôn số tổng hợp (toàn tỉnh và từng tổ chức) vào `reporting_period_snapshots` + `_values`, trong cùng
+  giao dịch. Chỉ lưu số đã ẩn nhóm nhỏ, không có dữ liệu cá nhân; không sửa, không xóa. Kỳ đã chốt luôn đọc bản này,
+  nên vẫn tính cả người rút đồng ý sau khi chốt (quy tắc chờ Sở/pháp chế xác nhận trước khi mở rào `9999`).
+- `/dashboard/recruitment-demands`: nhập nhu cầu tuyển dụng của tổ chức mình (`demand.manage`: `business_admin`,
+  `org_manager`) và xác nhận (`demand.confirm`: `business_admin`).
 - Phiếu giấy: chỉ cho người không có tài khoản; phiếu ký trước lần thay đổi gần nhất bị từ chối. Phiên bản điều
   khoản lấy từ `config/identity.php`, đang là `mau-tam-chua-duyet`, chờ Sở Nội vụ/pháp chế duyệt mẫu.
 

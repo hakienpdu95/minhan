@@ -56,7 +56,7 @@
                                 <button class="btn btn-ghost btn-xs">Trả lại</button></form>
                             @if ($period->submitted_by !== auth()->id())
                             <form method="POST" action="{{ route('backend.reporting-periods.approve', $period) }}"
-                                  onsubmit="return confirm('Chốt kỳ này? Sau khi chốt không thể mở lại.')">@csrf
+                                  onsubmit="return confirm('Chốt kỳ này? Số tổng hợp sẽ được lưu cố định và không thể mở lại.')">@csrf
                                 <button class="btn btn-success btn-xs">Duyệt chốt</button></form>
                             @endif
                         </div>

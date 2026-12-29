@@ -16,4 +16,13 @@ enum RecruitmentDemandStatus: string
             self::Cancelled => 'Đã hủy',
         };
     }
+
+    public function badgeClass(): string
+    {
+        return match ($this) {
+            self::Planned   => 'badge-warning',
+            self::Confirmed => 'badge-success',
+            self::Cancelled => 'badge-ghost',
+        };
+    }
 }

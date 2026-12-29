@@ -59,13 +59,16 @@ class ImportBatchRunner
         ]);
 
         try {
-            return DB::transaction(function () use ($batch, $rows, $cutoff, $handleRow, $user) {
+            return DB::transaction(function () use ($batch, $rows, $cutoff, $handleRow, $user, $period) {
                 // Khóa lô: hai tiến trình nạp cùng file sẽ chạy lần lượt, tiến trình sau thấy lô đã xong.
                 $batch = ImportBatch::whereKey($batch->id)->lockForUpdate()->firstOrFail();
 
                 if ($batch->status === Status::Completed) {
                     return $batch;
                 }
+
+                // Khóa kỳ để không ghi lọt sau khi người khác vừa gửi duyệt.
+                $period && ReportingPeriod::whereKey($period->id)->lockForUpdate()->firstOrFail()->assertEditable();
 
                 $counts = array_fill_keys(array_column(ImportRowResult::cases(), 'value'), 0);
                 $errors = [];

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ReportingPeriodStatus as Status;
+use App\Services\SupplyDemandReport;
 use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -76,9 +77,13 @@ class ReportingPeriod extends Model
         $this->transition(Status::Draft, $user, ['submitted_by' => null, 'submitted_at' => null], $reason);
     }
 
+    /** Chốt kỳ và đóng băng số tổng hợp trong cùng một giao dịch: không lưu được số thì không chốt. */
     public function approve(User $user): void
     {
-        $this->transition(Status::Locked, $user, ['approved_by' => $user->id, 'locked_at' => now()]);
+        DB::transaction(function () use ($user) {
+            $this->transition(Status::Locked, $user, ['approved_by' => $user->id, 'locked_at' => now()]);
+            app(SupplyDemandReport::class)->freeze($this);
+        });
     }
 
     public function assertEditable(): void

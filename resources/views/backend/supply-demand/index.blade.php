@@ -36,7 +36,7 @@
 @php
     [$status, $formality] = [$report['status'], $report['formality']];
     $tiles = [
-        ['Người lao động có hồ sơ', $report['total'], 'Đang đồng ý cho xử lý dữ liệu'],
+        ['Người lao động có hồ sơ', $report['total'], $report['frozen'] ? 'Đã đồng ý, tính tại lúc chốt kỳ' : 'Đang đồng ý cho xử lý dữ liệu'],
         ['Đang làm việc', $status['employed'], null],
         ['Đang tìm việc', $status['unemployed'], $report['rate'] === null ? null : 'Chiếm ' . number_format($report['rate'], 1, ',', '.') . '% số người làm việc và tìm việc'],
         ['Cần tuyển', $report['demand'], 'Đã xác nhận ' . number_format($report['confirmed'], 0, ',', '.')],
@@ -61,7 +61,10 @@
 
 <p class="text-xs text-base-content/60">
     Nhóm dưới {{ config('reporting.min_cell_size') }} người bị ẩn để không lộ danh tính; đôi khi ẩn thêm nhóm khác để không suy ngược được.
-    Số người tính tại thời điểm xem, nên giảm khi có người rút đồng ý. Đây là số vận hành, chưa phải chỉ tiêu HPI chính thức.
+    {{ $report['frozen']
+        ? 'Số đã lưu lúc chốt kỳ ' . $period->locked_at->format('d/m/Y H:i') . ' và không đổi, kể cả khi có người rút đồng ý sau đó.'
+        : 'Số người tính tại thời điểm xem, nên giảm khi có người rút đồng ý.' }}
+    Đây là số vận hành, chưa phải chỉ tiêu HPI chính thức.
 </p>
 @endif
 @endsection
