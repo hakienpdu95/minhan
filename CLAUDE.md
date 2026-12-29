@@ -29,6 +29,7 @@ php artisan db:seed --class="Modules\Auth\Database\Seeders\AuthDatabaseSeeder"
 php artisan db:seed --class=ReferenceDataSeeder   # chỉ danh mục tham chiếu (đã nằm trong db:seed), nguồn là file JSON
 php artisan reference:check                       # đối chiếu danh mục trong CSDL với file nguồn, chỉ đọc
 php artisan db:seed --class=DemoDataSeeder        # dữ liệu mẫu mọi luồng (khung năng lực, twin, minh chứng, lao động), dev/test
+php artisan sample:pilot-positions                # 8 vị trí thí điểm mẫu gắn khung PT-KNL (đã nằm trong DemoDataSeeder); --remove để gỡ
 ```
 
 ## Sản phẩm & tài liệu nguồn

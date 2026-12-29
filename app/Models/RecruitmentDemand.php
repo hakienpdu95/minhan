@@ -134,12 +134,14 @@ class RecruitmentDemand extends Model
             throw new DomainException('Nhu cầu đã xác nhận, phải đưa về dự kiến trước khi sửa.');
         }
 
-        $hints = app(JobRequirementHints::class);
-        if (array_diff($ids, $hints->competencies($this->organization_id)->modelKeys())) {
+        // Năng lực đã gắn từ trước (kể cả bản nháp của dữ liệu mẫu) thì được giữ, cùng mức tối thiểu đang có.
+        $current = $this->competencies()->get()->mapWithKeys(fn ($c) => [$c->id => $c->pivot->min_level])->all();
+        $hints   = app(JobRequirementHints::class);
+        if (array_diff($ids, $hints->competencies($this->organization_id)->modelKeys(), array_keys($current))) {
             throw new DomainException('Năng lực không có trong danh mục đang hiệu lực.');
         }
         $levels = array_column($hints->for(JobCategory::findOrFail($this->job_category_id), $this->organization_id)['competencies'], 'min_level', 'id');
-        $this->competencies()->sync(array_combine($ids, array_map(fn ($id) => ['min_level' => $levels[$id] ?? null], $ids)));
+        $this->competencies()->sync(array_combine($ids, array_map(fn ($id) => ['min_level' => $current[$id] ?? $levels[$id] ?? null], $ids)));
 
         return true;
     }

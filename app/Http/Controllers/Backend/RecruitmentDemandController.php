@@ -49,13 +49,15 @@ class RecruitmentDemandController extends Controller
         $area    = AreaScope::for($request->user());
         $all     = $this->visible($area)->where('period_id', $period?->id);
 
+        $editing = ($filters['edit'] ?? null) ? (clone $all)->where('status', RecruitmentDemandStatus::Planned)->with(['jobCategory:id,code,name', 'ward', 'competencies:id,code,name'])->findOrFail($filters['edit']) : null;
+
         return view('backend.recruitment-demands.index', [
             'periods'  => $periods,
             'period'   => $period,
             'organizations' => AreaScope::allOrganizations($request->user()) ? Organization::orderBy('name')->get(['id', 'name']) : null,
             'reviews'  => $area->reviewsDemands(),
-            'editing'  => ($filters['edit'] ?? null) ? (clone $all)->where('status', RecruitmentDemandStatus::Planned)->with(['jobCategory:id,code,name', 'ward', 'competencies:id'])->findOrFail($filters['edit']) : null,
-            'competencies' => $hints->competencies($this->organizationId()),
+            'editing'  => $editing,
+            'competencies' => $hints->competencies($this->organizationId())->concat($editing?->competencies ?? [])->unique('id')->sortBy('code')->values(),
             'editable' => $period?->status === ReportingPeriodStatus::Draft,
             'status'   => $filters['status'] ?? null,
             'totals'   => (clone $all)->toBase()->groupBy('status')->selectRaw('status, SUM(quantity) n')->pluck('n', 'status'),

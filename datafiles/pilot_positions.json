@@ -1,0 +1,330 @@
+[
+  {
+    "code": "MAU-01",
+    "name": "Kỹ sư thiết kế vi mạch bán dẫn",
+    "job_category_code": "2152",
+    "priority_group": "CNCB",
+    "competencies": [
+      {
+        "code": "PT-6.01",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-3.01",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-3.05",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-7.07",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": false
+      },
+      {
+        "code": "PT-1.04",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": false
+      }
+    ],
+    "demand": {
+      "quantity": 6,
+      "salary_min": 18000000,
+      "salary_max": 30000000,
+      "min_qualification_level": "bachelor"
+    }
+  },
+  {
+    "code": "MAU-02",
+    "name": "Kỹ thuật viên quy trình sản xuất bán dẫn",
+    "job_category_code": "3114",
+    "priority_group": "CNCB",
+    "competencies": [
+      {
+        "code": "PT-6.01",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-3.06",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-2.05",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-2.02",
+        "min_level": 3,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-7.07",
+        "min_level": 2,
+        "target_level": 2,
+        "is_mandatory": false
+      }
+    ],
+    "demand": {
+      "quantity": 15,
+      "salary_min": 10000000,
+      "salary_max": 16000000,
+      "min_qualification_level": "college"
+    }
+  },
+  {
+    "code": "MAU-03",
+    "name": "Kỹ sư phát triển ứng dụng trí tuệ nhân tạo",
+    "job_category_code": "2512",
+    "priority_group": "SO_AI",
+    "competencies": [
+      {
+        "code": "PT-3.04",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-3.05",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-3.03",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-3.07",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": false
+      },
+      {
+        "code": "PT-8.04",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": false
+      }
+    ],
+    "demand": {
+      "quantity": 8,
+      "salary_min": 18000000,
+      "salary_max": 35000000,
+      "min_qualification_level": "bachelor"
+    }
+  },
+  {
+    "code": "MAU-04",
+    "name": "Kỹ sư tự động hóa dây chuyền sản xuất",
+    "job_category_code": "2151",
+    "priority_group": "CNCB",
+    "competencies": [
+      {
+        "code": "PT-3.06",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-6.01",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-2.05",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-3.03",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": false
+      },
+      {
+        "code": "PT-7.03",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": false
+      }
+    ],
+    "demand": {
+      "quantity": 7,
+      "salary_min": 15000000,
+      "salary_max": 25000000,
+      "min_qualification_level": "bachelor"
+    }
+  },
+  {
+    "code": "MAU-05",
+    "name": "Kỹ thuật viên bảo trì robot và thiết bị tự động",
+    "job_category_code": "3115",
+    "priority_group": "CNCB",
+    "competencies": [
+      {
+        "code": "PT-3.06",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-2.02",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-2.05",
+        "min_level": 3,
+        "target_level": 4,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-2.07",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": false
+      }
+    ],
+    "demand": {
+      "quantity": 12,
+      "salary_min": 10000000,
+      "salary_max": 17000000,
+      "min_qualification_level": "college"
+    }
+  },
+  {
+    "code": "MAU-06",
+    "name": "Thợ lắp ráp, sửa chữa thiết bị điện tử",
+    "job_category_code": "7421",
+    "priority_group": "CNCB",
+    "competencies": [
+      {
+        "code": "PT-2.02",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-2.05",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-6.01",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-2.06",
+        "min_level": 2,
+        "target_level": 2,
+        "is_mandatory": false
+      }
+    ],
+    "demand": {
+      "quantity": 25,
+      "salary_min": 8000000,
+      "salary_max": 13000000,
+      "min_qualification_level": "intermediate"
+    }
+  },
+  {
+    "code": "MAU-07",
+    "name": "Nhân viên điều phối kho thông minh",
+    "job_category_code": "4321",
+    "priority_group": "LOGISTICS",
+    "competencies": [
+      {
+        "code": "PT-6.02",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-1.02",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-3.03",
+        "min_level": 2,
+        "target_level": 2,
+        "is_mandatory": false
+      },
+      {
+        "code": "PT-2.05",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": true
+      }
+    ],
+    "demand": {
+      "quantity": 14,
+      "salary_min": 8000000,
+      "salary_max": 13000000,
+      "min_qualification_level": "intermediate"
+    }
+  },
+  {
+    "code": "MAU-08",
+    "name": "Nhân viên thủ tục hải quan và vận tải quốc tế",
+    "job_category_code": "3331",
+    "priority_group": "LOGISTICS",
+    "competencies": [
+      {
+        "code": "PT-6.02",
+        "min_level": 3,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-7.01",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-1.04",
+        "min_level": 3,
+        "target_level": 3,
+        "is_mandatory": true
+      },
+      {
+        "code": "PT-7.07",
+        "min_level": 2,
+        "target_level": 3,
+        "is_mandatory": false
+      }
+    ],
+    "demand": {
+      "quantity": 9,
+      "salary_min": 9000000,
+      "salary_max": 16000000,
+      "min_qualification_level": "college"
+    }
+  }
+]

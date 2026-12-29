@@ -1,6 +1,6 @@
 # Khung năng lực của Đề án và luồng tính điểm
 
-Bước 1 và 2 của Phân hệ 5 (Giai đoạn 2). Toàn bộ còn ẩn khỏi menu, bật bằng `SHOW_PHASE_TWO_MENU=true`. Đường dẫn và quyền không đổi.
+Bước 1, 2 và 3 của Phân hệ 5 (Giai đoạn 2). Khung năng lực và các màn hình điểm số còn ẩn khỏi menu, bật bằng `SHOW_PHASE_TWO_MENU=true`. Đường dẫn và quyền không đổi.
 
 ## Danh mục 56 bộ chuẩn
 
@@ -30,9 +30,30 @@ trọng số được.
 
 Phiếu theo khung khác nhau không trộn chung điểm.
 
+## Vị trí thí điểm (dữ liệu mẫu)
+
+`php artisan sample:pilot-positions` nạp 8 vị trí từ `datafiles/pilot_positions.json`; thêm `--remove` để gỡ. Lệnh nằm trong `DemoDataSeeder` và không chạy trên production.
+
+| Mã | Vị trí | Nghề |
+|---|---|---|
+| MAU-01 | Kỹ sư thiết kế vi mạch bán dẫn | 2152 |
+| MAU-02 | Kỹ thuật viên quy trình sản xuất bán dẫn | 3114 |
+| MAU-03 | Kỹ sư phát triển ứng dụng trí tuệ nhân tạo | 2512 |
+| MAU-04 | Kỹ sư tự động hóa dây chuyền sản xuất | 2151 |
+| MAU-05 | Kỹ thuật viên bảo trì robot và thiết bị tự động | 3115 |
+| MAU-06 | Thợ lắp ráp, sửa chữa thiết bị điện tử | 7421 |
+| MAU-07 | Nhân viên điều phối kho thông minh | 4321 |
+| MAU-08 | Nhân viên thủ tục hải quan và vận tải quốc tế | 3331 |
+
+- Danh sách vị trí, bộ chuẩn, cấp độ, số lượng và mức lương đều là **giả định**, không lấy từ Đề án.
+- Nhận biết: thuộc tổ chức demo, mã `MAU-`, tên có "(dữ liệu mẫu)", hồ sơ vị trí ở dạng nháp. Nhu cầu nằm trong kỳ `MOCK-2027`, nguồn `MOCK`, trạng thái dự kiến.
+- Hồ sơ nháp không gợi ý năng lực khi nhập nhu cầu, và không dùng để giao đánh giá.
+- Chạy lại không ghi đè dòng đã có. Muốn đổi theo file mới: gỡ rồi nạp lại. Lệnh gỡ từ chối nếu dữ liệu mẫu đang được dùng hoặc đã xác nhận; dòng người dùng đã sửa mang nguồn khác nên không bị gỡ.
+
 ## Chờ Sở quyết định (chưa viết vào code)
 
 - Mã chính thức và nội dung 56 bộ chuẩn; tiêu chí từng cấp độ.
 - Trọng số từng nguồn chấm, và quy tắc gắn với khung `PT-KNL`.
+- Danh sách vị trí thí điểm chính thức, bộ chuẩn và cấp độ yêu cầu của từng vị trí.
 
 Chưa có nút phê duyệt để chuyển khung và quy tắc từ nháp sang hiệu lực; làm khi Sở chốt ai là người duyệt.

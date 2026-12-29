@@ -133,8 +133,8 @@ class LaborMockSeeder extends Seeder
         [$jobs, $wards] = [$this->jobs(), $this->wards()];
         $mine = RecruitmentDemand::withoutTenant()->where('period_id', $period->id)->where('data_source_id', $source->id);
         $reviewer = User::where('email', 'regulator@demo.test')->first();
-        // Bỏ dòng giả lập của bộ nghề cũ.
-        (clone $mine)->whereNotIn('job_category_id', $jobs)->get()->each->delete();
+        // Bỏ dòng giả lập của bộ nghề cũ; dòng có gắn năng lực là của các vị trí thí điểm (sample:pilot-positions).
+        (clone $mine)->whereNotIn('job_category_id', $jobs)->whereDoesntHave('competencies')->get()->each->delete();
 
         foreach ($jobs as $j => $job) {
             foreach ($wards as $w => $ward) {

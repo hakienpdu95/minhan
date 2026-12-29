@@ -24,5 +24,8 @@ class DemoDataSeeder extends Seeder
             EVMWorkflowDemoSeeder::class,
             LaborMockSeeder::class,
         ]);
+
+        // Cần khung PT-KNL và kỳ giả lập có trước.
+        $this->command->call('sample:pilot-positions');
     }
 }
