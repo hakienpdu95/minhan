@@ -2,6 +2,7 @@
 @section('title', 'Dữ liệu đào tạo')
 
 @section('content')
+@include('backend.partials.data-process')
 @php
     $offerings = $type === 'offerings';
     $number    = fn ($n) => $n === null ? '–' : number_format((int) $n, 0, ',', '.');

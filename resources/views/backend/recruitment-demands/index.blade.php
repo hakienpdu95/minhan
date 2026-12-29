@@ -2,6 +2,7 @@
 @section('title', 'Nhu cầu tuyển dụng')
 
 @section('content')
+@include('backend.partials.data-process')
 @php
     use App\Enums\RecruitmentDemandStatus as Status;
     $canManage  = $editable && auth()->user()->can('demand.manage');

@@ -2,6 +2,7 @@
 @section('title', 'Kỳ báo cáo')
 
 @section('content')
+@include('backend.partials.data-process')
 <div class="mb-5">
     <h1 class="text-2xl font-bold text-base-content">Kỳ báo cáo</h1>
     <p class="text-sm text-base-content/50 mt-0.5">Nháp → Chờ duyệt → Đã chốt. Kỳ đã chốt không sửa được số liệu; người duyệt phải khác người gửi.</p>

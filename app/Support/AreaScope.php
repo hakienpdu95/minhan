@@ -41,6 +41,13 @@ final class AreaScope
         return $user->hasRole('super-admin');
     }
 
+    /** Bảng cung – cầu chưa tách theo xã, nên cán bộ xã không xem số của cả tổ chức. */
+    public static function seesSupplyDemand(User $user): bool
+    {
+        return self::allOrganizations($user) || $user->checkPermissionTo('labor.statistics')
+            || ($user->checkPermissionTo('labor.view') && ! $user->hasRole(RoleEnum::WardOfficer->value));
+    }
+
     /** Người thẩm định thấy nhu cầu của nhiều tổ chức, thay vì chỉ tổ chức của mình. */
     public function reviewsDemands(): bool
     {

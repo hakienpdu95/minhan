@@ -3,8 +3,8 @@
 
 @push('styles')
 <style>
-    :root { --sd-supply: #257de0; --sd-demand: #f47230; }
-    [data-theme="dark"] { --sd-supply: #338ced; --sd-demand: #e76624; }
+    :root { --sd-supply: #257de0; --sd-demand: #f47230; --sd-quota: #00b894; --sd-graduates: #6a4ce2; }
+    [data-theme="dark"] { --sd-supply: #338ced; --sd-demand: #e76624; --sd-quota: #00a888; --sd-graduates: #9887ef; }
     .sd-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
     .sd-bar { height: 8px; border-radius: 0 4px 4px 0; }
     .sd-bar + .sd-bar { margin-top: 2px; }
@@ -12,6 +12,7 @@
 @endpush
 
 @section('content')
+@include('backend.partials.data-process')
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
     <div>
         <h1 class="text-2xl font-bold text-base-content">Cung – cầu lao động</h1>
@@ -54,8 +55,35 @@
     @endforeach
 </div>
 
+@if ($report['profile'] === null)
+<div class="alert py-2 px-4 mb-5 text-sm">Kỳ này chốt trước khi hệ thống lưu số về trình độ, kỹ năng số, BHXH và đào tạo nên không có các phần đó.</div>
+@else
+@php
+    $percent = fn (?float $rate) => $rate === null ? 'chưa tính được' : number_format($rate, 1, ',', '.') . '%';
+    $names   = fn (array $cases) => array_combine(array_column($cases, 'value'), array_map(fn ($case) => $case->label(), $cases));
+@endphp
+<div class="grid gap-5 lg:grid-cols-2 mb-5">
+    @include('backend.supply-demand._distribution', ['title' => 'Trình độ chuyên môn', 'counts' => $report['profile']['qualification'], 'names' => $names(\App\Enums\QualificationLevel::cases()),
+        'note' => 'Qua đào tạo ' . $percent($report['trained_rate']) . ' · Có bằng cấp, chứng chỉ ' . $percent($report['certified_rate']) . ' (trong số người đã khai trình độ)'])
+    <div class="grid gap-5">
+        @include('backend.supply-demand._distribution', ['title' => 'Kỹ năng số', 'counts' => $report['profile']['digital'], 'names' => $names(\App\Enums\DigitalSkillLevel::cases()), 'note' => 'Người lao động tự khai.'])
+        @include('backend.supply-demand._distribution', ['title' => 'Bảo hiểm xã hội', 'counts' => $report['profile']['insurance'], 'names' => $names(\App\Enums\SocialInsurance::cases()), 'note' => null])
+        @include('backend.supply-demand._distribution', ['title' => 'Nhu cầu học nghề', 'counts' => $report['profile']['wants'], 'names' => ['yes' => 'Có nhu cầu', 'no' => 'Không có nhu cầu'], 'note' => null])
+    </div>
+</div>
+@endif
+
 @include('backend.supply-demand._table', ['title' => 'Theo nhóm nghề', 'column' => 'Nhóm nghề', 'rows' => $report['jobs'],
     'note' => 'Nhóm nghề cấp 2. Người đang tìm việc tính theo nghề họ muốn làm.'])
+@if ($report['profile'] !== null)
+@include('backend.supply-demand._compare', ['title' => 'Nhu cầu đã xác nhận và đào tạo, theo nhóm nghề', 'column' => 'Nhóm nghề', 'rows' => $report['training_jobs'], 'unknown' => 'Ngành chưa gắn nghề',
+    'series' => ['confirmed' => ['Cần tuyển, đã xác nhận', 'demand'], 'quota' => ['Chỉ tiêu tuyển sinh', 'quota'], 'graduates' => ['Tốt nghiệp trong kỳ', 'graduates']],
+    'note' => 'Chỉ tiêu và số tốt nghiệp do cơ sở đào tạo tự khai, chưa có bước xác nhận. Mỗi ngành chỉ tính vào một nghề chính.'])
+@include('backend.supply-demand._compare', ['title' => 'Nhu cầu học nghề và chỉ tiêu, theo lĩnh vực đào tạo', 'column' => 'Lĩnh vực', 'rows' => $report['training_fields'], 'unknown' => 'Chưa chọn nghề muốn học',
+    'series' => ['wants' => ['Người muốn học', 'supply'], 'quota' => ['Chỉ tiêu tuyển sinh', 'quota']],
+    'note' => 'Từ sơ cấp đến cao đẳng. Chỉ tiêu do cơ sở đào tạo tự khai.'])
+@endif
+
 @include('backend.supply-demand._table', ['title' => 'Theo xã, phường', 'column' => 'Xã, phường', 'rows' => $report['wards'],
     'note' => 'Người lao động tính theo nơi ở, nhu cầu tuyển tính theo nơi làm việc.'])
 

@@ -4,29 +4,46 @@ namespace App\Services;
 
 use App\Enums\ConsentPurpose;
 use App\Enums\DataCategory;
+use App\Enums\DigitalSkillLevel;
+use App\Enums\EducationLevel;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
+use App\Enums\QualificationLevel;
 use App\Enums\RecruitmentDemandStatus;
 use App\Enums\ReportingPeriodStatus;
+use App\Enums\SocialInsurance;
+use App\Models\AcademicMajor;
 use App\Models\Consent;
 use App\Models\LaborProfile;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\ReportingPeriodSnapshot;
+use App\Models\TrainingOffering;
 use App\Models\Ward;
 use App\Support\SmallCellGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\RoleProfile\Models\JobCategory;
 
 /**
- * Số tổng hợp cung (người lao động) và cầu (nhu cầu tuyển dụng) của một kỳ. Chỉ trả về số đếm đã ẩn nhóm nhỏ;
- * null nghĩa là bị ẩn. Cố ý không có bộ lọc chéo nghề × xã và chỉ một cấp nghề: mỗi cách cắt thêm là một cách
+ * Số tổng hợp cung (người lao động), cầu (nhu cầu tuyển dụng) và đào tạo của một kỳ. Số người chỉ trả về sau khi đã
+ * ẩn nhóm nhỏ; null nghĩa là bị ẩn. Riêng quota và graduates là số cơ sở đào tạo tự khai, null nghĩa là chưa có số liệu. Cố ý không có bộ lọc chéo nghề × xã và chỉ một cấp nghề: mỗi cách cắt thêm là một cách
  * trừ ngược ra nhóm bị ẩn. Đây là số vận hành, không phải chỉ tiêu HPI.
  */
 class SupplyDemandReport
 {
     /** Chưa có nghề hoặc xã. */
     public const UNKNOWN = '?';
+
+    /** Các cách chia người lao động theo thông tin khai thêm: nhóm => biểu thức SQL. */
+    private const PROFILE = [
+        'qualification' => "COALESCE(qualification_level, '?')",
+        'digital'       => "COALESCE(digital_skill_level, '?')",
+        'insurance'     => "COALESCE(social_insurance, '?')",
+        'wants'         => "CASE wants_training WHEN 1 THEN 'yes' WHEN 0 THEN 'no' ELSE '?' END",
+    ];
+
+    /** Bảng so với đào tạo: tên => các cột số; cột đầu dùng để sắp xếp. */
+    private const TRAINING = ['training_jobs' => ['confirmed', 'quota', 'graduates'], 'training_fields' => ['wants', 'quota']];
 
     private const JOB_GROUP = 'COALESCE(LEFT(job_categories.code, 2), \'?\')';
 
@@ -46,6 +63,7 @@ class SupplyDemandReport
             ->whereIn('person_id', LaborProfile::where('period_id', $period->id)->select('person_id'))
             ->distinct()->pluck('organization_id')
             ->merge(RecruitmentDemand::withoutTenant()->where('period_id', $period->id)->distinct()->pluck('organization_id'))
+            ->merge(TrainingOffering::withoutTenant()->where('period_id', $period->id)->distinct()->pluck('organization_id'))
             ->unique();
 
         foreach ([null, ...$organizations] as $organizationId) {
@@ -80,6 +98,19 @@ class SupplyDemandReport
             }
         }
 
+        foreach (array_keys(self::PROFILE) as $dimension) {
+            foreach ($report['profile'][$dimension] as $key => $value) {
+                $add($dimension, $key, 'count', $value);
+            }
+        }
+        foreach (self::TRAINING as $dimension => $metrics) {
+            foreach ($report[$dimension] as $row) {
+                foreach ($metrics as $metric) {
+                    $add($dimension, $row['key'], $metric, $row[$metric], $row['name']);
+                }
+            }
+        }
+
         return $values;
     }
 
@@ -87,6 +118,8 @@ class SupplyDemandReport
     {
         $values = ReportingPeriodSnapshot::where('period_id', $period->id)
             ->where('scope_key', $organizationId ?? ReportingPeriodSnapshot::PROVINCE)->first()?->values()->get()->groupBy('dimension') ?? collect();
+        // Kỳ chốt trước khi có phần trình độ và đào tạo: không có số để hiện, khác với bằng 0.
+        $legacy = $values->isNotEmpty() && ! $values->has('qualification');
         $counts = fn (string $dimension) => ($values[$dimension] ?? collect())->pluck('value', 'item_key')->all();
         $rows   = fn (string $dimension) => $this->sort(($values[$dimension] ?? collect())->groupBy('item_key')->map(function ($group) {
             $metric = $group->pluck('value', 'metric');
@@ -106,6 +139,11 @@ class SupplyDemandReport
             'jobs'      => $rows('jobs'),
             'wards'     => $rows('wards'),
             'frozen'    => true,
+            ...$this->withRates($summary['total'], $legacy ? null : array_combine(array_keys(self::PROFILE), array_map(
+                fn ($dimension) => $counts($dimension) + $this->profileKeys($dimension), array_keys(self::PROFILE)))),
+            ...array_map(fn ($dimension) => $legacy ? null : $this->sortBy(self::TRAINING[$dimension][0], ($values[$dimension] ?? collect())->groupBy('item_key')
+                ->map(fn ($group) => ['key' => $group[0]->item_key, 'name' => $group[0]->item_name, ...$group->pluck('value', 'metric')->all()])->values()->all()),
+                array_combine(array_keys(self::TRAINING), array_keys(self::TRAINING))),
         ];
     }
 
@@ -142,6 +180,12 @@ class SupplyDemandReport
         $jobs  = $table($byJob);
         $wards = $table($byWard);
 
+        $profile = [];
+        foreach (self::PROFILE as $dimension => $expression) {
+            $profile[$dimension] = SmallCellGuard::protect(array_map(intval(...), $supply()->groupByRaw($expression)
+                ->selectRaw("{$expression} k, COUNT(*) n")->pluck('n', 'k')->all()) + $this->profileKeys($dimension), $min);
+        }
+
         return [
             'total'       => $total > 0 && $total < $min ? null : $total,
             'status'      => $shown,
@@ -151,7 +195,72 @@ class SupplyDemandReport
             'confirmed'   => (int) $demand()->where('status', RecruitmentDemandStatus::Confirmed)->sum('quantity'),
             'jobs'        => $this->label($jobs, JobCategory::where('level_depth', 2)->whereIn('code', array_column($jobs, 'key'))->pluck('name', 'code')->all()),
             'wards'       => $this->label($wards, Ward::whereIn('ward_code', array_column($wards, 'key'))->pluck('name', 'ward_code')->all()),
+            ...$this->withRates($total > 0 && $total < $min ? null : $total, $profile),
+            ...$this->training($period, $organizationId, $byJob, $demand, $supply, $profile['wants']['yes'], $min),
         ];
+    }
+
+    /** So nhu cầu đã xác nhận với đào tạo theo nhóm nghề, và nhu cầu học nghề với chỉ tiêu theo lĩnh vực. */
+    private function training(ReportingPeriod $period, ?string $organizationId, callable $byJob, callable $demand, callable $supply, ?int $wantsTotal, int $min): array
+    {
+        $offerings = fn () => TrainingOffering::withoutTenant()->where('period_id', $period->id)
+            ->when($organizationId, fn ($q) => $q->where('organization_id', $organizationId))->toBase();
+        $ints  = fn ($counts) => $counts->map(fn ($n) => $n === null ? null : (int) $n)->all();
+        // Hai số đầu của mã là lĩnh vực, dùng chung cho mọi trình độ từ sơ cấp đến cao đẳng.
+        $field = fn ($q) => $q->selectRaw("COALESCE(LEFT(academic_majors.code, 2), '?') k")->groupByRaw("COALESCE(LEFT(academic_majors.code, 2), '?')");
+        $vocational = array_column(EducationLevel::vocational(), 'value');
+
+        $confirmed = $ints($byJob($demand()->where('status', RecruitmentDemandStatus::Confirmed)->toBase())->selectRaw('SUM(quantity) n')->pluck('n', 'k'));
+        $byGroup   = $byJob($offerings())->selectRaw('SUM(enrollment_quota) quota, SUM(graduates) graduates')->get()->keyBy('k');
+        $wants     = $ints($field($supply()->where('wants_training', true)->leftJoin('academic_majors', 'academic_majors.id', '=', 'training_major_id'))->selectRaw('COUNT(*) n')->pluck('n', 'k'));
+        $wants     = $wantsTotal === null ? array_map(fn () => null, $wants) : SmallCellGuard::protect($wants, $min);
+        $quota     = $ints($field($offerings()->join('academic_majors', 'academic_majors.id', '=', 'academic_major_id')->whereIn('education_level', $vocational))->selectRaw('SUM(enrollment_quota) n')->pluck('n', 'k'));
+
+        $jobs   = $this->merge(['confirmed' => $confirmed, 'quota' => $ints($byGroup->map->quota), 'graduates' => $ints($byGroup->map->graduates)], 'confirmed');
+        $fields = $this->merge(['wants' => $wants, 'quota' => $quota], 'wants');
+
+        return [
+            'training_jobs'   => $this->label($this->sortBy('confirmed', $jobs), JobCategory::where('level_depth', 2)->whereIn('code', array_column($jobs, 'key'))->pluck('name', 'code')->all()),
+            'training_fields' => $this->label($this->sortBy('wants', $fields), AcademicMajor::where('major_level', 1)->whereIn('education_level', $vocational)
+                ->whereIn('code', array_column($fields, 'key'))->pluck('name', 'code')->all()),
+        ];
+    }
+
+    /** Ghép các cột theo mã nhóm. Nhóm vắng mặt: cột $counted là 0, các cột tự khai là null (chưa có số liệu). */
+    private function merge(array $columns, string $counted): array
+    {
+        $keys = array_keys(array_replace(...array_values($columns)));
+
+        return array_map(fn ($key) => ['key' => (string) $key] + array_combine(array_keys($columns), array_map(
+            fn ($name) => array_key_exists($key, $columns[$name]) ? $columns[$name][$key] : ($name === $counted ? 0 : null), array_keys($columns))), $keys);
+    }
+
+    /** @return array<string, int> mọi giá trị có thể có của một cách chia, đều bằng 0 */
+    private function profileKeys(string $dimension): array
+    {
+        return $this->fill(match ($dimension) {
+            'qualification' => QualificationLevel::cases(),
+            'digital'       => DigitalSkillLevel::cases(),
+            'insurance'     => SocialInsurance::cases(),
+            'wants'         => [],
+        }, []) + ($dimension === 'wants' ? ['yes' => 0, 'no' => 0] : []);
+    }
+
+    /**
+     * Tỷ lệ tính trên người đã khai trình độ và chỉ từ các ô đang hiện, nên không làm lộ ô bị ẩn.
+     * Số để theo dõi, chưa phải công thức chỉ tiêu HPI.
+     */
+    private function withRates(?int $total, ?array $profile): array
+    {
+        $cells     = $profile['qualification'] ?? [];
+        $untrained = $cells[QualificationLevel::Untrained->value] ?? null;
+        $noDegree  = $cells[QualificationLevel::TrainedUncertified->value] ?? null;
+        $unknown   = $cells[self::UNKNOWN] ?? null;
+        $known     = $total === null || $unknown === null ? 0 : $total - $unknown;
+        $percent   = fn (?int $out) => $known > 0 && $out !== null ? round(($known - $out) / $known * 100, 1) : null;
+
+        return ['profile' => $profile, 'trained_rate' => $percent($untrained),
+            'certified_rate' => $percent($untrained === null || $noDegree === null ? null : $untrained + $noDegree)];
     }
 
     /** @param  list<\BackedEnum>  $cases */
@@ -196,7 +305,12 @@ class SupplyDemandReport
 
     private function sort(array $rows): array
     {
-        usort($rows, fn ($a, $b) => [$a['key'] === self::UNKNOWN, -$a['demand'], $a['key']] <=> [$b['key'] === self::UNKNOWN, -$b['demand'], $b['key']]);
+        return $this->sortBy('demand', $rows);
+    }
+
+    private function sortBy(string $column, array $rows): array
+    {
+        usort($rows, fn ($a, $b) => [$a['key'] === self::UNKNOWN, -$a[$column], $a['key']] <=> [$b['key'] === self::UNKNOWN, -$b[$column], $b['key']]);
 
         return $rows;
     }

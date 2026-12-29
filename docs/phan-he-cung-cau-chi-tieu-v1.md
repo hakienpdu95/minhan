@@ -42,7 +42,10 @@ tên cột lạ thì từ chối cả file.
   Khi làm phần nộp văn bằng, có thể lấy từ đó sang hồ sơ vì cùng trỏ về `academic_majors`.
 - Danh mục năng lực hiện chỉ có dữ liệu demo; khung kỹ năng chính thức chờ Sở duyệt.
 - Mỗi tổ chức + nghề + xã + kỳ chỉ có một dòng nhu cầu, nên một mức lương và một thời điểm cần người.
-- `/dashboard/supply-demand` và số đã chốt chưa có các trường này.
+- `/dashboard/supply-demand` hiện trình độ, kỹ năng số, BHXH, nhu cầu học nghề, và so đào tạo với nhu cầu. Lương, năng lực và thời điểm cần người chưa lên bảng.
+- Tỷ lệ qua đào tạo và có bằng cấp tính trên người đã khai trình độ, không phải công thức HPI. Cần ô đang bị ẩn thì không công bố.
+- Các số này được lưu khi chốt kỳ (`dimension`: `qualification`, `digital`, `insurance`, `wants`, `training_jobs`, `training_fields`).
+  Ở hai bảng đào tạo, `value` null của `quota`, `graduates` nghĩa là chưa có số liệu, không phải bị ẩn.
 
 ## Dữ liệu cơ sở đào tạo (`/dashboard/training-data`)
 

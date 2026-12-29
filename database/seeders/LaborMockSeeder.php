@@ -23,6 +23,7 @@ use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingEquipment;
 use App\Models\TrainingOffering;
+use App\Models\User;
 use App\Models\Ward;
 use App\Shared\Tenancy\Models\Organization;
 use App\Support\RealDataGate;
@@ -131,6 +132,7 @@ class LaborMockSeeder extends Seeder
     {
         [$jobs, $wards] = [$this->jobs(), $this->wards()];
         $mine = RecruitmentDemand::withoutTenant()->where('period_id', $period->id)->where('data_source_id', $source->id);
+        $reviewer = User::where('email', 'regulator@demo.test')->first();
         // Bỏ dòng giả lập của bộ nghề cũ.
         (clone $mine)->whereNotIn('job_category_id', $jobs)->get()->each->delete();
 
@@ -147,6 +149,8 @@ class LaborMockSeeder extends Seeder
                         'min_qualification_level' => [QualificationLevel::Bachelor, QualificationLevel::Untrained, QualificationLevel::Elementary, QualificationLevel::Intermediate][$j],
                         'needed_by' => $period->starts_on->copy()->addMonths(2 + $w),
                     ]);
+                    // Ba xã đầu coi như đã được thẩm định, để bảng so với đào tạo có số.
+                    $w < 3 && $reviewer && $demand->confirm($reviewer);
                 }
             }
         }

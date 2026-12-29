@@ -126,6 +126,11 @@ competency-modules" — nếu thấy tài liệu cũ hoặc code cũ nhắc tớ
 3. `Evidence → RulesEngine → Twin` = pipeline biến minh chứng + điểm thành phần thành `TwinSnapshot` bất
    biến (T0…Tn) — đây là lõi sản phẩm.
 
+### Menu và quy trình
+
+Menu khai báo trong `config/navigation.php` (nhóm theo việc người dùng làm, không theo module), đọc bởi `App\Support\Navigation`.
+Bảng nhóm và quy trình một kỳ số liệu: `docs/phan-nhom-chuc-nang.md`. Không viết mục menu trực tiếp vào Blade.
+
 ### Khoảng trống đã biết, có chủ đích (không phải TODO ngầm)
 
 - **Consent**: đã có `consents`/`consent_scopes` cho hồ sơ lao động (`docs/phan-he-ky-bao-cao-ho-so-lao-dong-v1.md`).

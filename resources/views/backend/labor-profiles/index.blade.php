@@ -2,6 +2,7 @@
 @section('title', 'Hồ sơ lao động')
 
 @section('content')
+@include('backend.partials.data-process')
 <div class="flex items-start justify-between gap-3 mb-5"><div>
     <h1 class="text-2xl font-bold text-base-content">Hồ sơ lao động</h1>
     <p class="text-sm text-base-content/50 mt-0.5">Chỉ hiện người đang đồng ý cho xử lý dữ liệu. Mỗi lần mở hồ sơ đều được ghi nhật ký.</p>

@@ -2,6 +2,7 @@
 @section('title', 'Phiếu đồng ý giấy')
 
 @section('content')
+@include('backend.partials.data-process')
 <div class="mb-5">
     <h1 class="text-2xl font-bold text-base-content">Phiếu đồng ý giấy</h1>
     <p class="text-sm text-base-content/50 mt-0.5">Ghi nhận thay cho người lao động không có tài khoản, đúng theo phiếu họ đã ký.</p>
