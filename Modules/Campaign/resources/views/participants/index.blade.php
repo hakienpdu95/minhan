@@ -53,7 +53,7 @@
                 @forelse($participants as $p)
                 <tr>
                     <td>
-                        <p class="font-medium">{{ $p->person->user->name ?? '—' }}</p>
+                        <p class="font-medium">{{ $p->person->full_name ?? '—' }}</p>
                         <p class="text-xs text-base-content/40">{{ $p->person->user->email ?? '' }}</p>
                     </td>
                     <td><span class="badge badge-sm {{ $p->status->badgeClass() }}">{{ $p->status->label() }}</span></td>

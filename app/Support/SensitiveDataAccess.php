@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use App\Enums\PermissionEnum as P;
+use App\Models\LaborProfile;
 use App\Models\Person;
+use App\Models\PersonIdentifier;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceClarificationRequest;
 use Modules\Evidence\Models\EvidenceCriterionMapping;
@@ -29,6 +31,8 @@ final class SensitiveDataAccess
 
     private const SENSITIVE_MODELS = [
         Person::class,
+        PersonIdentifier::class,
+        LaborProfile::class,
         Evidence::class,
         EvidenceFile::class,
         EvidenceVerification::class,

@@ -62,7 +62,7 @@ Bốn bảng này cùng trả lời các câu hỏi khác nhau về "một ngư�
 | Bảng | Vai trò | Ghi chú |
 |---|---|---|
 | `users` (`App\Models\User`) | Xác thực (auth-only): email, password, MFA, `status` (`AccountLifecycleStatus`) | PK `bigint`, giữ nguyên (không đổi UUID) |
-| `persons` (`App\Models\Person`) | Nhận diện/chủ thể năng lực, tách khỏi tài khoản đăng nhập để phục vụ pseudonymization | PK ULID/UUID; hiện tại 1-1 với `users` qua `user_id` (chưa hỗ trợ multi-account/person) |
+| `persons` (`App\Models\Person`) | Nhận diện/chủ thể năng lực, tách khỏi tài khoản đăng nhập để phục vụ pseudonymization | PK ULID/UUID; `user_id` **nullable**: người lao động được điều tra có thể không có tài khoản, nên luôn dùng `$person->user?->…` (chưa hỗ trợ multi-account/person) |
 | `memberships` (`App\Models\Membership`) | **Nguồn sự thật duy nhất cho access-control**: person–organization–role–position có `effective_from/to` | `role_id` trỏ vào vocabulary cấp bậc nội bộ tổ chức (`owner/admin/manager/member`), KHÔNG phải 8 role hệ thống bên dưới |
 | `organization_members` (`Modules\Organization\Models\OrganizationMember`) | Vòng đời vận hành/HR (join → active → offboard, auto-suspend theo `contract_end_date`) | **Read-only ngoài `MembershipSyncService`** — model tự chặn `save()/delete()` trực tiếp để tránh split-brain với `memberships`. Hợp nhất 2 bảng là kế hoạch Phase 2 đã chốt hướng nhưng **chưa lên lịch** (xem `docs/phan-he-tai-khoan-v2.md` §2.4) |
 

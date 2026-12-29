@@ -36,6 +36,16 @@ class Person extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function identifiers(): HasMany
+    {
+        return $this->hasMany(PersonIdentifier::class);
+    }
+
+    public function laborProfiles(): HasMany
+    {
+        return $this->hasMany(LaborProfile::class);
+    }
+
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class);

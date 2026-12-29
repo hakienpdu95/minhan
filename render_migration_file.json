@@ -871,7 +871,7 @@
     ],
     [
         "persons///__///__///",
-        "user_id///foreignUuid///__///NOT_NULL///__///->unique()->constrained('users')->onDelete('cascade')///__",
+        "user_id///foreignUuid///__///_NULL///NULL///->unique()->constrained('users')->onDelete('cascade')///Tài khoản đăng nhập — null với người lao động được điều tra, không có tài khoản",
         "full_name///string///__///NOT_NULL///__///__///__",
         "avatar_url///string///__///_NULL///NULL///__///__",
         "is_independent///boolean///__///NOT_NULL///true///__///__",
@@ -1506,5 +1506,47 @@
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "__index///unique///__///__///__///priority_group_id,academic_major_id|priority_group_academic_majors_unique///__"
+    ],
+    [
+        "reporting_periods///__///__///Kỳ báo cáo — khóa số liệu tập trung cho mọi bảng dữ liệu theo kỳ",
+        "code///string///30///NOT_NULL///__///->unique()///Mã kỳ (VD: 2027, 2027-Q1)",
+        "name///string///255///NOT_NULL///__///__///Tên kỳ",
+        "starts_on///date///__///NOT_NULL///__///__///Ngày đầu kỳ",
+        "ends_on///date///__///NOT_NULL///__///__///Ngày cuối kỳ (ngày chốt số liệu)",
+        "status///string///20///NOT_NULL///'nhap'///->index()///nhap → cho_duyet → da_chot",
+        "submitted_by///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('restrict')///Người gửi duyệt",
+        "submitted_at///timestamp///__///_NULL///NULL///__///Thời điểm gửi duyệt",
+        "approved_by///foreignUuid///__///_NULL///NULL///->constrained('users')->onDelete('restrict')///Người duyệt chốt, phải khác người gửi",
+        "locked_at///timestamp///__///_NULL///NULL///__///Thời điểm chốt",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
+    ],
+    [
+        "person_identifiers///__///__///Số định danh cá nhân, mã hóa",
+        "person_id///foreignUuid///__///NOT_NULL///__///->constrained('persons')->cascadeOnDelete()///__",
+        "type///string///20///NOT_NULL///'national_id'///__///Loại định danh: national_id (12 số)",
+        "value_encrypted///text///__///NOT_NULL///__///__///Giá trị đã mã hóa bằng APP_KEY",
+        "value_hash///char///64///NOT_NULL///__///->unique()///HMAC-SHA256 có khóa riêng, dùng chặn trùng người",
+        "is_synthetic///boolean///__///NOT_NULL///__///__///Dữ liệu giả lập — hệ thống tự xác định từ giá trị",
+        "verified_at///timestamp///__///_NULL///NULL///__///Thời điểm xác minh",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///person_id,type///Mỗi người một số cho mỗi loại"
+    ],
+    [
+        "labor_profiles///__///__///Thuộc tính lao động của một người trong một kỳ báo cáo",
+        "person_id///foreignUuid///__///NOT_NULL///__///->constrained('persons')->onDelete('restrict')///Không cho xóa người đang có số liệu",
+        "period_id///foreignUuid///__///NOT_NULL///__///->constrained('reporting_periods')->onDelete('restrict')///Kỳ báo cáo",
+        "birth_year///unsignedSmallInteger///__///_NULL///NULL///__///Năm sinh",
+        "ethnicity_code///string///10///_NULL///NULL///__///Mã dân tộc — dữ liệu nhạy cảm",
+        "is_disabled///boolean///__///_NULL///NULL///__///Khuyết tật (null = chưa hỏi) — dữ liệu nhạy cảm",
+        "employment_status///string///20///_NULL///NULL///->index()///employed/unemployed/inactive",
+        "formality///string///20///_NULL///NULL///__///formal/informal, chỉ có khi đang làm việc",
+        "is_grassroots_official///boolean///__///_NULL///NULL///__///Cán bộ cơ sở (null = chưa hỏi)",
+        "source_id///uuid///__///_NULL///NULL///->index()///Nguồn dữ liệu — thêm FK khi có bảng data_sources",
+        "is_synthetic///boolean///__///NOT_NULL///__///__///Dữ liệu giả lập — hệ thống tự xác định",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///person_id,period_id///Một người một hồ sơ mỗi kỳ"
     ]
 ]

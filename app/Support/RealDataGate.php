@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Support;
+
+use DomainException;
+
+/**
+ * Rào chắn dữ liệu thật của người lao động. Đang ĐÓNG: chỉ nhận số định danh giả lập.
+ *
+ * "Giả lập" được suy ra từ chính con số, không dựa vào khai báo của người nhập: 3 số đầu của số định danh
+ * là mã nơi sinh (999 không tồn tại), số thứ tư là giới tính + thế kỷ (9 = nữ sinh sau năm 2300).
+ *
+ * Chỉ mở khi đã có consent và phân quyền xem dữ liệu nhạy cảm. Mở gồm hai việc, cố ý không có biến .env:
+ * bỏ lời gọi assertAllowed() ở PersonIdentifier/LaborProfile và viết migration gỡ hai ràng buộc
+ * CHECK *_synthetic_only trong CSDL.
+ */
+final class RealDataGate
+{
+    public const SYNTHETIC_PREFIX = '9999';
+
+    public static function isSynthetic(string $nationalId): bool
+    {
+        return str_starts_with($nationalId, self::SYNTHETIC_PREFIX);
+    }
+
+    public static function assertAllowed(bool $isSynthetic): void
+    {
+        if (! $isSynthetic) {
+            throw new DomainException(
+                'Hệ thống chưa được phép nhận dữ liệu thật của người lao động: chưa có cơ chế đồng ý và phân quyền xem.',
+            );
+        }
+    }
+}
