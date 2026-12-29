@@ -1679,5 +1679,21 @@
         "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
         "__index///unique///__///__///__///snapshot_id,dimension,item_key,metric|period_snapshot_values_unique///__"
+    ],
+    [
+        "user_wards///__///__///Xã mà cán bộ xã được phụ trách",
+        "user_id///foreignUuid///__///NOT_NULL///__///->constrained('users')->cascadeOnDelete()///__",
+        "ward_code///char///5///NOT_NULL///__///->references('ward_code')->constrained('wards')->onDelete('restrict')///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///user_id,ward_code///__"
+    ],
+    [
+        "user_industrial_zones///__///__///Khu công nghiệp mà cán bộ ban quản lý được phụ trách",
+        "user_id///foreignUuid///__///NOT_NULL///__///->constrained('users')->cascadeOnDelete()///__",
+        "industrial_zone_id///foreignUuid///__///NOT_NULL///__///->constrained('industrial_zones')->restrictOnDelete()///__",
+        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
+        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
+        "__index///unique///__///__///__///user_id,industrial_zone_id///__"
     ]
 ]

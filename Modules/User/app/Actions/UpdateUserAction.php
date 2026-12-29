@@ -64,6 +64,7 @@ class UpdateUserAction
             $user->syncRoles([$data->system_role]);
             setPermissionsTeamId($prevTeamId);
             app(PermissionRegistrar::class)->forgetCachedPermissions();
+            SyncUserAreasAction::run($user, $data->system_role, $data->ward_codes, $data->zone_ids);
 
             if ($previousRole !== $data->system_role) {
                 event(new UserRoleAssigned($user, $data->system_role));

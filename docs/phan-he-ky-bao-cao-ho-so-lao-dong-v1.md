@@ -43,7 +43,7 @@ pháp chế cho quy tắc "số đã chốt vẫn tính cả người rút đồ
   giao dịch. Chỉ lưu số đã ẩn nhóm nhỏ, không có dữ liệu cá nhân; không sửa, không xóa. Kỳ đã chốt luôn đọc bản này,
   nên vẫn tính cả người rút đồng ý sau khi chốt (quy tắc chờ Sở/pháp chế xác nhận trước khi mở rào `9999`).
 - `/dashboard/recruitment-demands`: nhập nhu cầu tuyển dụng của tổ chức mình (`demand.manage`: `business_admin`,
-  `org_manager`) và xác nhận (`demand.confirm`: `business_admin`). Người xác nhận phải khác người nhập
+  `org_manager`) và thẩm định (`demand.confirm`: `zone_manager`, `labor_department`). Người xác nhận phải khác người nhập
   hoặc sửa số lượng gần nhất (`entered_by`); dòng nạp bằng lệnh không có người nhập nên ai có quyền cũng xác nhận được.
 - Phiếu giấy: chỉ cho người không có tài khoản; phiếu ký trước lần thay đổi gần nhất bị từ chối. Phiên bản điều
   khoản lấy từ `config/identity.php`, đang là `mau-tam-chua-duyet`, chờ Sở Nội vụ/pháp chế duyệt mẫu.
@@ -55,3 +55,20 @@ pháp chế cho quy tắc "số đã chốt vẫn tính cả người rút đồ
 - `campaign_participants.consented_at` chưa di dời sang `consents`.
 - `ethnicity_code` chưa có danh mục dân tộc.
 - `labor_profile_groups` chưa tạo: chưa có danh sách nhóm đối tượng chính thức.
+
+## Vai trò theo địa bàn
+
+| Vai trò | Thấy gì | Gán ở đâu |
+|---|---|---|
+| `ward_officer` (cán bộ xã) | Hồ sơ lao động có xã nơi ở thuộc xã được gán; phiếu đồng ý do mình ghi hoặc của người có hồ sơ trong xã | `user_wards` |
+| `zone_manager` (BQL KCN) | Nhu cầu của tổ chức có `organizations.industrial_zone_id` thuộc KCN được gán | `user_industrial_zones` |
+| `labor_department` (Sở Nội vụ) | Nhu cầu và số tổng hợp toàn tỉnh | không cần gán |
+
+- `super-admin` không bị giới hạn theo tổ chức hay địa bàn. Dữ liệu nhạy cảm vẫn phải nêu lý do (break-glass, 30 phút) để có nhật ký; các quy tắc
+  dữ liệu (rào `9999`, đồng ý, hai người khác nhau, kỳ đã chốt) áp dụng cho mọi tài khoản.
+- Chưa được gán địa bàn thì không thấy gì. Mọi giới hạn nằm ở `App\Support\AreaScope`; màn hình mới có dữ liệu theo xã phải đi qua lớp này.
+- Địa bàn thu hẹp thêm chứ không thay điều kiện đồng ý: cán bộ xã vẫn chỉ thấy người đã đồng ý cho tổ chức của mình.
+- Chỉ quản trị hệ thống gán được các vai trò này; thay đổi địa bàn được ghi nhật ký (`user.areas_changed`). Cả ba phải bật MFA.
+- Cán bộ xã chưa xem được bảng cung – cầu, vì bảng này chưa tách theo xã.
+- Danh mục `industrial_zones` đang trống: chưa gán được BQL KCN cho tới khi có danh sách KCN chính thức.
+- Menu Giai đoạn 2 (khung năng lực, quy tắc, chiến dịch, minh chứng, đợt đánh giá) ẩn bằng `config/navigation.php`; bật lại bằng `SHOW_PHASE_TWO_MENU=true`.

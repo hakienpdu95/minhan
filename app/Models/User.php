@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\NotificationPreference;
 use App\Models\PushSubscription;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -68,6 +69,19 @@ class User extends Authenticatable implements MustVerifyEmail
     public function person(): HasOne
     {
         return $this->hasOne(Person::class);
+    }
+
+    /** Xã phụ trách, dùng cho vai trò cán bộ xã. */
+    public function wards(): BelongsToMany
+    {
+        return $this->belongsToMany(Ward::class, 'user_wards', 'user_id', 'ward_code', 'id', 'ward_code')
+            ->using(UuidPivot::class)->withTimestamps();
+    }
+
+    /** Khu công nghiệp phụ trách, dùng cho vai trò ban quản lý. */
+    public function industrialZones(): BelongsToMany
+    {
+        return $this->belongsToMany(IndustrialZone::class, 'user_industrial_zones')->using(UuidPivot::class)->withTimestamps();
     }
 
     public function identityVerifications(): HasMany

@@ -64,7 +64,6 @@ return [
         P::LABOR_VIEW->value,
         P::LABOR_MANAGE->value,
         P::DEMAND_MANAGE->value,
-        P::DEMAND_CONFIRM->value,
     ],
 
     R::SystemAdmin->value => [
@@ -85,6 +84,23 @@ return [
         P::FORECAST_VIEW->value,
         P::REPORTING_PERIOD_APPROVE->value,
         P::LABOR_STATISTICS->value,
+    ],
+
+    // Ba vai trò dưới còn bị giới hạn theo địa bàn, xem App\Support\AreaScope.
+    R::WardOfficer->value => [
+        P::CONSENT_RECORD->value,
+        P::LABOR_VIEW->value,
+        P::LABOR_MANAGE->value,
+    ],
+
+    R::ZoneManager->value => [
+        P::DEMAND_CONFIRM->value,
+    ],
+
+    R::LaborDepartment->value => [
+        P::DEMAND_CONFIRM->value,
+        P::LABOR_STATISTICS->value,
+        P::REPORTS_VIEW->value,
     ],
 
     R::AiAgent->value => [

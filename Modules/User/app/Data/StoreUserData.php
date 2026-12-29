@@ -6,6 +6,7 @@ use App\Enums\RoleEnum;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Modules\Organization\Enums\MemberRole;
+use Modules\User\Data\Concerns\ValidatesUserAreas;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -14,6 +15,8 @@ use Spatie\LaravelData\Data;
 
 class StoreUserData extends Data
 {
+    use ValidatesUserAreas;
+
     public function __construct(
         #[Required, StringType, Max(255)]
         public readonly string $name,
@@ -39,6 +42,10 @@ class StoreUserData extends Data
         public readonly bool $is_active = true,
 
         public readonly bool $send_welcome_email = false,
+
+        public readonly array $ward_codes = [],
+
+        public readonly array $zone_ids = [],
     ) {}
 
     public static function rules(): array
@@ -59,12 +66,14 @@ class StoreUserData extends Data
             'organization_id'  => ["required_unless:system_role,$orgOptionalFor", 'nullable', 'exists:organizations,id'],
             'org_role'         => ['required_with:organization_id', 'nullable', Rule::in(MemberRole::values())],
             'position_id'      => ['nullable', 'exists:job_positions,id'],
+            ...self::areaRules(),
         ];
     }
 
     public static function messages(): array
     {
         return [
+            ...self::areaMessages(),
             'email.unique'            => 'Email này đã được sử dụng. Nếu user đang ở tổ chức khác, hãy dùng chức năng mời.',
             'password.min'            => 'Mật khẩu tối thiểu 8 ký tự.',
             'password.mixed_case'     => 'Mật khẩu phải có cả chữ HOA và chữ thường.',

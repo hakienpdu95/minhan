@@ -58,7 +58,8 @@
         </div>
 
         @php
-            $canViewCampaign = auth()->user()?->can('viewAny', \Modules\Campaign\Models\PilotCampaign::class);
+            $phaseTwo = config('navigation.show_phase_two');
+            $canViewCampaign = $phaseTwo && auth()->user()?->can('viewAny', \Modules\Campaign\Models\PilotCampaign::class);
         @endphp
         @if($canViewCampaign)
         <p class="section-title" style="margin-top:16px;">CHIẾN DỊCH &amp; THỬ NGHIỆM</p>
@@ -85,9 +86,9 @@
         @php
             $canViewModule2 = auth()->user()?->hasAnyPermission(['cfm.full', 'role_profile.manage_own'])
                 || auth()->user()?->can('viewAny', \Modules\RoleProfile\Models\JobPosition::class)
-                || auth()->user()?->can('viewAny', \Modules\CompetencyFramework\Models\CompetencyFramework::class)
                 || auth()->user()?->can('viewAny', \Modules\RoleProfile\Models\RoleProfile::class)
-                || auth()->user()?->can('viewAny', \Modules\RulesEngine\Models\ScoringRuleFamily::class);
+                || ($phaseTwo && (auth()->user()?->can('viewAny', \Modules\CompetencyFramework\Models\CompetencyFramework::class)
+                    || auth()->user()?->can('viewAny', \Modules\RulesEngine\Models\ScoringRuleFamily::class)));
         @endphp
         @if($canViewModule2)
         <p class="section-title" style="margin-top:16px;">MODULE 2: TỪ ĐIỂN, KHUNG &amp; VỊ TRÍ</p>
@@ -107,13 +108,13 @@
             </details>
             @endcan
 
-            @can('viewAny', \Modules\CompetencyFramework\Models\CompetencyFramework::class)
+            @if($phaseTwo && auth()->user()?->can('viewAny', \Modules\CompetencyFramework\Models\CompetencyFramework::class))
             <a href="{{ route('backend.competency-frameworks.index') }}"
                class="nav-link {{ request()->routeIs('backend.competency-frameworks.*') ? 'active' : '' }}">
                 <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s4.332.477 5.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                 <span class="nav-label">Từ điển năng lực</span>
             </a>
-            @endcan
+            @endif
 
             @can('viewAny', \Modules\RoleProfile\Models\RoleProfile::class)
             <details {{ request()->routeIs('backend.role-profiles.*') ? 'open' : '' }}>
@@ -129,20 +130,20 @@
             </details>
             @endcan
 
-            @can('viewAny', \Modules\RulesEngine\Models\ScoringRuleFamily::class)
+            @if($phaseTwo && auth()->user()?->can('viewAny', \Modules\RulesEngine\Models\ScoringRuleFamily::class))
             <a href="{{ route('backend.scoring-rule-families.index') }}"
                class="nav-link {{ request()->routeIs('backend.scoring-rule-families.*') ? 'active' : '' }}">
                 <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/></svg>
                 <span class="nav-label">Phiên bản & Quy tắc</span>
             </a>
-            @endcan
+            @endif
 
         </div>
         @endif
 
         @php
-            $canViewModule3 = auth()->user()?->can('viewAny', \Modules\Evidence\Models\Evidence::class)
-                || auth()->user()?->can('evidence.verify');
+            $canViewModule3 = $phaseTwo && (auth()->user()?->can('viewAny', \Modules\Evidence\Models\Evidence::class)
+                || auth()->user()?->can('evidence.verify'));
         @endphp
         @if($canViewModule3)
         <p class="section-title" style="margin-top:16px;">Module 3: EVM — Minh chứng</p>
@@ -170,7 +171,7 @@
         <p class="section-title" style="margin-top:16px;">MODULE 4: APPRAISAL — ĐÁNH GIÁ ĐA NGUỒN</p>
         <div class="nav-group">
 
-            @can('viewAny', \Modules\Appraisal\Models\AppraisalCycle::class)
+            @if($phaseTwo && auth()->user()?->can('viewAny', \Modules\Appraisal\Models\AppraisalCycle::class))
             <details {{ request()->routeIs('backend.appraisal-cycles.*') ? 'open' : '' }}>
                 <summary class="nav-summary {{ request()->routeIs('backend.appraisal-cycles.*') ? 'active' : '' }}">
                     <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
@@ -182,7 +183,7 @@
                     <a href="{{ route('backend.appraisal-cycles.create') }}" class="sub-link {{ request()->routeIs('backend.appraisal-cycles.create') ? 'active' : '' }}">Tạo đợt đánh giá</a>
                 </div>
             </details>
-            @endcan
+            @endif
 
             <a href="{{ route('backend.appraisal-forms.index') }}"
                class="nav-link {{ request()->routeIs('backend.appraisal-forms.*') ? 'active' : '' }}">
@@ -264,13 +265,13 @@
         @endif
 
         @php
-            $canViewModuleKhac = auth()->user()?->hasAnyPermission(['assessment.view', 'assessment.config', 'assessment.results']);
+            $canViewModuleKhac = auth()->user()?->hasRole('super-admin') || auth()->user()?->hasAnyPermission(['assessment.view', 'assessment.config', 'assessment.results']);
         @endphp
         @if($canViewModuleKhac)
         <p class="section-title" style="margin-top:16px;">Module khác</p>
         <div class="nav-group">
 
-            @if(auth()->user()?->hasAnyPermission(['assessment.view','assessment.config','assessment.results']))
+            @if($canViewModuleKhac)
             <details {{ request()->routeIs('assessments.*') ? 'open' : '' }}>
                 <summary class="nav-summary {{ request()->routeIs('assessments.*') ? 'active' : '' }}">
                     <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -314,7 +315,7 @@
             </a>
             @endif
             {{-- Không dùng @can: quyền nhạy cảm bị từ chối sẽ ghi nhật ký ở mỗi lần tải trang. --}}
-            @if(auth()->user()?->hasRole('super-admin') || auth()->user()?->hasAnyPermission(['labor.statistics', 'labor.view']))
+            @if(auth()->user()?->hasRole('super-admin') || auth()->user()?->checkPermissionTo('labor.statistics') || (auth()->user()?->checkPermissionTo('labor.view') && ! auth()->user()->hasRole('ward_officer')))
             <a href="{{ route('backend.supply-demand.index') }}"
                class="nav-link {{ request()->routeIs('backend.supply-demand.*') ? 'active' : '' }}">
                 <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
@@ -345,7 +346,7 @@
         <p class="section-title" style="margin-top:16px;">DANH MỤC DÙNG CHUNG</p>
         <div class="nav-group">
 
-            @if(auth()->user()?->hasAnyPermission(['cfm.full', 'role_profile.manage_own']))
+            @if(auth()->user()?->hasRole('super-admin') || auth()->user()?->hasAnyPermission(['cfm.full', 'role_profile.manage_own']))
             <a href="{{ route('backend.job-categories.index') }}"
                class="nav-link {{ request()->routeIs('backend.job-categories.*') ? 'active' : '' }}">
                 <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>

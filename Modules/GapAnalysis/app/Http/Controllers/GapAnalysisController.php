@@ -20,7 +20,7 @@ class GapAnalysisController extends Controller
     {
         $this->authorize('viewAny', GapAnalysis::class);
 
-        $canViewAll = $request->user()->hasRole('business_admin');
+        $canViewAll = $request->user()->hasAnyRole(['super-admin', 'business_admin']);
         $organizationId = $canViewAll ? null : $request->user()->organization_id;
 
         $analyses = $handler->handle(new ListGapAnalysesQuery($organizationId));

@@ -305,6 +305,8 @@
                         Vai trò này không thuộc một tổ chức cụ thể — không cần chọn tổ chức.
                     </div>
 
+                    @include('user::partials.area-fields')
+
                     {{-- Organization --}}
                     <div class="form-control mb-5" x-show="selectedRole && orgRequired" x-transition>
                         <label class="label py-0 pb-1.5">
@@ -463,5 +465,6 @@
     @vite([
         'resources/js/modules/tom-select.js',
         'Modules/User/resources/assets/js/user.js',
+        'resources/js/modules/form-selects.js',
     ], 'build/backend')
 @endpush

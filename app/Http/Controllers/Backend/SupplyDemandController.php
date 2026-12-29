@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ReportingPeriod;
 use App\Services\SupplyDemandReport;
 use App\Shared\Tenancy\TenantContext;
+use App\Support\AreaScope;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -21,6 +22,8 @@ class SupplyDemandController extends Controller
         // Có quyền thống kê thì xem toàn tỉnh; chỉ có quyền xem hồ sơ thì xem số của tổ chức mình.
         $user     = $request->user();
         $province = $user->hasRole('super-admin') || $user->checkPermissionTo(PermissionEnum::LABOR_STATISTICS->value);
+        // Bảng này chưa tách theo xã, nên cán bộ xã không xem số của cả tổ chức.
+        abort_if(! $province && AreaScope::for($user)->wardCodes !== null, 403, 'Bảng cung – cầu chưa có số riêng theo xã.');
         abort_unless($province || TenantContext::isSet(), 403, 'Tài khoản chưa thuộc tổ chức nào.');
 
         return view('backend.supply-demand.index', [

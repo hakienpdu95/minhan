@@ -9,9 +9,12 @@ use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\Ward;
 use App\Services\RecruitmentDemandWriter;
+use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
+use App\Support\AreaScope;
 use Closure;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +22,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\RoleProfile\Models\JobCategory;
 
-/** Nhu cầu tuyển dụng của tổ chức đang làm việc (model tự giới hạn theo tổ chức). */
+/** Tổ chức nhập và sửa nhu cầu của mình; người thẩm định (AreaScope) xem và xác nhận nhu cầu trong địa bàn. */
 class RecruitmentDemandController extends Controller
 {
     private const QUANTITY = ['required', 'integer', 'min:1', 'max:999999'];
@@ -31,18 +34,19 @@ class RecruitmentDemandController extends Controller
         $filters = $request->validate(['period' => ['nullable', 'uuid'], 'status' => ['nullable', Rule::enum(RecruitmentDemandStatus::class)]]);
         $periods = ReportingPeriod::orderByDesc('starts_on')->get();
         $period  = ($filters['period'] ?? null) ? $periods->firstWhere('id', $filters['period']) ?? abort(404) : $periods->first();
-        $this->organizationId();
-
-        $all = RecruitmentDemand::where('period_id', $period?->id);
+        $area    = AreaScope::for($request->user());
+        $all     = $this->visible($area)->where('period_id', $period?->id);
 
         return view('backend.recruitment-demands.index', [
             'periods'  => $periods,
             'period'   => $period,
+            'organizations' => AreaScope::allOrganizations($request->user()) ? Organization::orderBy('name')->get(['id', 'name']) : null,
+            'reviews'  => $area->reviewsDemands(),
             'editable' => $period?->status === ReportingPeriodStatus::Draft,
             'status'   => $filters['status'] ?? null,
             'totals'   => (clone $all)->toBase()->groupBy('status')->selectRaw('status, SUM(quantity) n')->pluck('n', 'status'),
             'demands'  => $all->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-                ->with(['jobCategory:id,code,name', 'ward', 'dataSource:id,name', 'confirmer:id,name'])
+                ->with(['organization:id,name', 'jobCategory:id,code,name', 'ward', 'dataSource:id,name', 'confirmer:id,name'])
                 ->orderBy('created_at')->orderBy('id')->paginate(50)->withQueryString(),
             'jobs'     => JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']),
             'wards'    => Ward::where('province_code', config('reporting.province_code'))->where('is_active', true)->orderBy('name')->get(['ward_code', 'name']),
@@ -52,6 +56,7 @@ class RecruitmentDemandController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
+            'organization_id' => [Rule::requiredIf(AreaScope::allOrganizations($request->user())), 'nullable', 'uuid', 'exists:organizations,id'],
             'period_id'       => ['required', 'uuid', 'exists:reporting_periods,id'],
             'job_category_id' => ['required', 'uuid', 'exists:job_categories,id'],
             'ward_code'       => ['required', Rule::exists('wards', 'ward_code')->where('is_active', true)],
@@ -59,7 +64,7 @@ class RecruitmentDemandController extends Controller
         ], ['job_category_id.required' => 'Chọn nghề cần tuyển.', 'ward_code.required' => 'Chọn xã nơi làm việc.', 'quantity.*' => 'Số lượng phải là số nguyên từ 1 trở lên.']);
 
         return $this->attempt(fn () => $this->writer->create(
-            $this->organizationId(), $data['period_id'], $data['job_category_id'], $data['ward_code'], (int) $data['quantity'], $request->user(),
+            AreaScope::allOrganizations($request->user()) ? $data['organization_id'] : $this->organizationId(), $data['period_id'], $data['job_category_id'], $data['ward_code'], (int) $data['quantity'], $request->user(),
         ), 'Đã thêm nhu cầu tuyển dụng.');
     }
 
@@ -98,7 +103,14 @@ class RecruitmentDemandController extends Controller
 
     private function find(string $id): RecruitmentDemand
     {
-        return RecruitmentDemand::where('organization_id', $this->organizationId())->findOrFail($id);
+        return $this->visible(AreaScope::for(request()->user()))->findOrFail($id);
+    }
+
+    private function visible(AreaScope $area): Builder
+    {
+        return $area->reviewsDemands()
+            ? $area->limitDemands(RecruitmentDemand::withoutTenant())
+            : RecruitmentDemand::where('organization_id', $this->organizationId());
     }
 
     private function organizationId(): string

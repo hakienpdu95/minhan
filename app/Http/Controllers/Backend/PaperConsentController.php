@@ -8,6 +8,7 @@ use App\Models\Consent;
 use App\Services\PaperConsentRecorder;
 use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
+use App\Support\AreaScope;
 use Carbon\Carbon;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,6 +22,7 @@ class PaperConsentController extends Controller
     public function index(): View
     {
         return view('backend.paper-consents.index', [
+            'organizations' => $this->allOrganizations() ? Organization::orderBy('name')->get(['id', 'name']) : null,
             'consents' => $this->consents()->with(['person.identifiers', 'scopes'])
                 ->latest('created_at')->latest('id')->paginate(20),
         ]);
@@ -29,6 +31,7 @@ class PaperConsentController extends Controller
     public function store(Request $request, PaperConsentRecorder $recorder): RedirectResponse
     {
         $data = $request->validate([
+            'organization_id' => [Rule::requiredIf($this->allOrganizations()), 'nullable', 'uuid', 'exists:organizations,id'],
             'full_name'       => ['required', 'string', 'max:255'],
             'national_id'     => ['required', 'digits:12'],
             'categories'      => ['required', 'array'],
@@ -45,7 +48,7 @@ class PaperConsentController extends Controller
 
         try {
             $recorder->record(
-                Organization::findOrFail($this->organizationId()), $request->user(), $data['full_name'], $data['national_id'],
+                Organization::findOrFail($this->allOrganizations() ? $data['organization_id'] : $this->organizationId()), $request->user(), $data['full_name'], $data['national_id'],
                 array_map(DataCategory::from(...), array_values($data['categories'])), $data['proof_reference'],
                 Carbon::parse($data['signed_on'])->startOfDay(),
                 isset($data['expires_on']) ? Carbon::parse($data['expires_on'])->endOfDay() : null,
@@ -79,8 +82,13 @@ class PaperConsentController extends Controller
     /** Đồng ý của người không có tài khoản, do tổ chức đang làm việc thu thập. */
     private function consents(): Builder
     {
-        return Consent::where('organization_id', $this->organizationId())
-            ->whereHas('person', fn ($q) => $q->whereNull('user_id'));
+        return AreaScope::for(request()->user())->limitConsents(Consent::when(! $this->allOrganizations(), fn ($q) => $q->where('organization_id', $this->organizationId()))
+            ->whereHas('person', fn ($q) => $q->whereNull('user_id')));
+    }
+
+    private function allOrganizations(): bool
+    {
+        return AreaScope::allOrganizations(request()->user());
     }
 
     private function organizationId(): string

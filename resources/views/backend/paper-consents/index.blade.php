@@ -21,6 +21,12 @@
     @csrf
     <div class="card-body p-4">
         <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            @if ($organizations)
+        <label class="form-control"><span class="label-text text-xs font-medium mb-1">Tổ chức</span>
+            <select name="organization_id" required class="select select-bordered select-sm w-full"><option value="">Chọn tổ chức</option>
+                @foreach ($organizations as $item)<option value="{{ $item->id }}" @selected(old('organization_id') === $item->id)>{{ $item->name }}</option>@endforeach
+            </select></label>
+        @endif
             <label class="form-control"><span class="label-text text-xs font-medium mb-1">Họ và tên</span>
                 <input name="full_name" value="{{ old('full_name') }}" required maxlength="255" class="input input-bordered input-sm w-full"></label>
             <label class="form-control"><span class="label-text text-xs font-medium mb-1">Số định danh cá nhân</span>

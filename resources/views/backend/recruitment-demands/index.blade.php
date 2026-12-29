@@ -11,7 +11,7 @@
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
     <div>
         <h1 class="text-2xl font-bold text-base-content">Nhu cầu tuyển dụng</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">Số người tổ chức của bạn cần tuyển trong kỳ, theo nghề và xã nơi làm việc.</p>
+        <p class="text-sm text-base-content/50 mt-0.5">{{ $reviews ? 'Thẩm định nhu cầu do các tổ chức trong địa bàn của bạn khai báo.' : 'Số người tổ chức của bạn cần tuyển trong kỳ, theo nghề và xã nơi làm việc.' }}</p>
     </div>
     @if ($period)
     <form method="GET" class="flex items-end gap-2">
@@ -46,6 +46,12 @@
     @csrf
     <input type="hidden" name="period_id" value="{{ $period->id }}">
     <div class="card-body p-4 grid gap-3 items-end md:grid-cols-[2fr_1fr_8rem_auto]">
+        @if ($organizations)
+        <label class="flex flex-col md:col-span-4"><span class="label-text text-xs font-medium mb-1">Tổ chức</span>
+            <select name="organization_id" required class="select select-bordered select-sm w-full"><option value="">Chọn tổ chức</option>
+                @foreach ($organizations as $item)<option value="{{ $item->id }}" @selected(old('organization_id') === $item->id)>{{ $item->name }}</option>@endforeach
+            </select></label>
+        @endif
         <div class="flex flex-col min-w-0"><label for="job_category_id" class="label-text text-xs font-medium mb-1">Nghề cần tuyển</label>
             <select id="job_category_id" name="job_category_id" class="select select-bordered select-sm w-full ts-init">
                 <option value="">Chọn nghề</option>
@@ -79,11 +85,12 @@
 
 <div class="card bg-base-100 shadow-sm border border-base-200 overflow-x-auto">
     <table class="table table-sm">
-        <thead><tr>@if ($canConfirm)<th></th>@endif<th>Nghề</th><th>Xã, phường</th><th>Số lượng</th><th>Trạng thái</th><th>Nguồn</th><th></th></tr></thead>
+        <thead><tr>@if ($canConfirm)<th></th>@endif @if ($reviews)<th>Tổ chức</th>@endif<th>Nghề</th><th>Xã, phường</th><th>Số lượng</th><th>Trạng thái</th><th>Nguồn</th><th></th></tr></thead>
         <tbody>
             @forelse ($demands as $demand)
             <tr>
                 @if ($canConfirm)<td>@if ($demand->status === Status::Planned && $demand->entered_by !== auth()->id())<input type="checkbox" name="ids[]" value="{{ $demand->id }}" form="confirm-form" aria-label="Chọn dòng" class="checkbox checkbox-xs">@endif</td>@endif
+                @if ($reviews)<td>{{ $demand->organization->name }}</td>@endif
                 <td>{{ $demand->jobCategory->code }} – {{ $demand->jobCategory->name }}</td>
                 <td>{{ $demand->ward->name }}</td>
                 <td>
@@ -107,7 +114,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="7" class="text-center text-base-content/50 py-8">Chưa có nhu cầu nào.</td></tr>
+            <tr><td colspan="8" class="text-center text-base-content/50 py-8">Chưa có nhu cầu nào.</td></tr>
             @endforelse
         </tbody>
     </table>

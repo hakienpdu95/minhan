@@ -5,7 +5,9 @@ namespace Modules\User\Http\Controllers;
 use App\Enums\PermissionEnum as P;
 use App\Enums\RoleEnum;
 use App\Http\Controllers\Controller;
+use App\Models\IndustrialZone;
 use App\Models\User;
+use App\Models\Ward;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,8 +69,9 @@ class UserController extends Controller
         $orgRoles      = $this->orgRoles();
         $matrix        = $this->permissionMatrix();
         $jobPositions  = $this->jobPositionsFor();
+        $areas         = $this->areasFor();
 
-        return view('user::create', compact('organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'jobPositions'));
+        return view('user::create', compact('organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'jobPositions', 'areas'));
     }
 
     public function store(Request $request, StoreUserAction $action): RedirectResponse
@@ -76,6 +79,7 @@ class UserController extends Controller
         $this->authorize('create', User::class);
 
         $this->guardRoleEscalation($request->user(), $request->input('system_role'));
+        $this->guardOrganization($request->user(), $request->input('organization_id'));
 
         try {
             $data = StoreUserData::validateAndCreate($request->all());
@@ -104,10 +108,11 @@ class UserController extends Controller
         $matrix          = $this->permissionMatrix();
         $currentPosition = $user->person?->activeMembership()?->position_id;
         $jobPositions    = $this->jobPositionsFor($currentPosition);
+        $areas           = $this->areasFor($user);
 
         return view('user::edit', compact(
             'user', 'organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'currentRole', 'currentOrgRole',
-            'jobPositions', 'currentPosition'
+            'jobPositions', 'currentPosition', 'areas'
         ));
     }
 
@@ -116,6 +121,8 @@ class UserController extends Controller
         $this->authorize('update', $user);
 
         $this->guardRoleEscalation($request->user(), $request->input('system_role'));
+        $this->guardOrganization($request->user(), $request->input('organization_id'));
+        $this->guardRoleEscalation($request->user(), $this->resolveUserRole($user));
 
         $data = UpdateUserData::validateAndCreate($request->all());
         $action->handle($user, $data);
@@ -149,15 +156,25 @@ class UserController extends Controller
         return Organization::where('id', $actor->organization_id)->get(['id', 'name']);
     }
 
+    /** Danh mục địa bàn để chọn, kèm địa bàn đang gán của tài khoản. */
+    private function areasFor(?User $user = null): array
+    {
+        $active = fn (string $model) => $model::where('province_code', config('reporting.province_code'))->where('is_active', true)->orderBy('name');
+
+        return [
+            'wards'      => $active(Ward::class)->get(['ward_code', 'name']),
+            'zones'      => $active(IndustrialZone::class)->get(['id', 'name']),
+            'ward_codes' => $user?->wards()->pluck('wards.ward_code')->all() ?? [],
+            'zone_ids'   => $user?->industrialZones()->pluck('industrial_zones.id')->all() ?? [],
+        ];
+    }
+
     private function buildRolesFor(User $actor): array
     {
         $isAdmin = $actor->can(P::IAM_FULL->value);
 
-        // HR cannot create CEO or System Admin accounts
-        $excluded = $isAdmin ? [] : [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value];
-
         return collect(RoleEnum::cases())
-            ->reject(fn ($r) => in_array($r->value, $excluded, true))
+            ->reject(fn ($r) => ! $isAdmin && $r->assignableBySystemAdminOnly())
             ->map(fn ($r) => [
                 'value'       => $r->value,
                 'label'       => $r->label(),
@@ -170,14 +187,18 @@ class UserController extends Controller
 
     private function guardRoleEscalation(User $actor, ?string $requestedRole): void
     {
-        if ($requestedRole === null) return;
+        if ($requestedRole === null || $actor->can(P::IAM_FULL->value)) return;
 
-        $restricted = [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value];
-        $isAdmin    = $actor->can(P::IAM_FULL->value);
-
-        if (! $isAdmin && in_array($requestedRole, $restricted, true)) {
+        if (RoleEnum::tryFrom($requestedRole)?->assignableBySystemAdminOnly()) {
             abort(403, 'Bạn không có quyền gán vai trò này.');
         }
+    }
+
+    /** Người không phải quản trị hệ thống chỉ tạo, sửa tài khoản trong tổ chức mình, kể cả khi tự sửa dữ liệu gửi lên. */
+    private function guardOrganization(User $actor, ?string $organizationId): void
+    {
+        abort_if($organizationId !== null && $organizationId !== $actor->current_organization_id && ! $actor->can(P::IAM_FULL->value),
+            403, 'Bạn chỉ được gán tài khoản vào tổ chức của mình.');
     }
 
     /**

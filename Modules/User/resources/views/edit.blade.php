@@ -269,6 +269,8 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
                         Vai trò này không thuộc một tổ chức cụ thể — không cần chọn tổ chức.
                     </div>
 
+                    @include('user::partials.area-fields')
+
                     <div class="form-control mb-5" x-show="selectedRole && orgRequired" x-transition>
                         <label class="label py-0 pb-1.5">
                             <span class="label-text font-medium">Tổ chức <span class="text-error">*</span></span>
@@ -397,5 +399,6 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
     @vite([
         'resources/js/modules/tom-select.js',
         'Modules/User/resources/assets/js/user.js',
+        'resources/js/modules/form-selects.js',
     ], 'build/backend')
 @endpush

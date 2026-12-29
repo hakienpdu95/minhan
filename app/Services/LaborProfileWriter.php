@@ -18,7 +18,7 @@ use Modules\ActivityLog\Core\ActivityLogger;
 class LaborProfileWriter
 {
     /** Cùng một thông báo cho "không có người này" và "chưa đồng ý", để không dò được ai đang có trong hệ thống. */
-    public function findPerson(string $nationalId, string $organizationId): Person
+    public function findPerson(string $nationalId, ?string $organizationId): Person
     {
         $person = PersonIdentifier::findPersonByValue($nationalId);
 
@@ -29,7 +29,7 @@ class LaborProfileWriter
         return $person;
     }
 
-    public function save(LaborProfile $profile, array $attributes, string $organizationId, ?User $actor = null): LaborProfile
+    public function save(LaborProfile $profile, array $attributes, ?string $organizationId, ?User $actor = null): LaborProfile
     {
         return DB::transaction(function () use ($profile, $attributes, $organizationId, $actor) {
             // Khóa kỳ để không ghi lọt sau khi người khác vừa gửi duyệt.

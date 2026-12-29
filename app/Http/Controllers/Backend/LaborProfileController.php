@@ -15,6 +15,7 @@ use App\Models\Ward;
 use App\Services\LaborProfileWriter;
 use App\Services\SensitiveLaborDataReader;
 use App\Shared\Tenancy\TenantContext;
+use App\Support\AreaScope;
 use Closure;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -28,14 +29,16 @@ use Modules\RoleProfile\Models\JobCategory;
 /** Hồ sơ biến mất khỏi đây ngay khi người lao động rút đồng ý hoặc đồng ý hết hạn. */
 class LaborProfileController extends Controller
 {
+    private const WARD_MESSAGES = ['ward_code.required' => 'Chọn xã thuộc địa bàn của bạn.', 'ward_code.in' => 'Xã này không thuộc địa bàn của bạn.'];
+
     public function index(Request $request): View
     {
         $filters = $request->validate([
             'period' => ['nullable', 'uuid'],
             'status' => ['nullable', Rule::enum(EmploymentStatus::class)],
         ]);
-        $org   = $this->organizationId();
-        $query = LaborProfile::query()
+        $org   = $this->consentOrganizationId();
+        $query = $this->area()->limitLaborProfiles(LaborProfile::query())
             ->when($filters['period'] ?? null, fn ($q, $id) => $q->where('period_id', $id))
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('employment_status', $status));
 
@@ -44,7 +47,7 @@ class LaborProfileController extends Controller
 
         return view('backend.labor-profiles.index', [
             'profiles'    => $profiles,
-            'hiddenCount' => (clone $query)->whereHas('person.consents', fn ($q) => $q->where('organization_id', $org))->count() - $profiles->total(),
+            'hiddenCount' => (clone $query)->whereHas('person.consents', fn ($q) => $q->when($org, fn ($c) => $c->where('organization_id', $org)))->count() - $profiles->total(),
             'periods'     => ReportingPeriod::orderByDesc('starts_on')->get(['id', 'code']),
             'filters'     => $filters,
             'mayManage'   => $this->holds($request, PermissionEnum::LABOR_MANAGE),
@@ -64,7 +67,7 @@ class LaborProfileController extends Controller
         $profile = $this->find($profile);
 
         try {
-            $data = $reader->read($profile, $request->user(), (string) $request->string('reason'), $this->organizationId());
+            $data = $reader->read($profile, $request->user(), (string) $request->string('reason'), $this->consentOrganizationId());
         } catch (DomainException $e) {
             return redirect()->route('backend.labor-profiles.show', $profile)->withErrors($e->getMessage());
         }
@@ -80,17 +83,17 @@ class LaborProfileController extends Controller
     public function store(Request $request, LaborProfileWriter $writer): RedirectResponse
     {
         $data = $request->validate(['national_id' => ['required', 'digits:12'], 'period_id' => ['required', 'uuid', 'exists:reporting_periods,id']] + $this->rules(),
-            ['national_id.digits' => 'Số định danh cá nhân phải gồm đúng 12 chữ số.']);
+            ['national_id.digits' => 'Số định danh cá nhân phải gồm đúng 12 chữ số.'] + self::WARD_MESSAGES);
 
         return $this->save($request, function () use ($request, $writer, $data) {
-            $person = $writer->findPerson($data['national_id'], $this->organizationId());
+            $person = $writer->findPerson($data['national_id'], $this->consentOrganizationId());
             if (LaborProfile::where('person_id', $person->id)->where('period_id', $data['period_id'])->exists()) {
-                throw new DomainException('Người này đã có hồ sơ trong kỳ. Hãy mở hồ sơ đó để sửa.');
+                throw new DomainException('Người này đã có hồ sơ trong kỳ. Hãy mở hồ sơ đó để sửa; nếu không thấy thì hồ sơ thuộc xã khác.');
             }
 
             return $writer->save(
                 new LaborProfile(['person_id' => $person->id, 'period_id' => $data['period_id']]),
-                $this->attributes($data), $this->organizationId(), $request->user(),
+                $this->attributes($data), $this->consentOrganizationId(), $request->user(),
             );
         });
     }
@@ -106,9 +109,9 @@ class LaborProfileController extends Controller
     public function update(Request $request, string $profile, LaborProfileWriter $writer): RedirectResponse
     {
         $profile = $this->find($profile);
-        $data    = $request->validate($this->rules());
+        $data    = $request->validate($this->rules(), self::WARD_MESSAGES);
 
-        return $this->save($request, fn () => $writer->save($profile, $this->attributes($data), $this->organizationId(), $request->user()));
+        return $this->save($request, fn () => $writer->save($profile, $this->attributes($data), $this->consentOrganizationId(), $request->user()));
     }
 
     private function form(LaborProfile $profile): View
@@ -118,7 +121,7 @@ class LaborProfileController extends Controller
             'periods' => ReportingPeriod::where('status', ReportingPeriodStatus::Draft)->orderByDesc('starts_on')->get(['id', 'code', 'name']),
             'jobs'    => JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']),
             // Giữ cả xã đang lưu, kể cả khi xã đó ngoài tỉnh hoặc đã ngừng dùng.
-            'wards'   => Ward::where(fn ($q) => $q->where('province_code', config('reporting.province_code'))->where('is_active', true))
+            'wards'   => Ward::when($this->area()->wardCodes !== null, fn ($q) => $q->whereIn('ward_code', $this->area()->wardCodes))->where(fn ($q) => $q->where('province_code', config('reporting.province_code'))->where('is_active', true))
                 ->when($profile->exists && $profile->ward_code, fn ($q) => $q->orWhere('ward_code', $profile->ward_code))
                 ->orderBy('name')->get(['ward_code', 'name']),
         ]);
@@ -142,7 +145,8 @@ class LaborProfileController extends Controller
             'employment_status'      => ['nullable', Rule::enum(EmploymentStatus::class)],
             'formality'              => ['nullable', Rule::enum(EmploymentFormality::class)],
             'job_category_id'        => ['nullable', 'uuid'],
-            'ward_code'              => ['nullable', 'digits:5'],
+            // Cán bộ xã chỉ ghi được hồ sơ thuộc xã mình phụ trách.
+            'ward_code'              => ($codes = $this->area()->wardCodes) === null ? ['nullable', 'digits:5'] : ['required', Rule::in($codes)],
             'is_grassroots_official' => ['nullable', 'boolean'],
             'is_disabled'            => ['nullable', 'in:keep,unknown,0,1'],
         ];
@@ -174,7 +178,7 @@ class LaborProfileController extends Controller
     {
         return response()->view('backend.labor-profiles.show', [
             'profile'   => $profile,
-            'showsId'   => $profile->person->allows(DataCategory::NationalId, ConsentPurpose::LaborStatistics, $this->organizationId()),
+            'showsId'   => $profile->person->allows(DataCategory::NationalId, ConsentPurpose::LaborStatistics, $this->consentOrganizationId()),
             'mayReveal' => $this->holds($request, PermissionEnum::LABOR_SENSITIVE_VIEW),
             'mayManage' => $this->holds($request, PermissionEnum::LABOR_MANAGE) && $profile->period->status === ReportingPeriodStatus::Draft,
             'sensitive' => $sensitive,
@@ -183,11 +187,20 @@ class LaborProfileController extends Controller
 
     private function find(string $id): LaborProfile
     {
-        return LaborProfile::visibleTo($this->organizationId())->with(['person.identifiers', 'period', 'jobCategory', 'ward'])->findOrFail($id);
+        return $this->area()->limitLaborProfiles(LaborProfile::visibleTo($this->consentOrganizationId()))->with(['person.identifiers', 'period', 'jobCategory', 'ward'])->findOrFail($id);
     }
 
-    private function organizationId(): string
+    private function area(): AreaScope
     {
+        return AreaScope::for(request()->user()); // không giữ lại: controller có thể phục vụ nhiều người dùng
+    }
+
+    /** Tổ chức mà người lao động phải đã đồng ý; null (super-admin) = bất kỳ tổ chức nào. */
+    private function consentOrganizationId(): ?string
+    {
+        if (AreaScope::allOrganizations(request()->user())) {
+            return null;
+        }
         abort_unless(TenantContext::isSet(), 403, 'Tài khoản chưa thuộc tổ chức nào.');
 
         return TenantContext::getOrganizationId();
