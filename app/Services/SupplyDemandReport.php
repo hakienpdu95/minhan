@@ -12,6 +12,7 @@ use App\Enums\QualificationLevel;
 use App\Enums\RecruitmentDemandStatus;
 use App\Enums\ReportingPeriodStatus;
 use App\Enums\SocialInsurance;
+use App\Enums\TrainingDataStatus;
 use App\Models\AcademicMajor;
 use App\Models\Consent;
 use App\Models\LaborProfile;
@@ -82,7 +83,7 @@ class SupplyDemandReport
             $values[] = ['dimension' => $dimension, 'item_key' => $key, 'item_name' => $name === null ? null : mb_substr($name, 0, 255), 'metric' => $metric, 'value' => $value];
         };
 
-        foreach (['total', 'demand', 'confirmed'] as $key) {
+        foreach (['total', 'demand', 'confirmed', 'offerings', 'offerings_confirmed'] as $key) {
             $add('summary', $key, 'count', $report[$key]);
         }
         foreach (['status', 'formality'] as $dimension) {
@@ -129,7 +130,9 @@ class SupplyDemandReport
 
         // Tổ chức không có số liệu lúc chốt thì không có bản lưu: trả về toàn số 0.
         $status  = $counts('status') + $this->fill(EmploymentStatus::cases(), []);
-        $summary = $counts('summary') + ['total' => 0, 'demand' => 0, 'confirmed' => 0];
+        $summary = $counts('summary') + ['total' => 0, 'demand' => 0, 'confirmed' => 0]
+            // Kỳ chốt trước khi có bước xác nhận đào tạo: null = số tự khai.
+            + array_fill_keys(['offerings', 'offerings_confirmed'], $values->isEmpty() ? 0 : null);
 
         return [
             ...$summary,
@@ -200,11 +203,12 @@ class SupplyDemandReport
         ];
     }
 
-    /** So nhu cầu đã xác nhận với đào tạo theo nhóm nghề, và nhu cầu học nghề với chỉ tiêu theo lĩnh vực. */
+    /** Chỉ tính ngành đào tạo đã xác nhận. So nhu cầu đã xác nhận với đào tạo theo nhóm nghề, và nhu cầu học nghề với chỉ tiêu theo lĩnh vực. */
     private function training(ReportingPeriod $period, ?string $organizationId, callable $byJob, callable $demand, callable $supply, ?int $wantsTotal, int $min): array
     {
-        $offerings = fn () => TrainingOffering::withoutTenant()->where('period_id', $period->id)
+        $declared  = fn () => TrainingOffering::withoutTenant()->where('period_id', $period->id)
             ->when($organizationId, fn ($q) => $q->where('organization_id', $organizationId))->toBase();
+        $offerings = fn () => $declared()->where('training_offerings.status', TrainingDataStatus::Confirmed);
         $ints  = fn ($counts) => $counts->map(fn ($n) => $n === null ? null : (int) $n)->all();
         // Hai số đầu của mã là lĩnh vực, dùng chung cho mọi trình độ từ sơ cấp đến cao đẳng.
         $field = fn ($q) => $q->selectRaw("COALESCE(LEFT(academic_majors.code, 2), '?') k")->groupByRaw("COALESCE(LEFT(academic_majors.code, 2), '?')");
@@ -220,6 +224,8 @@ class SupplyDemandReport
         $fields = $this->merge(['wants' => $wants, 'quota' => $quota], 'wants');
 
         return [
+            'offerings'           => $declared()->count(),
+            'offerings_confirmed' => $offerings()->count(),
             'training_jobs'   => $this->label($this->sortBy('confirmed', $jobs), JobCategory::where('level_depth', 2)->whereIn('code', array_column($jobs, 'key'))->pluck('name', 'code')->all()),
             'training_fields' => $this->label($this->sortBy('wants', $fields), AcademicMajor::where('major_level', 1)->whereIn('education_level', $vocational)
                 ->whereIn('code', array_column($fields, 'key'))->pluck('name', 'code')->all()),

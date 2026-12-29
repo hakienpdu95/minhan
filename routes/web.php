@@ -124,7 +124,11 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         });
     });
     Route::controller(TrainingDataController::class)->prefix('training-data')->name('training-data.')->group(function () {
-        Route::get('/', 'index')->name('index')->middleware('permission:training_data.manage|training_data.view');
+        Route::get('/', 'index')->name('index')->middleware('permission:training_data.manage|training_data.view|training_data.confirm');
+        Route::middleware('can:training_data.confirm')->whereIn('type', array_keys(TrainingDataController::TYPES))->group(function () {
+            Route::post('{type}/confirm', 'confirm')->name('confirm');
+            Route::post('{type}/{record}/reopen', 'reopen')->name('reopen');
+        });
         Route::middleware('can:training_data.manage')->whereIn('type', array_keys(TrainingDataController::TYPES))->group(function () {
             Route::post('{type}', 'store')->name('store');
             Route::put('{type}/{record}', 'update')->name('update');

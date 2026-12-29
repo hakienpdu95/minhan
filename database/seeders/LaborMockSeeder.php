@@ -166,6 +166,8 @@ class LaborMockSeeder extends Seeder
         $keys  = ['organization_id' => $organization->id, 'period_id' => $period->id];
         $major = fn (string $code, EducationLevel $level) => AcademicMajor::where('code', $code)->where('education_level', $level)->firstOrFail()->id;
         $jobs  = $this->jobs();
+        // Các ngành đã gắn nghề coi như đã được Sở xác nhận, để bảng so với nhu cầu có số.
+        $reviewer = User::where('email', 'regulator@demo.test')->first();
 
         // Dòng đã có thì để nguyên, vì có thể người thử đã sửa tay.
         foreach ([
@@ -175,9 +177,10 @@ class LaborMockSeeder extends Seeder
             [$mining = $major('511004', EducationLevel::College), $jobs[3], 15, 8],
             ...array_map(fn (EducationLevel $level) => [$majors[$level->value], null, 40, 30], EducationLevel::vocational()),
         ] as [$majorId, $job, $quota, $graduates]) {
-            TrainingOffering::withoutTenant()->firstOrCreate([...$keys, 'academic_major_id' => $majorId], [
+            $offering = TrainingOffering::withoutTenant()->firstOrCreate([...$keys, 'academic_major_id' => $majorId], [
                 'job_category_id' => $job, 'enrollment_quota' => $quota, 'graduates' => $graduates, 'data_source_id' => $source->id,
             ]);
+            $offering->wasRecentlyCreated && $job && $reviewer && $offering->confirm($reviewer);
         }
         foreach ([
             ['Máy tính thực hành (giả lập)', $it, 40, 35], ['Máy xay thịt công nghiệp (giả lập)', $food, 6, 5],

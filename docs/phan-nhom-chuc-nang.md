@@ -26,7 +26,7 @@ Thanh quy trình nằm ở đầu sáu trang của nhóm "Thu thập số liệu
 | 2. Ghi nhận đồng ý | `business_admin`, `ward_officer` |
 | 3. Nhập cung | `business_admin`, `ward_officer` |
 | 4. Nhập, xác nhận cầu | Nhập: `org_manager`, `business_admin`. Xác nhận: `zone_manager`, `labor_department` |
-| 5. Nhập đào tạo | `training_center`, `business_admin` |
+| 5. Nhập, xác nhận đào tạo | Nhập: `training_center`, `business_admin`. Xác nhận: `labor_department` |
 | 6. Đối chiếu số liệu | `labor_department`, `regulator`, `business_admin` (chỉ tổ chức mình) |
 | 7. Duyệt, chốt kỳ | Gửi: `business_admin`. Duyệt: `regulator`, khác người gửi |
 
@@ -41,7 +41,7 @@ bấm gửi duyệt hoặc chốt. Số đếm là của toàn tỉnh, không n�
 |---|---|
 | Cung | Chưa có hồ sơ, hoặc có hồ sơ nhưng không ai còn đồng ý |
 | Cầu | Chưa có nhu cầu, hoặc còn nhu cầu chưa xác nhận |
-| Đào tạo | Chưa có ngành, ngành chưa gắn nghề, hoặc ngành không còn trong danh mục đang hiệu lực |
+| Đào tạo | Chưa có ngành, ngành hoặc thiết bị chưa xác nhận, ngành chưa gắn nghề, hoặc ngành không còn trong danh mục đang hiệu lực |
 
 Chỉ cảnh báo, không chặn. **Chờ Sở quyết định** (chưa viết vào code):
 

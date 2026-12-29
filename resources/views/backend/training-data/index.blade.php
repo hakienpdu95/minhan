@@ -4,6 +4,7 @@
 @section('content')
 @include('backend.partials.data-process')
 @php
+    use App\Enums\TrainingDataStatus as Status;
     $offerings = $type === 'offerings';
     $number    = fn ($n) => $n === null ? '–' : number_format((int) $n, 0, ',', '.');
     $value     = fn (string $field) => old($field, $editing?->{$field});
@@ -20,6 +21,10 @@
         <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Kỳ báo cáo</span>
             <select name="period" class="select select-bordered select-sm" onchange="this.form.submit()">
                 @foreach ($periods as $item)<option value="{{ $item->id }}" @selected($item->is($period))>{{ $item->code }} ({{ $item->status->label() }})</option>@endforeach
+            </select></label>
+        <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Trạng thái</span>
+            <select name="status" class="select select-bordered select-sm" onchange="this.form.submit()"><option value="">Tất cả</option>
+                @foreach (Status::cases() as $case)<option value="{{ $case->value }}" @selected($status === $case->value)>{{ $case->label() }}</option>@endforeach
             </select></label>
     </form>
     @endif
@@ -86,20 +91,31 @@
 </form>
 @endif
 
-<p class="text-sm text-base-content/60 mb-3">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+<p class="text-sm text-base-content/60">
     @if ($offerings) Chỉ tiêu <b>{{ $number($totals->a) }}</b> · Tốt nghiệp <b>{{ $number($totals->b) }}</b> người
     @else Tổng <b>{{ $number($totals->a) }}</b> · Còn sử dụng được <b>{{ $number($totals->b) }}</b> thiết bị (chỉ tính dòng đã kiểm kê)
     @endif
+    · Đã xác nhận <b>{{ $number($statuses[Status::Confirmed->value] ?? 0) }}/{{ $number($statuses->sum()) }}</b> dòng
 </p>
+@if ($canConfirm)
+<form id="confirm-form" method="POST" action="{{ route('backend.training-data.confirm', $type) }}" class="flex items-center gap-3" onsubmit="return confirm('Xác nhận các dòng đã chọn?')">@csrf
+    <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" class="checkbox checkbox-xs"
+        onchange="document.querySelectorAll('[name=\'ids[]\']').forEach(box => box.checked = this.checked)"> Chọn tất cả trong trang</label>
+    <button class="btn btn-success btn-sm">Xác nhận dòng đã chọn</button>
+</form>
+@endif
+</div>
 <div class="card bg-base-100 shadow-sm border border-base-200 overflow-x-auto">
     <table class="table table-sm">
-        <thead><tr>@if ($province)<th>Tổ chức</th>@endif
+        <thead><tr>@if ($canConfirm)<th></th>@endif @if ($province)<th>Tổ chức</th>@endif
             @if ($offerings)<th>Ngành, nghề đào tạo</th><th>Nghề ra làm</th><th>Chỉ tiêu</th><th>Tốt nghiệp</th>
             @else<th>Thiết bị</th><th>Ngành sử dụng</th><th>Số lượng</th><th>Còn dùng được</th>@endif
-            <th>Nguồn</th><th></th></tr></thead>
+            <th>Trạng thái</th><th>Nguồn</th><th></th></tr></thead>
         <tbody>
             @forelse ($rows as $row)
             <tr>
+                @if ($canConfirm)<td>@if ($row->status === Status::Pending && $row->entered_by !== auth()->id())<input type="checkbox" name="ids[]" value="{{ $row->id }}" form="confirm-form" aria-label="Chọn dòng" class="checkbox checkbox-xs">@endif</td>@endif
                 @if ($province)<td>{{ $row->organization->name }}</td>@endif
                 @if ($offerings)
                 <td>{{ $row->academicMajor->optionLabel() }}</td>
@@ -110,16 +126,22 @@
                 <td>{{ $row->academicMajor?->optionLabel() ?? 'Dùng chung' }}</td>
                 <td>{{ $number($row->quantity) }}</td><td>{{ $number($row->usable_quantity) }}</td>
                 @endif
+                <td><span class="badge badge-sm whitespace-nowrap {{ $row->status->badgeClass() }}">{{ $row->status->label() }}</span>
+                    @if ($canConfirm && $row->status === Status::Pending && $row->entered_by === auth()->id())<p class="text-xs text-base-content/60 mt-1">Bạn nhập, cần người khác xác nhận</p>@endif
+                    @if ($row->confirmed_at)<p class="text-xs text-base-content/60 mt-1">{{ $row->confirmer?->name }} · {{ $row->confirmed_at->format('d/m/Y') }}</p>@endif</td>
                 <td class="text-xs">{{ $row->dataSource->name }}</td>
                 <td class="text-right whitespace-nowrap">
-                    @if ($canManage && ($organizations || $row->organization_id === $ownId))
+                    @if ($canConfirm && $row->status === Status::Confirmed)
+                    <form method="POST" action="{{ route('backend.training-data.reopen', [$type, $row]) }}" class="inline">@csrf<button class="btn btn-ghost btn-xs">Mở lại</button></form>
+                    @endif
+                    @if ($canManage && $row->status === Status::Pending && ($organizations || $row->organization_id === $ownId))
                     <a href="{{ $page(['edit' => $row->id]) }}" class="btn btn-ghost btn-xs">Sửa</a>
                     <form method="POST" action="{{ route('backend.training-data.destroy', [$type, $row]) }}" class="inline" onsubmit="return confirm('Xóa dòng này?')">@csrf @method('DELETE')<button class="btn btn-ghost btn-xs text-error">Xóa</button></form>
                     @endif
                 </td>
             </tr>
             @empty
-            <tr><td colspan="7" class="text-center text-base-content/50 py-8">Chưa có dữ liệu.</td></tr>
+            <tr><td colspan="9" class="text-center text-base-content/50 py-8">Chưa có dữ liệu.</td></tr>
             @endforelse
         </tbody>
     </table>

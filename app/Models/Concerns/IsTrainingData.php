@@ -2,8 +2,10 @@
 
 namespace App\Models\Concerns;
 
+use App\Enums\TrainingDataStatus as Status;
 use App\Models\AcademicMajor;
 use App\Models\DataSource;
+use App\Models\User;
 use App\Shared\Tenancy\Traits\BelongsToOrganization;
 use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -16,6 +18,55 @@ trait IsTrainingData
     use BelongsToReportingPeriod;
     use HasUuids;
     use ValidatesMajors;
+
+    protected static function bootIsTrainingData(): void
+    {
+        static::saving(function (self $record) {
+            if ($record->status !== Status::Confirmed) {
+                return;
+            }
+            if ($record->entered_by !== null && $record->entered_by === $record->confirmed_by) {
+                throw new DomainException('Người xác nhận phải khác người nhập hoặc sửa gần nhất.');
+            }
+            if (! $record->isDirty('status') && $record->isDirty(['organization_id', 'period_id', 'academic_major_id', ...self::DETAILS])) {
+                throw new DomainException('Số liệu đã xác nhận, Sở Nội vụ phải mở lại trước khi sửa.');
+            }
+        });
+        static::deleting(function (self $record) {
+            if ($record->status === Status::Confirmed) {
+                throw new DomainException('Số liệu đã xác nhận, Sở Nội vụ phải mở lại trước khi xóa.');
+            }
+        });
+    }
+
+    protected function initializeIsTrainingData(): void
+    {
+        $this->attributes += ['status' => Status::Pending->value, 'confirmed_by' => null, 'confirmed_at' => null];
+        $this->mergeCasts(['status' => Status::class, 'confirmed_at' => 'datetime']);
+    }
+
+    public function confirm(User $user): void
+    {
+        $this->move(Status::Pending, Status::Confirmed, ['confirmed_by' => $user->id, 'confirmed_at' => now()]);
+    }
+
+    public function reopen(): void
+    {
+        $this->move(Status::Confirmed, Status::Pending, ['confirmed_by' => null, 'confirmed_at' => null]);
+    }
+
+    private function move(Status $from, Status $to, array $attributes): void
+    {
+        if ($this->status !== $from) {
+            throw new DomainException("Dòng này đang ở trạng thái \"{$this->status->label()}\", không chuyển được sang \"{$to->label()}\".");
+        }
+        $this->forceFill(['status' => $to, ...$attributes])->save();
+    }
+
+    public function confirmer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'confirmed_by');
+    }
 
     /** Số nguyên từ 0 đến 999.999, hoặc null nếu chưa có số liệu. */
     private function assertCounts(array $columns): void

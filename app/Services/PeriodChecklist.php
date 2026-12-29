@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Enums\RecruitmentDemandStatus as DemandStatus;
+use App\Enums\TrainingDataStatus;
 use App\Models\AcademicMajor;
 use App\Models\LaborProfile;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
+use App\Models\TrainingEquipment;
 use App\Models\TrainingOffering;
 
 /**
@@ -49,13 +51,18 @@ class PeriodChecklist
     {
         $offerings = fn () => TrainingOffering::withoutTenant()->where('period_id', $period->id);
         $total     = $offerings()->count();
+        $pending   = $offerings()->where('status', TrainingDataStatus::Pending)->count();
+        $equipment = fn () => TrainingEquipment::withoutTenant()->where('period_id', $period->id);
+        $unchecked = $equipment()->where('status', TrainingDataStatus::Pending)->count();
         $unlinked  = $offerings()->whereNull('job_category_id')->count();
         // Lúc nhập thì ngành luôn hợp lệ; chỉ lệch khi danh mục được cập nhật sau đó.
         $outdated  = $offerings()->whereNotIn('academic_major_id',
             AcademicMajor::where('major_level', AcademicMajor::ASSIGNABLE_LEVEL)->where('is_active', true)->select('id'))->count();
 
-        return $this->item('Đào tạo', 'backend.training-data.index', "{$this->number($total)} ngành, đã gắn nghề hết", array_filter([
+        return $this->item('Đào tạo', 'backend.training-data.index', "{$this->number($total)} ngành, đã xác nhận và gắn nghề hết", array_filter([
             $total === 0 ? 'Chưa có ngành đào tạo nào' : null,
+            $pending > 0 ? "{$this->number($pending)}/{$this->number($total)} ngành chưa xác nhận, chưa tính vào bảng cung – cầu" : null,
+            $unchecked > 0 ? "{$this->number($unchecked)}/{$this->number($equipment()->count())} dòng thiết bị chưa xác nhận" : null,
             $unlinked > 0 ? "{$this->number($unlinked)}/{$this->number($total)} ngành chưa gắn nghề, không so được với nhu cầu" : null,
             $outdated > 0 ? "{$this->number($outdated)} ngành không còn trong danh mục đang hiệu lực" : null,
         ]));

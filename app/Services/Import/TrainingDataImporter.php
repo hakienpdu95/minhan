@@ -4,6 +4,7 @@ namespace App\Services\Import;
 
 use App\Enums\EducationLevel;
 use App\Enums\ImportRowResult;
+use App\Enums\TrainingDataStatus;
 use App\Models\DataSource;
 use App\Models\ImportBatch;
 use App\Models\ReportingPeriod;
@@ -55,6 +56,9 @@ class TrainingDataImporter
                 }
                 if (! $record->fill($details)->isDirty()) {
                     return ImportRowResult::Duplicate;
+                }
+                if ($record->status === TrainingDataStatus::Confirmed) {
+                    throw new DomainException('Số liệu đã được xác nhận, không ghi đè.');
                 }
                 if ($record->data_source_id !== $source->id) {
                     throw new DomainException('Dòng này đã có số liệu khác từ nguồn khác trong kỳ, không ghi đè.');

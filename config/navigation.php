@@ -62,7 +62,7 @@ return [
                     'icon' => 'M17 20h5v-2a4 4 0 00-5-3.87M9 20H2v-2a4 4 0 015-3.87m10 5.87v-2a5 5 0 00-10 0v2m10 0H7m8-13a3 3 0 11-6 0 3 3 0 016 0z'],
                 ['label' => 'Nhu cầu tuyển dụng', 'route' => 'backend.recruitment-demands.index', 'permissions' => ['demand.manage', 'demand.confirm'], 'step' => 'Nhập, xác nhận cầu',
                     'icon' => 'M18 9v6m3-3h-6M13 7a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z'],
-                ['label' => 'Dữ liệu đào tạo', 'route' => 'backend.training-data.index', 'permissions' => ['training_data.manage', 'training_data.view'], 'step' => 'Nhập đào tạo',
+                ['label' => 'Dữ liệu đào tạo', 'route' => 'backend.training-data.index', 'permissions' => ['training_data.manage', 'training_data.view', 'training_data.confirm'], 'step' => 'Nhập, xác nhận đào tạo',
                     'icon' => 'M12 4L2 9l10 5 10-5-10-5zM6 11.5V17c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5.5'],
                 ['label' => 'Nạp từ file CSV', 'route' => 'backend.data-imports.index', 'permissions' => ['demand.manage', 'training_data.manage', 'labor.manage'],
                     'icon' => 'M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4-4 4m4-4v12'],

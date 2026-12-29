@@ -54,6 +54,24 @@ class TrainingDataWriter
         });
     }
 
+    public function confirm(TrainingOffering|TrainingEquipment $record, User $actor): void
+    {
+        $this->write($record->period_id, function () use ($record, $actor) {
+            $fresh = $this->lock($record);
+            $fresh->confirm($actor);
+            $this->log('confirmed', $fresh, $actor);
+        });
+    }
+
+    public function reopen(TrainingOffering|TrainingEquipment $record, User $actor): void
+    {
+        $this->write($record->period_id, function () use ($record, $actor) {
+            $fresh = $this->lock($record);
+            $fresh->reopen();
+            $this->log('reopened', $fresh, $actor);
+        });
+    }
+
     private function write(string $periodId, Closure $action): void
     {
         try {

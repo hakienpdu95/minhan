@@ -76,12 +76,13 @@
 @include('backend.supply-demand._table', ['title' => 'Theo nhóm nghề', 'column' => 'Nhóm nghề', 'rows' => $report['jobs'],
     'note' => 'Nhóm nghề cấp 2. Người đang tìm việc tính theo nghề họ muốn làm.'])
 @if ($report['profile'] !== null)
+@php($trainingNote = $report['offerings'] === null ? 'Chỉ tiêu và số tốt nghiệp do cơ sở đào tạo tự khai, chưa qua xác nhận.' : "Chỉ tính ngành đào tạo đã xác nhận ({$report['offerings_confirmed']}/{$report['offerings']} ngành).")
 @include('backend.supply-demand._compare', ['title' => 'Nhu cầu đã xác nhận và đào tạo, theo nhóm nghề', 'column' => 'Nhóm nghề', 'rows' => $report['training_jobs'], 'unknown' => 'Ngành chưa gắn nghề',
     'series' => ['confirmed' => ['Cần tuyển, đã xác nhận', 'demand'], 'quota' => ['Chỉ tiêu tuyển sinh', 'quota'], 'graduates' => ['Tốt nghiệp trong kỳ', 'graduates']],
-    'note' => 'Chỉ tiêu và số tốt nghiệp do cơ sở đào tạo tự khai, chưa có bước xác nhận. Mỗi ngành chỉ tính vào một nghề chính.'])
+    'note' => $trainingNote . ' Mỗi ngành chỉ tính vào một nghề chính.'])
 @include('backend.supply-demand._compare', ['title' => 'Nhu cầu học nghề và chỉ tiêu, theo lĩnh vực đào tạo', 'column' => 'Lĩnh vực', 'rows' => $report['training_fields'], 'unknown' => 'Chưa chọn nghề muốn học',
     'series' => ['wants' => ['Người muốn học', 'supply'], 'quota' => ['Chỉ tiêu tuyển sinh', 'quota']],
-    'note' => 'Từ sơ cấp đến cao đẳng. Chỉ tiêu do cơ sở đào tạo tự khai.'])
+    'note' => 'Từ sơ cấp đến cao đẳng. ' . $trainingNote])
 @endif
 
 @include('backend.supply-demand._table', ['title' => 'Theo xã, phường', 'column' => 'Xã, phường', 'rows' => $report['wards'],

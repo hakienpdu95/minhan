@@ -79,8 +79,11 @@ php artisan import:training-data equipment docs/mau-nap-csv/thiet-bi-thuc-hanh.c
 - Một ngành có thể ra nhiều nghề, nhưng mỗi dòng chỉ gắn một nghề chính. Dòng chưa gắn nghề không so được với nhu cầu tuyển dụng.
 - Chưa có danh mục thiết bị chuẩn nên tên thiết bị là chữ tự do, phân biệt dấu, bỏ qua khác biệt khoảng trắng và chữ đầu.
 - Quyền: `training_data.manage` (`training_center`, `business_admin`) nhập và sửa trong tổ chức mình; `training_data.view` (`labor_department`)
-  chỉ xem, toàn tỉnh. Super-admin làm được cả hai. Không giới hạn loại tổ chức vì Đề án có cả cơ sở đào tạo nội bộ của doanh nghiệp.
-- Khác nhu cầu tuyển dụng, dữ liệu này chưa có bước xác nhận. Kỳ đã gửi duyệt hoặc chốt thì không sửa, xóa được.
+  xem toàn tỉnh; `training_data.confirm` (`labor_department`) xác nhận và mở lại. Super-admin làm được tất cả, trừ xác nhận dòng do chính mình nhập. Không giới hạn loại tổ chức vì Đề án có cả cơ sở đào tạo nội bộ của doanh nghiệp.
+- Mỗi dòng ở trạng thái `cho_xac_nhan` hoặc `da_xac_nhan`. Người xác nhận phải khác người nhập hoặc sửa gần nhất (model và `CHECK` trong CSDL).
+  Dòng đã xác nhận không sửa, xóa hay nạp đè được cho đến khi Sở Nội vụ mở lại.
+- Bảng cung – cầu chỉ tính ngành đã xác nhận và ghi rõ đã tính bao nhiêu ngành. Kỳ chốt trước khi có bước này vẫn hiện số tự khai, có ghi chú.
+- Kỳ đã gửi duyệt hoặc chốt thì không sửa, xóa được.
 - Đây là số tổng hợp của tổ chức, không có dữ liệu cá nhân, nên không thuộc phạm vi rào `9999`.
 
 ## Chỉ tiêu
