@@ -18,17 +18,17 @@ return new class extends Migration
         Schema::create('proficiency_levels', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
-            $table->foreignUuid('competency_id')->constrained('competencies')->cascadeOnDelete();
             $table->unsignedTinyInteger('level_value')->comment('0=Chua du du lieu (KHONG phai gia tri toan hoc 0), 1-5=M1-M5');
             $table->string('level_code', 10)->comment('Mã mức (VD: M1, M3, M5)');
             $table->text('general_behavior');
             $table->text('autonomy_responsibility');
+            $table->foreignUuid('competency_version_id');
             $table->timestamps();
             $table->softDeletes();
             
 
             // Indexes
-            $table->unique(['competency_id', 'level_value']);
+            $table->unique(['competency_version_id', 'level_value']);
         });
 
         

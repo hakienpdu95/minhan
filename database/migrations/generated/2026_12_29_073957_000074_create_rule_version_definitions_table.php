@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('variable_name', 255)->comment('VD: Trọng số ánh xạ, Độ tin cậy minh chứng');
             $table->string('data_type', 20)->comment('integer|decimal|boolean');
             $table->boolean('is_required')->default(true);
+            $table->decimal('value', 8, 4)->nullable()->comment('Giá trị của biến số');
             $table->timestamps();
             
 

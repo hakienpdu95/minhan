@@ -27,6 +27,8 @@ return new class extends Migration
             $table->timestamp('submitted_at')->nullable()->comment('Thời điểm gửi duyệt');
             $table->foreignUuid('approved_by')->nullable()->constrained('users')->restrictOnDelete()->comment('Người duyệt chốt, phải khác người gửi');
             $table->timestamp('locked_at')->nullable()->comment('Thời điểm chốt');
+            $table->string('returned_reason', 255)->nullable()->comment('Lý do trả lại gần nhất, xóa khi gửi duyệt lại');
+            $table->timestamp('returned_at')->nullable()->comment('Thời điểm trả lại gần nhất');
             $table->timestamps();
             
         });

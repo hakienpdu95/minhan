@@ -25,8 +25,17 @@ return new class extends Migration
             $table->boolean('is_disabled')->nullable()->comment('Khuyết tật (null = chưa hỏi) — dữ liệu nhạy cảm');
             $table->string('employment_status', 20)->nullable()->index()->comment('employed/unemployed/inactive');
             $table->string('formality', 20)->nullable()->comment('formal/informal, chỉ có khi đang làm việc');
+            $table->foreignUuid('job_category_id')->nullable()->constrained('job_categories')->restrictOnDelete()->comment('Nghề đang làm, hoặc nghề đang tìm nếu thất nghiệp (cấp 4-5)');
+            $table->char('ward_code', 5)->nullable()->comment('Xã/phường nơi ở hiện tại');
+            $table->foreign('ward_code')->references('ward_code')->on('wards')->restrictOnDelete();
+            $table->string('qualification_level', 30)->nullable()->index()->comment('Trình độ chuyên môn kỹ thuật cao nhất');
+            $table->foreignUuid('academic_major_id')->nullable()->constrained('academic_majors')->restrictOnDelete()->comment('Ngành của bằng cấp cao nhất');
+            $table->string('digital_skill_level', 20)->nullable()->comment('none/basic/advanced, tự khai');
+            $table->string('social_insurance', 20)->nullable()->comment('none/compulsory/voluntary');
+            $table->boolean('wants_training')->nullable()->comment('Có nhu cầu học nghề (null = chưa hỏi)');
+            $table->foreignUuid('training_major_id')->nullable()->constrained('academic_majors')->restrictOnDelete()->comment('Nghề muốn học');
             $table->boolean('is_grassroots_official')->nullable()->comment('Cán bộ cơ sở (null = chưa hỏi)');
-            $table->uuid('source_id')->nullable()->index()->comment('Nguồn dữ liệu — thêm FK khi có bảng data_sources');
+            $table->foreignUuid('source_id')->nullable()->constrained('data_sources')->restrictOnDelete()->comment('Nguồn dữ liệu');
             $table->boolean('is_synthetic')->comment('Dữ liệu giả lập — hệ thống tự xác định');
             $table->timestamps();
             

@@ -21,6 +21,7 @@ return new class extends Migration
             $table->foreignUuid('data_source_id')->constrained('data_sources')->restrictOnDelete()->comment('Nguồn');
             $table->foreignUuid('period_id')->nullable()->constrained('reporting_periods')->restrictOnDelete()->comment('Kỳ báo cáo (null với danh mục không theo kỳ)');
             $table->string('dataset', 50)->index()->comment('Loại dữ liệu nạp (VD: recruitment_demands)');
+            $table->foreignUuid('organization_id')->nullable()->constrained('organizations')->restrictOnDelete()->comment('Tổ chức có số liệu trong lô (null = file gồm nhiều tổ chức)');
             $table->string('file_name', 255)->comment('Tên file gốc');
             $table->char('checksum', 64)->comment('SHA-256 nội dung file');
             $table->char('idempotency_key', 64)->unique()->comment('SHA-256 của nguồn + loại + kỳ + checksum: cùng một file chỉ có một lô');

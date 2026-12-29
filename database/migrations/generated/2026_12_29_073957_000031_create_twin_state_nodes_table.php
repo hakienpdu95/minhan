@@ -11,19 +11,23 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('persons')) {
+        if (Schema::hasTable('twin_state_nodes')) {
             return;
         }
 
-        Schema::create('persons', function (Blueprint $table) {
+        Schema::create('twin_state_nodes', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
-            $table->foreignUuid('user_id')->unique()->constrained('users')->cascadeOnDelete();
-            $table->string('full_name');
-            $table->string('avatar_url')->nullable();
-            $table->boolean('is_independent')->default(true);
+            $table->foreignUuid('person_id');
+            $table->foreignUuid('competency_id');
+            $table->uuid('current_snapshot_id')->nullable()->comment('Khóa ngoại do migration của module Twin thêm — tránh hai bảng tham chiếu vòng');
+            $table->string('status', 20)->default('active');
             $table->timestamps();
+            $table->softDeletes();
             
+
+            // Indexes
+            $table->unique(['person_id', 'competency_id']);
         });
 
         
@@ -31,6 +35,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('persons');
+        Schema::dropIfExists('twin_state_nodes');
     }
 };

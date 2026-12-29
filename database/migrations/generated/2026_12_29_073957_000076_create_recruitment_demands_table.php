@@ -24,7 +24,13 @@ return new class extends Migration
             $table->foreign('ward_code')->references('ward_code')->on('wards')->restrictOnDelete();
             $table->foreignUuid('period_id')->constrained('reporting_periods')->restrictOnDelete()->comment('Kỳ báo cáo');
             $table->unsignedInteger('quantity')->comment('Số người cần tuyển (> 0)');
+            $table->unsignedInteger('salary_min')->nullable()->comment('Lương dự kiến từ (đồng/tháng)');
+            $table->unsignedInteger('salary_max')->nullable()->comment('Lương dự kiến đến (đồng/tháng)');
+            $table->string('min_qualification_level', 30)->nullable()->comment('Trình độ tối thiểu');
+            $table->string('required_skills', 500)->nullable()->comment('Yêu cầu kỹ năng, dạng chữ vì chưa có khung kỹ năng');
+            $table->date('needed_by')->nullable()->index()->comment('Thời điểm cần người');
             $table->string('status', 20)->default('du_kien')->index()->comment('du_kien/da_xac_nhan/huy');
+            $table->foreignUuid('entered_by')->nullable()->constrained('users')->restrictOnDelete()->comment('Người nhập hoặc sửa số lượng gần nhất (null = nạp bằng lệnh)');
             $table->foreignUuid('confirmed_by')->nullable()->constrained('users')->restrictOnDelete()->comment('Người xác nhận');
             $table->timestamp('confirmed_at')->nullable()->comment('Thời điểm xác nhận');
             $table->foreignUuid('data_source_id')->constrained('data_sources')->restrictOnDelete()->comment('Nguồn');

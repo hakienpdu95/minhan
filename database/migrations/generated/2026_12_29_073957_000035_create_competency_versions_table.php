@@ -26,6 +26,9 @@ return new class extends Migration
             $table->string('status', 20)->default('draft');
             $table->dateTime('effective_from')->nullable();
             $table->dateTime('effective_to')->nullable();
+            $table->text('lead_agencies')->nullable()->comment('Chủ thể kiến tạo');
+            $table->text('target_audience')->nullable()->comment('Đối tượng áp dụng');
+            $table->text('assessment_basis')->nullable()->comment('Chuẩn đánh giá');
             $table->timestamps();
             $table->softDeletes();
             

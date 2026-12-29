@@ -18,16 +18,13 @@ return new class extends Migration
         Schema::create('competency_domains', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
-            $table->foreignUuid('framework_id')->constrained('competency_frameworks')->cascadeOnDelete();
             $table->string('code', 50)->comment('Mã miền (VD: WSE, COL, DAT, DIG, AIW, SET)');
             $table->string('name', 255)->comment('Tên miền');
             $table->string('focus_area', 255)->nullable()->comment('Trọng tâm của miền');
+            $table->foreignUuid('owner_org_id')->nullable();
             $table->timestamps();
             $table->softDeletes();
             
-
-            // Indexes
-            $table->unique(['framework_id', 'code']);
         });
 
         

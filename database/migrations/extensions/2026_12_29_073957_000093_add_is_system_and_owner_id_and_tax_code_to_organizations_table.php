@@ -18,7 +18,7 @@ return new class extends Migration {
                 $table->uuid('owner_id')->nullable()->index()->after('is_system')->comment('ID người sở hữu — không có FK ở DB');
             }
             if (!Schema::hasColumn('organizations', 'tax_code')) {
-                $table->string('tax_code', 20)->nullable()->after('owner_id')->comment('Mã số thuế doanh nghiệp');
+                $table->string('tax_code', 20)->nullable()->unique()->after('owner_id')->comment('Mã số thuế doanh nghiệp');
             }
             if (!Schema::hasColumn('organizations', 'phone')) {
                 $table->string('phone', 20)->nullable()->after('tax_code')->comment('Số điện thoại liên hệ');
@@ -32,8 +32,14 @@ return new class extends Migration {
             if (!Schema::hasColumn('organizations', 'industry')) {
                 $table->string('industry', 100)->nullable()->index()->after('website')->comment('Ngành nghề kinh doanh');
             }
+            if (!Schema::hasColumn('organizations', 'industry_sector_id')) {
+                $table->foreignUuid('industry_sector_id')->nullable()->constrained('industry_sectors')->nullOnDelete()->after('industry')->comment('Ngành kinh tế cấp 4-5 theo danh mục chuẩn');
+            }
+            if (!Schema::hasColumn('organizations', 'industrial_zone_id')) {
+                $table->foreignUuid('industrial_zone_id')->nullable()->constrained('industrial_zones')->nullOnDelete()->after('industry_sector_id')->comment('Khu công nghiệp/khu kinh tế nơi đặt trụ sở (nếu có)');
+            }
             if (!Schema::hasColumn('organizations', 'address')) {
-                $table->string('address', 500)->nullable()->after('industry')->comment('Địa chỉ đầy đủ');
+                $table->string('address', 500)->nullable()->after('industrial_zone_id')->comment('Địa chỉ đầy đủ');
             }
             if (!Schema::hasColumn('organizations', 'city')) {
                 $table->string('city', 100)->nullable()->after('address')->comment('Thành phố');
@@ -97,10 +103,12 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::table('organizations', function (Blueprint $table) {
+            if (Schema::hasColumn('organizations', 'industry_sector_id')) $table->dropForeign(['industry_sector_id']);
+            if (Schema::hasColumn('organizations', 'industrial_zone_id')) $table->dropForeign(['industrial_zone_id']);
             if (Schema::hasColumn('organizations', 'province_code')) $table->dropForeign(['province_code']);
             if (Schema::hasColumn('organizations', 'ward_code')) $table->dropForeign(['ward_code']);
             if (Schema::hasColumn('organizations', 'parent_id')) $table->dropForeign(['parent_id']);
-            $cols = array_filter(['is_system', 'owner_id', 'tax_code', 'phone', 'email', 'website', 'industry', 'address', 'city', 'country', 'postal_code', 'description', 'logo_path', 'province_code', 'ward_code', 'full_address', 'lead_assessment_code', 'source', 'approved_by', 'approved_at', 'email_domain', 'org_type', 'parent_id', 'deleted_at'], fn($c) => Schema::hasColumn('organizations', $c));
+            $cols = array_filter(['is_system', 'owner_id', 'tax_code', 'phone', 'email', 'website', 'industry', 'industry_sector_id', 'industrial_zone_id', 'address', 'city', 'country', 'postal_code', 'description', 'logo_path', 'province_code', 'ward_code', 'full_address', 'lead_assessment_code', 'source', 'approved_by', 'approved_at', 'email_domain', 'org_type', 'parent_id', 'deleted_at'], fn($c) => Schema::hasColumn('organizations', $c));
             if (!empty($cols)) $table->dropColumn(array_values($cols));
         });
     }

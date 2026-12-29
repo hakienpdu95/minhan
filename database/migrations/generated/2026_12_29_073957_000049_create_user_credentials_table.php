@@ -22,7 +22,9 @@ return new class extends Migration
             $table->enum('credential_type', ['diploma', 'certificate'])->default('diploma')->index()->comment('Loại giấy tờ: diploma (Văn bằng tốt nghiệp), certificate (Chứng chỉ ngắn hạn)');
             $table->string('name', 255)->comment('Tên văn bằng/chứng chỉ (VD: Bằng Cử nhân, Chứng chỉ Ứng dụng CNTT cơ bản)');
             $table->string('major', 255)->nullable()->comment('Ngành/Chuyên ngành đào tạo (nếu có)');
+            $table->foreignUuid('academic_major_id')->nullable()->constrained('academic_majors')->nullOnDelete()->comment('Ngành theo danh mục; cột major giữ nguyên chữ in trên bằng');
             $table->string('issuer_name', 255)->comment('Tên cơ quan/trường cấp bằng (VD: Đại học Công đoàn)');
+            $table->foreignUuid('university_id')->nullable()->constrained('universities')->nullOnDelete()->comment('Trường cấp theo danh mục; cột issuer_name giữ nguyên chữ in trên bằng');
             $table->string('training_form', 100)->nullable()->comment('Hệ/Hình thức đào tạo (VD: Chính quy, Vừa làm vừa học)');
             $table->year('graduation_year')->nullable()->comment('Năm tốt nghiệp (Dành cho văn bằng)');
             $table->string('classification', 50)->nullable()->comment('Xếp loại/Hạng tốt nghiệp (VD: Giỏi, Khá, Xuất sắc)');

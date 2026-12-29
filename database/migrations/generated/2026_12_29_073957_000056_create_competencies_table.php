@@ -19,6 +19,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
             $table->foreignUuid('domain_id')->constrained('competency_domains')->cascadeOnDelete();
+            $table->foreignUuid('owner_org_id')->nullable();
             $table->string('code', 50)->comment('Mã năng lực (VD: WSE-01, AIW-02)');
             $table->string('name', 255)->comment('Tên năng lực');
             $table->text('definition')->comment('Định nghĩa chi tiết');

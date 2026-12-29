@@ -20,7 +20,7 @@ return new class extends Migration
             $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
             $table->foreignUuid('snapshot_id')->constrained('reporting_period_snapshots')->restrictOnDelete();
             $table->string('dimension', 20)->comment('summary/status/formality/jobs/wards');
-            $table->string('item_key', 20)->comment('Mã nhóm nghề, mã xã hoặc tên trạng thái');
+            $table->string('item_key', 64)->comment('Mã nhóm nghề, mã nghề, mã xã, UUID năng lực hoặc tên trạng thái');
             $table->string('item_name', 255)->nullable()->comment('Tên tại thời điểm chốt');
             $table->string('metric', 20)->comment('count/employed/unemployed/demand');
             $table->unsignedInteger('value')->nullable()->comment('null = đã ẩn để không lộ danh tính');
