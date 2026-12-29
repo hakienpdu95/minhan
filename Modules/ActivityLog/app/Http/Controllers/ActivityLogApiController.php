@@ -187,7 +187,7 @@ class ActivityLogApiController extends Controller
             'by_level'       => (clone $base)->selectRaw('level, COUNT(*) as count')->groupBy('level')->get(),
             'by_module'      => (clone $base)->selectRaw(
                                     "COALESCE(NULLIF(module,''), log_name) as display_module, COUNT(*) as count"
-                                )->groupByRaw("COALESCE(NULLIF(module,''), log_name)")
+                                )->groupBy('display_module')
                                 ->orderByDesc('count')->limit(10)->get(),
             'by_day'         => (clone $base)->selectRaw('DATE(created_at) as date, COUNT(*) as count')
                                     ->groupBy('date')->orderBy('date')->get(),
