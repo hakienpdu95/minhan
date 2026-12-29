@@ -129,7 +129,8 @@ competency-modules" — nếu thấy tài liệu cũ hoặc code cũ nhắc tớ
 `render_migration_file.json` và `render_extension_file.json` (gốc repo) là nguồn sinh `database/migrations/generated` và `extensions`. Bỏ một bảng
 thì gỡ ở cả JSON, file migration đã sinh, và thêm migration xóa bảng cho máy đã cài. Cài mới: `php artisan migration:generate --fresh --seed`
 (**xóa sạch CSDL**), không dùng `migrate` trên CSDL trắng. `CHECK` không ghi được trong JSON: đặt ở migration của module, thêm riêng, không lồng
-trong điều kiện "cột chưa có". Sau `php artisan migration:sync` xem lại diff, nhất là cột khai bằng hằng số hoặc hàm phụ.
+trong điều kiện "cột chưa có". Trigger khóa kỳ đã chốt cũng vậy: bảng mới
+có `period_id` phải thêm trigger (`docs/phan-he-ky-bao-cao-ho-so-lao-dong-v1.md`). Giờ lưu trong CSDL là giờ Việt Nam. Sau `php artisan migration:sync` xem lại diff, nhất là cột khai bằng hằng số hoặc hàm phụ.
 
 ### Menu và quy trình
 

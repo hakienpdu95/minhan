@@ -19,7 +19,7 @@ class ImportBatch extends Model
     {
         return [
             'status'      => ImportBatchStatus::class,
-            'cutoff_date' => 'date',
+            'cutoff_date' => 'date:Y-m-d',
             'errors'      => 'array',
             'finished_at' => 'datetime',
         ];

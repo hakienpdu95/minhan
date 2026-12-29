@@ -22,7 +22,7 @@ Quy ước:
 ## Tải báo cáo Excel, PDF
 
 - `App\Services\PeriodReport` dựng một bộ bảng dùng chung cho cả hai loại file; không truy vấn hồ sơ lao động.
-- Chỉ tải được kỳ **đã chốt và có bản đóng băng**. Bảng so sánh trong file cũng chỉ gồm kỳ đã chốt. Riêng đơn đặt hàng đào tạo tính lúc xuất, có ghi chú.
+- Chỉ tải được kỳ **đã chốt và có bản đóng băng**. Bảng so sánh trong file cũng chỉ gồm kỳ đã chốt. Đơn đặt hàng đào tạo trong file là số lúc chốt kỳ (chiều `orders` của bản đóng băng); màn hình vẫn hiện số lúc xem vì đơn còn chạy tiếp sau khi chốt. Kỳ chốt trước 29/12/2026 không có số này, file ghi "–".
 - Nhóm ít người ghi "Ẩn" như trên màn hình. File không nêu tên tổ chức.
 - Mọi file mang dòng "Số liệu thử nghiệm" vì rào `9999` đang đóng. Khi mở rào thì sửa `PeriodReport::notes()`.
 - Mỗi lần tải ghi nhật ký `reporting_period.exported`.

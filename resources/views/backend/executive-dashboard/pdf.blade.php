@@ -20,7 +20,7 @@
 </head>
 <body>
 <h1>Báo cáo {{ $period->name }} ({{ $period->code }})</h1>
-<p>Từ {{ $period->starts_on->format('d/m/Y') }} đến {{ $period->ends_on->format('d/m/Y') }}. Xuất lúc {{ now(\App\Services\PeriodReport::TIMEZONE)->format('d/m/Y H:i') }}.</p>
+<p>Từ {{ $period->starts_on->format('d/m/Y') }} đến {{ $period->ends_on->format('d/m/Y') }}. Xuất lúc {{ now()->format('d/m/Y H:i') }}.</p>
 <div class="trial">{{ $notes[0] }}</div>
 <ul>@foreach (array_slice($notes, 1) as $note)<li>{{ $note }}</li>@endforeach</ul>
 @foreach ($sections as $section)

@@ -88,7 +88,7 @@ class OrganizationMember extends Model
             'exit_reason'            => ExitReason::class,
             'joined_at'              => 'datetime',
             'left_at'                => 'datetime',
-            'contract_end_date'      => 'date',
+            'contract_end_date'      => 'date:Y-m-d',
             'auto_suspended_at'      => 'datetime',
             'last_active_at'         => 'datetime',
             'effective_left_at'      => 'datetime',

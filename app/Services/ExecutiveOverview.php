@@ -81,6 +81,8 @@ class ExecutiveOverview
             'shortage'    => $report['matches'] === null ? null : array_sum(array_filter($gaps, fn ($gap) => $gap > 0)),
             'short_jobs'  => $report['matches'] === null ? null : count(array_filter($gaps, fn ($gap) => $gap > 0)),
             'hidden_jobs' => count(array_filter($gaps, fn ($gap) => $gap === null)),
+            // Đơn vẫn thay đổi sau khi chốt kỳ: ba số dưới tính lúc xem, orders là số lúc chốt.
+            'orders'      => $report['orders'],
             'ordered'     => $sum('ordered'),
             'taken'       => $sum('taken'),
             'trained'     => $sum('trained'),

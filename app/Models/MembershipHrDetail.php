@@ -37,7 +37,7 @@ class MembershipHrDetail extends Model
             'hr_status'               => MemberStatus::class,
             'exit_reason'             => ExitReason::class,
             'left_at'                 => 'datetime',
-            'contract_end_date'       => 'date',
+            'contract_end_date'       => 'date:Y-m-d',
             'auto_suspended_at'       => 'datetime',
             'last_active_at'          => 'datetime',
             'effective_left_at'       => 'datetime',

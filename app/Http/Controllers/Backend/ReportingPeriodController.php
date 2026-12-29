@@ -29,12 +29,13 @@ class ReportingPeriodController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $period = ReportingPeriod::create($request->validate([
-            'code'      => ['required', 'string', 'max:30', 'regex:/^[A-Za-z0-9._-]+$/D', 'unique:reporting_periods,code'],
+            'code'      => ['required', 'string', 'max:30', 'regex:/^[A-Za-z0-9._-]+$/D', 'not_regex:/^MOCK-/i', 'unique:reporting_periods,code'],
             'name'      => ['required', 'string', 'max:255'],
             'starts_on' => ['required', 'date_format:Y-m-d'],
             'ends_on'   => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
         ], [
             'code.unique'            => 'Mã kỳ đã tồn tại.',
+            'code.not_regex'         => 'Mã bắt đầu bằng MOCK- dành cho kỳ giả lập.',
             'code.regex'             => 'Mã kỳ chỉ gồm chữ không dấu, số, dấu chấm và gạch.',
             'ends_on.after_or_equal' => 'Ngày cuối kỳ phải sau hoặc bằng ngày đầu kỳ.',
         ]));

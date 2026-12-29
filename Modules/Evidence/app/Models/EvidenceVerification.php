@@ -31,7 +31,7 @@ class EvidenceVerification extends Model
             'verification_method' => EvidenceVerificationMethod::class,
             'verification_status' => EvidenceVerificationStatus::class,
             'verified_at'          => 'datetime',
-            'expiry_date'          => 'date',
+            'expiry_date'          => 'date:Y-m-d',
         ];
     }
 

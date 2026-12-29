@@ -84,7 +84,7 @@
 
     <div class="card bg-base-100 shadow-sm border border-base-200 p-4">
         <div class="flex justify-between gap-2"><h2 class="font-semibold">Đặt hàng đào tạo</h2>@if ($url = $link('backend.training-orders.index'))<a href="{{ $url }}" class="link text-sm whitespace-nowrap">Xem theo nghề</a>@endif</div>
-        <p class="text-xs text-base-content/70">Số người trong đơn do doanh nghiệp và cơ sở đào tạo khai.</p>
+        <p class="text-xs text-base-content/70">Số người trong đơn do doanh nghiệp và cơ sở đào tạo khai, tính tại thời điểm xem. File báo cáo ghi số lúc chốt kỳ.</p>
         @php($top = max(1, $now['ordered']))
         @foreach (['ordered' => 'Doanh nghiệp đã đặt', 'taken' => 'Cơ sở đào tạo đã nhận', 'trained' => 'Đã đào tạo xong'] as $key => $label)
         <div class="mt-4" title="{{ $label }}: {{ $number($now[$key]) }} người">

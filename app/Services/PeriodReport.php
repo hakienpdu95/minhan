@@ -27,9 +27,6 @@ class PeriodReport
 
     public const NONE = '–';
 
-    /** Giờ ghi trong file; CSDL lưu giờ UTC. */
-    public const TIMEZONE = 'Asia/Ho_Chi_Minh';
-
     public function __construct(private readonly ExecutiveOverview $overview, private readonly SupplyDemandReport $report) {}
 
     public static function available(ReportingPeriod $period): bool
@@ -48,7 +45,7 @@ class PeriodReport
         $now  = $data['now'];
 
         return [
-            $this->section('Tổng hợp', 'Số liệu chính', 'Đơn đặt hàng đào tạo tính tại lúc xuất báo cáo; các số khác đã lưu lúc chốt kỳ.', ['Nội dung', 'Số liệu'], [
+            $this->section('Tổng hợp', 'Số liệu chính', 'Mọi số đã lưu lúc chốt kỳ, kể cả đơn đặt hàng đào tạo; đơn gửi hoặc hoàn thành sau đó không tính vào đây.', ['Nội dung', 'Số liệu'], [
                 ['Hồ sơ lao động', $this->people($now['total'])],
                 ['Đang làm việc', $this->people($report['status'][EmploymentStatus::Employed->value])],
                 ['Đang tìm việc', $this->people($now['seeking'])],
@@ -61,14 +58,14 @@ class PeriodReport
                 ['Số nghề đang thiếu', $this->known($now['short_jobs'])],
                 ['Số nghề bị ẩn số nên không tính vào phần thiếu', $now['hidden_jobs']],
                 ['Chỉ tiêu tuyển sinh đã xác nhận', $this->known($now['quota'])],
-                ['Doanh nghiệp đã đặt hàng đào tạo', $now['ordered']],
-                ['Cơ sở đào tạo đã nhận', $now['taken']],
-                ['Đã đào tạo xong theo đơn', $now['trained']],
+                ['Doanh nghiệp đã đặt hàng đào tạo', $this->known($now['orders']['ordered'] ?? null)],
+                ['Cơ sở đào tạo đã nhận', $this->known($now['orders']['taken'] ?? null)],
+                ['Đã đào tạo xong theo đơn', $this->known($now['orders']['trained'] ?? null)],
             ]),
             $this->section('So sánh các kỳ', 'So sánh giữa các kỳ đã chốt', 'Số hồ sơ thay đổi theo mức độ thu thập, nên tăng giảm chưa chắc là biến động của thị trường lao động.',
                 ['Kỳ', 'Hồ sơ', 'Đang tìm việc', 'Cần tuyển', 'Còn thiếu', 'Tỷ lệ tìm việc (%)', 'Qua đào tạo (%)', 'Chỉ tiêu đào tạo', 'Đã đào tạo theo đơn'],
                 array_map(fn ($row) => [$row['period']->code, $this->people($row['total']), $this->people($row['seeking']), $row['demand'], $this->known($row['shortage']),
-                    $this->known($row['rate']), $this->known($row['trained_rate']), $this->known($row['quota']), $row['trained']], array_values(array_filter($data['history'], fn ($row) => $row['frozen'])))),
+                    $this->known($row['rate']), $this->known($row['trained_rate']), $this->known($row['quota']), $this->known($row['orders']['trained'] ?? null)], array_values(array_filter($data['history'], fn ($row) => $row['frozen'])))),
             ...$this->laborSections($report),
             $this->supplyDemand('Theo nhóm nghề', 'Cung – cầu theo nhóm nghề', 'Người đang tìm việc tính theo nghề họ muốn làm.', 'Nhóm nghề', $report['jobs'], true),
             ...($report['matches'] === null ? [] : [
@@ -86,7 +83,7 @@ class PeriodReport
     {
         return [
             'Số liệu thử nghiệm: hồ sơ lao động trong hệ thống hiện là dữ liệu giả lập, không dùng làm số liệu chính thức.',
-            'Số đã lưu lúc chốt kỳ ' . $period->locked_at->timezone(self::TIMEZONE)->format('d/m/Y H:i') . '.',
+            'Số đã lưu lúc chốt kỳ ' . $period->locked_at->format('d/m/Y H:i') . '.',
             '"' . self::HIDDEN . '" là nhóm dưới ' . config('reporting.min_cell_size') . ' người, hoặc nhóm ẩn thêm để không suy ngược ra được. "' . self::NONE . '" là chưa tính được hoặc kỳ đó không lưu số.',
             'Đây là số vận hành, chưa phải chỉ tiêu HPI chính thức.',
         ];

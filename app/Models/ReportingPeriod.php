@@ -29,8 +29,8 @@ class ReportingPeriod extends Model
     {
         return [
             'status'       => Status::class,
-            'starts_on'    => 'date',
-            'ends_on'      => 'date',
+            'starts_on'    => 'date:Y-m-d',
+            'ends_on'      => 'date:Y-m-d',
             'submitted_at' => 'datetime',
             'locked_at'    => 'datetime',
             'returned_at'  => 'datetime',
@@ -82,8 +82,11 @@ class ReportingPeriod extends Model
     public function approve(User $user): void
     {
         DB::transaction(function () use ($user) {
+            // Lưu số trước khi chuyển trạng thái: chốt rồi thì CSDL chặn cả việc thêm số vào kỳ.
+            if (self::whereKey($this->getKey())->lockForUpdate()->firstOrFail()->status === Status::Pending) {
+                app(SupplyDemandReport::class)->freeze($this);
+            }
             $this->transition(Status::Locked, $user, ['approved_by' => $user->id, 'locked_at' => now()]);
-            app(SupplyDemandReport::class)->freeze($this);
         });
     }
 

@@ -8,6 +8,7 @@ use App\Enums\DigitalSkillLevel;
 use App\Enums\EducationLevel;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
+use App\Enums\ExchangeStatus;
 use App\Enums\QualificationLevel;
 use App\Enums\RecruitmentDemandStatus;
 use App\Enums\ReportingPeriodStatus;
@@ -20,6 +21,7 @@ use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\ReportingPeriodSnapshot;
 use App\Models\TrainingOffering;
+use App\Models\TrainingOrder;
 use App\Models\Ward;
 use App\Support\SmallCellGuard;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,6 +51,9 @@ class SupplyDemandReport
 
     /** Bảng năng lực yêu cầu: tổng số người cần tuyển, và phần yêu cầu từ L3 trở lên. */
     private const SKILLS = ['needed', 'advanced'];
+
+    /** Số người trong đơn đặt hàng đào tạo: đã đặt, cơ sở đã nhận, đã đào tạo. */
+    private const ORDERS = ['ordered', 'taken', 'trained'];
 
     private const JOB_GROUP = 'COALESCE(LEFT(job_categories.code, 2), \'?\')';
 
@@ -90,7 +95,7 @@ class SupplyDemandReport
         foreach (['total', 'demand', 'confirmed', 'offerings', 'offerings_confirmed', 'demand_with_skills'] as $key) {
             $add('summary', $key, 'count', $report[$key]);
         }
-        foreach (['status', 'formality'] as $dimension) {
+        foreach (['status', 'formality', 'orders'] as $dimension) {
             foreach ($report[$dimension] as $key => $value) {
                 $add($dimension, $key, 'count', $value);
             }
@@ -159,6 +164,8 @@ class SupplyDemandReport
             'wards'     => $rows('wards'),
             'matches'   => $matched ? $rows('matches') : null,
             'skills'    => $matched ? $listed('skills', self::SKILLS[0]) : null,
+            // Kỳ chốt trước khi lưu số đơn đặt hàng: null, khác với không có đơn nào.
+            'orders'    => $values->isNotEmpty() && ! $values->has('orders') ? null : $counts('orders') + array_fill_keys(self::ORDERS, 0),
             'frozen'    => true,
             ...$this->withRates($summary['total'], $legacy ? null : array_combine(array_keys(self::PROFILE), array_map(
                 fn ($dimension) => $counts($dimension) + $this->profileKeys($dimension), array_keys(self::PROFILE)))),
@@ -216,6 +223,7 @@ class SupplyDemandReport
             'jobs'        => $this->label($jobs, JobCategory::where('level_depth', 2)->whereIn('code', array_column($jobs, 'key'))->pluck('name', 'code')->all()),
             'wards'       => $this->label($wards, Ward::whereIn('ward_code', array_column($wards, 'key'))->pluck('name', 'ward_code')->all()),
             'matches'     => $this->matches($jobs, $supply, $demand, $min),
+            'orders'      => $this->orders($period, $organizationId),
             ...$this->skills($demand),
             ...$this->withRates($total > 0 && $total < $min ? null : $total, $profile),
             ...$this->training($period, $organizationId, $byJob, $demand, $supply, $profile['wants']['yes'], $min),
@@ -249,6 +257,15 @@ class SupplyDemandReport
         }
 
         return $this->label($this->sort($rows), JobCategory::where('level_depth', 4)->whereIn('code', array_map(strval(...), array_keys($needed)))->pluck('name', 'code')->all());
+    }
+
+    /** Không tính đơn bị từ chối, đã hủy. Của một tổ chức là đơn tổ chức đó gửi. */
+    private function orders(ReportingPeriod $period, ?string $organizationId): array
+    {
+        $row = TrainingOrder::where('period_id', $period->id)->whereIn('status', ExchangeStatus::COUNTED)->when($organizationId, fn ($q) => $q->where('organization_id', $organizationId))
+            ->selectRaw('SUM(quantity) ordered, SUM(CASE WHEN status <> ? THEN quantity ELSE 0 END) taken, SUM(COALESCE(trained_quantity, 0)) trained', [ExchangeStatus::Pending->value])->toBase()->first();
+
+        return array_map(fn ($key) => (int) $row->$key, array_combine(self::ORDERS, self::ORDERS));
     }
 
     /** Năng lực mà nhu cầu tuyển dụng yêu cầu. Chỉ có phía cầu: hồ sơ lao động không lưu năng lực. */

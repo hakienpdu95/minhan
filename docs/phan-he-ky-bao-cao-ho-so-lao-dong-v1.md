@@ -77,3 +77,11 @@ BHXH và nhu cầu học nghề; đây là một phần của điều kiện m�
 - Cán bộ xã chưa xem được bảng cung – cầu, vì bảng này chưa tách theo xã.
 - Danh mục `industrial_zones` đang trống: chưa gán được BQL KCN cho tới khi có danh sách KCN chính thức.
 - Menu Giai đoạn 2 (khung năng lực, quy tắc, chiến dịch, minh chứng, đợt đánh giá) ẩn bằng `config/navigation.php`; bật lại bằng `SHOW_PHASE_TWO_MENU=true`.
+
+## Khóa kỳ đã chốt ở CSDL
+
+- Trigger `*_closed_insert/update/delete` (migration `2026_12_30_120200`) chặn cả lệnh SQL ghi thẳng: kỳ báo cáo, hồ sơ lao động, nhu cầu và năng lực yêu cầu, ngành và thiết bị đào tạo, giá trị chỉ tiêu, bản đóng băng.
+- Bảng mới có `period_id` thì thêm vào danh sách `tables()` bằng một migration mới.
+- Không khóa `training_orders`: đơn đặt hàng còn chạy tiếp sau khi chốt. `import_batches` là nhật ký nạp file, cũng không khóa.
+- Kỳ `MOCK-*` được miễn để gỡ được dữ liệu mẫu; màn hình không cho tạo mã này.
+- Trigger không chặn được `TRUNCATE`, `DROP` hay người có quyền gỡ trigger. Quyền CSDL trên máy chủ thật phải giới hạn riêng.
