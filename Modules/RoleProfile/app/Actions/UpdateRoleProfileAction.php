@@ -46,6 +46,7 @@ class UpdateRoleProfileAction
                     default                           => $this->fail("Hồ sơ đang ở trạng thái \"{$from->label()}\", không chuyển sang \"{$data->status->label()}\" được. Hãy tạo phiên bản mới."),
                 };
                 $profile->status = $data->status;
+                $data->status === Status::Active && $profile->takeSnapshot();
             }
             $profile->save();
             if ($data->status !== $from) {

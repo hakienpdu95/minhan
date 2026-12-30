@@ -397,6 +397,8 @@ chưa xây, đúng §4.
   Khi ban hành, bản nguồn phải đúng là bản ban hành mới nhất, nếu không thì từ chối.
 - Thay đổi hồ sơ ghi nhật ký bằng `ActivityLogger::record` trong cùng giao dịch: không ghi được nhật ký thì hoàn tác thay đổi. `ActivityLogger::log` nuốt lỗi, chỉ dùng cho việc không đổi dữ liệu (đăng nhập, bị từ chối quyền, xem trước file). Quy tắc này áp dụng cho mọi phân hệ.
 - Chỉ xóa được bản nháp (`RoleProfilePolicy::delete`, và `DestroyRoleProfileAction` vì quản trị cao nhất đi qua mọi policy). Bản đã ban hành chỉ thu hồi.
-- Đợt 2, chưa làm: so sánh với bản trước ở tab Ban hành; lưu `position_code_snapshot`, `position_name_snapshot`, `published_snapshot` khi ban hành.
+- Khi ban hành, `RoleProfile::takeSnapshot` lưu toàn bộ nội dung vào `published_snapshot` (cấu trúc ở `ProfileContent`), kèm `position_code_snapshot`, `position_name_snapshot`. Trigger `role_profiles_snapshot_update` không cho sửa.
+  Trang của bản đã ban hành lấy tên vị trí, tổ chức, khung, năng lực, điều kiện từ bản chụp. Bản ban hành trước khi có cột này để trống và hiển thị theo danh mục hiện tại; chưa điền bù.
+- Tab Ban hành so với bản nguồn `source_profile_id` (`ProfileChanges`): đọc bản chụp của bản nguồn, không có thì đọc dữ liệu hiện tại. Nhiệm vụ ghép theo số thứ tự, tên, rồi nội dung; năng lực ghép theo mã; bỏ qua id, thời điểm, người xác nhận và khoảng trắng.
 - Chỉ bản nháp sửa được: mô tả, ngày hiệu lực, nhiệm vụ, năng lực, điều kiện đầu vào đều qua `RoleProfile::whileDraft` hoặc `UpdateRoleProfileAction`. Bản đã ban hành muốn đổi thì tạo phiên bản mới.
 - Còn điều kiện đầu vào chưa xác nhận thì chưa cho hiệu lực được, vì ban hành rồi không xác nhận hay xóa được nữa.

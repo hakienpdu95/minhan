@@ -3,6 +3,7 @@
     use Modules\RoleProfile\Enums\RequirementType as Type;
     $requirements = $roleProfile->requirements;
     $bases        = $requirements->whereNull('alternative_of_id');
+    $said         = array_column($issued['requirements'] ?? [], 'summary', 'id');
     $sources      = ['education' => 'education', 'certificate' => 'training', 'experience' => 'experience', 'other' => 'other_requirements'];
 @endphp
 <div x-data="{ adding: @js(old('type', '')) }">
@@ -29,7 +30,7 @@
             <ul class="mt-2 space-y-2">
                 @foreach ($items as $item)
                 <li @class(['flex flex-wrap items-center gap-x-3 gap-y-1 text-sm', 'pl-6' => $item->alternative_of_id])>
-                    <span class="min-w-0 flex-1 basis-60">{{ $item->alternative_of_id ? 'hoặc ' : '' }}{{ $item->summary() }}
+                    <span class="min-w-0 flex-1 basis-60">{{ $item->alternative_of_id ? 'hoặc ' : '' }}{{ $said[$item->id] ?? $item->summary() }}
                         @if ($item->level === \Modules\RoleProfile\Enums\RequirementLevel::Preferred)<span class="badge badge-sm badge-ghost">Ưu tiên</span>@endif
                         @if ($item->note)<span class="block text-xs text-base-content/70">{{ $item->note }}</span>@endif</span>
                     @if ($item->confirmed_at)

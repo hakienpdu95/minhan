@@ -18,6 +18,8 @@ use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\JobCategory;
 use Modules\RoleProfile\Models\RoleProfile;
 use Modules\RoleProfile\Models\RoleProfileIssue;
+use Modules\RoleProfile\Support\ProfileChanges;
+use Modules\RoleProfile\Support\ProfileContent;
 use Modules\RoleProfile\Support\SelectableCompetencies;
 
 class RoleProfileController extends Controller
@@ -84,6 +86,7 @@ class RoleProfileController extends Controller
         return view('roleprofile::role-profiles.edit', compact('roleProfile', 'frameworks', 'standards', 'repeated', 'versions') + [
             'draft'        => $versions->firstWhere('status', RoleProfileStatus::Draft),
             'base'         => RoleProfile::issued($versions),
+            'changes'      => $roleProfile->source ? ProfileChanges::between(ProfileContent::of($roleProfile->source), ProfileContent::of($roleProfile)) : null,
             'nextNo'       => (int) RoleProfile::withTrashed()->where($roleProfile->only(['organization_id', 'job_position_id']))->max('version_no') + 1,
             'options'      => $options,
             'outside'      => $options->mapWithKeys(fn ($item) => [$item->code => SelectableCompetencies::outside($roleProfile, $item->code)->pluck('competency_label')]),

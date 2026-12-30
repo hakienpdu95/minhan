@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\CompetencyFramework\Enums\ProficiencyScale;
 use Modules\CompetencyFramework\Models\Competency;
+use Modules\CompetencyFramework\Models\CompetencyVersion;
 
 class RoleProfileCompetency extends Model
 {
@@ -43,12 +44,17 @@ class RoleProfileCompetency extends Model
      */
     public function ownLevelTexts(bool $all = false): array
     {
-        $versions = $this->competency?->versions->sortByDesc('created_at');
-        $version  = $versions?->firstWhere('status', 'active') ?? $versions?->first();
-
-        return $version?->proficiencyLevels->when(! $all, fn ($levels) => $levels->whereIn('level_value', [$this->min_level, $this->target_level]))
+        return $this->currentVersion()?->proficiencyLevels->when(! $all, fn ($levels) => $levels->whereIn('level_value', [$this->min_level, $this->target_level]))
             ->reject(fn ($level) => $level->general_behavior === ProficiencyScale::tryFrom($level->level_value)?->defaults()['behavior'])
             ->pluck('general_behavior', 'level_value')->all() ?? [];
+    }
+
+    /** Phiên bản Bộ chuẩn đang dùng: bản đang hiệu lực, chưa có thì bản mới nhất. */
+    public function currentVersion(): ?CompetencyVersion
+    {
+        $versions = $this->competency?->versions->sortByDesc('created_at');
+
+        return $versions?->firstWhere('status', 'active') ?? $versions?->first();
     }
 
     public function roleProfile(): BelongsTo

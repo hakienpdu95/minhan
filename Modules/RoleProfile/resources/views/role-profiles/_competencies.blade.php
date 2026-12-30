@@ -1,4 +1,6 @@
 @php
+    $saved    = array_column($issued['competencies'] ?? [], null, 'id');
+    $own      = fn ($item) => $saved[$item->competency_id ?? '']['own_levels'] ?? $item->ownLevelTexts();
     $items    = $roleProfile->competencies->sortBy(fn ($item) => $item->competency?->code ?? $item->competency_label, SORT_NATURAL);
     $optional = $items->where('is_mandatory', false)->count();
     // Mức gợi ý: mức đang dùng nhiều nhất trong hồ sơ.
@@ -10,7 +12,9 @@
         <div>
             <h2 class="font-semibold text-lg">Yêu cầu năng lực</h2>
             <p class="text-sm text-base-content/70">
-                @if ($frameworks->isNotEmpty())
+                @if ($issued && $issued['frameworks'])
+                Theo khung {{ implode(', ', array_map(fn ($item) => "{$item['name']} {$item['version']}", $issued['frameworks'])) }}.
+                @elseif ($frameworks->isNotEmpty())
                 Theo khung
                 @foreach ($frameworks as $framework)<a class="link link-primary" href="{{ route('backend.competency-frameworks.edit', $framework) }}">{{ $framework->name }} {{ $framework->version }}</a> ({{ mb_strtolower($framework->status->label()) }}){{ $loop->last ? '.' : ', ' }}@endforeach
                 @if ($editable)<button type="button" class="link" x-show="!choosing" @click="choosing = true">Đổi khung</button>@endif
@@ -21,7 +25,7 @@
                 @endif
                 {{ $optional || $items->isEmpty() ? '' : 'Tất cả đều bắt buộc.' }}
             </p>
-            @if ($items->isNotEmpty() && $items->every(fn ($item) => ! $item->ownLevelTexts()))
+            @if ($items->isNotEmpty() && $items->every(fn ($item) => ! $own($item)))
             <p class="text-sm text-base-content/70">Khung chưa mô tả riêng từng năng lực, nên các mức dưới đây dùng mô tả chung của thang 5 mức.</p>
             @endif
         </div>
@@ -79,7 +83,7 @@
     @foreach ($items->groupBy(fn ($item) => "{$item->min_level} đến {$item->target_level}")->sortKeysDesc() as $range => $same)
     <section class="mt-6">
         <h3 class="font-semibold">{{ \Modules\CompetencyFramework\Enums\ProficiencyScale::range($range) }} <span class="font-normal text-sm text-base-content/70">({{ $same->count() }} năng lực)</span></h3>
-        @if ($same->contains(fn ($item) => count($item->ownLevelTexts()) < count(array_unique([$item->min_level, $item->target_level]))))
+        @if ($same->contains(fn ($item) => count($own($item)) < count(array_unique([$item->min_level, $item->target_level]))))
         <div class="mt-1">@include('roleprofile::role-profiles._levels', ['min' => $same->first()->min_level, 'max' => $same->first()->target_level])</div>
         @endif
         <div class="grid gap-x-10 gap-y-4 lg:grid-cols-2 mt-3">
@@ -89,10 +93,10 @@
                 <ul class="divide-y divide-base-200">
                     @foreach ($group as $item)
                     <li class="flex items-start gap-3 py-1.5 text-sm">
-                        <div class="min-w-0 flex-1" @if ($item->competency) title="{{ $item->competency->code }}" @endif>{{ $item->competency?->name ?? $item->competency_label }}
+                        <div class="min-w-0 flex-1" @if ($item->competency) title="{{ $item->competency->code }}" @endif>{{ $saved[$item->competency_id ?? '']['name'] ?? $item->competency?->name ?? $item->competency_label }}
                             @unless ($item->is_mandatory)<span class="badge badge-sm badge-ghost">Bổ trợ</span>@endunless
                             @if ($item->competency && $flagged->contains("competencies.{$item->competency->code}"))<a href="#ra-soat" @click.prevent="go('ra-soat')" class="badge badge-sm badge-warning">Cần rà soát</a>@endif
-                            @foreach ($item->ownLevelTexts() as $value => $text)<p class="text-base-content/70">{{ $value === $item->target_level ? 'Mục tiêu' : 'Tối thiểu' }}: {{ $text }}</p>@endforeach
+                            @foreach ($own($item) as $value => $text)<p class="text-base-content/70">{{ $value === $item->target_level ? 'Mục tiêu' : 'Tối thiểu' }}: {{ $text }}</p>@endforeach
                         </div>
                         @if ($editable)
                         <button type="button" class="btn btn-ghost btn-xs" aria-label="Đổi mức {{ $item->competency?->name ?? $item->competency_label }}"

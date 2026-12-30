@@ -1,11 +1,13 @@
 @extends('layouts.backend')
-@section('title', 'Hồ sơ vị trí — ' . $roleProfile->jobPosition->name . ' ' . $roleProfile->version)
+@section('title', 'Hồ sơ vị trí — ' . $roleProfile->positionName() . ' ' . $roleProfile->version)
 
 @section('content')
 @php
     use Modules\RoleProfile\Enums\IssueStatus;
     use Modules\RoleProfile\Enums\RoleProfileStatus;
 
+    $issued      = $roleProfile->published_snapshot; // tên gọi lúc ban hành; null ở bản nháp và bản ban hành trước khi có bản chụp
+    $code        = $issued ? $roleProfile->position_code_snapshot : $roleProfile->jobPosition->code;
     $editable    = $roleProfile->isDraft(); // bản đã ban hành chỉ để xem
     $openIssues  = $roleProfile->issues->where('status', IssueStatus::Open);
     $flagged     = $openIssues->pluck('field')->filter()->values();
@@ -42,7 +44,7 @@
 
     <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div class="min-w-0">
-            <h1 class="text-2xl font-bold">{{ $roleProfile->jobPosition->name }}</h1>
+            <h1 class="text-2xl font-bold">{{ $roleProfile->positionName() }}</h1>
             <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-base-content/70 mt-1">
                 <span class="badge badge-sm {{ $roleProfile->status->badgeClass() }}">{{ $roleProfile->status->label() }}</span>
                 @if ($versions->count() > 1)
@@ -52,8 +54,8 @@
                 @else
                 <span>{{ $roleProfile->version }}</span>
                 @endif
-                @if ($roleProfile->jobPosition->code)<span class="font-mono">{{ $roleProfile->jobPosition->code }}</span>@endif
-                <span>{{ $roleProfile->organization?->name }}</span>
+                @if ($code)<span class="font-mono">{{ $code }}</span>@endif
+                <span>{{ $issued['organization']['name'] ?? $roleProfile->organization?->name }}</span>
             </p>
             @if ($roleProfile->source_reference)<p class="text-sm text-base-content/70 mt-1">Nguồn: {{ $roleProfile->source_reference }}</p>@endif
             @if ($roleProfile->change_reason)<p class="text-sm text-base-content/70 mt-1">{{ $roleProfile->source ? "Chép từ {$roleProfile->source->version}" : 'Phiên bản mới' }}{{ $roleProfile->creator ? ", {$roleProfile->creator->name} tạo" : '' }} ngày {{ $roleProfile->created_at->format('d/m/Y') }}. Lý do: {{ $roleProfile->change_reason }}</p>@endif

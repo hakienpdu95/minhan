@@ -17,6 +17,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
+use Modules\RoleProfile\Support\ProfileContent;
 
 class RoleProfile extends Model
 {
@@ -66,6 +67,7 @@ class RoleProfile extends Model
             'effective_from'      => 'datetime',
             'effective_to'        => 'datetime',
             'job_description'     => 'array',
+            'published_snapshot'  => 'json:unicode',
         ];
     }
 
@@ -76,6 +78,20 @@ class RoleProfile extends Model
             $profile->version_no ??= (int) self::withTrashed()->where($profile->only(['job_position_id', 'organization_id']))->max('version_no') + 1;
             $profile->created_by ??= auth()->id();
         });
+    }
+
+    /** Chụp nội dung ngay trước khi lưu trạng thái ban hành. Các cột này không nằm trong fillable, và CSDL có trigger không cho sửa lại. */
+    public function takeSnapshot(): void
+    {
+        $content = ProfileContent::live($this);
+        $this->forceFill(['position_code_snapshot' => $content['position']['code'], 'position_name_snapshot' => $content['position']['name'],
+            'published_snapshot' => $content + ['issued_by' => auth()->user()?->only(['id', 'name']), 'issued_at' => now()->toDateTimeString()]]);
+    }
+
+    /** Tên vị trí của phiên bản này: bản đã ban hành giữ tên lúc ban hành. */
+    public function positionName(): string
+    {
+        return $this->position_name_snapshot ?? $this->jobPosition->name;
     }
 
     /** v1, v2… chỉ để hiển thị; sắp xếp và tính toán dùng version_no. */

@@ -37,6 +37,8 @@
     <p class="text-sm mb-4">Hồ sơ đã đủ nội dung.</p>
     @endif
 
+    @include('roleprofile::role-profiles._changes')
+
     @if ($status === Status::Draft)
     <form method="POST" action="{{ route('backend.role-profiles.update', $roleProfile) }}" onsubmit="return confirm({{ \Illuminate\Support\Js::from($ask) }})" class="flex flex-wrap items-end gap-3">
         @csrf @method('PUT')
@@ -47,7 +49,8 @@
     </form>
     <p class="text-sm text-base-content/70 mt-2">Có hiệu lực ngay khi ban hành, nên không chọn được ngày sau hôm nay.{{ $current ? " Phiên bản {$current} đang dùng sẽ bị thu hồi." : '' }}</p>
     @else
-    <p class="text-sm mb-4">Hiệu lực từ {{ $roleProfile->effective_from?->format('d/m/Y') ?? 'ngày chưa ghi' }}{{ $roleProfile->effective_to ? " đến {$roleProfile->effective_to->format('d/m/Y')}" : '' }}.</p>
+    <p class="text-sm mb-4">Hiệu lực từ {{ $roleProfile->effective_from?->format('d/m/Y') ?? 'ngày chưa ghi' }}{{ $roleProfile->effective_to ? " đến {$roleProfile->effective_to->format('d/m/Y')}" : '' }}.
+        {{ $issued ? 'Tên vị trí, tổ chức, khung và năng lực trên trang là nội dung đã lưu lúc ban hành.' : 'Phiên bản này chưa lưu nội dung lúc ban hành, nên tên vị trí, khung và năng lực hiển thị theo danh mục hiện tại.' }}</p>
     @endif
     @if ($status === Status::Active)
     <form method="POST" action="{{ route('backend.role-profiles.update', $roleProfile) }}" onsubmit="return confirm({{ \Illuminate\Support\Js::from("Thu hồi phiên bản {$roleProfile->version}? Vị trí sẽ không còn phiên bản nào hiệu lực.") }})">
