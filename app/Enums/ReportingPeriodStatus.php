@@ -11,7 +11,7 @@ enum ReportingPeriodStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft   => 'Nháp',
+            self::Draft   => 'Đang nhập',
             self::Pending => 'Chờ duyệt',
             self::Locked  => 'Đã chốt',
         };
@@ -20,7 +20,7 @@ enum ReportingPeriodStatus: string
     public function badgeClass(): string
     {
         return match ($this) {
-            self::Draft   => 'badge-ghost',
+            self::Draft   => 'badge-info',
             self::Pending => 'badge-warning',
             self::Locked  => 'badge-success',
         };

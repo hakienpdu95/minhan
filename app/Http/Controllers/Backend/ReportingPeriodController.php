@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Backend;
 use App\Enums\ReportingPeriodStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ReportingPeriod;
-use App\Services\PeriodChecklist;
+use App\Services\PeriodOverview;
 use Closure;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -14,15 +14,23 @@ use Illuminate\View\View;
 
 class ReportingPeriodController extends Controller
 {
-    public function index(PeriodChecklist $checklist): View
+    public function index(Request $request, PeriodOverview $overview): View
     {
-        $periods = ReportingPeriod::with(['submitter:id,name', 'approver:id,name'])
-            ->withCount('laborProfiles')->orderByDesc('starts_on')->paginate(20);
-
         return view('backend.reporting-periods.index', [
-            'periods'    => $periods,
-            'checklists' => $periods->getCollection()->where('status', '!=', ReportingPeriodStatus::Locked)
-                ->mapWithKeys(fn (ReportingPeriod $period) => [$period->id => $checklist->for($period)]),
+            'rows'    => $overview->rows($request->user()),
+            'presets' => $request->user()->can('reporting_period.submit') ? $overview->presets() : [],
+        ]);
+    }
+
+    public function show(ReportingPeriod $period, PeriodOverview $overview): View
+    {
+        $locked = $period->status === ReportingPeriodStatus::Locked;
+
+        return view('backend.reporting-periods.show', [
+            'period'  => $period->load(['submitter:id,name', 'approver:id,name']),
+            'note'    => $overview->note($period),
+            'rows'    => $locked ? [] : $overview->open($period),
+            'figures' => $locked ? $overview->locked(collect([$period->id]))->get($period->id, []) : [],
         ]);
     }
 
@@ -40,24 +48,24 @@ class ReportingPeriodController extends Controller
             'ends_on.after_or_equal' => 'Ngày cuối kỳ phải sau hoặc bằng ngày đầu kỳ.',
         ]));
 
-        return back()->with('success', "Đã tạo kỳ {$period->code}.");
+        return redirect()->route('backend.reporting-periods.show', $period)->with('success', "Đã lập {$period->name}. Các đơn vị bắt đầu nhập số liệu được.");
     }
 
     public function submit(Request $request, ReportingPeriod $period): RedirectResponse
     {
-        return $this->attempt(fn () => $period->submit($request->user()), "Đã gửi duyệt kỳ {$period->code}.");
+        return $this->attempt(fn () => $period->submit($request->user()), "Đã gửi duyệt {$period->name}. Trong lúc chờ duyệt không ai sửa được số liệu.");
     }
 
     public function approve(Request $request, ReportingPeriod $period): RedirectResponse
     {
-        return $this->attempt(fn () => $period->approve($request->user()), "Đã chốt kỳ {$period->code}.");
+        return $this->attempt(fn () => $period->approve($request->user()), "Đã chốt {$period->name}. Số liệu đã được lưu cố định.");
     }
 
     public function returnToDraft(Request $request, ReportingPeriod $period): RedirectResponse
     {
         $reason = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:255']], ['reason.*' => 'Cần nêu lý do trả lại (5-255 ký tự).'])['reason'];
 
-        return $this->attempt(fn () => $period->returnToDraft($request->user(), $reason), "Đã trả lại kỳ {$period->code}.");
+        return $this->attempt(fn () => $period->returnToDraft($request->user(), $reason), "Đã trả lại {$period->name}. Các đơn vị sửa được số liệu trở lại.");
     }
 
     private function attempt(Closure $action, string $message): RedirectResponse

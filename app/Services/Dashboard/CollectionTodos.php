@@ -34,12 +34,12 @@ class CollectionTodos
         $items = [];
         if ($this->holds($user, P::REPORTING_PERIOD_APPROVE)) {
             foreach (ReportingPeriod::where('status', ReportingPeriodStatus::Pending)->where('submitted_by', '!=', $user->id)->orderBy('submitted_at')->get() as $period) {
-                $items[] = $this->item($period, 'workflow_approval', 'Kỳ đang chờ duyệt, chốt', route('backend.reporting-periods.index'), 'Duyệt');
+                $items[] = $this->item($period, 'workflow_approval', 'Kỳ đang chờ duyệt, chốt', route('backend.reporting-periods.show', $period), 'Duyệt');
             }
         }
         if ($this->holds($user, P::REPORTING_PERIOD_SUBMIT)) {
             foreach (ReportingPeriod::where('status', ReportingPeriodStatus::Draft)->whereNotNull('returned_at')->orderBy('returned_at')->get() as $period) {
-                $items[] = $this->item($period, 'data_missing', "Kỳ bị trả lại: {$period->returned_reason}", route('backend.reporting-periods.index'), 'Sửa, gửi lại');
+                $items[] = $this->item($period, 'data_missing', "Kỳ bị trả lại: {$period->returned_reason}", route('backend.reporting-periods.show', $period), 'Sửa, gửi lại');
             }
         }
         foreach (ReportingPeriod::where('status', ReportingPeriodStatus::Draft)->orderByDesc('starts_on')->limit(self::MAX_DRAFTS)->get() as $period) {
@@ -136,7 +136,7 @@ class CollectionTodos
             }
         }
         if ($this->holds($user, P::REPORTING_PERIOD_SUBMIT) && $count = count(array_merge(...array_column($this->checklist->for($period), 'warnings')))) {
-            $items[] = $this->item($period, 'data_missing', "{$count} cảnh báo cần xem trước khi gửi duyệt", route('backend.reporting-periods.index'), 'Kiểm tra');
+            $items[] = $this->item($period, 'data_missing', "{$count} cảnh báo cần xem trước khi gửi duyệt", route('backend.reporting-periods.show', $period), 'Kiểm tra');
         }
 
         return $items;

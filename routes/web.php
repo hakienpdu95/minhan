@@ -96,7 +96,10 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
 
     // ── Kỳ báo cáo & đồng ý xử lý dữ liệu ───────────────────────────────
     Route::controller(ReportingPeriodController::class)->prefix('reporting-periods')->name('reporting-periods.')->group(function () {
-        Route::middleware('permission:reporting_period.submit|reporting_period.approve')->get('/', 'index')->name('index');
+        Route::middleware('permission:reporting_period.submit|reporting_period.approve')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{period}', 'show')->name('show')->whereUuid('period');
+        });
         Route::middleware('can:reporting_period.submit')->group(function () {
             Route::post('/', 'store')->name('store');
             Route::post('{period}/submit', 'submit')->name('submit');
