@@ -3,47 +3,45 @@
 
 @section('content')
 @include('backend.partials.data-process')
-<div class="flex items-start justify-between gap-3 mb-5"><div>
+<div class="flex flex-wrap items-start justify-between gap-3 mb-5"><div>
     <h1 class="text-2xl font-bold text-base-content">Hồ sơ lao động</h1>
-    <p class="text-sm text-base-content/50 mt-0.5">Chỉ hiện người đang đồng ý cho xử lý dữ liệu. Mỗi lần mở hồ sơ đều được ghi nhật ký.</p>
+    <p class="text-sm text-base-content/70 mt-0.5">Chỉ hiện người đang đồng ý cho xử lý dữ liệu. Mỗi lần mở hồ sơ đều được ghi nhật ký.</p>
     </div>
-    @if ($mayManage)<div class="flex gap-2"><a href="{{ route('backend.labor-profiles.create') }}" class="btn btn-primary btn-sm">Nhập hồ sơ</a>
-    <a href="{{ route('backend.data-imports.labor.index') }}" class="btn btn-outline btn-sm">Nạp từ CSV</a></div>@endif
+    @if ($mayManage)<div class="flex gap-2"><a href="{{ route('backend.labor-profiles.create', ['period' => $period->id]) }}" class="btn btn-primary btn-sm">Nhập hồ sơ</a>
+    <a href="{{ route('backend.data-imports.labor.index', ['period' => $period->id]) }}" class="btn btn-outline btn-sm">Nạp từ CSV</a></div>@endif
 </div>
 
-<form method="GET" class="flex flex-wrap items-end gap-3 mb-4">
-    <label class="form-control"><span class="label-text text-xs font-medium mb-1">Kỳ</span>
-        <select name="period" class="select select-bordered select-sm">
-            <option value="">Tất cả</option>
-            @foreach ($periods as $period)<option value="{{ $period->id }}" @selected(($filters['period'] ?? '') === $period->id)>{{ $period->code }}</option>@endforeach
-        </select></label>
-    <label class="form-control"><span class="label-text text-xs font-medium mb-1">Tình trạng việc làm</span>
-        <select name="status" class="select select-bordered select-sm">
-            <option value="">Tất cả</option>
-            @foreach (\App\Enums\EmploymentStatus::cases() as $status)<option value="{{ $status->value }}" @selected(($filters['status'] ?? '') === $status->value)>{{ $status->label() }}</option>@endforeach
-        </select></label>
-    <button class="btn btn-primary btn-sm">Lọc</button>
-    <span class="text-sm text-base-content/50">{{ $profiles->total() }} hồ sơ{{ $hiddenCount > 0 ? ", {$hiddenCount} hồ sơ bị ẩn vì không còn đồng ý" : '' }}</span>
-</form>
-
-<div class="card bg-base-100 shadow-sm border border-base-200 overflow-x-auto">
-    <table class="table table-sm">
-        <thead><tr><th>Họ tên</th><th>Kỳ</th><th>Năm sinh</th><th>Việc làm</th><th>Tính chất</th><th></th></tr></thead>
+@if ($hiddenCount > 0)<p class="text-sm text-base-content/70 mb-3">{{ number_format($hiddenCount, 0, ',', '.') }} hồ sơ bị ẩn vì không còn đồng ý.</p>@endif
+<section class="card bg-base-100 border border-base-200" aria-label="Danh sách">
+    <form method="GET" data-list-filters class="flex flex-wrap items-end gap-3 p-4">
+        <input type="hidden" name="period" value="{{ $period?->id }}">
+        <label class="flex flex-col grow sm:max-w-sm"><span class="text-xs font-medium mb-1">Họ tên</span>
+            <input type="search" name="q" value="{{ is_string(request('q')) ? request('q') : '' }}" autocomplete="off" class="input input-bordered input-sm w-full"></label>
+        <div class="flex flex-col w-full sm:w-52"><label for="status" class="text-xs font-medium mb-1">Tình trạng việc làm</label>
+            <select id="status" name="status" autocomplete="off" class="select select-bordered select-sm w-full ts-init"><option value="">Tất cả</option>
+                @foreach (\App\Enums\EmploymentStatus::cases() as $case)<option value="{{ $case->value }}" @selected(($filters['status'] ?? '') === $case->value)>{{ $case->label() }}</option>@endforeach
+            </select></div>
+        <noscript><button class="btn btn-sm">Lọc</button></noscript>
+    </form>
+<div data-list-holder class="list-table tabulator-daisy border-t border-base-200 rounded-b-2xl overflow-x-auto">
+    <table data-list-table data-page="{{ $profiles->currentPage() }}" data-last-page="{{ $profiles->lastPage() }}" data-total="{{ $profiles->total() }}" data-size="{{ $profiles->perPage() }}" class="table table-sm">
+        <thead><tr><th data-sort="name" data-min="160" data-grow="2" data-rank="0">Họ tên</th><th data-sort="birth" data-width="118" data-rank="3">Năm sinh</th><th data-sort="status" data-min="150" data-rank="1">Việc làm</th><th data-min="130" data-rank="2">Tính chất</th><th data-width="92" data-rank="0">Thao tác</th></tr></thead>
         <tbody>
             @forelse ($profiles as $profile)
             <tr>
-                <td class="font-medium">{{ $profile->person->full_name }}</td>
-                <td class="text-xs">{{ $profile->period->code }}</td>
-                <td>{{ $profile->birth_year ?? '—' }}</td>
-                <td>{{ $profile->employment_status?->label() ?? '—' }}</td>
-                <td>{{ $profile->formality?->label() ?? '—' }}</td>
-                <td class="text-right"><a href="{{ route('backend.labor-profiles.show', $profile) }}" class="btn btn-ghost btn-xs">Xem</a></td>
+                <td><span class="font-medium">{{ $profile->person->full_name }}</span></td>
+                <td>{{ $profile->birth_year ?? '–' }}</td>
+                <td>{{ $profile->employment_status?->label() ?? '–' }}</td>
+                <td>{{ $profile->formality?->label() ?? '–' }}</td>
+                <td class="text-right"><a href="{{ route('backend.labor-profiles.show', $profile) }}" class="btn btn-outline btn-xs">Xem</a></td>
             </tr>
             @empty
-            <tr><td colspan="6" class="text-center text-base-content/50 py-8">Không có hồ sơ nào.</td></tr>
+            <tr><td colspan="5" class="text-center text-base-content/70 py-8">Chưa có hồ sơ nào trong kỳ này.</td></tr>
             @endforelse
         </tbody>
     </table>
 </div>
-<div class="mt-4">{{ $profiles->links() }}</div>
+</section>
+<div data-list-links class="mt-4">{{ $profiles->links() }}</div>
+@include('backend.partials.list-table')
 @endsection

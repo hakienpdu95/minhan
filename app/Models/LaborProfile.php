@@ -139,6 +139,12 @@ class LaborProfile extends Model
         return $this->belongsTo(Ward::class, 'ward_code', 'ward_code');
     }
 
+    /** null = nhập trên biểu mẫu, không nạp từ nguồn nào. */
+    public function source(): BelongsTo
+    {
+        return $this->belongsTo(DataSource::class, 'source_id');
+    }
+
     public function person(): BelongsTo
     {
         return $this->belongsTo(Person::class);

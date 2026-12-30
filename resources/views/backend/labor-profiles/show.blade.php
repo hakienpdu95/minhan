@@ -1,65 +1,93 @@
 @extends('layouts.backend')
 @section('title', 'Hồ sơ lao động')
 
+@section('crumb', $profile->person->full_name)
+
 @section('content')
-<div class="flex items-center justify-between mb-5">
-    <div>
-        <h1 class="text-2xl font-bold text-base-content">{{ $profile->person->full_name }}</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">Kỳ {{ $profile->period->code }} · {{ $profile->period->status->label() }}{{ $profile->is_synthetic ? ' · Dữ liệu giả lập' : '' }}</p>
+@include('backend.partials.data-process')
+<div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 mb-4">
+    <div class="flex-1 basis-80 max-w-3xl">
+        <h1 class="text-2xl font-bold flex flex-wrap items-center gap-2">{{ $profile->person->full_name }} @if ($profile->is_synthetic)<span class="badge badge-sm badge-ghost">Dữ liệu giả lập</span>@endif</h1>
+        <p class="mt-1">{{ $overview->sentence() ?: 'Hồ sơ chưa có thông tin nào.' }}</p>
     </div>
-    <div class="flex gap-2">
-        <a href="{{ route('backend.labor-profiles.index') }}" class="btn btn-ghost btn-sm">Quay lại</a>
-        @if ($mayManage)<a href="{{ route('backend.labor-profiles.edit', $profile) }}" class="btn btn-primary btn-sm">Sửa</a>@endif
+    @if ($mayManage)
+    <div class="flex flex-wrap gap-2">
+        <a href="{{ route('backend.labor-profiles.edit', $profile) }}" class="btn btn-outline btn-sm">Sửa hồ sơ</a>
+        <a href="{{ \App\Support\Navigation::link('backend.paper-consents.index', auth()->user(), ['period' => $profile->period_id, 'state' => 'waiting']) ?? route('backend.labor-profiles.create', ['period' => $profile->period_id]) }}" class="btn btn-primary btn-sm">Nhập người tiếp theo</a>
     </div>
+    @endif
 </div>
 
 @if ($errors->any())
-<div class="alert alert-error py-3 px-4 mb-5 text-sm">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
+<div class="alert alert-error py-3 px-4 mb-4 text-sm">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
 @endif
 
-@php($yesNo = fn (?bool $value) => match ($value) { true => 'Có', false => 'Không', null => 'Chưa có thông tin' })
-<div class="grid gap-5 lg:grid-cols-2">
-    <div class="card bg-base-100 shadow-sm border border-base-200">
-        <div class="card-body p-4">
-            <h2 class="font-semibold mb-2">Thông tin lao động</h2>
-            <dl class="grid grid-cols-2 gap-y-2 text-sm">
-                <dt class="text-base-content/60">Số định danh</dt><dd>{{ $showsId ? ($profile->person->identifiers->first()?->masked() ?? '—') : 'Không còn đồng ý' }}</dd>
-                <dt class="text-base-content/60">Năm sinh</dt><dd>{{ $profile->birth_year ?? '—' }}</dd>
-                <dt class="text-base-content/60">Việc làm</dt><dd>{{ $profile->employment_status?->label() ?? '—' }}</dd>
-                <dt class="text-base-content/60">Tính chất</dt><dd>{{ $profile->formality?->label() ?? '—' }}</dd>
-                <dt class="text-base-content/60">{{ $profile->employment_status === \App\Enums\EmploymentStatus::Unemployed ? 'Nghề đang tìm' : 'Nghề đang làm' }}</dt><dd>{{ $profile->jobCategory ? $profile->jobCategory->code . ' – ' . $profile->jobCategory->name : '—' }}</dd>
-                <dt class="text-base-content/60">Xã/phường nơi ở</dt><dd>{{ $profile->ward?->name ?? '—' }}</dd>
-                <dt class="text-base-content/60">Trình độ chuyên môn</dt><dd>{{ $profile->qualification_level?->label() ?? '—' }}</dd>
-                <dt class="text-base-content/60">Ngành, nghề theo bằng cấp</dt><dd>{{ $profile->academicMajor ? $profile->academicMajor->code . ' – ' . $profile->academicMajor->name : '—' }}</dd>
-                <dt class="text-base-content/60">Kỹ năng số (tự khai)</dt><dd>{{ $profile->digital_skill_level?->label() ?? '—' }}</dd>
-                <dt class="text-base-content/60">Bảo hiểm xã hội</dt><dd>{{ $profile->social_insurance?->label() ?? '—' }}</dd>
-                <dt class="text-base-content/60">Nhu cầu học nghề</dt><dd>{{ $yesNo($profile->wants_training) }}{{ $profile->trainingMajor ? ': ' . $profile->trainingMajor->optionLabel() : '' }}</dd>
-                <dt class="text-base-content/60">Cán bộ cơ sở</dt><dd>{{ $yesNo($profile->is_grassroots_official) }}</dd>
-            </dl>
-        </div>
-    </div>
+@include('backend.labor-profiles._missing')
 
-    <div class="card bg-base-100 shadow-sm border border-base-200">
-        <div class="card-body p-4">
-            <h2 class="font-semibold mb-2">Dữ liệu nhạy cảm</h2>
+@php
+    $groups = $overview->groups();
+    $yesNo  = fn (?bool $value) => match ($value) { true => 'Có', false => 'Không', null => 'Chưa có thông tin' };
+    $dl     = 'grid grid-cols-[8.5rem_minmax(0,1fr)] sm:grid-cols-[12rem_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-sm';
+@endphp
+<div class="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-2 items-start">
+    @foreach ([['Việc làm', 'Trình độ và nhu cầu học'], ['Cá nhân']] as $column)
+    <div class="grid gap-4">
+        @foreach ($column as $title)
+        <section class="card bg-base-100 border border-base-200 p-5">
+            <h2 class="font-semibold mb-3">{{ $title }}</h2>
+            <dl class="{{ $dl }}">
+                @if ($title === 'Cá nhân')<dt class="text-base-content/70">Số định danh</dt><dd>{{ $showsId ? ($profile->person->identifiers->first()?->masked() ?? 'Chưa có') : 'Không còn đồng ý cho dùng' }}</dd>@endif
+                @foreach ($groups[$title] as $row)
+                <dt class="text-base-content/70">{{ $row['label'] }}</dt>
+                <dd>
+                    @if ($row['value'] === null)<span class="whitespace-nowrap text-warning-content bg-warning/20 rounded px-1.5 py-0.5">Chưa có thông tin</span>@else<span class="font-medium">{{ $row['value'] }}</span>@endif
+                    @foreach ($row['notes'] as $note)<p class="text-xs text-base-content/70 mt-0.5">{{ $note }}</p>@endforeach
+                    @if ($row['before'])<p class="text-xs text-primary mt-0.5">Kỳ trước: {{ $row['before'] }}</p>@endif
+                </dd>
+                @endforeach
+            </dl>
+        </section>
+        @endforeach
+
+        @if ($loop->last)
+        <section class="card bg-base-100 border border-base-200 p-5">
+            <h2 class="font-semibold mb-3">Dân tộc, khuyết tật</h2>
             @if ($sensitive !== null)
-            <dl class="grid grid-cols-2 gap-y-2 text-sm">
-                <dt class="text-base-content/60">Dân tộc (mã)</dt>
+            <dl class="{{ $dl }}">
+                <dt class="text-base-content/70">Dân tộc (mã)</dt>
                 <dd>{{ array_key_exists('ethnicity_code', $sensitive) ? ($sensitive['ethnicity_code'] ?? 'Chưa có thông tin') : 'Không có đồng ý' }}</dd>
-                <dt class="text-base-content/60">Khuyết tật</dt>
+                <dt class="text-base-content/70">Khuyết tật</dt>
                 <dd>{{ array_key_exists('is_disabled', $sensitive) ? $yesNo($sensitive['is_disabled']) : 'Không có đồng ý' }}</dd>
             </dl>
-            <p class="text-xs text-base-content/50 mt-2">Lần xem này đã được ghi nhật ký.</p>
-            @elseif ($mayReveal)
-            <form method="POST" action="{{ route('backend.labor-profiles.reveal', $profile) }}" class="space-y-2">@csrf
-                <label class="form-control"><span class="label-text text-xs font-medium mb-1">Lý do xem dân tộc, khuyết tật</span>
-                    <input name="reason" required minlength="10" maxlength="255" class="input input-bordered input-sm w-full"></label>
-                <button class="btn btn-warning btn-sm">Xem và ghi nhật ký</button>
-            </form>
+            <p class="text-xs text-base-content/70 mt-2">Lần xem này đã được ghi nhật ký.</p>
+            @elseif (! $mayReveal)
+            <p class="text-sm text-base-content/70">Đây là dữ liệu nhạy cảm, bạn chưa được cấp quyền xem.</p>
+            @elseif (! $sensitiveAllowed)
+            <p class="text-sm text-base-content/70">Người này không đồng ý cho dùng thông tin dân tộc, khuyết tật.</p>
             @else
-            <p class="text-sm text-base-content/60">Bạn chưa được cấp quyền xem dân tộc, khuyết tật.</p>
+            <form method="POST" action="{{ route('backend.labor-profiles.reveal', $profile) }}" class="grid gap-2">@csrf
+                <label class="flex flex-col"><span class="text-xs font-medium mb-1">Lý do cần xem (ít nhất 10 ký tự)</span>
+                    <input name="reason" required minlength="10" maxlength="255" class="input input-bordered input-sm w-full"></label>
+                <button class="btn btn-outline btn-sm justify-self-start">Xem và ghi nhật ký</button>
+            </form>
             @endif
-        </div>
+        </section>
+
+        <section class="card bg-base-100 border border-base-200 p-5">
+            <h2 class="font-semibold mb-3">Căn cứ và nguồn số liệu</h2>
+            <dl class="{{ $dl }}">
+                <dt class="text-base-content/70">Phiếu đồng ý</dt>
+                <dd>@if ($consent && $mayOpenConsent)<a href="{{ route('backend.paper-consents.show', $consent) }}" class="link">{{ $consent->proof_reference }}</a>@else{{ $consent?->proof_reference ?? 'Không có' }}@endif
+                    @if ($consent)<p class="text-xs text-base-content/70 mt-0.5">Ký {{ $consent->granted_at->format('d/m/Y') }}, {{ $consent->expires_at ? 'hết hạn ' . $consent->expires_at->format('d/m/Y') : 'không thời hạn' }}</p>@endif</dd>
+                <dt class="text-base-content/70">Nguồn số liệu</dt><dd>{{ $profile->source?->name ?? 'Nhập trực tiếp trên hệ thống' }}</dd>
+                <dt class="text-base-content/70">Nhập vào hệ thống</dt><dd>{{ $profile->created_at->format('H:i d/m/Y') }}{{ $created?->causer ? ', ' . $created->causer->name : '' }}</dd>
+                @if ($updated)<dt class="text-base-content/70">Sửa gần nhất</dt><dd>{{ $updated->created_at->format('H:i d/m/Y') }}{{ $updated->causer ? ', ' . $updated->causer->name : '' }}</dd>@endif
+                <dt class="text-base-content/70">Hồ sơ kỳ khác</dt>
+                <dd>@forelse ($overview->others as $other)<p><a href="{{ route('backend.labor-profiles.show', $other) }}" class="link">{{ $other->period->name }}</a></p>@empty Chưa có @endforelse</dd>
+            </dl>
+        </section>
+        @endif
     </div>
+    @endforeach
 </div>
 @endsection

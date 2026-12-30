@@ -6,6 +6,8 @@ use App\Enums\ConsentPurpose;
 use App\Enums\DataCategory;
 use App\Enums\LegalBasis;
 use App\Shared\Tenancy\Models\Organization;
+use App\Shared\Tenancy\TenantContext;
+use App\Support\AreaScope;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -106,6 +108,34 @@ class Consent extends Model
             ->whereHas('scopes', fn ($q) => $q->where('data_category', $category)->where('is_allowed', true));
     }
 
+    /** Phiếu giấy của người không có tài khoản, trong tổ chức và địa bàn của cán bộ này. */
+    public function scopeOnPaperFor(Builder $query, User $staff): Builder
+    {
+        $all = AreaScope::allOrganizations($staff);
+        abort_unless($all || TenantContext::isSet(), 403, 'Tài khoản chưa thuộc tổ chức nào.');
+
+        return AreaScope::for($staff)->limitConsents($query->when(! $all, fn ($q) => $q->where('organization_id', TenantContext::getOrganizationId()))
+            ->whereHas('person', fn ($q) => $q->whereNull('user_id')));
+    }
+
+    public function isActive(): bool
+    {
+        return $this->withdrawn_at === null && ! $this->expires_at?->isPast();
+    }
+
+    /** Còn được dùng nhóm dữ liệu này không. */
+    public function allows(DataCategory $category): bool
+    {
+        return $this->isActive() && $this->scopes->contains(fn (ConsentScope $scope) => $scope->is_allowed && $scope->data_category === $category);
+    }
+
+    /** Phiếu ghi sau đã thay phiếu này (xem grant()), hoặc null nếu còn hiệu lực hay do người lao động rút. */
+    public function replacement(): ?self
+    {
+        return $this->withdrawn_at === null ? null : $this->person->consents->first(fn (self $other) => $other->id !== $this->id
+            && $other->organization_id === $this->organization_id && $other->purpose === $this->purpose && $other->granted_at->equalTo($this->withdrawn_at));
+    }
+
     public function statusLabel(): string
     {
         return match (true) {
@@ -118,6 +148,11 @@ class Consent extends Model
     public function scopes(): HasMany
     {
         return $this->hasMany(ConsentScope::class);
+    }
+
+    public function recorder(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by');
     }
 
     public function person(): BelongsTo

@@ -178,8 +178,10 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     Route::controller(PaperConsentController::class)->prefix('paper-consents')->name('paper-consents.')
         ->middleware(['breakglass', 'can:consent.record'])->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::get('create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
-            Route::post('{consent}/withdraw', 'withdraw')->name('withdraw');
+            Route::get('{consent}', 'show')->name('show')->whereUuid('consent');
+            Route::post('{consent}/withdraw', 'withdraw')->name('withdraw')->whereUuid('consent');
         });
     Route::controller(LaborProfileController::class)->prefix('labor-profiles')->name('labor-profiles.')
         ->middleware(['breakglass', 'can:labor.view'])->group(function () {
