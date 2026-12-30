@@ -5,15 +5,20 @@ namespace App\Http\Controllers\Backend;
 use App\Enums\QualificationLevel;
 use App\Enums\RecruitmentDemandStatus;
 use App\Enums\ReportingPeriodStatus;
+use App\Http\Controllers\Backend\Concerns\ListsRecords;
 use App\Http\Controllers\Controller;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
+use App\Models\TrainingOrder;
+use App\Models\User;
 use App\Models\Ward;
+use App\Rules\ProvinceOfWard;
 use App\Services\JobRequirementHints;
 use App\Services\RecruitmentDemandWriter;
 use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
 use App\Support\AreaScope;
+use App\Support\CurrentPeriod;
 use Closure;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,11 +29,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Modules\ActivityLog\Models\ActivityLog;
 use Modules\RoleProfile\Models\JobCategory;
 
 /** Tổ chức nhập và sửa nhu cầu của mình; người thẩm định (AreaScope) xem và xác nhận nhu cầu trong địa bàn. */
 class RecruitmentDemandController extends Controller
 {
+    use ListsRecords;
+
     private const MESSAGES = [
         'job_category_id.required' => 'Chọn nghề cần tuyển.',
         'ward_code.required'       => 'Chọn xã nơi làm việc.',
@@ -41,31 +49,76 @@ class RecruitmentDemandController extends Controller
 
     public function __construct(private readonly RecruitmentDemandWriter $writer) {}
 
-    public function index(Request $request, JobRequirementHints $hints): View
+    public function index(Request $request): View
     {
-        $filters = $request->validate(['period' => ['nullable', 'uuid'], 'status' => ['nullable', Rule::enum(RecruitmentDemandStatus::class)], 'edit' => ['nullable', 'uuid']]);
-        $periods = ReportingPeriod::orderByDesc('starts_on')->get();
-        $period  = ($filters['period'] ?? null) ? $periods->firstWhere('id', $filters['period']) ?? abort(404) : $periods->first();
+        $status  = $request->validate(['status' => ['nullable', Rule::enum(RecruitmentDemandStatus::class)]])['status'] ?? null;
+        $period  = CurrentPeriod::get();
         $area    = AreaScope::for($request->user());
         $all     = $this->visible($area)->where('period_id', $period?->id);
 
-        $editing = ($filters['edit'] ?? null) ? (clone $all)->where('status', RecruitmentDemandStatus::Planned)->with(['jobCategory:id,code,name', 'ward', 'competencies:id,code,name'])->findOrFail($filters['edit']) : null;
-
         return view('backend.recruitment-demands.index', [
-            'periods'  => $periods,
             'period'   => $period,
-            'organizations' => AreaScope::allOrganizations($request->user()) ? Organization::orderBy('name')->get(['id', 'name']) : null,
             'reviews'  => $area->reviewsDemands(),
-            'editing'  => $editing,
-            'competencies' => $hints->competencies($this->organizationId())->concat($editing?->competencies ?? [])->unique('id')->sortBy('code')->values(),
             'editable' => $period?->status === ReportingPeriodStatus::Draft,
-            'status'   => $filters['status'] ?? null,
-            'totals'   => (clone $all)->toBase()->groupBy('status')->selectRaw('status, SUM(quantity) n')->pluck('n', 'status'),
-            'demands'  => $all->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-                ->with(['organization:id,name', 'jobCategory:id,code,name', 'ward', 'dataSource:id,name', 'confirmer:id,name', 'competencies:id,code,name'])
-                ->orderBy('created_at')->orderBy('id')->paginate(50)->withQueryString(),
-            'jobs'     => JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']),
-            'wards'    => Ward::where('province_code', config('reporting.province_code'))->where('is_active', true)->orderBy('name')->get(['ward_code', 'name']),
+            'status'   => $status,
+            'totals'   => (clone $all)->toBase()->groupBy('status')->selectRaw('status, COUNT(*) demands, SUM(quantity) people')->get()->keyBy('status'),
+            'demands'  => $this->sorted($all->when($status, fn ($q) => $q->where('status', $status))
+                ->when($this->term(), fn ($q, $term) => $q->where(fn ($w) => $w->whereHas('jobCategory', fn ($j) => $j->where('name', 'like', $term)->orWhere('code', 'like', $term))
+                    ->orWhereHas('ward', fn ($d) => $d->where('name', 'like', $term))->orWhereHas('organization', fn ($o) => $o->where('name', 'like', $term)))), [
+                        'job'          => JobCategory::select('code')->whereColumn('job_categories.id', 'recruitment_demands.job_category_id'),
+                        'ward'         => Ward::select('name')->whereColumn('wards.ward_code', 'recruitment_demands.ward_code'),
+                        'organization' => Organization::select('name')->whereColumn('organizations.id', 'recruitment_demands.organization_id'),
+                        'quantity'     => 'quantity', 'status' => 'status',
+                    ])
+                ->with(['organization:id,name', 'jobCategory:id,code,name', 'ward.province', 'confirmer:id,name', 'competencies:id'])
+                ->orderBy('created_at')->orderBy('id')->paginate($this->perPage())->withQueryString(),
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        return $this->form(null, CurrentPeriod::get());
+    }
+
+    public function edit(Request $request, string $demand): View|RedirectResponse
+    {
+        $found = $this->find($demand)->load(['period', 'organization:id,name', 'jobCategory:id,code,name', 'ward.province', 'competencies:id,code,name']);
+        if ($found->status !== RecruitmentDemandStatus::Planned || $found->period->status !== ReportingPeriodStatus::Draft) {
+            return redirect()->route('backend.recruitment-demands.show', $found)->withErrors('Chỉ sửa được nhu cầu còn dự kiến, trong kỳ đang nhập.');
+        }
+        CurrentPeriod::remember($found->period_id);
+
+        return $this->form($found, $found->period);
+    }
+
+    public function show(Request $request, string $demand): View
+    {
+        $user  = $request->user();
+        $found = $this->find($demand)->load(['period', 'organization:id,name', 'jobCategory.parent', 'ward.province', 'dataSource:id,name', 'importBatch', 'enterer:id,name', 'confirmer:id,name', 'competencies:id,code,name']);
+        CurrentPeriod::remember($found->period_id);
+        $editable   = $found->period->status === ReportingPeriodStatus::Draft;
+        $manages    = $editable && $user->can('demand.manage');
+        $confirms   = $editable && $user->can('demand.confirm');
+        $planned    = $found->status === RecruitmentDemandStatus::Planned;
+        $confirmed  = $found->status === RecruitmentDemandStatus::Confirmed;
+        $mayOrder   = $user->can('training_order.place') && ($found->organization_id === TenantContext::getOrganizationId() || AreaScope::allOrganizations($user));
+
+        return view('backend.recruitment-demands.show', [
+            'demand'   => $found,
+            'may'      => [
+                'edit'    => $manages && $planned,
+                'cancel'  => $manages && ($planned || ($confirms && $confirmed)),
+                'confirm' => $confirms && $planned && $found->entered_by !== $user->id,
+                'reopen'  => $confirms && ! $planned,
+                'order'   => $mayOrder && $confirmed,
+            ],
+            'ownEntry' => $confirms && $planned && $found->entered_by === $user->id,
+            'next'     => $confirms ? $this->nextToConfirm($found, $user) : null,
+            'previous' => RecruitmentDemand::withoutTenant()->where($found->only(['organization_id', 'job_category_id', 'ward_code']))->where('status', '!=', RecruitmentDemandStatus::Cancelled)
+                ->with('period')->whereHas('period', fn ($q) => $q->where('starts_on', '<', $found->period->starts_on))->get()->sortByDesc('period.starts_on')->first(),
+            'orders'   => $mayOrder || $user->can('training_data.view')
+                ? TrainingOrder::where('recruitment_demand_id', $found->id)->with('provider:id,name')->latest()->latest('id')->get() : null,
+            'history'  => ActivityLog::forSubject($found)->where('action', 'like', 'recruitment\_demand.%')->with(['contexts', 'causer'])->oldest('id')->get(),
         ]);
     }
 
@@ -74,7 +127,7 @@ class RecruitmentDemandController extends Controller
     {
         $id = $request->validate(['job' => ['required', 'uuid']])['job'];
 
-        return response()->json($hints->for(JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->findOrFail($id), $this->organizationId()));
+        return response()->json($hints->for(JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->findOrFail($id), $this->hintOrganization()));
     }
 
     public function store(Request $request): RedirectResponse
@@ -83,13 +136,22 @@ class RecruitmentDemandController extends Controller
             'organization_id' => [Rule::requiredIf(AreaScope::allOrganizations($request->user())), 'nullable', 'uuid', 'exists:organizations,id'],
             'period_id'       => ['required', 'uuid', 'exists:reporting_periods,id'],
             'job_category_id' => ['required', 'uuid', 'exists:job_categories,id'],
+            'province_code'   => ['nullable', 'digits:2', new ProvinceOfWard],
             'ward_code'       => ['required', Rule::exists('wards', 'ward_code')->where('is_active', true)],
             ...$this->details(),
         ], self::MESSAGES);
 
-        return $this->attempt(fn () => $this->writer->create(
-            AreaScope::allOrganizations($request->user()) ? $data['organization_id'] : $this->organizationId(), $data['period_id'], $data['job_category_id'], $data['ward_code'], Arr::only($data, RecruitmentDemand::DETAILS), $request->user(), $data['competency_ids'] ?? [],
-        ), 'Đã thêm nhu cầu tuyển dụng.');
+        $organizationId = AreaScope::allOrganizations($request->user()) ? $data['organization_id'] : $this->organizationId();
+        try {
+            $demand = $this->writer->create($organizationId, $data['period_id'], $data['job_category_id'], $data['ward_code'], Arr::only($data, RecruitmentDemand::DETAILS), $request->user(), $data['competency_ids'] ?? []);
+        } catch (DomainException $e) {
+            return back()->withErrors($e->getMessage())->withInput();
+        }
+
+        // Khai liền nhiều nghề cho cùng một nơi làm việc: giữ lại tổ chức, tỉnh và xã.
+        return $request->input('next') === 'another'
+            ? redirect()->route('backend.recruitment-demands.create', ['period' => $demand->period_id])->withInput($request->only(['organization_id', 'province_code', 'ward_code']))->with('success', 'Đã thêm nhu cầu. Nhập tiếp nghề khác.')
+            : redirect()->route('backend.recruitment-demands.show', $demand)->with('success', 'Đã thêm nhu cầu tuyển dụng.');
     }
 
     public function update(Request $request, string $demand): RedirectResponse
@@ -98,7 +160,7 @@ class RecruitmentDemandController extends Controller
         $details = $request->validate($this->details(), self::MESSAGES);
 
         return $this->attempt(fn () => $this->writer->update($found, Arr::only($details, RecruitmentDemand::DETAILS), $request->user(), $request->has('has_competencies') ? $details['competency_ids'] ?? [] : null), 'Đã sửa nhu cầu.',
-            route('backend.recruitment-demands.index', ['period' => $found->period_id]));
+            route('backend.recruitment-demands.show', $found));
     }
 
     public function cancel(Request $request, string $demand): RedirectResponse
@@ -125,6 +187,39 @@ class RecruitmentDemandController extends Controller
                 $this->writer->confirm($this->find($id), $request->user());
             }
         }), 'Đã xác nhận ' . count($ids) . ' dòng.');
+    }
+
+    /** Biểu mẫu chung cho thêm và sửa; khi sửa thì tổ chức, nghề và nơi làm việc cố định. */
+    private function form(?RecruitmentDemand $demand, ?ReportingPeriod $period): View
+    {
+        $many = AreaScope::allOrganizations(request()->user());
+
+        return view('backend.recruitment-demands.form', [
+            'demand'        => $demand,
+            'period'        => $period,
+            'organizations' => $many && ! $demand ? Organization::orderBy('name')->get(['id', 'name']) : null,
+            'jobs'          => $demand ? collect() : JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']),
+            'competencies'  => app(JobRequirementHints::class)->competencies($demand->organization_id ?? $this->hintOrganization())
+                ->concat($demand?->competencies ?? [])->unique('id')->sortBy('code')->values(),
+            // Vừa bị báo trùng: dẫn thẳng tới dòng đã có.
+            'existing'      => ! $demand && session()->has('errors') && is_string(old('job_category_id')) && is_string(old('ward_code'))
+                ? $this->visible(AreaScope::for(request()->user()))->where('period_id', $period?->id)->where('job_category_id', old('job_category_id'))->where('ward_code', old('ward_code'))
+                    ->when($many, fn ($q) => $q->where('organization_id', old('organization_id')))->first() : null,
+        ]);
+    }
+
+    /** Dòng chờ kế tiếp theo thứ tự danh sách; hết thì quay lại đầu. */
+    private function nextToConfirm(RecruitmentDemand $demand, User $user): ?RecruitmentDemand
+    {
+        return $this->visible(AreaScope::for($user))->where('period_id', $demand->period_id)->where('status', RecruitmentDemandStatus::Planned)->whereKeyNot($demand->id)
+            ->where(fn ($q) => $q->whereNull('entered_by')->orWhere('entered_by', '!=', $user->id))
+            ->orderByRaw('(created_at, id) > (?, ?) DESC', [$demand->getRawOriginal('created_at'), $demand->id])->orderBy('created_at')->orderBy('id')->first();
+    }
+
+    /** Super-admin nhập thay nhiều tổ chức, chưa biết tổ chức nào thì chỉ dùng danh mục chung. */
+    private function hintOrganization(): string
+    {
+        return AreaScope::allOrganizations(request()->user()) ? '' : $this->organizationId();
     }
 
     private function details(): array

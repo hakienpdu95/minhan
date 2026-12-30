@@ -111,9 +111,12 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     });
     Route::controller(RecruitmentDemandController::class)->prefix('recruitment-demands')->name('recruitment-demands.')->group(function () {
         Route::get('/', 'index')->name('index')->middleware('permission:demand.manage|demand.confirm');
+        Route::get('{demand}', 'show')->name('show')->whereUuid('demand')->middleware('permission:demand.manage|demand.confirm');
         Route::middleware('can:demand.manage')->group(function () {
+            Route::get('create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
             Route::get('hints', 'hints')->name('hints');
+            Route::get('{demand}/edit', 'edit')->name('edit')->whereUuid('demand');
             Route::put('{demand}', 'update')->name('update');
             Route::post('{demand}/cancel', 'cancel')->name('cancel');
         });

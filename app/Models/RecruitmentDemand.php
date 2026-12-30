@@ -114,6 +114,25 @@ class RecruitmentDemand extends Model
         $this->forceFill(['status' => $next, ...$attributes])->save();
     }
 
+    /** "từ 12.000.000 đến 18.000.000 đ/tháng", hoặc null khi chưa ghi. */
+    public function payRange(): ?string
+    {
+        $parts = array_filter(['từ' => $this->salary_min, 'đến' => $this->salary_max]);
+
+        return $parts ? implode(' ', array_map(fn ($word, $money) => $word . ' ' . number_format($money, 0, ',', '.'), array_keys($parts), $parts)) . ' đ/tháng' : null;
+    }
+
+    /** @return list<string> phần chưa ghi; không bắt buộc, nhưng thiếu thì khó tuyển và khó đặt hàng đào tạo */
+    public function missing(): array
+    {
+        return array_keys(array_filter([
+            'mức lương'          => $this->payRange() === null,
+            'thời điểm cần người' => $this->needed_by === null,
+            'trình độ'           => $this->min_qualification_level === null,
+            'năng lực, kỹ năng'  => $this->competencies->isEmpty() && $this->required_skills === null,
+        ]));
+    }
+
     public function jobCategory(): BelongsTo
     {
         return $this->belongsTo(JobCategory::class);
@@ -173,6 +192,12 @@ class RecruitmentDemand extends Model
     public function importBatch(): BelongsTo
     {
         return $this->belongsTo(ImportBatch::class);
+    }
+
+    /** Người nhập hoặc sửa gần nhất. */
+    public function enterer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'entered_by');
     }
 
     public function confirmer(): BelongsTo
