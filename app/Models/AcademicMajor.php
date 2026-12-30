@@ -36,8 +36,13 @@ class AcademicMajor extends Model
         return ($this->major_level < self::ASSIGNABLE_LEVEL ? 'nhóm ngành ' : 'ngành ') . $this->name;
     }
 
+    public function levelLabel(): string
+    {
+        return EducationLevel::from($this->education_level)->label();
+    }
+
     public function optionLabel(): string
     {
-        return "{$this->code} – {$this->name} (" . EducationLevel::from($this->education_level)->label() . ')';
+        return "{$this->code} – {$this->name} ({$this->levelLabel()})";
     }
 }

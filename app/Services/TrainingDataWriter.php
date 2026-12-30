@@ -20,14 +20,16 @@ class TrainingDataWriter
     private const MANUAL_SOURCE = 'DOANH-NGHIEP';
 
     /** @param  class-string<TrainingOffering|TrainingEquipment>  $model */
-    public function create(string $model, string $organizationId, string $periodId, array $data, User $actor): void
+    public function create(string $model, string $organizationId, string $periodId, array $data, User $actor): TrainingOffering|TrainingEquipment
     {
-        $this->write($periodId, function () use ($model, $organizationId, $periodId, $data, $actor) {
+        return $this->write($periodId, function () use ($model, $organizationId, $periodId, $data, $actor) {
             $record = $model::create([
                 ...$data, 'organization_id' => $organizationId, 'period_id' => $periodId,
                 'data_source_id' => $this->manualSource(), 'entered_by' => $actor->id,
             ]);
             $this->log('created', $record, $actor);
+
+            return $record;
         });
     }
 
@@ -72,12 +74,13 @@ class TrainingDataWriter
         });
     }
 
-    private function write(string $periodId, Closure $action): void
+    private function write(string $periodId, Closure $action): mixed
     {
         try {
-            DB::transaction(function () use ($periodId, $action) {
+            return DB::transaction(function () use ($periodId, $action) {
                 ReportingPeriod::whereKey($periodId)->lockForUpdate()->firstOrFail()->assertEditable();
-                $action();
+
+                return $action();
             });
         } catch (UniqueConstraintViolationException) {
             throw new DomainException('Ngành hoặc thiết bị này đã có trong kỳ. Hãy sửa dòng đó.');

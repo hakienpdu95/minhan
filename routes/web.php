@@ -131,7 +131,11 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::post('{type}/confirm', 'confirm')->name('confirm');
             Route::post('{type}/{record}/reopen', 'reopen')->name('reopen');
         });
+        Route::get('{type}/{record}', 'show')->name('show')->whereIn('type', array_keys(TrainingDataController::TYPES))->whereUuid('record')
+            ->middleware('permission:training_data.manage|training_data.view|training_data.confirm');
         Route::middleware('can:training_data.manage')->whereIn('type', array_keys(TrainingDataController::TYPES))->group(function () {
+            Route::get('{type}/create', 'create')->name('create');
+            Route::get('{type}/{record}/edit', 'edit')->name('edit')->whereUuid('record');
             Route::post('{type}', 'store')->name('store');
             Route::put('{type}/{record}', 'update')->name('update');
             Route::delete('{type}/{record}', 'destroy')->name('destroy');

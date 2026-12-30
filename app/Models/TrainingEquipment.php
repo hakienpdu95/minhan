@@ -47,6 +47,12 @@ class TrainingEquipment extends Model
         });
     }
 
+    /** @return list<string> phần chưa khai; được phép bỏ trống */
+    public function missing(): array
+    {
+        return $this->usable_quantity === null ? ['số còn sử dụng được'] : [];
+    }
+
     /** Cùng một tên gõ khác khoảng trắng, chữ đầu hoặc bộ gõ dấu thì vẫn là một thiết bị. */
     public static function normalizeName(string $name): string
     {

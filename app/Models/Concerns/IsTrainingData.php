@@ -5,6 +5,7 @@ namespace App\Models\Concerns;
 use App\Enums\TrainingDataStatus as Status;
 use App\Models\AcademicMajor;
 use App\Models\DataSource;
+use App\Models\ImportBatch;
 use App\Models\User;
 use App\Shared\Tenancy\Traits\BelongsToOrganization;
 use DomainException;
@@ -61,6 +62,17 @@ trait IsTrainingData
             throw new DomainException("Dòng này đang ở trạng thái \"{$this->status->label()}\", không chuyển được sang \"{$to->label()}\".");
         }
         $this->forceFill(['status' => $to, ...$attributes])->save();
+    }
+
+    /** Người nhập hoặc sửa gần nhất. */
+    public function enterer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'entered_by');
+    }
+
+    public function importBatch(): BelongsTo
+    {
+        return $this->belongsTo(ImportBatch::class);
     }
 
     public function confirmer(): BelongsTo

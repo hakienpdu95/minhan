@@ -46,6 +46,12 @@ class TrainingOffering extends Model
         });
     }
 
+    /** @return list<string> phần chưa khai; được phép bỏ trống */
+    public function missing(): array
+    {
+        return array_keys(array_filter(['nghề ra làm' => $this->job_category_id === null, 'chỉ tiêu tuyển sinh' => $this->enrollment_quota === null, 'số tốt nghiệp' => $this->graduates === null]));
+    }
+
     public function jobCategory(): BelongsTo
     {
         return $this->belongsTo(JobCategory::class);

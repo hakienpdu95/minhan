@@ -4,15 +4,19 @@ namespace App\Http\Controllers\Backend;
 
 use App\Enums\ReportingPeriodStatus;
 use App\Enums\TrainingDataStatus;
+use App\Http\Controllers\Backend\Concerns\ListsRecords;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicMajor;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingEquipment;
 use App\Models\TrainingOffering;
+use App\Models\TrainingOrder;
+use App\Models\User;
 use App\Services\TrainingDataWriter;
 use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
 use App\Support\AreaScope;
+use App\Support\CurrentPeriod;
 use Closure;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,12 +25,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Modules\ActivityLog\Models\ActivityLog;
 use Modules\RoleProfile\Models\JobCategory;
 
 /** Cơ sở đào tạo khai ngành đang dạy, chỉ tiêu, số tốt nghiệp và thiết bị của mình; Sở Nội vụ xem và xác nhận, toàn tỉnh. */
 class TrainingDataController extends Controller
 {
+    use ListsRecords;
+
     public const TYPES = ['offerings' => TrainingOffering::class, 'equipment' => TrainingEquipment::class];
+
+    /** Cột bỏ trống được nhưng thiếu thì số liệu kém dùng: không so được với nhu cầu, không biết máy còn chạy không. */
+    private const GAPS = ['offerings' => 'job_category_id', 'equipment' => 'usable_quantity'];
 
     private const MESSAGES = [
         'organization_id.required'   => 'Chọn tổ chức.',
@@ -43,34 +53,91 @@ class TrainingDataController extends Controller
 
     public function index(Request $request): View
     {
-        $filters  = $request->validate(['period' => ['nullable', 'uuid'], 'type' => ['nullable', Rule::in(array_keys(self::TYPES))], 'edit' => ['nullable', 'uuid'], 'status' => ['nullable', Rule::enum(TrainingDataStatus::class)]]);
-        $type     = $filters['type'] ?? 'offerings';
-        $periods  = ReportingPeriod::orderByDesc('starts_on')->get();
-        $period   = ($filters['period'] ?? null) ? $periods->firstWhere('id', $filters['period']) ?? abort(404) : $periods->first();
-        $user     = $request->user();
-        $province = $this->province();
-        $all      = $this->visible($type)->where('period_id', $period?->id);
-        $sums     = $type === 'offerings' ? ['enrollment_quota', 'graduates'] : ['quantity', 'usable_quantity'];
-        $editing  = ($filters['edit'] ?? null) && $user->can('training_data.manage') ? $this->editable($type)->where('period_id', $period?->id)->where('status', TrainingDataStatus::Pending)->findOrFail($filters['edit']) : null;
+        $filters = $request->validate(['type' => ['nullable', Rule::in(array_keys(self::TYPES))], 'status' => ['nullable', Rule::enum(TrainingDataStatus::class)], 'gap' => ['nullable', 'boolean']]);
+        $type    = $filters['type'] ?? 'offerings';
+        $status  = $filters['status'] ?? null;
+        $gap     = (bool) ($filters['gap'] ?? false);
+        $period  = CurrentPeriod::get();
+        $user    = $request->user();
+        $all     = $this->visible($type)->where('period_id', $period?->id);
+        $sums    = $type === 'offerings' ? ['enrollment_quota', 'graduates'] : ['quantity', 'usable_quantity'];
+        $group   = fn (?Closure $only = null) => (clone $all)->when($only, $only)->toBase()->selectRaw("COUNT(*) n, SUM({$sums[0]}) a, SUM({$sums[1]}) b")->first();
 
         return view('backend.training-data.index', [
-            'type'          => $type,
-            'periods'       => $periods,
-            'period'        => $period,
-            'province'      => $province,
-            'canManage'     => $period?->status === ReportingPeriodStatus::Draft && $user->can('training_data.manage'),
-            'canConfirm'    => $period?->status === ReportingPeriodStatus::Draft && $user->can('training_data.confirm'),
-            'status'        => $filters['status'] ?? null,
-            'statuses'      => (clone $all)->toBase()->groupBy('status')->selectRaw('status, COUNT(*) n')->pluck('n', 'status'),
-            'ownId'         => AreaScope::allOrganizations($user) ? null : TenantContext::getOrganizationId(),
-            'organizations' => AreaScope::allOrganizations($user) ? Organization::orderBy('name')->get(['id', 'name']) : null,
-            'editing'       => $editing,
-            'major'         => AcademicMajor::find(old('academic_major_id', $editing?->academic_major_id)),
-            'totals'        => (clone $all)->toBase()->selectRaw("SUM({$sums[0]}) a, SUM({$sums[1]}) b")->first(),
-            'rows'          => $all->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
-                ->with(['organization:id,name', 'academicMajor', 'confirmer:id,name', 'dataSource:id,name', ...($type === 'offerings' ? ['jobCategory:id,code,name'] : [])])
-                ->orderBy('created_at')->orderBy('id')->paginate(50)->withQueryString(),
-            'jobs'          => $type === 'offerings' ? JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']) : null,
+            'type'       => $type,
+            'period'     => $period,
+            'province'   => $this->province(),
+            'canManage'  => $period?->status === ReportingPeriodStatus::Draft && $user->can('training_data.manage'),
+            'canConfirm' => $period?->status === ReportingPeriodStatus::Draft && $user->can('training_data.confirm'),
+            'status'     => $status,
+            'gap'        => $gap,
+            'ownId'      => TenantContext::getOrganizationId(),
+            'groups'     => [
+                'all'       => $group(),
+                'pending'   => $group(fn ($q) => $q->where('status', TrainingDataStatus::Pending)),
+                'confirmed' => $group(fn ($q) => $q->where('status', TrainingDataStatus::Confirmed)),
+                'gap'       => $group(fn ($q) => $q->whereNull(self::GAPS[$type])),
+            ],
+            'rows'       => $this->sorted($all->when($status, fn ($q) => $q->where('status', $status))->when($gap, fn ($q) => $q->whereNull(self::GAPS[$type]))
+                ->when($this->term(), fn ($q, $term) => $q->where(fn ($w) => $w->whereHas('academicMajor', fn ($m) => $m->where('name', 'like', $term)->orWhere('code', 'like', $term))
+                    ->when($type === 'equipment', fn ($n) => $n->orWhere('name', 'like', $term), fn ($n) => $n->orWhereHas('jobCategory', fn ($j) => $j->where('name', 'like', $term)->orWhere('code', 'like', $term)))
+                    ->orWhereHas('organization', fn ($o) => $o->where('name', 'like', $term)))), [
+                        'name'         => $type === 'equipment' ? 'name' : AcademicMajor::select('name')->whereColumn('academic_majors.id', 'training_offerings.academic_major_id'),
+                        'organization' => Organization::select('name')->whereColumn('organizations.id', (new (self::TYPES[$type]))->getTable() . '.organization_id'),
+                        'first'        => $sums[0], 'second' => $sums[1], 'status' => 'status',
+                    ])
+                ->with(['organization:id,name', 'academicMajor', 'confirmer:id,name', ...($type === 'offerings' ? ['jobCategory:id,code,name'] : [])])
+                ->orderBy('created_at')->orderBy('id')->paginate($this->perPage())->withQueryString(),
+        ]);
+    }
+
+    public function create(string $type): View
+    {
+        return $this->form($type, null, CurrentPeriod::get());
+    }
+
+    public function edit(string $type, string $record): View|RedirectResponse
+    {
+        $found = $this->editable($type)->with(['period', 'organization:id,name', 'academicMajor'])->findOrFail($record);
+        if ($found->status !== TrainingDataStatus::Pending || $found->period->status !== ReportingPeriodStatus::Draft) {
+            return redirect()->route('backend.training-data.show', [$type, $found])->withErrors('Chỉ sửa được số liệu chờ xác nhận, trong kỳ đang nhập.');
+        }
+        CurrentPeriod::remember($found->period_id);
+
+        return $this->form($type, $found, $found->period);
+    }
+
+    public function show(Request $request, string $type, string $record): View
+    {
+        $user      = $request->user();
+        $offerings = $type === 'offerings';
+        $found     = $this->visible($type)->with(['period', 'organization:id,name', 'academicMajor', 'dataSource:id,name', 'importBatch', 'enterer:id,name', 'confirmer:id,name', ...($offerings ? ['jobCategory:id,code,name'] : [])])->findOrFail($record);
+        CurrentPeriod::remember($found->period_id);
+        $editable = $found->period->status === ReportingPeriodStatus::Draft;
+        $confirms = $editable && $user->can('training_data.confirm');
+        $pending  = $found->status === TrainingDataStatus::Pending;
+        $own      = AreaScope::allOrganizations($user) || $found->organization_id === TenantContext::getOrganizationId();
+        $beside   = fn (string $model) => $model::withoutTenant()->where($found->only(['organization_id', 'period_id']));
+
+        return view('backend.training-data.show', [
+            'type'     => $type,
+            'record'   => $found,
+            'may'      => [
+                'edit'    => $editable && $pending && $own && $user->can('training_data.manage'),
+                'confirm' => $confirms && $pending && $found->entered_by !== $user->id,
+                'reopen'  => $confirms && ! $pending,
+            ],
+            'ownEntry' => $confirms && $pending && $found->entered_by === $user->id,
+            'next'     => $confirms ? $this->nextToConfirm($type, $found, $user) : null,
+            'previous' => self::TYPES[$type]::withoutTenant()->where($found->only(['organization_id', $offerings ? 'academic_major_id' : 'name']))->with('period')
+                ->whereHas('period', fn ($q) => $q->where('starts_on', '<', $found->period->starts_on))->get()->sortByDesc('period.starts_on')->first(),
+            // Ngành thì kèm thiết bị của ngành và thiết bị dùng chung; thiết bị thì kèm ngành đang dùng nó.
+            'related'  => $offerings
+                ? $beside(TrainingEquipment::class)->where(fn ($q) => $q->where('academic_major_id', $found->academic_major_id)->orWhereNull('academic_major_id'))->orderByRaw('academic_major_id IS NULL')->orderBy('name')->get()
+                : ($found->academic_major_id ? $beside(TrainingOffering::class)->where('academic_major_id', $found->academic_major_id)->with('academicMajor')->get() : null),
+            'orders'   => $offerings && ($user->can('training_order.respond') || $user->can('training_data.view'))
+                ? TrainingOrder::where('provider_id', $found->organization_id)->where($found->only(['period_id', 'academic_major_id']))->with('organization:id,name')->latest()->latest('id')->get() : null,
+            'history'  => ActivityLog::forSubject($found)->whereIn('action', array_map(fn ($action) => "{$found->getTable()}.{$action}", ['created', 'updated', 'confirmed', 'reopened']))->with(['contexts', 'causer'])->oldest('id')->get(),
         ]);
     }
 
@@ -85,8 +152,17 @@ class TrainingDataController extends Controller
         $organizationId = AreaScope::allOrganizations($request->user()) ? $data['organization_id'] : $this->organizationId();
         unset($data['organization_id']);
 
-        return $this->attempt(fn () => $this->writer->create(self::TYPES[$type], $organizationId, $data['period_id'], $data, $request->user()),
-            'Đã thêm.', $type, $data['period_id']);
+        try {
+            $record = $this->writer->create(self::TYPES[$type], $organizationId, $data['period_id'], $data, $request->user());
+        } catch (DomainException $e) {
+            return back()->withErrors($e->getMessage())->withInput();
+        }
+
+        // Khai liền nhiều dòng: giữ tổ chức; với thiết bị thì giữ cả ngành sử dụng.
+        return $request->input('next') === 'another'
+            ? redirect()->route('backend.training-data.create', ['type' => $type, 'period' => $record->period_id])
+                ->withInput($request->only($type === 'offerings' ? ['organization_id'] : ['organization_id', 'academic_major_id']))->with('success', 'Đã thêm. Nhập tiếp dòng khác.')
+            : redirect()->route('backend.training-data.show', [$type, $record])->with('success', $type === 'offerings' ? 'Đã thêm ngành.' : 'Đã thêm thiết bị.');
     }
 
     public function update(Request $request, string $type, string $record): RedirectResponse
@@ -94,14 +170,14 @@ class TrainingDataController extends Controller
         $found = $this->editable($type)->findOrFail($record);
         $data  = $request->validate($this->details($type), self::MESSAGES);
 
-        return $this->attempt(fn () => $this->writer->update($found, $data, $request->user()), 'Đã lưu.', $type, $found->period_id);
+        return $this->attempt(fn () => $this->writer->update($found, $data, $request->user()), 'Đã lưu.', route('backend.training-data.show', [$type, $found]));
     }
 
     public function destroy(Request $request, string $type, string $record): RedirectResponse
     {
         $found = $this->editable($type)->findOrFail($record);
 
-        return $this->attempt(fn () => $this->writer->delete($found, $request->user()), 'Đã xóa.', $type, $found->period_id);
+        return $this->attempt(fn () => $this->writer->delete($found, $request->user()), 'Đã xóa.', route('backend.training-data.index', ['type' => $type, 'period' => $found->period_id]));
     }
 
     /** Xác nhận nhiều dòng một lần; một dòng không hợp lệ thì không dòng nào được xác nhận. */
@@ -119,6 +195,40 @@ class TrainingDataController extends Controller
     public function reopen(Request $request, string $type, string $record): RedirectResponse
     {
         return $this->attempt(fn () => $this->writer->reopen($this->visible($type)->findOrFail($record), $request->user()), 'Đã mở lại, cơ sở đào tạo sửa được dòng này.');
+    }
+
+    /** Biểu mẫu chung cho thêm và sửa. Khi sửa ngành đang dạy thì ngành cố định. */
+    private function form(string $type, TrainingOffering|TrainingEquipment|null $record, ?ReportingPeriod $period): View
+    {
+        $many = AreaScope::allOrganizations(request()->user());
+
+        return view('backend.training-data.form', [
+            'type'          => $type,
+            'record'        => $record,
+            'period'        => $period,
+            'organizations' => $many && ! $record ? Organization::orderBy('name')->get(['id', 'name']) : null,
+            'major'         => AcademicMajor::find(old('academic_major_id', $record?->academic_major_id)),
+            'jobs'          => $type === 'offerings' ? JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']) : null,
+            'existing'      => $record || ! $period || ! session()->has('errors') ? null : $this->existing($type, $period, $many ? old('organization_id') : $this->organizationId()),
+        ]);
+    }
+
+    /** Dòng đã có trùng với số liệu vừa nhập, để dẫn người nhập tới đó. */
+    private function existing(string $type, ReportingPeriod $period, mixed $organizationId): TrainingOffering|TrainingEquipment|null
+    {
+        [$column, $value] = $type === 'offerings' ? ['academic_major_id', old('academic_major_id')] : ['name', old('name')];
+
+        return ! is_string($organizationId) || ! is_string($value) || $value === '' ? null
+            : self::TYPES[$type]::withoutTenant()->where('period_id', $period->id)->where('organization_id', $organizationId)
+                ->where($column, $type === 'offerings' ? $value : TrainingEquipment::normalizeName($value))->first();
+    }
+
+    /** Dòng chờ kế tiếp theo thứ tự danh sách; hết thì quay lại đầu. */
+    private function nextToConfirm(string $type, TrainingOffering|TrainingEquipment $record, User $user): TrainingOffering|TrainingEquipment|null
+    {
+        return $this->visible($type)->where('period_id', $record->period_id)->where('status', TrainingDataStatus::Pending)->whereKeyNot($record->id)
+            ->where(fn ($q) => $q->whereNull('entered_by')->orWhere('entered_by', '!=', $user->id))
+            ->orderByRaw('(created_at, id) > (?, ?) DESC', [$record->getRawOriginal('created_at'), $record->id])->orderBy('created_at')->orderBy('id')->first();
     }
 
     private function details(string $type): array
@@ -162,7 +272,7 @@ class TrainingDataController extends Controller
         return TenantContext::getOrganizationId();
     }
 
-    private function attempt(Closure $action, string $message, ?string $type = null, ?string $periodId = null): RedirectResponse
+    private function attempt(Closure $action, string $message, ?string $next = null): RedirectResponse
     {
         try {
             $action();
@@ -170,6 +280,6 @@ class TrainingDataController extends Controller
             return back()->withErrors($e->getMessage())->withInput();
         }
 
-        return ($type ? redirect()->route('backend.training-data.index', ['type' => $type, 'period' => $periodId]) : back())->with('success', $message);
+        return ($next ? redirect($next) : back())->with('success', $message);
     }
 }
