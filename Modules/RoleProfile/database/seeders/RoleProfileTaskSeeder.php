@@ -56,7 +56,6 @@ class RoleProfileTaskSeeder extends Seeder
             $roleProfile = RoleProfile::create([
                 'organization_id' => $organizationId,
                 'job_position_id' => $jobPosition->id,
-                'version'         => 'v1',
                 'status'          => RoleProfileStatus::Active->value,
             ]);
 

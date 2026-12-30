@@ -17,7 +17,6 @@ class PurgeOldLogsAction
     {
         $cutoff    = now()->subDays(config('activitylog_module.retain_days', 90));
         $batchSize = 1000;
-        $deleted   = 0;
 
         do {
             $ids = DB::table('activity_log')
@@ -27,19 +26,15 @@ class PurgeOldLogsAction
 
             if ($ids->isEmpty()) break;
 
-            DB::table('activity_log_contexts')->whereIn('log_id', $ids)->delete();
-            DB::table('activity_log_http')->whereIn('log_id', $ids)->delete();
-            $deleted += DB::table('activity_log')->whereIn('id', $ids)->delete();
+            DB::transaction(function () use ($ids, $cutoff) {
+                DB::table('activity_log_contexts')->whereIn('log_id', $ids)->delete();
+                DB::table('activity_log_http')->whereIn('log_id', $ids)->delete();
+                $deleted = DB::table('activity_log')->whereIn('id', $ids)->delete();
+                ActivityLogger::record('ActivityLog', 'logs_purged', null, ['deleted_count' => $deleted, 'cutoff_date' => $cutoff->toDateString()]);
+            });
 
             usleep(10_000);
         } while ($ids->count() === $batchSize);
-
-        if ($deleted > 0) {
-            ActivityLogger::info('ActivityLog', 'logs_purged', null, [
-                'deleted_count' => $deleted,
-                'cutoff_date'   => $cutoff->toDateString(),
-            ]);
-        }
     }
 
     public function asCommand(\Illuminate\Console\Command $command): void

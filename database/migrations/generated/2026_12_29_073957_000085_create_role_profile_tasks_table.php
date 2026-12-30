@@ -20,10 +20,7 @@ return new class extends Migration
             $table->unsignedInteger('order_column')->nullable()->index()->comment('Thứ tự sắp xếp — Spatie Sortable / ORDER BY');
             $table->foreignUuid('role_profile_id')->constrained('role_profiles')->cascadeOnDelete();
             $table->string('name');
-            $table->string('frequency')->nullable();
             $table->text('description')->nullable();
-            $table->string('complexity_level', 20)->nullable()->comment('Độ phức tạp của nhiệm vụ');
-            $table->string('risk_level', 20)->nullable()->comment('Độ rủi ro của nhiệm vụ');
             $table->timestamps();
             
 

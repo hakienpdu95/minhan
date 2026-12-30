@@ -3,6 +3,7 @@
 namespace Modules\RoleProfile\Actions;
 
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\RoleProfile\Models\RoleProfile;
 use Modules\RoleProfile\Models\RoleProfileTask;
 
 class DestroyRoleProfileTaskAction
@@ -11,6 +12,6 @@ class DestroyRoleProfileTaskAction
 
     public function handle(RoleProfileTask $task): void
     {
-        $task->delete();
+        RoleProfile::whileDraft($task->role_profile_id, fn () => $task->delete());
     }
 }

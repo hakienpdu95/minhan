@@ -24,10 +24,7 @@ return new class extends Migration
             $table->string('status', 20)->default('draft');
             $table->dateTime('effective_from')->nullable();
             $table->dateTime('effective_to')->nullable();
-            $table->string('target_output')->nullable();
             $table->text('responsibility_scope')->nullable();
-            $table->unsignedSmallInteger('review_cycle_months')->nullable()->comment('Chu kỳ rà soát hồ sơ (số tháng)');
-            $table->foreignUuid('approver_id')->nullable()->constrained('users')->nullOnDelete()->comment('Người phê duyệt phiên bản này');
             $table->timestamps();
             $table->softDeletes();
             

@@ -3,7 +3,7 @@
 
 @section('content')
 <h1 class="text-2xl font-bold">Xem trước: {{ $report->reference }}</h1>
-<p class="text-sm text-base-content/70 mt-0.5 mb-5">{{ $fileName }} · <b>chưa ghi gì vào hệ thống</b></p>
+<p class="text-sm text-base-content/70 mt-1 mb-4">{{ $fileName }}. <b>Hệ thống chưa ghi gì.</b> {{ $report->isNew ? 'Xác nhận thì tạo khung mới ở dạng bản nháp.' : 'Xác nhận thì cập nhật bản nháp đang có của khung này.' }} Khung của: {{ $report->owner }}.</p>
 
 @if ($report->errors)
 <div class="alert alert-error py-3 px-4 mb-5 text-sm">File có {{ count($report->errors) }} lỗi nên không ghi được. Hãy sửa file rồi tải lại.</div>
@@ -36,9 +36,9 @@
 
 <div class="flex flex-wrap gap-2">
     @if (! $report->errors && $report->hasChanges())
-    <form method="POST" action="{{ route('backend.competency-frameworks.import.commit', $token) }}" onsubmit="this.querySelector('button').disabled = true">@csrf
+    <form method="POST" action="{{ route('backend.competency-frameworks.import.commit', [$token, ...request()->query->all()]) }}" onsubmit="this.querySelector('button').disabled = true">@csrf
         <button class="btn btn-primary btn-sm">Ghi vào bản nháp</button></form>
     @endif
-    <form method="POST" action="{{ route('backend.competency-frameworks.import.discard', $token) }}">@csrf <button class="btn btn-ghost btn-sm">Hủy, chọn file khác</button></form>
+    <form method="POST" action="{{ route('backend.competency-frameworks.import.discard', [$token, ...request()->query->all()]) }}">@csrf <button class="btn btn-ghost btn-sm">Hủy, chọn file khác</button></form>
 </div>
 @endsection

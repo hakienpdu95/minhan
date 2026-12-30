@@ -9,7 +9,7 @@ class LogOrganizationUpdated
 {
     public function handle(OrganizationUpdated $event): void
     {
-        ActivityLogger::info('Organization', 'organization_updated', $event->organization, [
+        ActivityLogger::record('Organization', 'organization_updated', $event->organization, [
             'organization_id' => $event->organization->id,
             'name'            => $event->organization->name,
             'changes'         => implode(', ', array_keys($event->organization->getChanges())),

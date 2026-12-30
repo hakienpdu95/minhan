@@ -93,7 +93,7 @@ class RecruitmentDemandWriter
 
     private function log(string $action, RecruitmentDemand $demand, User $actor, array $context = []): void
     {
-        ActivityLogger::log('reporting', "recruitment_demand.{$action}", $demand,
+        ActivityLogger::record('reporting', "recruitment_demand.{$action}", $demand,
             ['actor_id' => $actor->id, 'quantity' => $demand->quantity, ...$context]);
     }
 }

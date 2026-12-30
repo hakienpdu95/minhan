@@ -57,7 +57,7 @@ class LaborProfileWriter
             }
 
             // Chỉ ghi tên trường, không ghi giá trị.
-            ActivityLogger::log('privacy', $isNew ? 'labor_profile.created' : 'labor_profile.updated', $profile,
+            ActivityLogger::record('privacy', $isNew ? 'labor_profile.created' : 'labor_profile.updated', $profile,
                 ['actor_id' => $actor?->id, 'fields' => implode(',', $dirty)]);
 
             return $profile;

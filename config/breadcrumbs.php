@@ -18,7 +18,7 @@ return [
     | When the current page shows a specific model (show/edit), these
     | attributes are tried in order to get the display name.
     */
-    'model_name_attributes' => ['full_name', 'name', 'title', 'subject', 'label', 'code'],
+    'model_name_attributes' => ['full_name', 'name', 'title', 'subject', 'label', 'code', 'version'],
 
     /*
     |--------------------------------------------------------------------------
@@ -61,6 +61,8 @@ return [
         'competency-frameworks' => 'Khung năng lực',
         'training-orders'     => 'Đặt hàng đào tạo',
         'candidates'          => 'Ứng viên',
+        'role-profiles'       => 'Hồ sơ vị trí',
+        'job-positions'       => 'Vị trí việc làm',
         'collection-progress' => 'Tiến độ thu thập',
         'data-imports'        => 'Nạp từ file CSV',
         'demands'             => 'Nhu cầu tuyển dụng',

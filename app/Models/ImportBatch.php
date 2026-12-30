@@ -25,6 +25,12 @@ class ImportBatch extends Model
         ];
     }
 
+    /** @return array<string, mixed> số liệu ghi vào nhật ký */
+    public function logContext(?User $actor): array
+    {
+        return ['actor_id' => $actor?->id] + $this->only(['dataset', 'rows_received', 'rows_created', 'rows_updated', 'rows_duplicate', 'rows_error']);
+    }
+
     public function dataSource(): BelongsTo
     {
         return $this->belongsTo(DataSource::class);

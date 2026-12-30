@@ -7,6 +7,9 @@ final class FrameworkImportReport
 {
     public string $reference = '';
 
+    /** Chủ của khung, để hiện ở bước xem trước. */
+    public string $owner = '';
+
     public bool $isNew = false;
 
     public ?string $frameworkId = null;

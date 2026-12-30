@@ -368,3 +368,35 @@ Chưa trích CSV/JSON riêng ngoài file seed data đã có sẵn trong module (
 (chỉ sửa 2 dòng sai trực tiếp liên quan — `JobTitle`, `Assessment`/WorkforceProfile — còn lại giữ nguyên
 theo đúng phạm vi tài liệu này). `competencies`, `role_profile_evidences`, `role_profile_assessments` vẫn
 chưa xây, đúng §4.
+
+## 7. Tinh gọn (30/12/2026)
+
+- Trang vị trí việc làm (`job-positions/{id}/edit`) cho biết vị trí làm gì, cần năng lực nào (đọc từ hồ sơ đang hiệu lực, chưa có thì bản nháp), còn thiếu gì; form sửa chỉ mở khi cần.
+  Vị trí đang có hồ sơ hoặc từng phân công nhân sự thì không xóa được, chỉ chuyển sang "Ngừng sử dụng" (không gán cho người mới, không tạo hồ sơ mới). Trùng mã trong tổ chức thì báo ở ô mã.
+- Ô "Tên vị trí" ở trang thêm vị trí là cây danh mục nghề (`PositionCatalog`, `resources/js/shared/tree-select.js`): nhóm cấp 1–3 để mở, nghề cấp 4–5 chọn được; nghề cấp 5 trùng tên nghề cấp 4 chứa nó thì ẩn.
+  Vị trí dùng chung có tên riêng nằm trong nhóm nghề của nó. Ô "Vị trí việc làm" ở trang tạo hồ sơ dùng cùng cây, chọn tổ chức xong chỉ còn vị trí riêng của tổ chức đó và vị trí dùng chung: vị trí riêng xếp theo tổ chức, vị trí dùng chung xếp theo nhóm nghề.
+  Vị trí riêng của tổ chức nào thì chỉ tạo hồ sơ cho tổ chức đó; đã có hồ sơ thì trang báo và dẫn tới hồ sơ đó, không tạo hồ sơ thứ hai.
+- Trang hồ sơ chia tab theo thứ tự làm việc: Rà soát, Mô tả công việc, Nhiệm vụ, Năng lực, Điều kiện đầu vào, Ban hành. Mỗi tab lưu riêng phần của mình.
+- Đã bỏ sáu cột chưa từng có dữ liệu và không nơi nào đọc: `role_profiles.target_output`, `review_cycle_months`, `approver_id`; `role_profile_tasks.frequency`,
+  `complexity_level`, `risk_level`. Migration dừng lại nếu máy nào đang có dữ liệu ở các cột này.
+- Yêu cầu năng lực chỉ chọn từ khung, không nhập tên tự do nữa. `competency_label` là bản chép tên lúc chọn.
+- Hồ sơ mới luôn là bản nháp; chỉ cho hiệu lực ở tab Ban hành, nơi kiểm tra điểm rà soát.
+- Hồ sơ ghi rõ khung đang theo ở `role_profiles.framework_code` (mã khung, không ghi phiên bản), bắt buộc chọn khi tạo, chỉ gồm khung của tổ chức và khung dùng chung, điền sẵn khung của tổ chức. Bộ chuẩn chỉ
+  chọn trong khung đó (`SelectableCompetencies`), lấy bản đang hiệu lực, chưa có thì bản đang soạn. Đổi khung ở tab Năng lực khi còn nháp; năng lực không thuộc khung mới được liệt kê và chỉ gỡ khi người dùng xác nhận, nhật ký ghi lại từng năng lực và mức đã gỡ.
+  Hồ sơ cũ được điền khung từ năng lực đã có; hồ sơ cũ chưa có năng lực thì để trống, phiên bản mới của nó phải chọn khung trước khi thêm năng lực.
+- Trang tạo hồ sơ cho chép năng lực, mức từ một hồ sơ cùng tổ chức (`copy_from`, `StoreRoleProfileAction`). Không tự gắn cả khung.
+  Mức còn chờ rà soát ở hồ sơ nguồn thì điểm rà soát đi theo hồ sơ mới.
+- Vòng đời: bản nháp → đang hiệu lực → đã thu hồi, không quay lại. Cho hiệu lực là thu hồi luôn phiên bản đang hiệu lực của cùng (vị trí, tổ chức), trong một giao dịch
+  (`UpdateRoleProfileAction`); bản cũ hết hiệu lực từ hôm trước ngày hiệu lực mới. Tổ chức khác dùng chung vị trí không bị ảnh hưởng.
+- Chưa có kích hoạt theo lịch, nên ngày hiệu lực khi ban hành không được sau hôm nay và phải sau ngày hiệu lực của bản cũ.
+- Phiếu đánh giá, phân tích, ứng viên cũ vẫn trỏ về bản đã thu hồi. Nghiệp vụ mới không chọn được bản đó (`RoleProfile::notRetired`).
+- Mức năng lực hiển thị bằng tên và mô tả (`ProficiencyScale`), kèm mô tả riêng của Bộ chuẩn nếu có. Đổi mức ngay trên dòng năng lực, có ghi nhật ký.
+- Phiên bản đánh số nguyên `version_no`, tăng riêng theo (vị trí, tổ chức), số của bản đã xóa không dùng lại; "v1", "v2" chỉ để hiển thị (`RoleProfile::version`).
+  Mỗi (vị trí, tổ chức) tối đa một bản nháp và một bản hiệu lực: `RoleProfile::withVersions` khóa trong giao dịch, CSDL chặn bằng chỉ mục duy nhất trên cột tính toán lưu sẵn `live_status` (MariaDB không có partial unique index).
+- Phiên bản mới luôn chép từ bản đang hiệu lực, không còn thì từ bản thu hồi gần nhất (`RoleProfile::issued`); ghi `source_profile_id`, `created_by`, `change_reason` (bắt buộc nhập). Không chép xác nhận của điều kiện đầu vào.
+  Khi ban hành, bản nguồn phải đúng là bản ban hành mới nhất, nếu không thì từ chối.
+- Thay đổi hồ sơ ghi nhật ký bằng `ActivityLogger::record` trong cùng giao dịch: không ghi được nhật ký thì hoàn tác thay đổi. `ActivityLogger::log` nuốt lỗi, chỉ dùng cho việc không đổi dữ liệu (đăng nhập, bị từ chối quyền, xem trước file). Quy tắc này áp dụng cho mọi phân hệ.
+- Chỉ xóa được bản nháp (`RoleProfilePolicy::delete`, và `DestroyRoleProfileAction` vì quản trị cao nhất đi qua mọi policy). Bản đã ban hành chỉ thu hồi.
+- Đợt 2, chưa làm: so sánh với bản trước ở tab Ban hành; lưu `position_code_snapshot`, `position_name_snapshot`, `published_snapshot` khi ban hành.
+- Chỉ bản nháp sửa được: mô tả, ngày hiệu lực, nhiệm vụ, năng lực, điều kiện đầu vào đều qua `RoleProfile::whileDraft` hoặc `UpdateRoleProfileAction`. Bản đã ban hành muốn đổi thì tạo phiên bản mới.
+- Còn điều kiện đầu vào chưa xác nhận thì chưa cho hiệu lực được, vì ban hành rồi không xác nhận hay xóa được nữa.

@@ -7,8 +7,9 @@ use App\Models\User;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 
 /**
- * Từ điển năng lực là dữ liệu toàn cục (không organization_id) — không có khái niệm
- * "manage_own" như RoleProfilePolicy. cfm.full là quyền duy nhất được tạo/sửa/xóa; cfm.approve được duyệt, chưa gắn với một Sở cụ thể;
+ * Khung có thể thuộc một tổ chức (organization_id) nhưng ai được sửa không phụ thuộc điều đó: không có "manage_own" như RoleProfilePolicy.
+ * Tổ chức nào được chọn khung nào: CompetencyFramework::scopeUsableBy().
+ * cfm.full là quyền duy nhất được tạo/sửa/xóa; cfm.approve được duyệt, chưa gắn với một Sở cụ thể;
  * role_profile.manage_own chỉ được xem (để chọn competency_id khi gán vào role_profile_competencies).
  */
 class CompetencyFrameworkPolicy

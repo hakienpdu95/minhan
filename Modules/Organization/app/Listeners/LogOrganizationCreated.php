@@ -9,7 +9,7 @@ class LogOrganizationCreated
 {
     public function handle(OrganizationCreated $event): void
     {
-        ActivityLogger::info('Organization', 'organization_created', $event->organization, [
+        ActivityLogger::record('Organization', 'organization_created', $event->organization, [
             'organization_id' => $event->organization->id,
             'name'            => $event->organization->name,
         ]);

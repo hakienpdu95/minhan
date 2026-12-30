@@ -137,7 +137,7 @@ class TrainingOrderWriter
 
     private function log(string $action, TrainingOrder $order, User $actor): TrainingOrder
     {
-        ActivityLogger::log('reporting', "training_order.{$action}", $order,
+        ActivityLogger::record('reporting', "training_order.{$action}", $order,
             ['actor_id' => $actor->id, 'provider_id' => $order->provider_id, 'quantity' => $order->quantity, 'trained_quantity' => $order->trained_quantity, 'note' => $order->closed_note ?? $order->response_note]);
 
         return $order;

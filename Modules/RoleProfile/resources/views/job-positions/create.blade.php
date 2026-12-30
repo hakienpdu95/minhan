@@ -41,22 +41,21 @@
                 <div class="space-y-4">
 
                     <div class="form-control">
-                        <label class="label py-0 pb-1.5">
-                            <span class="label-text font-medium">Tên vị trí <span class="text-error">*</span></span>
-                            <span class="label-text-alt text-xs text-base-content/40">Chọn từ danh mục chuẩn hoặc gõ tên mới</span>
-                        </label>
-                        <select id="ts-name" name="name" data-value="{{ old('name') }}"
+                        <label for="ts-name-ts-control" class="label flex-wrap whitespace-normal py-0 pb-1.5"><span class="label-text font-medium">Tên vị trí <span class="text-error">*</span></span></label>
+                        <input type="hidden" name="name" value="{{ old('name') }}">
+                        <select id="ts-name" data-value="{{ old('name') }}" data-category="{{ old('job_category_code', request('job_category_code')) }}"
                                 data-suggestions-url="{{ route('backend.api.job-positions.suggestions') }}"
                                 data-req="Vui lòng nhập tên vị trí"
                                 class="select select-bordered select-sm w-full @error('name') select-error @enderror">
                         </select>
+                        <p id="job-position-path" class="mt-1 text-xs text-base-content/70" aria-live="polite">Đang tải danh mục nghề…</p>
                         @error('name')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                         <div class="form-control">
-                            <label class="label py-0 pb-1.5">
+                            <label class="label flex-wrap whitespace-normal py-0 pb-1.5">
                                 <span class="label-text font-medium">Mã nội bộ</span>
                             </label>
                             <input type="text" id="job-position-code" name="code" value="{{ old('code') }}"
@@ -67,7 +66,7 @@
                         </div>
 
                         <div class="form-control">
-                            <label class="label py-0 pb-1.5">
+                            <label class="label flex-wrap whitespace-normal py-0 pb-1.5">
                                 <span class="label-text font-medium">Mã nhóm nghề quốc gia</span>
                                 <span class="label-text-alt text-xs text-base-content/40">Không bắt buộc</span>
                             </label>
@@ -90,7 +89,7 @@
 
                     @if($isGlobalManager)
                     <div class="form-control sm:max-w-xs">
-                        <label class="label py-0 pb-1.5">
+                        <label class="label flex-wrap whitespace-normal py-0 pb-1.5">
                             <span class="label-text font-medium">Tổ chức</span>
                             <span class="label-text-alt text-xs text-base-content/40">Trống = dùng chung toàn hệ thống</span>
                         </label>
@@ -108,7 +107,7 @@
                     </div>
 
                     <div class="form-control sm:max-w-xs">
-                        <label class="label py-0 pb-1.5">
+                        <label class="label flex-wrap whitespace-normal py-0 pb-1.5">
                             <span class="label-text font-medium">Phân loại môi trường</span>
                             <span class="label-text-alt text-xs text-base-content/40">Dùng khi thêm vào danh mục dùng chung</span>
                         </label>
@@ -124,7 +123,7 @@
                     @endif
 
                     <div class="form-control sm:max-w-xs">
-                        <label class="label py-0 pb-1.5">
+                        <label class="label flex-wrap whitespace-normal py-0 pb-1.5">
                             <span class="label-text font-medium">Trạng thái</span>
                         </label>
                         <select id="ts-status" name="status"

@@ -104,7 +104,7 @@ class SeedPilotPositions extends Command
             ]);
             if ($position->wasRecentlyCreated) {
                 $profile = $position->roleProfiles()->create([
-                    'organization_id' => $organization->id, 'version' => 'v0.1', 'status' => RoleProfileStatus::Draft, 'responsibility_scope' => self::NOTE,
+                    'organization_id' => $organization->id, 'framework_code' => ImportCompetencyStandards::FRAMEWORK, 'status' => RoleProfileStatus::Draft, 'responsibility_scope' => self::NOTE,
                 ]);
                 foreach ($need as $id => $c) {
                     $profile->competencies()->create([

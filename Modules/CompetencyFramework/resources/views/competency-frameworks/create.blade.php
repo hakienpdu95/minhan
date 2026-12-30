@@ -2,89 +2,57 @@
 @section('title', 'Tạo khung năng lực')
 
 @section('content')
-
-<div class="flex items-center justify-between mb-6">
-    <div>
-        <h1 class="text-2xl font-bold text-base-content">Tạo khung năng lực mới</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">Tạo bản nháp trống, sau đó nhập các Bộ chuẩn từ file</p>
-    </div>
-    <a href="{{ route('backend.competency-frameworks.index') }}" class="btn btn-ghost btn-sm gap-1.5">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-        </svg>
-        Quay lại
-    </a>
-</div>
-
-@if($errors->any())
-<div class="alert alert-error py-3 px-4 mb-5 flex items-start gap-3 text-sm">
-    <div>
-        <p class="font-semibold">Có {{ $errors->count() }} lỗi cần kiểm tra:</p>
-        <ul class="mt-1.5 list-disc list-inside space-y-0.5 text-xs opacity-90">
-            @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-        </ul>
-    </div>
-</div>
-@endif
-
-<form method="POST" action="{{ route('backend.competency-frameworks.store') }}">
-    @csrf
-
-    <div class="card bg-base-100 shadow-sm border border-base-200">
-        <div class="card-body">
-            <h2 class="card-title text-base mb-5">Thông tin khung</h2>
-
-            <div class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="form-control">
-                        <label class="label py-0 pb-1.5">
-                            <span class="label-text font-medium">Mã khung <span class="text-error">*</span></span>
-                            <span class="label-text-alt text-xs text-base-content/40">VD: TCF-01</span>
-                        </label>
-                        <input type="text" name="code" value="{{ old('code') }}"
-                               class="input input-bordered input-sm w-full font-mono @error('code') input-error @enderror"
-                               placeholder="TCF-01" required>
-                        @error('code')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div class="form-control">
-                        <label class="label py-0 pb-1.5">
-                            <span class="label-text font-medium">Phiên bản <span class="text-error">*</span></span>
-                            <span class="label-text-alt text-xs text-base-content/40">VD: v1.0</span>
-                        </label>
-                        <input type="text" name="version" value="{{ old('version', 'v1.0') }}"
-                               class="input input-bordered input-sm w-full @error('version') input-error @enderror"
-                               required>
-                        @error('version')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                    </div>
-                </div>
-
-                <div class="form-control">
-                    <label class="label py-0 pb-1.5">
-                        <span class="label-text font-medium">Tên khung <span class="text-error">*</span></span>
-                    </label>
-                    <input type="text" name="name" value="{{ old('name') }}"
-                           class="input input-bordered input-sm w-full @error('name') input-error @enderror"
-                           placeholder="VD: THUCHOCVN Competency Framework" required>
-                    @error('name')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                </div>
-
-                <div class="form-control">
-                    <label class="label py-0 pb-1.5">
-                        <span class="label-text font-medium">Mô tả</span>
-                    </label>
-                    <textarea name="description" rows="3"
-                              class="textarea textarea-bordered textarea-sm w-full @error('description') textarea-error @enderror">{{ old('description') }}</textarea>
-                    @error('description')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                </div>
-            </div>
+<div class="max-w-2xl" x-data="{ way: @js($errors->any() && old('code') === null ? 'file' : 'hand') }">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div class="grow basis-60">
+            <h1 class="text-2xl font-bold">Tạo khung năng lực</h1>
+            <p class="text-sm text-base-content/70 mt-1">Khung là danh mục năng lực có phiên bản, mỗi năng lực gọi là một Bộ chuẩn. Muốn sửa khung đã có, mở khung đó từ <a class="link" href="{{ route('backend.competency-frameworks.index') }}">danh sách</a>.</p>
         </div>
+        <a href="{{ route('backend.competency-frameworks.index') }}" class="btn btn-ghost btn-sm">Quay lại</a>
     </div>
 
-    <div class="flex justify-end gap-2 mt-5">
-        <a href="{{ route('backend.competency-frameworks.index') }}" class="btn btn-ghost btn-sm">Hủy</a>
-        <button type="submit" class="btn btn-primary btn-sm">Tạo bản nháp</button>
-    </div>
-</form>
+    @if ($errors->any())
+    <div role="alert" class="alert alert-error py-2 px-4 mb-4 text-sm"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+    @endif
 
+    <section class="card bg-base-100 border border-base-200" aria-label="Tạo khung"><div class="card-body p-4 sm:p-6 gap-5">
+        <fieldset class="grid gap-3 sm:grid-cols-2 text-sm">
+            <legend class="font-medium mb-2">Bạn đã có sẵn file danh sách Bộ chuẩn chưa?</legend>
+            @foreach (['hand' => ['Chưa, nhập tay', 'Tạo khung trước, thêm từng Bộ chuẩn sau.'], 'file' => ['Có, lấy từ file', 'Tạo khung và nạp mọi Bộ chuẩn một lần.']] as $value => [$label, $hint])
+            <label class="flex gap-3 border rounded-box p-3 cursor-pointer" :class="way === '{{ $value }}' ? 'border-primary' : 'border-base-300'">
+                <input type="radio" value="{{ $value }}" x-model="way" class="radio radio-primary radio-sm mt-0.5">
+                <span><span class="font-medium">{{ $label }}</span><span class="block text-base-content/70">{{ $hint }}</span></span></label>
+            @endforeach
+        </fieldset>
+
+        <form x-show="way === 'hand'" method="POST" action="{{ route('backend.competency-frameworks.store') }}" class="grid gap-3 sm:grid-cols-3">
+            @csrf
+            <div class="sm:col-span-3 min-w-0">@include('competencyframework::competency-frameworks._owner', ['id' => 'owner-hand', 'value' => old('owner'), 'required' => true, 'hint' => 'Khung của một tổ chức thì chỉ tổ chức đó chọn được cho hồ sơ vị trí.'])</div>
+            <label class="flex flex-col sm:col-span-3"><span class="text-xs font-medium mb-1">Tên khung</span>
+                <input name="name" value="{{ old('name') }}" required maxlength="255" placeholder="VD: Khung năng lực công chức cấp xã" class="input input-bordered input-sm w-full"></label>
+            <label class="flex flex-col sm:col-span-2"><span class="text-xs font-medium mb-1">Mã khung (chữ không dấu, số, gạch ngang)</span>
+                <input name="code" value="{{ old('code') }}" required maxlength="50" placeholder="VD: KNL-CAPXA" class="input input-bordered input-sm w-full"></label>
+            <label class="flex flex-col"><span class="text-xs font-medium mb-1">Phiên bản</span>
+                <input name="version" value="{{ old('version', 'v1.0') }}" required maxlength="20" class="input input-bordered input-sm w-full"></label>
+            <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-3 mt-1">
+                <p class="text-sm text-base-content/70">Tiếp theo: thêm Bộ chuẩn, rồi gửi duyệt.</p>
+                <button class="btn btn-primary btn-sm">Tạo khung</button>
+            </div>
+        </form>
+
+        <div x-show="way === 'file'" x-cloak class="space-y-3">
+            <p class="text-sm">Chưa đúng mẫu? Tải file mẫu <a class="link" href="{{ route('backend.competency-frameworks.import.template', 'csv') }}">CSV</a> (mở bằng Excel) hoặc <a class="link" href="{{ route('backend.competency-frameworks.import.template', 'json') }}">JSON</a>.</p>
+            @include('competencyframework::competency-frameworks._upload', ['framework' => null])
+            @include('competencyframework::competency-frameworks._file_rules')
+        </div>
+    </div></section>
+</div>
 @endsection
+
+@push('styles')
+    @vite(['Modules/CompetencyFramework/resources/assets/sass/competencyframework.scss'], 'build/backend')
+@endpush
+
+@push('scripts')
+    @vite(['resources/js/modules/tom-select.js', 'resources/js/modules/form-selects.js'], 'build/backend')
+@endpush

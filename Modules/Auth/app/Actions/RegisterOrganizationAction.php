@@ -45,7 +45,7 @@ class RegisterOrganizationAction
 
             $this->membershipSyncService->join($user, $organization, MemberRole::Owner);
 
-            ActivityLogger::info('Auth', 'organization_registered', $organization, [
+            ActivityLogger::record('Auth', 'organization_registered', $organization, [
                 'organization_id'   => $organization->id,
                 'organization_name' => $organization->name,
                 'owner_email'       => $user->email,

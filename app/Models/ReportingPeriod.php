@@ -109,9 +109,9 @@ class ReportingPeriod extends Model
             $from  = $fresh->status;
             $fresh->forceFill(['status' => $next, ...$attributes])->save();
 
-            ActivityLogger::log(
+            ActivityLogger::record(
                 'reporting', 'reporting_period.' . $next->value, $fresh,
-                ['actor_id' => $user->id, 'from' => $from->value, 'to' => $next->value], LogLevel::Info, null, $reason,
+                ['actor_id' => $user->id, 'from' => $from->value, 'to' => $next->value], LogLevel::Info, $reason,
             );
         });
 

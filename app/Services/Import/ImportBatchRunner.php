@@ -11,6 +11,7 @@ use App\Models\User;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Throwable;
 
 /**
@@ -99,6 +100,8 @@ class ImportBatchRunner
                     'imported_by'   => $user?->id,
                     'finished_at'   => now(),
                 ]);
+                // Không ghi được nhật ký thì cả lô bị hủy.
+                ActivityLogger::record('reporting', 'import.committed', $batch, $batch->logContext($user));
 
                 return $batch;
             });

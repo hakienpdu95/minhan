@@ -2,6 +2,7 @@
 
 namespace Modules\ActivityLog\Actions;
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -53,8 +54,11 @@ class WriteActivityLogAction
         if (empty($context)) return;
 
         $rows = [];
-        foreach ($context as $key => $value) {
-            $rows[] = $this->buildContextRow($logId, $key, $value);
+        // Danh sách tách thành từng dòng (replaces.0, removed.0.min_level…); danh sách rỗng thì không có gì để ghi.
+        foreach (Arr::dot($context) as $key => $value) {
+            if ($value !== []) {
+                $rows[] = $this->buildContextRow($logId, (string) $key, $value);
+            }
         }
         DB::table('activity_log_contexts')->insert($rows);
     }
@@ -118,7 +122,7 @@ class WriteActivityLogAction
             }
         } else {
             $row['value_type'] = 1;
-            $row['val_string'] = substr((string) $value, 0, 500);
+            $row['val_string'] = mb_substr((string) $value, 0, 500);
         }
 
         return $row;

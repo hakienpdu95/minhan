@@ -24,6 +24,7 @@ use Closure;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -62,7 +63,7 @@ class LaborProfileController extends Controller
     public function show(Request $request, string $profile): Response
     {
         $profile = $this->find($profile);
-        ActivityLogger::log('privacy', 'labor_profile.viewed', $profile, ['actor_id' => $request->user()->id]);
+        DB::transaction(fn () => ActivityLogger::record('privacy', 'labor_profile.viewed', $profile, ['actor_id' => $request->user()->id]));
 
         return $this->page($request, $profile);
     }

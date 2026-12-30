@@ -39,10 +39,10 @@ final class LogEntryBuilder
             subjectType:    $this->subjectType($subject),
             subjectId:      $this->subjectId($subject),
             subjectLabel:   $this->subjectLabel($subject),
-            description:    $description ? substr($description, 0, 500) : null,
-            requestId:      request()->header('X-Request-Id', (string) \Str::uuid()),
+            description:    $description ? mb_substr($description, 0, 500) : null,
+            requestId:      mb_substr(mb_scrub((string) request()->header('X-Request-Id', (string) \Str::uuid())), 0, 36),
             sessionId:      $this->sessionId(),
-            purpose:        $purpose,
+            purpose:        $purpose === null ? null : mb_substr($purpose, 0, 255),
             result:         $result,
             context:        $this->sanitize($context),
             http:           app()->runningInConsole() ? null : HttpSnapshotData::fromRequest(request()),
@@ -106,11 +106,11 @@ final class LogEntryBuilder
         if (!($s instanceof \Illuminate\Database\Eloquent\Model)) return null;
 
         if (method_exists($s, 'getActivityLabel')) {
-            return substr($s->getActivityLabel(), 0, 255);
+            return mb_substr($s->getActivityLabel(), 0, 255);
         }
 
         $label = $s->name ?? $s->title ?? $s->email ?? "#{$s->getKey()}";
-        return substr((string) $label, 0, 255);
+        return mb_substr((string) $label, 0, 255);
     }
 
     private function sessionId(): ?string

@@ -13,6 +13,7 @@ class UpdateJobPositionAction
 
     public function handle(JobPosition $jobPosition, UpdateJobPositionData $data): JobPosition
     {
+        JobPosition::assertCodeFree($jobPosition->organization_id, $data->code, $jobPosition->id);
         $attributes = [
             'job_category_id' => $this->resolveJobCategoryId($data->job_category_code),
             'code'             => $data->code,

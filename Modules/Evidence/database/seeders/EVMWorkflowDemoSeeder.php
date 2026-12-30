@@ -74,6 +74,7 @@ class EVMWorkflowDemoSeeder extends Seeder
         ]);
 
         $framework = CompetencyFramework::create([
+            'organization_id' => $organization->id,
             'code'           => 'TECH-01',
             'name'           => 'Khung năng lực Công nghệ',
             'version'        => 'v1.0',
@@ -102,7 +103,7 @@ class EVMWorkflowDemoSeeder extends Seeder
         $roleProfile = RoleProfile::create([
             'organization_id' => $organization->id,
             'job_position_id' => $jobPosition->id,
-            'version'         => 'v1.0',
+            'framework_code'  => $framework->code,
             'status'          => RoleProfileStatus::Active->value,
             'effective_from'  => now(),
         ]);

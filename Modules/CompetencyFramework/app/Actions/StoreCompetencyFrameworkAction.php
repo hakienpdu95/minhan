@@ -14,6 +14,7 @@ class StoreCompetencyFrameworkAction
     public function handle(StoreCompetencyFrameworkData $data): CompetencyFramework
     {
         return CompetencyFramework::create([
+            'organization_id' => CompetencyFramework::ownerId($data->owner),
             'code'        => $data->code,
             'name'        => $data->name,
             'version'     => $data->version,

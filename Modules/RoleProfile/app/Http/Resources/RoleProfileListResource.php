@@ -27,7 +27,7 @@ class RoleProfileListResource extends JsonResource
 
             'edit_url'   => route('backend.role-profiles.edit', $this->resource),
             'delete_url' => route('backend.role-profiles.destroy', $this->resource),
-            'can_delete' => $request->user()?->can('delete', $this->resource) ?? false,
+            'can_delete' => $this->resource->isDraft() && ($request->user()?->can('delete', $this->resource) ?? false),
         ];
     }
 }

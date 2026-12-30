@@ -16,6 +16,7 @@ use Illuminate\View\View;
 use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\RoleProfile\Enums\RequirementLevel;
 use Modules\RoleProfile\Enums\RequirementType;
+use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\JobCategory;
 use Modules\RoleProfile\Models\RoleProfile;
 use Modules\RoleProfile\Support\QualificationRules;
@@ -29,7 +30,8 @@ class CandidateController extends Controller
         $profiles = $this->profiles($request)->with('jobPosition:id,name,code')->get()->sortBy('jobPosition.name');
 
         return view('backend.candidates.index', [
-            'profiles'   => $profiles,
+            'profiles'   => $profiles, // để lọc, gồm cả bản đã thu hồi
+            'selectable' => $profiles->where('status', '!=', RoleProfileStatus::Retired),
             'profile'    => $filters['profile'] ?? null,
             'candidates' => Candidate::visibleTo($request->user())->when($filters['profile'] ?? null, fn ($q, $id) => $q->where('role_profile_id', $id))
                 ->with([...CandidateMatcher::RELATIONS, 'roleProfile.jobPosition' => fn ($q) => $q->withTrashed()])->latest('applied_on')->orderByDesc('code')->paginate(25)->withQueryString()
@@ -43,9 +45,9 @@ class CandidateController extends Controller
             'role_profile_id' => ['required', 'uuid'],
             'applied_on'      => ['required', 'date_format:Y-m-d', 'before_or_equal:today', 'after:2000-01-01'],
         ], ['role_profile_id.*' => 'Chọn vị trí dự tuyển.', 'applied_on.*' => 'Ngày dự tuyển không được sau hôm nay.']);
-        $profile   = $this->profiles($request)->findOrFail($data['role_profile_id']);
-        $candidate = Candidate::register(['role_profile_id' => $profile->id, 'applied_on' => $data['applied_on'], 'created_by' => $request->user()->id]);
-        ActivityLogger::log('candidate', 'created', $candidate);
+        $profile   = $this->profiles($request)->notRetired()->findOrFail($data['role_profile_id']);
+        $candidate = Candidate::register(['role_profile_id' => $profile->id, 'applied_on' => $data['applied_on'], 'created_by' => $request->user()->id],
+            fn (Candidate $new) => ActivityLogger::record('candidate', 'created', $new));
 
         return redirect()->route('backend.candidates.show', $candidate)->with('success', "Đã tạo {$candidate->code}. Hãy khai bằng cấp, chứng chỉ và kinh nghiệm.");
     }
@@ -68,8 +70,10 @@ class CandidateController extends Controller
     public function destroy(Request $request, string $candidate): RedirectResponse
     {
         $found = $this->find($request, $candidate);
-        ActivityLogger::log('candidate', 'deleted', $found, ['code' => $found->code]);
-        $found->delete();
+        DB::transaction(function () use ($found) {
+            $found->delete();
+            ActivityLogger::record('candidate', 'deleted', $found, ['code' => $found->code]);
+        });
 
         return redirect()->route('backend.candidates.index')->with('success', "Đã xóa {$found->code}.");
     }
@@ -83,11 +87,13 @@ class CandidateController extends Controller
             'ends_on'   => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on', 'before:2100-01-01'],
         ], [...QualificationRules::messages(), 'starts_on.required_if' => 'Nhập ngày bắt đầu làm.', 'starts_on.*' => 'Ngày cấp hoặc ngày bắt đầu không được sau ngày dự tuyển.', 'ends_on.*' => 'Ngày hết hạn hoặc ngày thôi làm phải sau ngày bắt đầu.']);
 
-        $found->qualifications()->create([
-            ...array_diff_key(QualificationRules::only($data), ['min_months' => 1]), 'type' => $data['type'], 'starts_on' => $data['starts_on'] ?? null,
-            'ends_on' => $data['type'] === RequirementType::Education->value ? null : $data['ends_on'] ?? null,
-        ]);
-        ActivityLogger::log('candidate', 'qualification.created', $found, ['type' => $data['type']]);
+        DB::transaction(function () use ($found, $data) {
+            $found->qualifications()->create([
+                ...array_diff_key(QualificationRules::only($data), ['min_months' => 1]), 'type' => $data['type'], 'starts_on' => $data['starts_on'] ?? null,
+                'ends_on' => $data['type'] === RequirementType::Education->value ? null : $data['ends_on'] ?? null,
+            ]);
+            ActivityLogger::record('candidate', 'qualification.created', $found, ['type' => $data['type']]);
+        });
 
         return $this->back($found, 'Đã thêm thông tin khai.');
     }
@@ -96,8 +102,10 @@ class CandidateController extends Controller
     {
         $found = $this->find($request, $candidate);
         $item  = $found->qualifications()->findOrFail($qualification);
-        $item->delete();
-        ActivityLogger::log('candidate', 'qualification.deleted', $found, ['type' => $item->type->value]);
+        DB::transaction(function () use ($found, $item) {
+            $item->delete();
+            ActivityLogger::record('candidate', 'qualification.deleted', $found, ['type' => $item->type->value]);
+        });
 
         return $this->back($found, 'Đã xóa thông tin khai.');
     }
@@ -125,7 +133,7 @@ class CandidateController extends Controller
                     'outcome' => $data['outcome'], 'note' => $data['note'], 'fingerprint' => $row['fingerprint'], 'reviewed_by' => $request->user()->id,
                 ]);
             }
-            ActivityLogger::log('candidate', 'requirement.reviewed', $found, ['requirement_id' => $item->id, 'automatic' => $row['automatic']->value, 'outcome' => $data['outcome'] ?? null, 'note' => $data['note'] ?? null]);
+            ActivityLogger::record('candidate', 'requirement.reviewed', $found, ['requirement_id' => $item->id, 'automatic' => $row['automatic']->value, 'outcome' => $data['outcome'] ?? null, 'note' => $data['note'] ?? null]);
 
             return $this->back($found, 'Đã ghi kết luận.');
         });

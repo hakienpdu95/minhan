@@ -85,8 +85,8 @@ class AppraisalCycleController extends Controller
         $appraisal_cycle->load(['assignments.subject', 'assignments.assessor', 'assignments.roleProfile.jobPosition', 'assignments.form']);
 
         $eligibleSubjects = $handler->handle(new ListEligibleSubjectsQuery($appraisal_cycle));
-        $roleProfiles     = RoleProfile::query()->where('organization_id', $appraisal_cycle->organization_id)->with('jobPosition')->get();
-        $frameworks       = CompetencyFramework::query()->where('status', 'active')->get();
+        $roleProfiles     = RoleProfile::query()->notRetired()->where('organization_id', $appraisal_cycle->organization_id)->with('jobPosition')->get();
+        $frameworks       = CompetencyFramework::usableBy($appraisal_cycle->organization_id)->where('status', 'active')->get();
 
         return view('appraisal::cycles.edit', [
             'cycle'            => $appraisal_cycle,

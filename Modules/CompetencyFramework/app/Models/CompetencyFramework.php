@@ -3,6 +3,7 @@
 namespace Modules\CompetencyFramework\Models;
 
 use App\Models\User;
+use App\Shared\Tenancy\Models\Organization;
 use Closure;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\ActivityLog\Enums\LogLevel;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus as Status;
@@ -23,7 +25,11 @@ class CompetencyFramework extends Model
     use HasUuids;
     use SoftDeletes;
 
+    /** Giá trị ô chọn "dùng chung"; trong CSDL là organization_id trống. */
+    public const SHARED = 'shared';
+
     protected $fillable = [
+        'organization_id',
         'code',
         'name',
         'version',
@@ -36,14 +42,22 @@ class CompetencyFramework extends Model
     ];
 
     /** Không sửa được khi khung không còn là nháp; CSDL cũng chặn. */
-    private const CONTENT = ['code', 'name', 'version', 'description', 'legal_basis', 'effective_from', 'scoring_rule_version_id'];
+    private const CONTENT = ['organization_id', 'code', 'name', 'version', 'description', 'legal_basis', 'effective_from', 'scoring_rule_version_id'];
 
     protected static function booted(): void
     {
         // Không dùng fn: giá trị false trả về sẽ hủy lệnh lưu mà không báo.
+        static::creating(function (self $framework) {
+            // Mọi phiên bản cùng mã thuộc cùng một chủ.
+            $sibling = self::withTrashed()->where('code', $framework->code)->first();
+            $sibling && $framework->organization_id = $sibling->organization_id;
+        });
         static::updating(function (self $framework) {
             if ($framework->isDirty(self::CONTENT)) {
                 $framework->assertEditable();
+            }
+            if ($framework->isDirty('organization_id')) {
+                $framework->assertOwnerChangeable();
             }
         });
         static::deleting(fn (self $framework) => $framework->assertEditable());
@@ -59,6 +73,53 @@ class CompetencyFramework extends Model
             'approved_at'    => 'datetime',
             'returned_at'    => 'datetime',
         ];
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class)->withTrashed();
+    }
+
+    public function ownerLabel(): string
+    {
+        return $this->organization?->name ?? 'Dùng chung cho mọi tổ chức';
+    }
+
+    /** Khung mà một tổ chức được dùng: khung của chính tổ chức đó và khung dùng chung. */
+    public function scopeUsableBy(Builder $query, ?string $organizationId): void
+    {
+        $query->where(fn (Builder $q) => $q->whereNull('organization_id')->when($organizationId !== null, fn (Builder $q) => $q->orWhere('organization_id', $organizationId)));
+    }
+
+    public function isUsableBy(?string $organizationId): bool
+    {
+        return $this->organization_id === null || $this->organization_id === $organizationId;
+    }
+
+    public static function ownerRule(): object
+    {
+        return Rule::in([self::SHARED, ...Organization::pluck('id')]);
+    }
+
+    public static function ownerId(?string $owner): ?string
+    {
+        return $owner === self::SHARED ? null : $owner;
+    }
+
+    public function hasOtherVersions(): bool
+    {
+        return self::withTrashed()->where('code', $this->code)->whereKeyNot($this->id)->exists();
+    }
+
+    private function assertOwnerChangeable(): void
+    {
+        if ($this->hasOtherVersions()) {
+            throw new DomainException("Khung {$this->code} có nhiều phiên bản nên không đổi tổ chức được.");
+        }
+        $others = $this->organization_id === null ? 0 : DB::table('role_profiles')->where('framework_code', $this->code)->where('organization_id', '!=', $this->organization_id)->whereNull('deleted_at')->count();
+        if ($others) {
+            throw new DomainException("{$others} hồ sơ vị trí của tổ chức khác đang theo khung này, nên chưa gắn riêng cho một tổ chức được.");
+        }
     }
 
     public function scoringRuleVersion(): BelongsTo
@@ -107,21 +168,23 @@ class CompetencyFramework extends Model
     /** Ghi vào ô định nghĩa khi văn bản nguồn không có; còn dòng này thì chưa gửi duyệt được. */
     public const NO_DEFINITION = 'Chưa có định nghĩa trong văn bản nguồn.';
 
-    /** @return list<string> những gì còn thiếu để gửi duyệt */
+    /** Câu mẫu cho ô nhập định nghĩa, lấy từ Phụ biểu 6 của Đề án. */
+    public const EXAMPLE_DEFINITION = 'Hình thành năng lực sử dụng công nghệ, thiết bị, dữ liệu và các công cụ số trong học tập, lao động và đời sống';
+
+    /** @return array<string, string> những gì còn thiếu để gửi duyệt, khóa cho biết sửa ở đâu */
     public function missingForReview(): array
     {
-        $links = $this->frameworkCompetencies()->with('competencyVersion.proficiencyLevels:id,competency_version_id,level_code', 'competencyVersion.competency:id,code')->get();
-        $undefined = $links->filter(fn ($link) => $link->competencyVersion->definition === self::NO_DEFINITION)->map(fn ($link) => $link->competencyVersion->competency->code);
-        $short = $links->filter(fn ($link) => array_diff(ProficiencyScale::codes(), $link->competencyVersion->proficiencyLevels->pluck('level_code')->all()))
-            ->map(fn ($link) => $link->competencyVersion->competency->code);
+        $versions  = $this->competencyVersions()->with('proficiencyLevels:id,competency_version_id,level_code')->get();
+        $undefined = $versions->where('definition', self::NO_DEFINITION)->count();
+        $short     = $versions->filter(fn ($version) => array_diff(ProficiencyScale::codes(), $version->proficiencyLevels->pluck('level_code')->all()))->map(fn ($version) => $version->competency->code);
 
-        return array_values(array_filter([
-            $this->legal_basis ? null : 'Chưa có căn cứ ban hành.',
-            $this->effective_from ? null : 'Chưa có ngày hiệu lực.',
-            $links->isEmpty() ? 'Chưa có Bộ chuẩn nào.' : null,
-            $undefined->isEmpty() ? null : 'Bộ chuẩn chưa có định nghĩa: ' . $undefined->take(5)->implode(', ') . ($undefined->count() > 5 ? '…' : '') . '.',
-            $short->isEmpty() ? null : 'Bộ chuẩn chưa đủ cấp độ L1–L5: ' . $short->take(5)->implode(', ') . ($short->count() > 5 ? '…' : '') . '.',
-        ]));
+        return array_filter([
+            'legal_basis'    => $this->legal_basis ? null : 'Chưa có căn cứ ban hành.',
+            'effective_from' => $this->effective_from ? null : 'Chưa có ngày hiệu lực.',
+            'standards'      => $versions->isEmpty() ? 'Chưa có Bộ chuẩn nào.' : null,
+            'definition'     => $undefined ? "{$undefined}/{$versions->count()} Bộ chuẩn chưa có định nghĩa." : null,
+            'levels'         => $short->isEmpty() ? null : 'Bộ chuẩn chưa đủ 5 mức: ' . $short->take(5)->implode(', ') . ($short->count() > 5 ? ' và ' . ($short->count() - 5) . ' Bộ chuẩn khác' : '') . '.',
+        ]);
     }
 
     /** Gỡ một Bộ chuẩn khỏi bản nháp. Hồ sơ vị trí đang dùng mà không còn khung nào chứa thì không cho gỡ. */
@@ -135,18 +198,23 @@ class CompetencyFramework extends Model
         if ($used) {
             throw new DomainException("{$competency->code} đang được {$used} hồ sơ vị trí dùng, hãy bỏ khỏi các hồ sơ đó trước.");
         }
-        $link->delete();
-        ActivityLogger::log('competency', 'framework.standard_removed', $this, ['code' => $competency->code]);
+        DB::transaction(function () use ($link, $competency) {
+            $link->delete();
+            ActivityLogger::record('competency', 'framework.standard_removed', $this, ['code' => $competency->code]);
+        });
 
         return $competency;
     }
 
+    /** Khung chưa có quy tắc chấm điểm còn hiệu lực thì tự gắn quy tắc mặc định, vì gửi duyệt xong là khóa. */
     public function submit(User $user): void
     {
         $this->transition(Status::Draft, Status::InReview, $user, function (self $framework) use ($user) {
             $this->assertComplete($framework);
 
-            return ['submitted_by' => $user->id, 'submitted_at' => now(), 'returned_reason' => null, 'returned_at' => null];
+            $rule = $framework->scoringRuleVersion?->isInForce() ? $framework->scoring_rule_version_id : ScoringRuleVersion::defaultId();
+
+            return ['scoring_rule_version_id' => $rule, 'submitted_by' => $user->id, 'submitted_at' => now(), 'returned_reason' => null, 'returned_at' => null];
         });
     }
 
@@ -217,7 +285,7 @@ class CompetencyFramework extends Model
             }
             $fresh->forceFill(['status' => $to, ...$attributes($fresh)])->save();
 
-            ActivityLogger::log('competency', "framework.{$to->value}", $fresh, ['actor_id' => $user->id, 'from' => $from->value, 'to' => $to->value], LogLevel::Info, null, $reason);
+            ActivityLogger::record('competency', "framework.{$to->value}", $fresh, ['actor_id' => $user->id, 'from' => $from->value, 'to' => $to->value, ...($reason === null ? [] : ['reason' => $reason])], LogLevel::Info, $reason);
         });
 
         $this->refresh();

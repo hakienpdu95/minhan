@@ -3,6 +3,7 @@
 namespace Modules\CompetencyFramework\Services;
 
 use Illuminate\Support\Collection;
+use Modules\CompetencyFramework\Models\Competency;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\CompetencyFramework\Models\CompetencyVersion;
 use Modules\CompetencyFramework\Models\Criterion;
@@ -62,6 +63,19 @@ final class FrameworkContent
                 'code' => $skill->skill->open_code, 'ref_code' => $skill->skill->ref_code, ...$skill->only(['name', 'definition', 'replaced_by_code']), 'criteria' => $of($skill->id),
             ])->values()->all(),
         ];
+    }
+
+    /** @return array<string, string> mã nhóm => mã Bộ chuẩn kế tiếp nên dùng, ví dụ NL-CHUNG-07 thì gợi ý NL-CHUNG-08 */
+    public static function nextRefs(Collection $groups): array
+    {
+        $used = Competency::withTrashed()->join('competency_domains as d', 'd.id', '=', 'competencies.domain_id')->whereIn('d.code', $groups->pluck('code'))
+            ->toBase()->get(['d.code as group', 'competencies.code'])->groupBy('group');
+
+        return $groups->mapWithKeys(function (array $group) use ($used) {
+            $last = $used->get($group['code'], collect())->pluck('code')->filter(fn ($code) => preg_match('/\d$/', (string) $code))->sort(SORT_NATURAL)->last();
+
+            return [$group['code'] => $last === null ? '' : preg_replace_callback('/\d+$/', fn ($m) => str_pad((string) ((int) $m[0] + 1), strlen($m[0]), '0', STR_PAD_LEFT), $last)];
+        })->all();
     }
 
     /** @return Collection<int, array> các nhóm Bộ chuẩn của khung */

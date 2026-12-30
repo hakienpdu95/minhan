@@ -66,7 +66,7 @@ class Consent extends Model
                 'recorded_by'     => $recordedBy?->id,
             ]);
             $consent->scopes()->createMany(array_map(fn (DataCategory $c) => ['data_category' => $c, 'is_allowed' => true], $categories));
-            ActivityLogger::log('privacy', 'consent.granted', $consent, ['actor_id' => $recordedBy?->id]);
+            ActivityLogger::record('privacy', 'consent.granted', $consent, ['actor_id' => $recordedBy?->id]);
 
             return $consent;
         });
@@ -86,7 +86,7 @@ class Consent extends Model
             if ($categories === [] || ! $this->scopes()->where('is_allowed', true)->exists()) {
                 $this->update(['withdrawn_at' => $this->withdrawn_at ?? now()]);
             }
-            ActivityLogger::log('privacy', 'consent.withdrawn', $this,
+            ActivityLogger::record('privacy', 'consent.withdrawn', $this,
                 ['actor_id' => $actor?->id, 'reference' => $reference, 'categories' => implode(',', array_column($categories, 'value')) ?: 'all'], LogLevel::Warning);
         });
     }

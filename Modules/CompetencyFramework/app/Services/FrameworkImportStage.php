@@ -19,17 +19,17 @@ class FrameworkImportStage
 
     public function __construct(private readonly FrameworkCsv $csv) {}
 
-    public function put(UploadedFile $file, User $user): string
+    public function put(UploadedFile $file, User $user, ?string $owner = null): string
     {
         $this->purge();
         $document = strtolower($file->getClientOriginalExtension()) === 'csv' ? $this->csv->toDocument($file->getRealPath()) : $this->json($file->getContent());
         $token    = (string) Str::uuid();
-        $saved    = $this->disk()->put($this->path($token), json_encode(['user' => $user->id, 'name' => $file->getClientOriginalName(), 'document' => $document], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
+        $saved    = $this->disk()->put($this->path($token), json_encode(['user' => $user->id, 'name' => $file->getClientOriginalName(), 'owner' => $owner, 'document' => $document], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
 
         return $saved ? $token : throw new DomainException('Không lưu tạm được file, hãy thử lại.');
     }
 
-    /** @return array{name: string, document: array}|null null nếu đã ghi, đã hủy, quá hạn hoặc không phải của người này */
+    /** @return array{name: string, owner: ?string, document: array}|null null nếu đã ghi, đã hủy, quá hạn hoặc không phải của người này */
     public function find(string $token, User $user): ?array
     {
         if (! Str::isUuid($token) || ! $this->disk()->exists($this->path($token)) || $this->expired($this->path($token))) {

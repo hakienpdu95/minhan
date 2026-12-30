@@ -2,54 +2,38 @@
 
 namespace Modules\RoleProfile\Data;
 
-use Modules\RoleProfile\Enums\RoleProfileStatus;
-use Spatie\LaravelData\Attributes\Validation\AfterOrEqual;
-use Spatie\LaravelData\Attributes\Validation\Between;
-use Spatie\LaravelData\Attributes\Validation\Exists;
-use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Nullable;
-use Spatie\LaravelData\Attributes\Validation\Required;
-use Spatie\LaravelData\Attributes\Validation\StringType;
+use Illuminate\Validation\Rule;
+use Modules\RoleProfile\Support\SelectableCompetencies;
 use Spatie\LaravelData\Data;
 
+/** Hồ sơ mới luôn là bản nháp; nội dung và ngày hiệu lực nhập ở trang hồ sơ. */
 class StoreRoleProfileData extends Data
 {
     public function __construct(
-        #[Required, Exists('job_positions', 'id')]
         public readonly string $job_position_id,
-
-        #[Required, StringType, Max(20)]
-        public readonly string $version,
-
-        #[Nullable, Exists('organizations', 'id')]
         public readonly ?string $organization_id,
-
-        #[Nullable]
-        public readonly ?string $effective_from,
-
-        #[Nullable, AfterOrEqual('effective_from')]
-        public readonly ?string $effective_to,
-
-        #[Nullable, StringType, Max(255)]
-        public readonly ?string $target_output,
-
-        #[Nullable, StringType]
-        public readonly ?string $responsibility_scope,
-
-        #[Nullable, Between(1, 60)]
-        public readonly ?int $review_cycle_months,
-
-        #[Nullable, Exists('users', 'id')]
-        public readonly ?string $approver_id,
-
-        public readonly RoleProfileStatus $status = RoleProfileStatus::Draft,
+        public readonly string $framework_code,
+        public readonly ?string $copy_from = null,
     ) {}
+
+    public static function rules(): array
+    {
+        return [
+            'job_position_id' => ['required', 'exists:job_positions,id'],
+            'organization_id' => ['nullable', 'exists:organizations,id'],
+            'framework_code'  => self::frameworkRules(request()->user()?->can('cfm.full') ? request('organization_id') : request()->user()?->organization_id),
+            // Cùng tổ chức hay không: kiểm tra ở StoreRoleProfileAction, nơi biết tổ chức thật của hồ sơ.
+            'copy_from'       => ['nullable', 'uuid'],
+        ];
+    }
+
+    public static function frameworkRules(?string $organizationId): array
+    {
+        return ['required', 'string', Rule::in(SelectableCompetencies::options($organizationId ?: null)->pluck('code'))];
+    }
 
     public static function messages(): array
     {
-        return [
-            'review_cycle_months.between' => 'Chu kỳ rà soát phải từ :min đến :max tháng.',
-            'approver_id.exists'          => 'Người phê duyệt không hợp lệ.',
-        ];
+        return ['framework_code.*' => 'Chọn khung năng lực của tổ chức này hoặc khung dùng chung.'];
     }
 }

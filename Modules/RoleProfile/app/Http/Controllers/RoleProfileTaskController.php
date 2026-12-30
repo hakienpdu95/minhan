@@ -17,31 +17,24 @@ class RoleProfileTaskController extends Controller
     {
         $this->authorize('update', $roleProfile);
 
-        $payload = $request->all();
-        foreach (['complexity_level', 'risk_level'] as $key) {
-            if (($payload[$key] ?? null) === '') {
-                $payload[$key] = null;
-            }
-        }
+        $action->handle($roleProfile, StoreRoleProfileTaskData::validateAndCreate($request->all()));
 
-        $data = StoreRoleProfileTaskData::validateAndCreate($payload);
-        $action->handle($roleProfile, $data);
-
-        return redirect()->route('backend.role-profiles.edit', $roleProfile)
+        return redirect()->to(route('backend.role-profiles.edit', $roleProfile) . '#nhiem-vu')
             ->with('success', 'Đã thêm nhiệm vụ.');
     }
 
     public function update(Request $request, RoleProfile $roleProfile, RoleProfileTask $task): RedirectResponse
     {
         $this->authorize('update', $roleProfile);
-        $task->update($request->validate([
+        $data = $request->validate([
             'name'                => ['required', 'string', 'max:255'],
             'description'         => ['nullable', 'string', 'max:20000'],
             'expected_output'     => ['nullable', 'string', 'max:20000'],
             'evaluation_criteria' => ['nullable', 'string', 'max:20000'],
-        ]));
+        ]);
+        RoleProfile::whileDraft($roleProfile->id, fn () => $task->update($data));
 
-        return redirect()->route('backend.role-profiles.edit', $roleProfile)->with('success', 'Đã lưu nhiệm vụ.');
+        return redirect()->to(route('backend.role-profiles.edit', $roleProfile) . '#nhiem-vu')->with('success', 'Đã lưu nhiệm vụ.');
     }
 
     public function destroy(RoleProfile $roleProfile, RoleProfileTask $task, DestroyRoleProfileTaskAction $action): RedirectResponse
@@ -50,7 +43,7 @@ class RoleProfileTaskController extends Controller
 
         $action->handle($task);
 
-        return redirect()->route('backend.role-profiles.edit', $roleProfile)
+        return redirect()->to(route('backend.role-profiles.edit', $roleProfile) . '#nhiem-vu')
             ->with('success', 'Đã xóa nhiệm vụ.');
     }
 }

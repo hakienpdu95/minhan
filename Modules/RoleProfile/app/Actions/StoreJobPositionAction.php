@@ -20,6 +20,8 @@ class StoreJobPositionAction
         $isGlobalManager = $actor->can(P::CFM_FULL->value);
         $organizationId  = $isGlobalManager ? $data->organization_id : $actor->organization_id;
 
+        JobPosition::assertCodeFree($organizationId, $data->code);
+
         return JobPosition::create([
             'organization_id' => $organizationId,
             'job_category_id' => $this->resolveJobCategoryId($data->job_category_code),

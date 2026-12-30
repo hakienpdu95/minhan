@@ -22,11 +22,11 @@ class HttpSnapshotData extends Data
     {
         return new self(
             method:     HttpMethod::fromString($req->method()),
-            url:        substr($req->fullUrl(), 0, 2000),
+            url:        mb_substr(mb_scrub($req->fullUrl()), 0, 2000),
             routeName:  $req->route()?->getName(),
             statusCode: null,
             durationMs: null,
-            userAgent:  $req->userAgent() ? substr($req->userAgent(), 0, 500) : null,
+            userAgent:  $req->userAgent() ? mb_substr(mb_scrub($req->userAgent()), 0, 500) : null,
         );
     }
 }

@@ -21,24 +21,30 @@ class ResolvePersonRoleProfileHandler implements QueryHandlerInterface
 
         if ($roleProfileId !== null) {
             $roleProfile = RoleProfile::find($roleProfileId);
+            // Lần đánh giá trước dùng bản đã thu hồi thì phân tích mới theo bản đang hiệu lực của cùng vị trí, tổ chức.
+            if ($roleProfile?->status === RoleProfileStatus::Retired) {
+                $roleProfile = RoleProfile::where(['job_position_id' => $roleProfile->job_position_id, 'organization_id' => $roleProfile->organization_id])
+                    ->where('status', RoleProfileStatus::Active)->latest('effective_from')->first();
+            }
             if ($roleProfile !== null) {
                 return $roleProfile;
             }
         }
 
-        $positionId = Membership::query()
+        $membership = Membership::query()
             ->where('person_id', $query->personId)
             ->activeNow()
             ->whereNotNull('position_id')
-            ->value('position_id');
+            ->first(['position_id', 'organization_id']);
 
-        if ($positionId === null) {
+        if ($membership === null) {
             return null;
         }
 
         return RoleProfile::query()
-            ->where('job_position_id', $positionId)
+            ->where('job_position_id', $membership->position_id)
             ->where('status', RoleProfileStatus::Active->value)
+            ->orderByRaw('organization_id = ? DESC', [$membership->organization_id]) // một vị trí có thể có hồ sơ ở nhiều tổ chức
             ->latest('effective_from')
             ->first();
     }

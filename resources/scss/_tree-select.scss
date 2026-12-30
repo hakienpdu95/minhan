@@ -1,0 +1,36 @@
+// Ô chọn dạng cây (resources/js/shared/tree-select.js). !important: kiểu chung của .ts-dropdown .option cũng dùng.
+.ts-dropdown .tree-group,
+.ts-dropdown .tree-leaf {
+    --step: 1.25rem;
+
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    padding-left: calc(.75rem + var(--depth) * var(--step)) !important;
+
+    span { flex: 1; min-width: 0; }
+    small { flex: none; max-width: 45%; text-align: right; opacity: .7; }
+
+    @media (max-width: 40rem) { --step: .75rem; }
+}
+
+.ts-dropdown .tree-group {
+    font-weight: 500;
+
+    &[data-depth='0'] { font-weight: 700; }
+
+    i { flex: none; width: .75rem; font-style: normal; opacity: .7; }
+    small { font-weight: 400; }
+}
+
+.ts-dropdown .tree-leaf {
+    padding-left: calc(2rem + var(--depth) * var(--step)) !important;
+
+    // Màn hình hẹp: mã và ghi chú xuống dưới tên.
+    @media (max-width: 40rem) {
+        display: block;
+
+        span, small { display: block; max-width: none; text-align: left; }
+    }
+}
+.ts-dropdown-content:has(.tree-group) { max-height: 22rem !important; }

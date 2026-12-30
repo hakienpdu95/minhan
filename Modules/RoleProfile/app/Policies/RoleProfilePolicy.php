@@ -4,6 +4,7 @@ namespace Modules\RoleProfile\Policies;
 
 use App\Enums\PermissionEnum as P;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 use Modules\RoleProfile\Models\RoleProfile;
 
 class RoleProfilePolicy
@@ -33,8 +34,13 @@ class RoleProfilePolicy
         return $this->view($user, $roleProfile);
     }
 
-    public function delete(User $user, RoleProfile $roleProfile): bool
+    /** Quản trị cao nhất đi qua mọi policy, nên DestroyRoleProfileAction vẫn phải tự kiểm. */
+    public function delete(User $user, RoleProfile $roleProfile): Response
     {
-        return $this->view($user, $roleProfile);
+        return match (true) {
+            ! $this->view($user, $roleProfile) => Response::deny(),
+            ! $roleProfile->isDraft()          => Response::deny(RoleProfile::UNDELETABLE),
+            default                            => Response::allow(),
+        };
     }
 }

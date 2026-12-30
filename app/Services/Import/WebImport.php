@@ -96,7 +96,7 @@ class WebImport
         } finally {
             DB::rollBack();
         }
-        $this->log('previewed', $batch, $user);
+        ActivityLogger::log('reporting', 'import.previewed', null, $batch->logContext($user));
 
         return $batch;
     }
@@ -105,7 +105,6 @@ class WebImport
     {
         $batch = $this->run($staged, $user);
         $this->discard($token);
-        $this->log('committed', $batch, $user);
 
         return $batch;
     }
@@ -167,14 +166,6 @@ class WebImport
             ?: throw new DomainException('Tổ chức của bạn chưa có mã số thuế trong hệ thống. Hãy bổ sung ở trang Tổ chức trước khi nạp file.');
 
         return new ImportScope($organizationId, $fileName, taxCode: $taxCode, key: $organizationId);
-    }
-
-    private function log(string $action, ImportBatch $batch, User $user): void
-    {
-        ActivityLogger::log('reporting', "import.{$action}", $action === 'committed' ? $batch : null, [
-            'actor_id' => $user->id, 'dataset' => $batch->dataset, 'rows_received' => $batch->rows_received, 'rows_created' => $batch->rows_created,
-            'rows_updated' => $batch->rows_updated, 'rows_duplicate' => $batch->rows_duplicate, 'rows_error' => $batch->rows_error,
-        ]);
     }
 
     private function expired(string $path): bool

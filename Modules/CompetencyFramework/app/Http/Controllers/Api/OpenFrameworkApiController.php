@@ -18,8 +18,8 @@ class OpenFrameworkApiController extends Controller
         $page    = CompetencyFramework::published()
             ->when($filters['code'] ?? null, fn ($q, $code) => $q->where('code', $code))
             ->when($filters['version'] ?? null, fn ($q, $version) => $q->where('version', $version))
-            ->orderBy('code')->paginate($filters['per_page'] ?? FrameworkLookup::PER_PAGE)
-            ->through(fn (CompetencyFramework $framework) => FrameworkContent::header($framework) + ['groups' => FrameworkContent::groups($framework)]);
+            ->with('organization')->orderBy('code')->paginate($filters['per_page'] ?? FrameworkLookup::PER_PAGE)
+            ->through(fn (CompetencyFramework $framework) => self::header($framework) + ['groups' => FrameworkContent::groups($framework)]);
 
         return $this->page($page);
     }
@@ -32,7 +32,13 @@ class OpenFrameworkApiController extends Controller
             return response()->json(['message' => 'Không có khung này ở trạng thái hiệu lực.'], 404);
         }
 
-        return $this->page(FrameworkLookup::standards($framework, $filters), ['framework' => FrameworkContent::header($framework)]);
+        return $this->page(FrameworkLookup::standards($framework, $filters), ['framework' => self::header($framework)]);
+    }
+
+    /** Không để trong FrameworkContent::header(): file xuất ra không mang theo tổ chức, vì tổ chức khác nhau ở mỗi máy. */
+    private static function header(CompetencyFramework $framework): array
+    {
+        return FrameworkContent::header($framework) + ['organization' => $framework->organization?->name];
     }
 
     private function page($page, array $extra = []): JsonResponse

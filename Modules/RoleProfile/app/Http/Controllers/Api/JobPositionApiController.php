@@ -9,11 +9,14 @@ use Illuminate\Http\Request;
 use Modules\RoleProfile\Enums\JobPositionSectorType;
 use Modules\RoleProfile\Http\Resources\JobPositionListResource;
 use Modules\RoleProfile\Models\JobPosition;
+use Modules\RoleProfile\Models\RoleProfile;
 use Modules\RoleProfile\Queries\ListJobPositionsHandler;
 use Modules\RoleProfile\Queries\ListJobPositionsQuery;
+use Modules\RoleProfile\Support\PositionCatalog;
 
 class JobPositionApiController extends Controller
 {
+    /** Cây nghề cho ô "Tên vị trí". */
     public function suggestions(Request $request): JsonResponse
     {
         $this->authorize('viewAny', JobPosition::class);
@@ -42,23 +45,15 @@ class JobPositionApiController extends Controller
         $allowCreate = $isGlobalManager
             || ! in_array($orgType, [OrganizationType::Authority, OrganizationType::TrainingCenter], true);
 
-        $positions = JobPosition::query()
-            ->whereNull('organization_id')
-            ->whereIn('sector_type', $allowedSectors)
-            ->assignable()
-            ->with('jobCategory:id,code')
-            ->orderBy('name')
-            ->get(['id', 'name', 'code', 'job_category_id']);
+        return response()->json(PositionCatalog::tree($allowedSectors) + ['allow_create' => $allowCreate]);
+    }
 
-        return response()->json([
-            'data' => $positions->map(fn (JobPosition $p) => [
-                'id'                => $p->id,
-                'name'              => $p->name,
-                'code'              => $p->code,
-                'job_category_code' => $p->jobCategory?->code,
-            ]),
-            'allow_create' => $allowCreate,
-        ]);
+    /** Cây vị trí cho ô "Vị trí việc làm" khi tạo hồ sơ. */
+    public function tree(Request $request): JsonResponse
+    {
+        $this->authorize('create', RoleProfile::class);
+
+        return response()->json(PositionCatalog::positions($request->user()));
     }
 
     public function index(Request $request, ListJobPositionsHandler $handler): JsonResponse

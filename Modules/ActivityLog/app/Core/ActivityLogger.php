@@ -3,11 +3,28 @@
 namespace Modules\ActivityLog\Core;
 
 use App\Enums\AuditResult;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 use Modules\ActivityLog\Actions\WriteActivityLogAction;
 use Modules\ActivityLog\Enums\LogLevel;
 
 final class ActivityLogger
 {
+    /** Số giao dịch bọc sẵn bên ngoài. Test chạy trong một giao dịch nên đặt là 1, để vẫn bắt được chỗ gọi record() ngoài giao dịch. */
+    public static int $outerLevel = 0;
+
+    /**
+     * Ghi nhật ký bắt buộc: không ghi được thì ném lỗi. Gọi trong cùng DB::transaction với thay đổi nghiệp vụ để cả hai cùng thành công hoặc cùng hoàn tác.
+     * Dùng cho thao tác sửa, xóa dữ liệu phải tra lại được; log() chỉ hợp với việc không đổi dữ liệu, như đăng nhập, bị từ chối quyền, xem trước file.
+     */
+    public static function record(string $module, string $action, mixed $subject, array $context = [], LogLevel $level = LogLevel::Info, ?string $purpose = null): void
+    {
+        if (DB::transactionLevel() <= self::$outerLevel) {
+            throw new LogicException("Nhật ký {$module}.{$action} phải ghi trong cùng giao dịch với thay đổi.");
+        }
+        WriteActivityLogAction::run(app(LogEntryBuilder::class)->build($module, $action, $subject, $context, $level, null, $purpose, AuditResult::Allowed));
+    }
+
     public static function log(
         string      $module,
         string      $action,
@@ -50,20 +67,5 @@ final class ActivityLogger
     public static function warning(string $m, string $a, mixed $s = null, array $c = []): void
     {
         self::log($m, $a, $s, $c, LogLevel::Warning);
-    }
-
-    public static function error(
-        string $m,
-        string $a,
-        mixed  $s    = null,
-        array  $c    = [],
-        string $desc = '',
-    ): void {
-        self::log($m, $a, $s, $c, LogLevel::Error, $desc ?: null);
-    }
-
-    public static function critical(string $m, string $a, mixed $s = null, array $c = []): void
-    {
-        self::log($m, $a, $s, $c, LogLevel::Critical);
     }
 }

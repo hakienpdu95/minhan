@@ -16,6 +16,14 @@ enum ProficiencyScale: int
         return 'L' . $this->value;
     }
 
+    /** Chữ hiển thị của mã trong file: "L3" thành "Thành thạo (mức 3/5)". */
+    public static function name(string $code): string
+    {
+        $level = self::from((int) substr($code, 1));
+
+        return "{$level->label()} (mức {$level->value}/5)";
+    }
+
     /** @return list<string> L1…L5 */
     public static function codes(): array
     {
@@ -43,6 +51,22 @@ enum ProficiencyScale: int
             self::Expert     => 'Chuyên gia',
             self::Leading    => 'Dẫn dắt và đổi mới sáng tạo',
         };
+    }
+
+    /** Một dòng đủ nghĩa: "Thành thạo (mức 3/5): Làm việc độc lập". */
+    public function line(): string
+    {
+        return "{$this->label()} (mức {$this->value}/5): {$this->standard()}";
+    }
+
+    /** "2 đến 3" hoặc "2-3" thành "Thực hành đến Thành thạo"; không phải cấp độ thì giữ nguyên chữ. */
+    public static function range(?string $text): ?string
+    {
+        if (! preg_match('/^\s*([1-5])(?:\s*(?:-|–|đến)\s*([1-5]))?\s*$/u', (string) $text, $m)) {
+            return $text;
+        }
+
+        return collect([$m[1], $m[2] ?? $m[1]])->unique()->map(fn ($value) => self::from((int) $value)->label())->implode(' đến ');
     }
 
     public function standard(): string

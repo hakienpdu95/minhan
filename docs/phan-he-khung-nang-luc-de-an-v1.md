@@ -67,7 +67,7 @@ Nằm trong trang Cung – cầu lao động (`SupplyDemandReport`), đóng băn
 ## Chờ Sở quyết định (chưa viết vào code)
 
 - Mã chính thức và nội dung 56 bộ chuẩn; tiêu chí từng cấp độ.
-- Trọng số từng nguồn chấm, và quy tắc gắn với khung `PT-KNL`.
+- Trọng số từng nguồn chấm. Trang khung không còn mục chọn quy tắc: khi gửi duyệt, khung tự gắn quy tắc mặc định `RULE-DEFAULT` (trung bình cộng, chưa phân biệt nguồn chấm).
 - Danh sách vị trí thí điểm chính thức, bộ chuẩn và cấp độ yêu cầu của từng vị trí.
 
 Khung đã có luồng duyệt hai người, xem `docs/phan-he-khung-nang-luc-mo-v1.md`; `PT-KNL` vẫn giữ ở nháp cho tới khi Sở ban hành. Quy tắc chấm điểm chưa có luồng duyệt.

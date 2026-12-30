@@ -14,6 +14,8 @@ use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\Appraisal\Services\CompetencyScorer;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
+use Modules\RoleProfile\Enums\RoleProfileStatus;
+use Modules\RoleProfile\Models\RoleProfile;
 use Modules\RoleProfile\Models\RoleProfileCompetency;
 
 class StoreAppraisalAssignmentAction
@@ -38,7 +40,11 @@ class StoreAppraisalAssignmentAction
             throw new \DomainException('Hạn chót phải nằm trong khoảng thời gian của đợt đánh giá.');
         }
 
-        $this->ensureFrameworkCanScore($data);
+        if (RoleProfile::whereKey($data->role_profile_id)->where('status', RoleProfileStatus::Retired)->exists()) {
+            throw new \DomainException('Hồ sơ vị trí này đã thu hồi. Hãy chọn phiên bản đang hiệu lực.');
+        }
+
+        $this->ensureFrameworkCanScore($cycle, $data);
 
         $exists = $cycle->assignments()
             ->where('subject_person_id', $data->subject_person_id)
@@ -70,11 +76,14 @@ class StoreAppraisalAssignmentAction
     }
 
     /** Báo ngay khi giao việc, thay vì để người chấm làm xong mới biết phiếu không chốt được. */
-    private function ensureFrameworkCanScore(StoreAppraisalAssignmentData $data): void
+    private function ensureFrameworkCanScore(AppraisalCycle $cycle, StoreAppraisalAssignmentData $data): void
     {
         $framework = CompetencyFramework::findOrFail($data->framework_version_id);
         if ($framework->status !== CompetencyFrameworkStatus::Active) {
             throw new \DomainException("Khung năng lực {$framework->code} {$framework->version} đang ở trạng thái \"{$framework->status->label()}\", chưa dùng để đánh giá được.");
+        }
+        if (! $framework->isUsableBy($cycle->organization_id)) {
+            throw new \DomainException("Khung năng lực {$framework->code} là khung riêng của {$framework->ownerLabel()}, đợt đánh giá này không dùng được.");
         }
         app(CompetencyScorer::class)->ruleFor($framework->id);
 

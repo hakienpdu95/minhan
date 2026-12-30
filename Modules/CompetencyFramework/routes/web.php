@@ -1,17 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\CompetencyFramework\Http\Controllers\Api\CompetencyFrameworkApiController;
 use Modules\CompetencyFramework\Http\Controllers\CompetencyFrameworkController;
 use Modules\CompetencyFramework\Http\Controllers\FrameworkImportController;
 use Modules\CompetencyFramework\Http\Controllers\OpenFrameworkController;
 
 // Tra cứu công khai, không cần đăng nhập.
 Route::get('tra-cuu/khung-nang-luc', OpenFrameworkController::class)->middleware('throttle:60,1')->name('open-frameworks.index');
-
-Route::middleware(['auth'])->prefix('backend/api')->name('backend.api.')->group(function () {
-    Route::get('competency-frameworks', [CompetencyFrameworkApiController::class, 'index'])->name('competency-frameworks');
-});
 
 Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
     // Đặt trước resource để "import" không bị hiểu là mã khung.
@@ -32,6 +27,8 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         Route::post('submit', 'submit')->name('submit');
         Route::post('approve', 'approve')->name('approve');
         Route::post('return', 'sendBack')->name('return');
+        Route::post('standards', 'addStandard')->name('standards.store');
+        Route::put('standards/{code}', 'updateStandard')->name('standards.update');
         Route::delete('standards/{code}', 'removeStandard')->name('standards.destroy');
     });
 

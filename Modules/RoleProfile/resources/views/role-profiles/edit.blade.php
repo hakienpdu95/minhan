@@ -2,273 +2,118 @@
 @section('title', 'Hồ sơ vị trí — ' . $roleProfile->jobPosition->name . ' ' . $roleProfile->version)
 
 @section('content')
+@php
+    use Modules\RoleProfile\Enums\IssueStatus;
+    use Modules\RoleProfile\Enums\RoleProfileStatus;
 
-<div class="flex items-center justify-between mb-6">
-    <div>
-        <h1 class="text-2xl font-bold text-base-content">{{ $roleProfile->jobPosition->name }} — {{ $roleProfile->version }}</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">
-            @if($roleProfile->jobPosition->code){{ $roleProfile->jobPosition->code }} · @endif{{ $roleProfile->organization?->name }}
-            · <span class="badge badge-sm {{ $roleProfile->status->badgeClass() }}">{{ $roleProfile->status->label() }}</span>
-        </p>
-        @if($roleProfile->source_reference)<p class="text-sm text-base-content/60 mt-0.5">Nguồn: {{ $roleProfile->source_reference }}</p>@endif
+    $editable    = $roleProfile->isDraft(); // bản đã ban hành chỉ để xem
+    $openIssues  = $roleProfile->issues->where('status', IssueStatus::Open);
+    $flagged     = $openIssues->pluck('field')->filter()->values();
+    $unconfirmed = $roleProfile->requirements->whereNull('confirmed_at')->count();
+    $hasScope    = filled($roleProfile->responsibility_scope) && filled($roleProfile->job_description);
+
+    // Thứ tự tab là thứ tự làm việc. state: ok = xong, todo = còn việc.
+    $tabs = array_filter([
+        'ra-soat'   => $roleProfile->issues->isEmpty() ? null : ['label' => 'Rà soát', 'view' => '_issues', 'count' => $openIssues->count() ?: null, 'ok' => $openIssues->isEmpty()],
+        'mo-ta'     => ['label' => 'Mô tả công việc', 'view' => '_description', 'count' => null, 'ok' => $hasScope],
+        'nhiem-vu'  => ['label' => 'Nhiệm vụ', 'view' => '_tasks', 'count' => $roleProfile->tasks->count(), 'ok' => $roleProfile->tasks->isNotEmpty()],
+        'nang-luc'  => ['label' => 'Năng lực', 'view' => '_competencies', 'count' => $roleProfile->competencies->count(), 'ok' => $roleProfile->competencies->isNotEmpty()],
+        'dieu-kien' => ['label' => 'Điều kiện đầu vào', 'view' => '_requirements', 'count' => $roleProfile->requirements->count(), 'ok' => $roleProfile->requirements->isNotEmpty() && ! $unconfirmed],
+        'ban-hanh'  => ['label' => 'Ban hành', 'view' => '_publish', 'count' => null, 'ok' => $roleProfile->status !== RoleProfileStatus::Draft],
+    ]);
+@endphp
+
+<div x-data="{
+        tab: '', keys: @js(array_keys($tabs)), store: 'role-profile-tab:{{ $roleProfile->id }}',
+        init() {
+            const hash = location.hash.slice(1), last = @js($errors->any()) ? sessionStorage.getItem(this.store) : null;
+            this.show([hash, last, @js($openIssues->isNotEmpty() ? 'ra-soat' : 'mo-ta')].find(key => this.keys.includes(key)));
+        },
+        show(key) {
+            if (!this.keys.includes(key)) return;
+            this.tab = key;
+            sessionStorage.setItem(this.store, key);
+            history.replaceState(null, '', '#' + key);
+            this.$nextTick(() => { const nav = this.$refs.nav, item = nav.querySelector('[aria-current]'); if (item) nav.scrollLeft = item.offsetLeft - nav.offsetLeft - 16; });
+        },
+        // Chỉ cuộn khi thanh tab đã trôi khỏi màn hình.
+        go(key) { this.show(key); this.$nextTick(() => this.$refs.nav.getBoundingClientRect().top < 0 && this.$refs.nav.scrollIntoView({ block: 'start' })); },
+    }" @hashchange.window="show(location.hash.slice(1))">
+
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-bold">{{ $roleProfile->jobPosition->name }}</h1>
+            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-base-content/70 mt-1">
+                <span class="badge badge-sm {{ $roleProfile->status->badgeClass() }}">{{ $roleProfile->status->label() }}</span>
+                @if ($versions->count() > 1)
+                <span class="w-56"><select aria-label="Phiên bản" class="select select-bordered select-sm w-full ts-init" onchange="location.href = this.value">
+                    @foreach ($versions as $item)<option value="{{ route('backend.role-profiles.edit', $item) }}" @selected($item->id === $roleProfile->id)>{{ $item->version }} · {{ $item->status->label() }}</option>@endforeach
+                </select></span>
+                @else
+                <span>{{ $roleProfile->version }}</span>
+                @endif
+                @if ($roleProfile->jobPosition->code)<span class="font-mono">{{ $roleProfile->jobPosition->code }}</span>@endif
+                <span>{{ $roleProfile->organization?->name }}</span>
+            </p>
+            @if ($roleProfile->source_reference)<p class="text-sm text-base-content/70 mt-1">Nguồn: {{ $roleProfile->source_reference }}</p>@endif
+            @if ($roleProfile->change_reason)<p class="text-sm text-base-content/70 mt-1">{{ $roleProfile->source ? "Chép từ {$roleProfile->source->version}" : 'Phiên bản mới' }}{{ $roleProfile->creator ? ", {$roleProfile->creator->name} tạo" : '' }} ngày {{ $roleProfile->created_at->format('d/m/Y') }}. Lý do: {{ $roleProfile->change_reason }}</p>@endif
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            @if ($draft && $draft->id !== $roleProfile->id)
+            <a href="{{ route('backend.role-profiles.edit', $draft) }}" class="btn btn-primary btn-sm">Mở bản nháp {{ $draft->version }}</a>
+            @elseif (! $draft)
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('new-version').showModal()">Tạo phiên bản mới</button>
+            @endif
+            <a href="{{ route('backend.role-profiles.index') }}" class="btn btn-ghost btn-sm">Quay lại</a>
+        </div>
     </div>
-    <a href="{{ route('backend.role-profiles.index') }}" class="btn btn-ghost btn-sm">Quay lại</a>
+
+    @if ($errors->any())
+    <div role="alert" class="alert alert-error py-2 px-4 mb-4 text-sm"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+    @endif
+    @if ($roleProfile->status !== RoleProfileStatus::Draft)
+    <div class="alert py-2 px-4 mb-4 text-sm">Phiên bản này {{ $roleProfile->status === RoleProfileStatus::Active ? 'đang hiệu lực' : 'đã thu hồi' }}. {{ $draft ? "Nội dung mới đang soạn ở bản nháp {$draft->version}." : 'Muốn đổi nội dung, hãy tạo phiên bản mới.' }}</div>
+    @endif
+
+    <nav x-ref="nav" aria-label="Các phần của hồ sơ" class="flex overflow-x-auto bg-base-100 border border-base-200 rounded-box mb-4 px-2">
+        @foreach ($tabs as $key => $item)
+        <a href="#{{ $key }}" @click.prevent="go('{{ $key }}')" :aria-current="tab === '{{ $key }}' ? 'step' : null"
+           :class="tab === '{{ $key }}' ? 'border-primary font-semibold' : 'border-transparent text-base-content/70 hover:text-base-content'"
+           class="relative flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm">
+            <span class="size-2 rounded-full {{ $item['ok'] ? 'bg-success' : 'bg-warning' }}" aria-hidden="true"></span>
+            {{ $item['label'] }}<span class="sr-only">{{ $item['ok'] ? '(xong)' : '(còn việc)' }}</span>
+            @if ($item['count'] !== null)<span class="badge badge-sm badge-ghost">{{ $item['count'] }}</span>@endif
+        </a>
+        @endforeach
+    </nav>
+
+    @foreach ($tabs as $key => $item)
+    <section x-show="tab === '{{ $key }}'" x-cloak aria-label="{{ $item['label'] }}" class="card bg-base-100 border border-base-200">
+        <div class="card-body p-4 sm:p-6">
+            @include('roleprofile::role-profiles.' . $item['view'])
+        </div>
+    </section>
+    @endforeach
 </div>
 
-@if(session('success'))
-<div class="alert alert-success py-2 px-4 mb-4 text-sm">{{ session('success') }}</div>
+@if (! $draft)
+<dialog id="new-version" class="modal" @if ($errors->has('change_reason')) x-data x-init="$el.showModal()" @endif>
+    <div class="modal-box max-w-md">
+        <h3 class="font-bold text-lg">Tạo phiên bản v{{ $nextNo }}</h3>
+        <p class="py-2 text-sm">Bản nháp mới chép nội dung của {{ $base->version }} ({{ mb_strtolower($base->status->label()) }}) và các điểm chưa rà soát. {{ $base->version }} giữ nguyên cho đến khi bản mới được ban hành. Điều kiện đầu vào phải xác nhận lại.</p>
+        <form method="POST" action="{{ route('backend.role-profiles.new-version', $roleProfile) }}">@csrf
+            <label for="change_reason" class="text-xs font-medium">Lý do tạo phiên bản mới</label>
+            <textarea id="change_reason" name="change_reason" rows="3" maxlength="500" required placeholder="VD: Thêm nhiệm vụ chuyển đổi số theo Quyết định…" class="textarea textarea-bordered textarea-sm w-full mt-1">{{ old('change_reason') }}</textarea>
+            @error('change_reason')<p class="text-error text-xs mt-1">{{ $message }}</p>@enderror
+            <div class="modal-action mt-4">
+                <button class="btn btn-primary btn-sm">Tạo bản nháp</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('dialog').close()">Hủy</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>Đóng</button></form>
+</dialog>
 @endif
-
-@if($errors->any())
-<div class="alert alert-error py-3 px-4 mb-5 text-sm">
-    <ul class="list-disc list-inside">
-        @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-    </ul>
-</div>
-@endif
-
-@includeWhen($roleProfile->issues->isNotEmpty(), 'roleprofile::role-profiles._issues')
-
-<form method="POST" action="{{ route('backend.role-profiles.update', $roleProfile) }}" class="card bg-base-100 shadow-sm border border-base-200 mb-6">
-    @csrf @method('PUT')
-    <div class="card-body space-y-4">
-
-        <div class="form-control">
-            <label class="label py-0 pb-1.5"><span class="label-text font-medium">Giá trị đầu ra / Mục tiêu vị trí</span></label>
-            <input type="text" name="target_output" value="{{ old('target_output', $roleProfile->target_output) }}" class="input input-bordered input-sm w-full">
-        </div>
-
-        <div class="form-control">
-            <label class="label py-0 pb-1.5"><span class="label-text font-medium">Phạm vi trách nhiệm</span></label>
-            <textarea name="responsibility_scope" rows="3" class="textarea textarea-bordered textarea-sm w-full">{{ old('responsibility_scope', $roleProfile->responsibility_scope) }}</textarea>
-        </div>
-
-        <details class="border border-base-200 rounded-box" @if($roleProfile->job_description || $errors->has('job_description*')) open @endif>
-            <summary class="cursor-pointer px-4 py-3 font-medium text-sm">Bản mô tả công việc</summary>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 px-4 pb-4">
-                @foreach(\Modules\RoleProfile\Models\RoleProfile::SECTIONS as $key => $label)
-                @php($text = old("job_description.$key", $roleProfile->job_description[$key] ?? ''))
-                <div class="form-control">
-                    <label class="label py-0 pb-1.5" for="jd-{{ $key }}"><span class="label-text font-medium">{{ $label }}</span></label>
-                    <textarea id="jd-{{ $key }}" name="job_description[{{ $key }}]" rows="{{ min(10, max(2, substr_count($text, "\n") + intdiv(mb_strlen($text), 70) + 1)) }}" class="textarea textarea-bordered textarea-sm w-full">{{ $text }}</textarea>
-                </div>
-                @endforeach
-            </div>
-        </details>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="form-control">
-                <label class="label py-0 pb-1.5"><span class="label-text font-medium">Hiệu lực từ</span></label>
-                <input type="datetime-local" name="effective_from"
-                       value="{{ old('effective_from', $roleProfile->effective_from?->format('Y-m-d\TH:i')) }}"
-                       class="input input-bordered input-sm w-full">
-            </div>
-            <div class="form-control">
-                <label class="label py-0 pb-1.5"><span class="label-text font-medium">Hiệu lực đến</span></label>
-                <input type="datetime-local" name="effective_to"
-                       value="{{ old('effective_to', $roleProfile->effective_to?->format('Y-m-d\TH:i')) }}"
-                       class="input input-bordered input-sm w-full">
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="form-control">
-                <label class="label py-0 pb-1.5">
-                    <span class="label-text font-medium">Chu kỳ rà soát</span>
-                    <span class="label-text-alt text-xs text-base-content/40">Số tháng</span>
-                </label>
-                <input type="number" name="review_cycle_months" min="1" max="60"
-                       value="{{ old('review_cycle_months', $roleProfile->review_cycle_months) }}"
-                       class="input input-bordered input-sm w-full @error('review_cycle_months') input-error @enderror">
-                @error('review_cycle_months')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-            </div>
-            <div class="form-control">
-                <label class="label py-0 pb-1.5"><span class="label-text font-medium">Người phê duyệt</span></label>
-                <select name="approver_id" class="select select-bordered select-sm w-full @error('approver_id') select-error @enderror">
-                    <option value="">— Chưa chọn —</option>
-                    @foreach($approvers as $approver)
-                    <option value="{{ $approver->id }}" {{ old('approver_id', $roleProfile->approver_id) == $approver->id ? 'selected' : '' }}>{{ $approver->name }}</option>
-                    @endforeach
-                </select>
-                @error('approver_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-            </div>
-        </div>
-
-        <div class="form-control">
-            <label class="label py-0 pb-1.5"><span class="label-text font-medium">Trạng thái</span></label>
-            <select name="status" class="select select-bordered select-sm w-full">
-                @foreach($statuses as $s)
-                <option value="{{ $s['value'] }}" {{ old('status', $roleProfile->status->value) === $s['value'] ? 'selected' : '' }}>{{ $s['text'] }}</option>
-                @endforeach
-            </select>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2">
-            <button type="submit" class="btn btn-primary btn-sm">Lưu thay đổi</button>
-        </div>
-
-    </div>
-</form>
-
-<div class="card bg-base-100 shadow-sm border border-base-200 mb-6">
-    <div class="card-body">
-        <h2 class="font-semibold text-base-content mb-1">Nhiệm vụ chính</h2>
-        <p class="text-xs text-base-content/50 mb-4">Bấm vào một nhiệm vụ để xem và sửa nội dung</p>
-
-        @include('roleprofile::role-profiles._tasks')
-
-        <form method="POST" action="{{ route('backend.role-profiles.tasks.store', $roleProfile) }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-            @csrf
-            <div class="form-control sm:col-span-2">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Tên nhiệm vụ</span></label>
-                <input type="text" name="name" required class="input input-bordered input-sm w-full">
-            </div>
-            <div class="form-control">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Tần suất</span></label>
-                <input type="text" name="frequency" placeholder="VD: Hàng ngày" class="input input-bordered input-sm w-full">
-            </div>
-            <div class="form-control">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Độ phức tạp</span></label>
-                <select name="complexity_level" class="select select-bordered select-sm w-full">
-                    <option value="">— Không đặt —</option>
-                    @foreach(\Modules\RoleProfile\Enums\TaskComplexityLevel::cases() as $level)
-                    <option value="{{ $level->value }}">{{ $level->label() }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="form-control">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Độ rủi ro</span></label>
-                <select name="risk_level" class="select select-bordered select-sm w-full">
-                    <option value="">— Không đặt —</option>
-                    @foreach(\Modules\RoleProfile\Enums\TaskRiskLevel::cases() as $level)
-                    <option value="{{ $level->value }}">{{ $level->label() }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="form-control sm:col-span-3">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Mô tả</span></label>
-                <input type="text" name="description" class="input input-bordered input-sm w-full">
-            </div>
-            <div class="form-control sm:col-span-2">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Kết quả đầu ra</span></label>
-                <input type="text" name="expected_output" class="input input-bordered input-sm w-full">
-            </div>
-            <div class="form-control sm:col-span-2">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Tiêu chí đánh giá</span></label>
-                <input type="text" name="evaluation_criteria" class="input input-bordered input-sm w-full">
-            </div>
-            <button type="submit" class="btn btn-outline btn-sm">Thêm nhiệm vụ</button>
-        </form>
-    </div>
-</div>
-
-@include('roleprofile::role-profiles._requirements')
-
-<div class="card bg-base-100 shadow-sm border border-base-200 mb-6">
-    <div class="card-body">
-        <h2 class="font-semibold text-base-content mb-1">Yêu cầu năng lực</h2>
-        <p class="text-xs text-base-content/50 mb-4">Mức tối thiểu và mức mục tiêu theo thang 5 cấp độ (L1–L5)</p>
-
-        <div class="overflow-x-auto mb-4">
-            <table class="table table-sm">
-                <thead>
-                    <tr>
-                        <th>Năng lực</th>
-                        <th>Mức tối thiểu</th>
-                        <th>Mức mục tiêu</th>
-                        <th>Bắt buộc</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($roleProfile->competencies as $competency)
-                    <tr>
-                        <td class="font-medium">{{ $competency->competency_label }}</td>
-                        <td>L{{ $competency->min_level }}</td>
-                        <td>L{{ $competency->target_level }}</td>
-                        <td>
-                            @if($competency->is_mandatory)
-                            <span class="badge badge-sm badge-warning">Bắt buộc</span>
-                            @else
-                            <span class="badge badge-sm badge-ghost">Bổ trợ</span>
-                            @endif
-                        </td>
-                        <td class="text-right">
-                            <form method="POST" action="{{ route('backend.role-profiles.competencies.destroy', [$roleProfile, $competency]) }}"
-                                  onsubmit="return confirm('Xóa yêu cầu năng lực này?');">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-ghost btn-xs text-error">Xóa</button>
-                            </form>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr><td colspan="5" class="text-center text-base-content/40 py-4">Chưa có yêu cầu năng lực nào.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <form method="POST" action="{{ route('backend.role-profiles.competencies.store', $roleProfile) }}" data-competency-form class="grid grid-cols-1 sm:grid-cols-6 gap-3 items-end">
-            @csrf
-            <div class="form-control min-w-0 sm:col-span-3">
-                <label class="label py-0 pb-1" for="competency_id"><span class="label-text text-xs">Bộ chuẩn trong khung năng lực</span></label>
-                <select id="competency_id" name="competency_id" class="select select-bordered select-sm w-full ts-init">
-                    <option value="">Chọn bộ chuẩn</option>
-                    @foreach($standards as $domain => $items)
-                    <optgroup label="{{ $domain }}">
-                        @foreach($items as $item)<option value="{{ $item->id }}" @selected(old('competency_id') === $item->id)>{{ $item->code }} – {{ $item->name }}{{ $item->in_force ? '' : ' (nháp)' }}</option>@endforeach
-                    </optgroup>
-                    @endforeach
-                </select>
-            </div>
-            <div class="form-control sm:col-span-3">
-                <label class="label py-0 pb-1" for="competency_label"><span class="label-text text-xs">Hoặc tên năng lực chưa có trong khung (không dùng để chấm điểm)</span></label>
-                <input type="text" id="competency_label" name="competency_label" value="{{ old('competency_label') }}" maxlength="255" class="input input-bordered input-sm w-full">
-            </div>
-            <div class="form-control">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Mức tối thiểu (1–5)</span></label>
-                <input type="number" id="min_level" name="min_level" value="{{ old('min_level') }}" min="1" max="5" required class="input input-bordered input-sm w-full">
-            </div>
-            <div class="form-control">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Mức mục tiêu (1–5)</span></label>
-                <input type="number" id="target_level" name="target_level" value="{{ old('target_level') }}" min="1" max="5" required class="input input-bordered input-sm w-full">
-                <p id="competency-level-error" class="mt-1 text-xs text-error hidden">Mức mục tiêu phải ≥ Mức tối thiểu.</p>
-            </div>
-            <div class="form-control">
-                <label class="label cursor-pointer justify-start gap-2 py-0 pb-1">
-                    <input type="checkbox" name="is_mandatory" value="1" checked class="checkbox checkbox-sm">
-                    <span class="label-text text-xs">Bắt buộc</span>
-                </label>
-                <button type="submit" class="btn btn-outline btn-sm">Thêm yêu cầu</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div class="card bg-base-100 shadow-sm border border-base-200 mb-6">
-    <div class="card-body">
-        <h2 class="font-semibold text-base-content mb-1">Tạo phiên bản mới</h2>
-        <p class="text-xs text-base-content/50 mb-4">
-            Không sửa trực tiếp phiên bản đang hiệu lực — tạo bản mới sẽ sao chép toàn bộ nhiệm vụ và yêu cầu
-            năng lực hiện tại sang phiên bản nháp để bạn chỉnh sửa, không ảnh hưởng bản sao số đã chấm ở phiên bản cũ.
-        </p>
-        <form method="POST" action="{{ route('backend.role-profiles.new-version', $roleProfile) }}" class="flex gap-3 items-end">
-            @csrf
-            <div class="form-control">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Số phiên bản mới</span></label>
-                <input type="text" name="version" required class="input input-bordered input-sm w-full">
-            </div>
-            <button type="submit" class="btn btn-outline btn-sm">Tạo phiên bản mới</button>
-        </form>
-    </div>
-</div>
-
-<form method="POST" action="{{ route('backend.role-profiles.destroy', $roleProfile) }}"
-      onsubmit="return confirm('Xóa hồ sơ vị trí phiên bản này?');">
-    @csrf @method('DELETE')
-    <button type="submit" class="btn btn-ghost btn-sm text-error">Xóa phiên bản này</button>
-</form>
-
 @endsection
 
 @push('styles')
@@ -278,6 +123,7 @@
 @push('scripts')
     @vite([
         'resources/js/modules/tom-select.js',
+        'resources/js/modules/flatpickr.js',
         'Modules/RoleProfile/resources/assets/js/role-profile.js',
         'resources/js/modules/form-selects.js',
     ], 'build/backend')

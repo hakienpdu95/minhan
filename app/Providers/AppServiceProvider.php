@@ -5,10 +5,10 @@ namespace App\Providers;
 use App\Models\User;
 use App\Notifications\Channels\WebPushChannel;
 use App\Services\WebPushService;
-use App\Enums\AuditResult;
 use App\Support\BreakGlass;
 use App\Support\SensitiveDataAccess;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\ChannelManager;
@@ -57,16 +57,15 @@ class AppServiceProvider extends ServiceProvider
 
             $subject = collect($arguments)->first(fn ($argument) => is_object($argument));
 
-            ActivityLogger::log(
-                'security', $ability, $subject, ['actor_id' => $user->id],
-                LogLevel::Warning, null, BreakGlass::reason(), AuditResult::Allowed,
-            );
+            DB::transaction(fn () => ActivityLogger::record('security', $ability, $subject, ['actor_id' => $user->id], LogLevel::Warning, BreakGlass::reason()));
 
             return true;
         });
 
-        Gate::after(function (User $user, string $ability, ?bool $result, array $arguments = []): void {
-            if ($result === true || !SensitiveDataAccess::isSensitive($ability, $arguments)) {
+        Gate::after(function (User $user, string $ability, bool|Response|null $result, array $arguments = []): void {
+            // Policy có thể trả về Response để kèm lý do từ chối.
+            $allowed = $result instanceof Response ? $result->allowed() : $result === true;
+            if ($allowed || !SensitiveDataAccess::isSensitive($ability, $arguments)) {
                 return;
             }
 

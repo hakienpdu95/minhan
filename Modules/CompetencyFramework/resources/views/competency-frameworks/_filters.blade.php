@@ -8,11 +8,11 @@
     @elseif (isset($filters['framework']))
     <input type="hidden" name="framework" value="{{ $filters['framework'] }}">
     @endif
-    <label class="flex flex-col grow sm:grow-0 sm:max-w-sm"><span class="text-xs font-medium mb-1">Nhóm</span>
-        <select name="group" class="select select-bordered select-sm w-full"><option value="">Tất cả nhóm</option>
+    <div class="flex flex-col w-full sm:w-64"><label for="group" class="text-xs font-medium mb-1">Nhóm</label>
+        <select id="group" name="group" class="select select-bordered select-sm w-full ts-init" onchange="this.form.submit()"><option value="">Tất cả nhóm</option>
             @foreach ($groups as $group)<option value="{{ $group['code'] }}" @selected(($filters['group'] ?? null) === $group['code'])>{{ $group['name'] }}</option>@endforeach
-        </select></label>
+        </select></div>
     <label class="flex flex-col grow"><span class="text-xs font-medium mb-1">Tên, định nghĩa hoặc mã</span>
         <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="100" class="input input-bordered input-sm w-full"></label>
-    <button class="btn btn-primary btn-sm">Lọc</button>
+    <button class="btn btn-outline btn-sm">Tìm</button>
 </form>

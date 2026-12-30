@@ -20,7 +20,7 @@ class SyncUserAreasAction
         $added   = [...$wards['attached'], ...$zones['attached']];
         $removed = [...$wards['detached'], ...$zones['detached']];
         if ($added !== [] || $removed !== []) {
-            ActivityLogger::log('iam', 'user.areas_changed', $user, ['added' => implode(',', $added), 'removed' => implode(',', $removed)]);
+            ActivityLogger::record('iam', 'user.areas_changed', $user, ['added' => implode(',', $added), 'removed' => implode(',', $removed)]);
         }
     }
 }

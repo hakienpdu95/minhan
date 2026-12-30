@@ -15,7 +15,7 @@ class OpenFrameworkController extends Controller
     public function __invoke(Request $request): View
     {
         $filters    = $request->validate(['framework' => ['nullable', 'string', 'max:50']] + FrameworkLookup::RULES);
-        $frameworks = CompetencyFramework::published()->orderBy('code')->get();
+        $frameworks = CompetencyFramework::published()->with('organization')->orderBy('code')->get();
         // Đường dẫn cũ tới khung đã hết hiệu lực thì báo không thấy, không âm thầm mở khung khác.
         $framework  = isset($filters['framework']) ? $frameworks->firstWhere('code', $filters['framework']) : $frameworks->first();
 

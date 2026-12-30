@@ -9,7 +9,7 @@ class LogUserRoleAssigned
 {
     public function handle(UserRoleAssigned $event): void
     {
-        ActivityLogger::info('User', 'user_role_assigned', $event->user, [
+        ActivityLogger::record('User', 'user_role_assigned', $event->user, [
             'role' => $event->role,
         ]);
     }

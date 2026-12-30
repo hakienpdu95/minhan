@@ -64,4 +64,10 @@ class ScoringRuleVersion extends Model
 
         return RuleVersionNumber::format($major, ($maxMinor ?? -1) + 1);
     }
+
+    /** Quy tắc mặc định đang hiệu lực, null nếu chưa cài. */
+    public static function defaultId(): ?string
+    {
+        return self::whereRelation('family', 'code', 'RULE-DEFAULT')->latest('effective_from')->get()->first->isInForce()?->id;
+    }
 }

@@ -59,7 +59,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
 
         DB::transaction(function () {
             [$organization, $personA, $personB, $personC, $userA, $userB, $userC] = $this->seedIam();
-            [$framework, $competency, $levels, $criteria] = $this->seedCfm();
+            [$framework, $competency, $levels, $criteria] = $this->seedCfm($organization);
             $roleProfile = $this->seedRoleProfile($organization, $competency);
             [$mapping1, $mapping2] = $this->seedEvidence($personA, $personC, $criteria['L3']);
             $cycle = $this->seedAppraisalCycle($organization);
@@ -126,7 +126,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
         return [$organization, $personA, $personB, $personC, $userA, $userB, $userC];
     }
 
-    private function seedCfm(): array
+    private function seedCfm(Organization $organization): array
     {
         $domain = \Modules\CompetencyFramework\Models\CompetencyDomain::create([
             'code' => 'AGRI', 'name' => 'Miền Nông nghiệp Công nghệ cao',
@@ -142,7 +142,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
         ]);
 
         $framework = CompetencyFramework::create([
-            'code' => 'AGRI-01', 'name' => 'Khung năng lực Nông nghiệp Công nghệ cao',
+            'organization_id' => $organization->id, 'code' => 'AGRI-01', 'name' => 'Khung năng lực Nông nghiệp Công nghệ cao',
             'version' => 'v1.0', 'status' => CompetencyFrameworkStatus::Draft->value,
             'effective_from' => now(),
             'scoring_rule_version_id' => RulesEngineDatabaseSeeder::defaultVersionId(),
@@ -190,8 +190,8 @@ class DigitalTwinAgricultureSeeder extends Seeder
         ]);
 
         $roleProfile = RoleProfile::create([
-            'organization_id' => $organization->id, 'job_position_id' => $jobPosition->id,
-            'version' => 'v1.0', 'status' => RoleProfileStatus::Active->value, 'effective_from' => now(),
+            'organization_id' => $organization->id, 'job_position_id' => $jobPosition->id, 'framework_code' => 'AGRI-01',
+            'status' => RoleProfileStatus::Active->value, 'effective_from' => now(),
         ]);
 
         $roleProfile->competencies()->create([

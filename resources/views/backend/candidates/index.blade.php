@@ -11,13 +11,13 @@
 
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-5"><div class="card-body p-4">
     <h2 class="font-semibold text-sm">Thêm ứng viên giả lập</h2>
-    @if ($profiles->isEmpty())
+    @if ($selectable->isEmpty())
     <p class="text-sm">Chưa có vị trí nào có điều kiện đầu vào đã xác nhận. Mở một <a class="link link-primary" href="{{ route('backend.role-profiles.index') }}">hồ sơ vị trí</a>, nhập và xác nhận mục "Điều kiện đầu vào" trước.</p>
     @else
     <form method="POST" action="{{ route('backend.candidates.store') }}" class="grid gap-3 sm:grid-cols-4 items-end">@csrf
         <div class="flex flex-col min-w-0 sm:col-span-2"><label for="role_profile_id" class="text-xs font-medium mb-1">Vị trí dự tuyển</label>
             <select id="role_profile_id" name="role_profile_id" required class="select select-bordered select-sm w-full ts-init"><option value="">Chọn vị trí</option>
-                @foreach ($profiles as $item)<option value="{{ $item->id }}" @selected(old('role_profile_id', $profile) === $item->id)>{{ $item->jobPosition->name }} – {{ $item->version }} ({{ $item->status->label() }})</option>@endforeach
+                @foreach ($selectable as $item)<option value="{{ $item->id }}" @selected(old('role_profile_id', $profile) === $item->id)>{{ $item->jobPosition->name }} – {{ $item->version }} ({{ $item->status->label() }})</option>@endforeach
             </select></div>
         <label class="flex flex-col"><span class="text-xs font-medium mb-1">Ngày dự tuyển</span>
             <input type="date" name="applied_on" value="{{ old('applied_on', today()->toDateString()) }}" max="{{ today()->toDateString() }}" required class="input input-bordered input-sm w-full"></label>
@@ -30,7 +30,7 @@
     @if ($profiles->isNotEmpty())
     <form method="GET" class="p-4 pb-0"><label class="flex flex-col max-w-md"><span class="text-xs font-medium mb-1">Lọc theo vị trí</span>
         <select name="profile" class="select select-bordered select-sm w-full" onchange="this.form.submit()"><option value="">Tất cả vị trí</option>
-            @foreach ($profiles as $item)<option value="{{ $item->id }}" @selected($profile === $item->id)>{{ $item->jobPosition->name }} – {{ $item->version }}</option>@endforeach
+            @foreach ($profiles as $item)<option value="{{ $item->id }}" @selected($profile === $item->id)>{{ $item->jobPosition->name }} – {{ $item->version }} ({{ $item->status->label() }})</option>@endforeach
         </select></label></form>
     @endif
     <div class="overflow-x-auto"><table class="table table-sm">

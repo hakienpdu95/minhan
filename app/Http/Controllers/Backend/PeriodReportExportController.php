@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\ReportingPeriod;
 use App\Services\PeriodReport;
 use DomainException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\ActivityLog\Core\ActivityLogger;
-use Modules\ActivityLog\Enums\LogLevel;
 use Spatie\LaravelPdf\Facades\Pdf;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -39,7 +39,7 @@ class PeriodReportExportController extends Controller
             @unlink($path);
         }
 
-        ActivityLogger::log('reporting', 'reporting_period.exported', $period, ['actor_id' => request()->user()->id, 'format' => $format], LogLevel::Info);
+        DB::transaction(fn () => ActivityLogger::record('reporting', 'reporting_period.exported', $period, ['actor_id' => request()->user()->id, 'format' => $format]));
 
         return response($content, 200, [
             'Content-Type'        => $format === 'xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/pdf',

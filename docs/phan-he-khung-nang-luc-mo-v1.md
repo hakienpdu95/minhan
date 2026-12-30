@@ -26,21 +26,30 @@ Phần B của lộ trình. Khung dùng lại được cho tỉnh, ngành khác:
 - Duyệt cần quyền `cfm.approve`, và **người duyệt khác người gửi** (kiểm tra ở model và `CHECK`), kể cả super-admin. Quyền này tạm giao `business_admin`;
   Sở chốt vai trò nào thì chuyển quyền, không sửa code.
 - Chỉ duyệt được từ ngày hiệu lực trở đi. Duyệt xong, phiên bản cũ cùng mã hết hiệu lực từ hôm trước và ghi `replaced_by_code`.
-- Không còn là nháp thì khóa ở model và bằng trigger: khung, danh sách Bộ chuẩn, cấp độ, kỹ năng, tiêu chí, quy tắc chấm điểm. Muốn sửa thì tạo phiên bản mới.
+- Không còn là nháp thì khóa ở model và bằng trigger: khung, danh sách Bộ chuẩn, cấp độ, kỹ năng, tiêu chí, quy tắc chấm điểm (tự gắn quy tắc mặc định lúc gửi duyệt). Muốn sửa thì tạo phiên bản mới.
 - Phiên bản mới dùng chung Bộ chuẩn với bản cũ; sửa Bộ chuẩn nào thì Bộ chuẩn đó được nhân bản, bản cũ không đổi.
 - Kỹ năng thôi dùng: giữ dòng, ghi `replaced_by_code` trỏ tới kỹ năng đang dùng trong cùng khung.
+
+## Khung của tổ chức nào (30/12/2026)
+
+- `competency_frameworks.organization_id`: có giá trị là khung riêng của tổ chức đó, trống là khung dùng chung. Hồ sơ vị trí và đợt đánh giá chỉ chọn được khung của chính tổ chức mình
+  và khung dùng chung (`CompetencyFramework::usableBy`).
+- Mọi phiên bản cùng mã thuộc cùng một chủ: phiên bản mới tự lấy chủ của bản cũ. Chỉ đổi được khi là bản nháp, khung có một phiên bản, và không hồ sơ nào của tổ chức khác đang theo.
+- Quyền tạo, sửa, duyệt không đổi: vẫn là `cfm.full` và `cfm.approve`. Mọi người có quyền xem đều thấy mọi khung.
+- File nhập, xuất không ghi tổ chức; tạo khung mới từ file thì chọn trên trang.
 
 ## Tinh gọn (29/12/2026)
 
 - Khung chỉ nói **có những Bộ chuẩn nào và nội dung ra sao**. Cần mức mấy, bắt buộc hay không là của **hồ sơ vị trí** (`role_profile_competencies`).
 - Đã bỏ `required_level_id`, `weight`, `is_mandatory` ở `framework_competencies`: không phép tính nào đọc. Định nghĩa, phạm vi chỉ còn ở `competency_versions`.
-- Bỏ ô "Thêm năng lực từ Từ điển": nó chỉ liệt kê năng lực đã ban hành của khung khác. Thêm, sửa Bộ chuẩn bằng nhập file; gỡ ngay trên trang khung.
+- Bỏ ô "Thêm năng lực từ Từ điển": nó chỉ liệt kê năng lực đã ban hành của khung khác. Trang khung cho biết hồ sơ vị trí nào cần từng Bộ chuẩn và cần mức nào (`FrameworkUsage`; quản lý tổ chức chỉ thấy hồ sơ của tổ chức mình, trang công khai không hiện). Thêm, gỡ Bộ chuẩn ngay trên trang khung; kỹ năng, tiêu chí và thêm hàng loạt thì nhập file.
+- Định nghĩa và mô tả riêng từng mức nhập ngay trên trang khung (`updateStandard`), ghi qua `FrameworkImporter` nên cùng quy tắc nhân bản, khóa, nhật ký như nạp file.
 - Trang khung và trang xem nội dung gộp làm một.
 - Thang L1–L5 giải thích một lần đầu danh sách. Trong từng Bộ chuẩn chỉ hiện cấp độ có mô tả hoặc tiêu chí riêng. CSDL, file xuất và API vẫn đủ 5 cấp độ.
 
 ## Nhập, xuất
 
-`/dashboard/competency-frameworks/import`, JSON hoặc CSV, tối đa 2 MB. Mẫu: `docs/mau-khung-nang-luc/khung-nang-luc.json` (CSV sinh từ file này).
+Hai lối vào: trang **Tạo khung** (nhập tay hoặc từ file) và **Cập nhật bằng file** mở từ một khung nháp (`/import?framework=…`, chỉ nhận file của đúng khung và phiên bản đó). JSON hoặc CSV, tối đa 2 MB. Mẫu: `docs/mau-khung-nang-luc/khung-nang-luc.json` (CSV sinh từ file này).
 
 - Xem trước chạy đúng phần nhập thật rồi hủy giao dịch. Còn một lỗi thì không ghi gì.
 - Nạp lại cùng file không đổi gì. File xuất ra nạp lại được nguyên vẹn.

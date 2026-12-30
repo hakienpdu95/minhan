@@ -16,6 +16,7 @@ class ListRoleProfilesHandler implements QueryHandlerInterface
         /** @var ListRoleProfilesQuery $query */
 
         $sortField = in_array($query->sortField, self::SORTABLE, true) ? $query->sortField : 'created_at';
+        $sortField = $sortField === 'version' ? 'version_no' : $sortField;
         $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
 
         $q = RoleProfile::query()

@@ -24,6 +24,7 @@ use Modules\RoleProfile\Models\RoleProfile;
  */
 class ImportJobDescriptions extends Command
 {
+    /** Dùng khi file không có phần "framework". */
     private const FRAMEWORK = ['code' => 'QD1089-HAMGIANG', 'version' => 'v0.1', 'name' => 'Khung năng lực vị trí việc làm xã Hàm Giang'];
 
     private const SEVERITY = ['cao' => 'high', 'trung bình' => 'medium', 'thấp' => 'low'];
@@ -63,7 +64,8 @@ class ImportJobDescriptions extends Command
         $document     = $data['document'];
         $organization = Organization::withTrashed()->firstOrCreate(['name' => $document['issued_by']], ['org_type' => OrganizationType::Authority, 'status' => 'active', 'source' => 'import']);
         $organization->trashed() && throw new DomainException("Tổ chức \"{$organization->name}\" đã bị xóa. Khôi phục rồi chạy lại.");
-        $standards = $this->framework($data, $importer);
+        $header    = ($data['framework'] ?? []) + self::FRAMEWORK;
+        $standards = $this->framework($data, $header, $organization, $importer);
 
         $added = $skipped = $count = 0;
         $codes = [];
@@ -83,7 +85,7 @@ class ImportJobDescriptions extends Command
                 'organization_id' => $organization->id, 'code' => $code, 'name' => $row['title'], 'sector_type' => JobPositionSectorType::PublicSector, 'status' => JobPositionStatus::Active,
             ]);
             $profile = $position->roleProfiles()->create([
-                'organization_id' => $organization->id, 'version' => 'v1.0', 'status' => RoleProfileStatus::Draft, 'effective_from' => $document['issued_on'],
+                'organization_id' => $organization->id, 'framework_code' => $header['code'], 'status' => RoleProfileStatus::Draft, 'effective_from' => $document['issued_on'],
                 'responsibility_scope' => $row['objective'], 'job_description' => $this->sections($row), 'source_reference' => $reference,
             ]);
             foreach ($row['tasks'] as $i => $task) {
@@ -108,19 +110,22 @@ class ImportJobDescriptions extends Command
     }
 
     /** @return array<string, Competency> theo mã tham chiếu */
-    private function framework(array $data, FrameworkImporter $importer): array
+    private function framework(array $data, array $header, Organization $organization, FrameworkImporter $importer): array
     {
-        $exists = CompetencyFramework::withTrashed()->where(['code' => self::FRAMEWORK['code'], 'version' => self::FRAMEWORK['version']])->exists();
-        $exists || $importer->import([
+        $framework = CompetencyFramework::withTrashed()->where(['code' => $header['code'], 'version' => $header['version']])->first();
+        if ($framework && ! $framework->isUsableBy($organization->id)) {
+            throw new DomainException("Khung {$header['code']} là khung riêng của {$framework->ownerLabel()}. Hãy đặt mã khung khác trong file, chưa nạp gì.");
+        }
+        $framework || $importer->import([
             'format'    => FrameworkContent::FORMAT,
-            'framework' => self::FRAMEWORK + [
+            'framework' => $header + [
                 'description' => 'Trích từ Phụ lục I và II. Văn bản chỉ có tên năng lực và cấp độ 1–5, chưa có định nghĩa và tiêu chí từng cấp độ.',
                 'legal_basis' => "Quyết định {$data['document']['number']} của {$data['document']['issued_by']}", 'effective_from' => $data['document']['issued_on'],
             ],
             'standards' => array_map(fn ($c) => [
                 'ref_code' => $c['code'], 'group' => ['code' => substr($c['code'], 0, -3), 'name' => $c['group']], 'name' => $c['name'], 'definition' => $c['definition'] ?? CompetencyFramework::NO_DEFINITION,
             ], $data['competencies']),
-        ]);
+        ], owner: $organization->id);
 
         $found = [];
         foreach ($data['competencies'] as $c) {

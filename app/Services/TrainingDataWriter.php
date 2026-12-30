@@ -98,7 +98,7 @@ class TrainingDataWriter
     /** Ghi cả số liệu, vì dòng đã xóa thì nhật ký là nơi duy nhất còn lại. */
     private function log(string $action, TrainingOffering|TrainingEquipment $record, User $actor, array $context = []): void
     {
-        ActivityLogger::log('reporting', $record->getTable() . ".{$action}", $record,
+        ActivityLogger::record('reporting', $record->getTable() . ".{$action}", $record,
             ['actor_id' => $actor->id, ...array_filter($record->only(['academic_major_id', ...$record::DETAILS]), fn ($v) => $v !== null), ...$context]);
     }
 }

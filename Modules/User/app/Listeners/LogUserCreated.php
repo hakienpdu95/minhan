@@ -9,7 +9,7 @@ class LogUserCreated
 {
     public function handle(UserCreated $event): void
     {
-        ActivityLogger::info('User', 'user_created', $event->user, [
+        ActivityLogger::record('User', 'user_created', $event->user, [
             'email' => $event->user->email,
         ]);
     }

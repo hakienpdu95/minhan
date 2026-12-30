@@ -68,10 +68,10 @@
         </tbody>
     </table></div>
     <form method="POST" action="{{ route('backend.candidates.qualifications.store', $candidate) }}" class="grid gap-3 sm:grid-cols-4 items-end border-t border-base-200 pt-3">@csrf
-        <label class="flex flex-col"><span class="text-xs font-medium mb-1">Loại</span>
-            <select name="type" x-model="type" class="select select-bordered select-sm w-full">
+        <div class="flex flex-col min-w-0"><label for="req-type" class="text-xs font-medium mb-1">Loại</label>
+            <select id="req-type" name="type" x-model="type" class="select select-bordered select-sm w-full ts-init">
                 @foreach (\Modules\RoleProfile\Enums\RequirementType::declarable() as $case)<option value="{{ $case->value }}">{{ $case->label() }}</option>@endforeach
-            </select></label>
+            </select></div>
         @include('backend.candidates._fields')
         <label class="flex flex-col"><span class="text-xs font-medium mb-1" x-text="type === 'experience' ? 'Bắt đầu làm' : 'Ngày cấp'"></span>
             <input type="date" name="starts_on" value="{{ old('starts_on') }}" max="{{ $candidate->applied_on->toDateString() }}" class="input input-bordered input-sm w-full"></label>

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Modules\RoleProfile\Models\RoleProfile;
 
 /**
@@ -32,9 +34,15 @@ class Candidate extends Model
         static::creating(fn (self $candidate) => $candidate->code ??= self::nextCode());
     }
 
-    public static function register(array $attributes): self
+    /** @param ?Closure(self): void $after chạy trong cùng giao dịch với việc tạo; mỗi lần thử lại là một giao dịch mới */
+    public static function register(array $attributes, ?Closure $after = null): self
     {
-        return retry(3, fn () => self::create($attributes), 20, fn ($e) => $e instanceof UniqueConstraintViolationException);
+        return retry(3, fn () => DB::transaction(function () use ($attributes, $after) {
+            $candidate = self::create($attributes);
+            $after && $after($candidate);
+
+            return $candidate;
+        }), 20, fn ($e) => $e instanceof UniqueConstraintViolationException);
     }
 
     /** Vị trí người dùng được quản lý: quản trị nghiệp vụ xem hết, còn lại chỉ tổ chức mình. */

@@ -23,21 +23,41 @@ class FrameworkImportController extends Controller
 
     public function __construct(private readonly FrameworkImportStage $stage, private readonly FrameworkImporter $importer) {}
 
-    public function create(): View
+    /** Trang cập nhật một bản nháp bằng file. Tạo khung mới, bằng tay hay bằng file, nằm chung ở trang Tạo khung. */
+    public function create(Request $request): View|RedirectResponse
     {
         $this->authorize('create', CompetencyFramework::class);
+        $framework = $this->target($request);
 
-        return view('competencyframework::competency-frameworks.import');
+        return $framework === null ? redirect()->route('backend.competency-frameworks.create') : view('competencyframework::competency-frameworks.import', compact('framework'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $this->authorize('create', CompetencyFramework::class);
-        $request->validate(['file' => ['required', 'file', 'extensions:json,csv', 'max:2048']], [
+        $request->validate(['file' => ['required', 'file', 'extensions:json,csv', 'max:2048'], 'owner' => ['nullable', CompetencyFramework::ownerRule()]], [
+            'owner.*'       => 'Chọn tổ chức của khung, hoặc dùng chung.',
             'file.required' => 'Chọn file.', 'file.extensions' => 'Chỉ nhận file .json hoặc .csv.', 'file.*' => 'File không tải lên được hoặc lớn hơn 2 MB.',
         ]);
 
-        return $this->attempt(fn () => redirect()->route('backend.competency-frameworks.import.preview', $this->stage->put($request->file('file'), $request->user())));
+        $target = $this->target($request);
+
+        return $this->attempt(function () use ($request, $target) {
+            $token = $this->stage->put($request->file('file'), $request->user(), $target ? null : $request->input('owner'));
+            $file  = $this->stage->find($token, $request->user())['document']['framework'] ?? [];
+            if ($target && [$file['code'] ?? null, $file['version'] ?? null] !== [$target->code, $target->version]) {
+                $this->stage->discard($token);
+                $in = implode(' ', array_filter([$file['code'] ?? null, $file['version'] ?? null], 'is_string')) ?: 'không rõ';
+                throw new DomainException("File này là của khung {$in}, không phải {$target->code} {$target->version}. Hãy xuất file từ đúng khung đang mở.");
+            }
+
+            if (! $target && ! $request->filled('owner') && is_string($file['code'] ?? null) && ! CompetencyFramework::withTrashed()->where('code', trim($file['code']))->exists()) {
+                $this->stage->discard($token);
+                throw new DomainException('Khung này chưa có trong hệ thống. Hãy chọn khung của tổ chức nào, hoặc dùng chung, rồi tải lại file.');
+            }
+
+            return redirect()->route('backend.competency-frameworks.import.preview', array_filter([$token, 'framework' => $target?->id]));
+        });
     }
 
     public function preview(Request $request, string $token): View|RedirectResponse
@@ -46,7 +66,7 @@ class FrameworkImportController extends Controller
         $staged = $this->stage->find($token, $request->user());
 
         return $staged === null ? $this->gone() : $this->attempt(fn () => view('competencyframework::competency-frameworks.import-preview', [
-            'token' => $token, 'fileName' => $staged['name'], 'report' => $this->run(fn () => $this->importer->preview($staged['document']), $staged['document']),
+            'token' => $token, 'fileName' => $staged['name'], 'report' => $this->run(fn () => $this->importer->preview($staged['document'], $staged['owner'] ?? null), $staged['document']),
         ]));
     }
 
@@ -56,7 +76,7 @@ class FrameworkImportController extends Controller
         $staged = $this->stage->find($token, $request->user());
 
         return $staged === null ? $this->gone() : $this->attempt(function () use ($staged, $token, $request) {
-            $report = $this->run(fn () => $this->importer->import($staged['document'], $request->user()->id), $staged['document']);
+            $report = $this->run(fn () => $this->importer->import($staged['document'], $request->user()->id, $staged['owner'] ?? null), $staged['document']);
             $this->stage->discard($token);
 
             return redirect()->route('backend.competency-frameworks.edit', $report->frameworkId)
@@ -71,7 +91,7 @@ class FrameworkImportController extends Controller
             $this->stage->discard($token);
         }
 
-        return redirect()->route('backend.competency-frameworks.import')->with('success', 'Đã hủy, không ghi gì.');
+        return $this->home()->with('success', 'Đã hủy, không ghi gì.');
     }
 
     public function template(FrameworkCsv $csv, string $format): StreamedResponse
@@ -114,7 +134,7 @@ class FrameworkImportController extends Controller
 
     private function gone(): RedirectResponse
     {
-        return redirect()->route('backend.competency-frameworks.import')->withErrors('File đã được ghi, đã hủy hoặc quá hạn. Hãy tải lại file.');
+        return $this->home()->withErrors('File đã được ghi, đã hủy hoặc quá hạn. Hãy tải lại file.');
     }
 
     /** Lỗi ngoài dự kiến đã hủy toàn bộ giao dịch nên không có gì được ghi. */
@@ -129,6 +149,24 @@ class FrameworkImportController extends Controller
             $message = 'Lỗi hệ thống, chưa ghi gì. Hãy thử lại hoặc báo quản trị viên.';
         }
 
-        return redirect()->route('backend.competency-frameworks.import')->withErrors($message);
+        return $this->home()->withErrors($message);
+    }
+
+    private function target(Request $request): ?CompetencyFramework
+    {
+        $id = $request->query('framework');
+
+        return $id === null ? null : tap(CompetencyFramework::findOrFail($id), function (CompetencyFramework $framework) {
+            $this->authorize('update', $framework);
+            abort_unless($framework->status->isEditable(), 404);
+        });
+    }
+
+    /** Nơi chọn lại file: trang của khung đang cập nhật, hoặc trang tạo khung. */
+    private function home(): RedirectResponse
+    {
+        $id = request()->query('framework');
+
+        return redirect()->to($id ? route('backend.competency-frameworks.import', ['framework' => $id]) : route('backend.competency-frameworks.create'));
     }
 }

@@ -47,26 +47,28 @@ class FrameworkImporter
 
     private FrameworkImportReport $report;
 
-    /** Kết quả nếu ghi ngay bây giờ; không để lại gì trong CSDL. */
-    public function preview(array $document): FrameworkImportReport
+    private ?string $owner = null;
+
+    /** Kết quả nếu ghi ngay bây giờ; không để lại gì trong CSDL. @param ?string $owner chủ của khung mới: CompetencyFramework::SHARED hoặc id tổ chức */
+    public function preview(array $document, ?string $owner = null): FrameworkImportReport
     {
         DB::beginTransaction();
         try {
-            return $this->run($document);
+            return $this->run($document, $owner);
         } finally {
             DB::rollBack();
         }
     }
 
-    public function import(array $document, ?string $actorId = null): FrameworkImportReport
+    public function import(array $document, ?string $actorId = null, ?string $owner = null): FrameworkImportReport
     {
-        return DB::transaction(function () use ($document, $actorId) {
-            $report = $this->run($document);
+        return DB::transaction(function () use ($document, $actorId, $owner) {
+            $report = $this->run($document, $owner);
             if ($report->errors) {
                 throw new DomainException('File còn ' . count($report->errors) . ' lỗi, chưa ghi gì. ' . $report->errors[0]['where'] . ': ' . $report->errors[0]['message']);
             }
             if ($report->hasChanges()) {
-                ActivityLogger::log('competency', 'framework.imported', CompetencyFramework::find($report->frameworkId), [
+                ActivityLogger::record('competency', 'framework.imported', CompetencyFramework::find($report->frameworkId), [
                     'actor_id' => $actorId, 'created' => $report->created, 'updated' => $report->updated, 'unchanged' => $report->unchanged,
                 ]);
             }
@@ -75,8 +77,9 @@ class FrameworkImporter
         });
     }
 
-    private function run(array $document): FrameworkImportReport
+    private function run(array $document, ?string $owner): FrameworkImportReport
     {
+        $this->owner  = $owner;
         $this->report = new FrameworkImportReport;
         foreach ($document['_errors'] ?? [] as $error) {
             $this->report->error($error['where'], $error['message']);
@@ -143,7 +146,7 @@ class FrameworkImporter
             $this->report->error($where, 'Thiếu tên khung.');
             $data['name'] = '?';
         }
-        $framework->fill($data + ($framework->exists ? [] : ['status' => CompetencyFrameworkStatus::Draft]));
+        $framework->fill($data + ($framework->exists ? [] : ['status' => CompetencyFrameworkStatus::Draft, 'organization_id' => CompetencyFramework::ownerId($this->owner)]));
         if ($framework->effective_from && $framework->effective_to?->lt($framework->effective_from)) {
             $this->report->error($where, 'Ngày hết hiệu lực trước ngày hiệu lực.');
         }
@@ -154,6 +157,10 @@ class FrameworkImporter
         }
         $framework->save();
         $this->report->frameworkId = $framework->id;
+        $this->report->owner       = $framework->ownerLabel();
+        if ($this->owner !== null && CompetencyFramework::ownerId($this->owner) !== $framework->organization_id) {
+            $this->report->warnings[] = "Mã khung {$framework->code} đã có nên giữ nguyên chủ cũ: {$this->report->owner}.";
+        }
 
         return $framework;
     }

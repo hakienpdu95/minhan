@@ -13,14 +13,9 @@ class RoleProfileVersionController extends Controller
     public function store(Request $request, RoleProfile $roleProfile, CreateNewRoleProfileVersionAction $action): RedirectResponse
     {
         $this->authorize('update', $roleProfile);
+        $data = $request->validate(['change_reason' => ['required', 'string', 'max:500']], ['change_reason.required' => 'Ghi lý do tạo phiên bản mới.', 'change_reason.max' => 'Lý do dài tối đa 500 ký tự.']);
+        $new  = $action->handle($roleProfile, $data['change_reason']);
 
-        $request->validate([
-            'version' => ['required', 'string', 'max:20'],
-        ]);
-
-        $newProfile = $action->handle($roleProfile, $request->string('version')->toString());
-
-        return redirect()->route('backend.role-profiles.edit', $newProfile)
-            ->with('success', 'Đã tạo phiên bản mới "' . $newProfile->version . '" từ "' . $roleProfile->version . '".');
+        return redirect()->route('backend.role-profiles.edit', $new)->with('success', "Đã tạo bản nháp {$new->version}, chép từ {$new->source->version}.");
     }
 }

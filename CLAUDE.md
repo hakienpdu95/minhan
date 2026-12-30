@@ -18,6 +18,10 @@ npm run dev                  # Vite dev server (port 5173)
 php artisan serve            # Laravel dev server
 php artisan queue:listen     # Queue worker
 
+# Test: chạy trên CSDL riêng <tên>_test, không bao giờ trên CSDL đang dùng (tests/TestCase.php chặn)
+php artisan test:database     # tạo lại CSDL test từ CSDL đang dùng; chạy lại sau mỗi lần migrate
+php artisan test
+
 # Build
 npm run build                # Frontend assets
 npx vite build --config vite.config.backend.js  # Backend module bundles
@@ -134,6 +138,11 @@ thì gỡ ở cả JSON, file migration đã sinh, và thêm migration xóa bả
 (**xóa sạch CSDL**), không dùng `migrate` trên CSDL trắng. `CHECK` không ghi được trong JSON: đặt ở migration của module, thêm riêng, không lồng
 trong điều kiện "cột chưa có". Trigger khóa kỳ đã chốt cũng vậy: bảng mới
 có `period_id` phải thêm trigger (`docs/phan-he-ky-bao-cao-ho-so-lao-dong-v1.md`). Giờ lưu trong CSDL là giờ Việt Nam. Sau `php artisan migration:sync` xem lại diff, nhất là cột khai bằng hằng số hoặc hàm phụ.
+
+### Nhật ký
+
+Thao tác đổi dữ liệu, xem hoặc tải dữ liệu nhạy cảm ghi bằng `ActivityLogger::record()` trong cùng `DB::transaction`: không ghi được thì hoàn tác. Gọi ngoài giao dịch bị ném lỗi,
+cả khi chạy test. `ActivityLogger::log()` nuốt lỗi, chỉ dùng cho đăng nhập, bị từ chối quyền, xem trước file.
 
 ### Menu và quy trình
 

@@ -20,6 +20,9 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
 
     Route::resource('role-profiles', RoleProfileController::class)->except('show');
 
+    Route::put('role-profiles/{role_profile}/framework', [RoleProfileController::class, 'framework'])
+        ->name('role-profiles.framework');
+
     Route::post('role-profiles/{role_profile}/new-version', [RoleProfileVersionController::class, 'store'])
         ->name('role-profiles.new-version');
 
@@ -29,7 +32,7 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         ->name('role-profiles.tasks.update');
     Route::put('role-profiles/{role_profile}/issues/{issue}', [RoleProfileIssueController::class, 'update'])->scopeBindings()
         ->name('role-profiles.issues.update');
-    Route::delete('role-profiles/{role_profile}/tasks/{task}', [RoleProfileTaskController::class, 'destroy'])
+    Route::delete('role-profiles/{role_profile}/tasks/{task}', [RoleProfileTaskController::class, 'destroy'])->scopeBindings()
         ->name('role-profiles.tasks.destroy');
 
     Route::controller(RoleProfileRequirementController::class)->prefix('role-profiles/{role_profile}/requirements')->name('role-profiles.requirements.')->scopeBindings()->group(function () {
@@ -40,6 +43,8 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
 
     Route::post('role-profiles/{role_profile}/competencies', [RoleProfileCompetencyController::class, 'store'])
         ->name('role-profiles.competencies.store');
+    Route::put('role-profiles/{role_profile}/competencies/{competency}', [RoleProfileCompetencyController::class, 'update'])->scopeBindings()
+        ->name('role-profiles.competencies.update');
     Route::delete('role-profiles/{role_profile}/competencies/{competency}', [RoleProfileCompetencyController::class, 'destroy'])
         ->name('role-profiles.competencies.destroy');
 });
@@ -51,8 +56,14 @@ Route::middleware(['auth'])->prefix('backend/api')->name('backend.api.')->group(
     Route::get('role-profiles', [RoleProfileApiController::class, 'index'])
         ->name('role-profiles');
 
+    Route::get('role-profiles/competency-sources', [RoleProfileApiController::class, 'competencySources'])
+        ->name('role-profiles.competency-sources');
+
     Route::get('job-positions', [JobPositionApiController::class, 'index'])
         ->name('job-positions');
+
+    Route::get('job-positions/tree', [JobPositionApiController::class, 'tree'])
+        ->name('job-positions.tree');
 
     Route::get('job-positions/suggestions', [JobPositionApiController::class, 'suggestions'])
         ->name('job-positions.suggestions');

@@ -33,7 +33,7 @@ class ResolveRoleProfileIssueAction
                 $one->update([
                     'status' => $outcome, 'new_text' => $outcome === IssueStatus::Changed ? $newText : null, 'resolution_note' => $note, 'resolved_by' => $actor->id, 'resolved_at' => now(),
                 ]);
-                ActivityLogger::log('role_profile', 'issue.resolved', $one->roleProfile, [
+                ActivityLogger::record('role_profile', 'issue.resolved', $one->roleProfile, [
                     'actor_id' => $actor->id, 'field' => $one->field, 'location' => $one->location, 'outcome' => $outcome->value, 'from' => $one->original_text, 'to' => $one->new_text, 'basis' => $note,
                 ]);
             }
@@ -77,7 +77,7 @@ class ResolveRoleProfileIssueAction
 
             return;
         }
-        $competency = SelectableCompetencies::for($profile->organization_id)->where('code', $code)->first() ?? $this->fail("Không còn năng lực {$code} trong khung.");
+        $competency = SelectableCompetencies::for($profile)->where('code', $code)->first() ?? $this->fail("Không còn năng lực {$code} trong khung.");
         $profile->competencies()->create(['competency_id' => $competency->id, 'competency_label' => mb_substr("{$competency->code} – {$competency->name}", 0, 255), 'is_mandatory' => true] + $levels);
     }
 

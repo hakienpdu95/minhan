@@ -163,7 +163,9 @@ export function initAllTomSelects(container = document, afterInit) {
             // Đọc lại URL mỗi lần tìm: trang có thể đổi data-ts-remote-url theo ô khác.
             createTsRemote(el, { url: () => el.dataset.tsRemoteUrl, placeholder });
         } else {
-            createTs(el, { placeholder });
+            // Không có lựa chọn trống thì không cho xóa về rỗng.
+            const clearable = el.multiple || el.querySelector('option[value=""]');
+            createTs(el, clearable ? { placeholder } : { plugins: [] });
         }
     }
     afterInit?.();

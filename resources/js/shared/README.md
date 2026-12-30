@@ -7,6 +7,7 @@ Shared JS utilities dùng cho mọi module NWIDART.
 | `form-controller.js` | Mọi Alpine form cần validation client-side |
 | `wizard-controller.js` | Form multi-step wizard |
 | `tom-select-factory.js` | Trang có TomSelect enhanced select |
+| `tree-select.js` | Ô chọn danh mục phân cấp (cây mở, thu trên TomSelect) |
 
 ## Import trong module
 
