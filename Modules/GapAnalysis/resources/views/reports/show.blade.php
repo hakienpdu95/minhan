@@ -1,6 +1,8 @@
 @extends('layouts.backend')
 @section('title', 'Báo cáo khoảng cách năng lực')
 
+@section('crumb', $analysis->person->full_name)
+
 @section('content')
 
 @php

@@ -1,0 +1,11 @@
+// Bảng danh sách Tabulator: tiêu đề thẳng hàng với nội dung, phần thu gọn trên điện thoại được xuống dòng.
+@mixin list-table {
+    .tabulator-col-content { padding: .5rem .75rem; }
+    .tabulator-header { text-transform: none; letter-spacing: 0; }
+    .tabulator-responsive-collapse {
+        padding: .5rem .75rem;
+        white-space: normal;
+        td { vertical-align: top; padding-right: .5rem; }
+        td:first-child { white-space: nowrap; }
+    }
+}

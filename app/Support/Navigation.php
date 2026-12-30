@@ -33,21 +33,24 @@ final class Navigation
     /**
      * Các bước thu thập số liệu của một kỳ. Bước ngoài quyền vẫn hiện (không có liên kết) để ai cũng thấy mình ở đâu trong quy trình.
      *
-     * @return list<array{label: string, url: ?string, active: bool}>
+     * @return list<array{label: string, route: string, url: ?string, active: bool}>
      */
-    public static function steps(?User $user): array
+    public static function steps(?User $user, ?string $periodId = null): array
     {
-        $period = request()->query('period');
-        $query  = is_string($period) && Str::isUuid($period) ? ['period' => $period] : [];
-        $step   = fn (array $item, string $label) => [
-            'label'  => $label,
+        $query = $periodId ? ['period' => $periodId] : [];
+        $steps = array_map(fn (array $item) => [
+            'label'  => $item['step'],
+            'route'  => $item['route'],
             'url'    => self::visible($item, $user) ? route($item['route'], $query) : null,
             'active' => request()->routeIs(self::pattern($item['route'])),
-        ];
-        $items = array_values(array_filter(config('navigation.groups.data.items'), fn ($item) => isset($item['step'])));
+        ], array_values(array_filter(config('navigation.groups.data.items'), fn ($item) => isset($item['step']))));
 
-        // Kỳ được lập ở bước đầu và cũng được duyệt, chốt ở chính trang đó.
-        return [...array_map(fn ($item) => $step($item, $item['step']), $items), $step($items[0], 'Duyệt, chốt kỳ')];
+        // Bước đầu là danh sách kỳ; bước cuối là trang của chính kỳ đang làm, nơi gửi duyệt và chốt.
+        $detail = 'backend.reporting-periods.show';
+        $steps[0]['active'] = $steps[0]['active'] && ! request()->routeIs($detail);
+
+        return [...$steps, ['label' => 'Duyệt, chốt kỳ', 'route' => $detail,
+            'url' => $steps[0]['url'] && $periodId ? route($detail, $periodId) : null, 'active' => request()->routeIs($detail)]];
     }
 
     /** Đường dẫn tới một mục menu, hoặc null nếu người dùng không vào được trang đó. */
@@ -57,6 +60,24 @@ final class Navigation
             foreach ($group['items'] as $item) {
                 if ($item['route'] === $route) {
                     return self::visible($item, $user) ? route($route, $query) : null;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Mục menu của một trang, để đường dẫn đầu trang dùng đúng tên và nhóm như menu. Tính cả mục đang ẩn vì thuộc Giai đoạn 2.
+     *
+     * @return array{group: string, label: string, url: ?string}|null
+     */
+    public static function place(string $route, ?User $user): ?array
+    {
+        foreach (config('navigation.groups') as $group) {
+            foreach ($group['items'] as $item) {
+                if ($item['route'] === $route) {
+                    return ['group' => $group['label'], 'label' => $item['label'], 'url' => self::visible(['phase' => 1] + $item, $user) ? route($route) : null];
                 }
             }
         }

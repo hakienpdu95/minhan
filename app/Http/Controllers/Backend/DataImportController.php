@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Backend;
 
 use App\Enums\ImportType;
-use App\Enums\ReportingPeriodStatus;
 use App\Http\Controllers\Controller;
 use App\Models\DataSource;
 use App\Models\ImportBatch;
@@ -13,6 +12,7 @@ use App\Services\Import\WebImport;
 use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
 use App\Support\AreaScope;
+use App\Support\CurrentPeriod;
 use Closure;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,15 +39,14 @@ class DataImportController extends Controller
     public function index(Request $request): View
     {
         $type = $this->type();
-        $filters = $request->validate(['period' => ['nullable', 'uuid']]);
+        $request->validate(['period' => ['nullable', 'uuid']]);
         $user    = $request->user();
         $super   = AreaScope::allOrganizations($user);
 
         return view('backend.data-imports.index', [
             'type'          => $type,
             'types'         => $this->allowed($user),
-            'periods'       => ReportingPeriod::where('status', ReportingPeriodStatus::Draft)->orderByDesc('starts_on')->get(['id', 'code', 'name']),
-            'periodId'      => $filters['period'] ?? null,
+            'period'        => CurrentPeriod::get(),
             'organizations' => $super && $type === ImportType::Labor ? Organization::orderBy('name')->get(['id', 'name']) : null,
             'sources'       => $super ? DataSource::where('is_active', true)->orderBy('name')->get(['id', 'code', 'name']) : null,
             'taxCode'       => $super || $type === ImportType::Labor ? null : Organization::whereKey($this->organizationId())->value('tax_code'),
@@ -104,6 +103,8 @@ class DataImportController extends Controller
             return $this->gone($type);
         }
 
+        CurrentPeriod::remember($staged['period']);
+
         return $this->attempt($type, fn () => view('backend.data-imports.preview', [
             'type'   => $type,
             'token'  => $token,
@@ -142,10 +143,12 @@ class DataImportController extends Controller
     {
         $type = $this->type();
 
-        return view('backend.data-imports.show', [
-            'type'  => $type,
-            'batch' => $this->batches($type, $request->user())->with(['period:id,code', 'importer:id,name', 'organization:id,name', 'dataSource:id,name'])->findOrFail($batch),
-        ]);
+        $found = $this->batches($type, $request->user())->with(['period:id,code', 'importer:id,name', 'organization:id,name', 'dataSource:id,name'])->findOrFail($batch);
+        if ($found->period_id) {
+            CurrentPeriod::remember($found->period_id);
+        }
+
+        return view('backend.data-imports.show', ['type' => $type, 'batch' => $found]);
     }
 
     /** Tổ chức thấy các lô của mình; cán bộ xã chỉ thấy lô do chính mình nạp. */

@@ -17,7 +17,7 @@
 @endif
 
 <nav aria-label="Loại file" class="tabs tabs-border mb-4 flex-wrap">
-    @foreach ($types as $item)<a href="{{ $link($item, 'index', $periodId ? ['period' => $periodId] : []) }}" @if ($item === $type) aria-current="page" @endif class="tab {{ $item === $type ? 'tab-active' : '' }}">{{ $item->label() }}</a>@endforeach
+    @foreach ($types as $item)<a href="{{ $link($item, 'index', $period ? ['period' => $period->id] : []) }}" @if ($item === $type) aria-current="page" @endif class="tab {{ $item === $type ? 'tab-active' : '' }}">{{ $item->label() }}</a>@endforeach
 </nav>
 
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-5"><div class="card-body p-4 gap-4">
@@ -34,31 +34,28 @@
         <a href="{{ $link($type, 'template') }}" class="btn btn-outline btn-sm">Tải file mẫu</a>
     </div>
 
-    @if ($periods->isEmpty())
-    <p class="alert py-2 px-4 text-sm">Không có kỳ nào đang ở trạng thái nháp nên chưa nạp được file.</p>
+    @if ($period?->status !== \App\Enums\ReportingPeriodStatus::Draft)
+    <p class="alert py-2 px-4 text-sm">Kỳ này không nhận số liệu nên chưa nạp được file. Hãy chọn một kỳ đang nhập ở phía trên.</p>
     @elseif (! $noTaxCode)
     <form method="POST" action="{{ $link($type, 'store') }}" enctype="multipart/form-data" class="grid gap-3 items-end md:grid-cols-6" onsubmit="this.querySelector('button').disabled = true">
         @csrf
-        <label class="flex flex-col md:col-span-2"><span class="label-text text-xs font-medium mb-1">Kỳ báo cáo</span>
-            <select name="period_id" required class="select select-bordered select-sm w-full">
-                @foreach ($periods as $period)<option value="{{ $period->id }}" @selected(old('period_id', $periodId) === $period->id)>{{ $period->code }} – {{ $period->name }}</option>@endforeach
-            </select></label>
+        <input type="hidden" name="period_id" value="{{ $period->id }}">
         <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Ngày chốt số liệu</span>
-            <input type="date" name="cutoff_date" value="{{ old('cutoff_date', now()->toDateString()) }}" required class="input input-bordered input-sm w-full"></label>
+            <input name="cutoff_date" value="{{ old('cutoff_date', now()->toDateString()) }}" required class="input input-bordered input-sm w-full fp-init"></label>
         <label class="flex flex-col md:col-span-2"><span class="label-text text-xs font-medium mb-1">File CSV</span>
             <input type="file" name="file" accept=".csv" required class="file-input file-input-bordered file-input-sm w-full"></label>
         <button class="btn btn-primary btn-sm">Xem trước</button>
         @if ($organizations)
-        <label class="flex flex-col md:col-span-3"><span class="label-text text-xs font-medium mb-1">Tổ chức đã thu thập đồng ý</span>
-            <select name="organization_id" required class="select select-bordered select-sm w-full"><option value="">Chọn tổ chức</option>
+        <div class="flex flex-col md:col-span-3"><label for="organization_id" class="label-text text-xs font-medium mb-1">Tổ chức đã thu thập đồng ý</label>
+            <select id="organization_id" name="organization_id" required class="select select-bordered select-sm w-full ts-init"><option value="">Chọn tổ chức</option>
                 @foreach ($organizations as $item)<option value="{{ $item->id }}" @selected(old('organization_id') === $item->id)>{{ $item->name }}</option>@endforeach
-            </select></label>
+            </select></div>
         @endif
         @if ($sources)
-        <label class="flex flex-col md:col-span-3"><span class="label-text text-xs font-medium mb-1">Nguồn số liệu</span>
-            <select name="data_source_id" class="select select-bordered select-sm w-full">
+        <div class="flex flex-col md:col-span-3"><label for="data_source_id" class="label-text text-xs font-medium mb-1">Nguồn số liệu</label>
+            <select id="data_source_id" name="data_source_id" class="select select-bordered select-sm w-full ts-init">
                 @foreach ($sources as $item)<option value="{{ $item->id }}" @selected(old('data_source_id') ? old('data_source_id') === $item->id : $item->code === $type->sourceCode())>{{ $item->name }}</option>@endforeach
-            </select></label>
+            </select></div>
         @endif
     </form>
     @endif

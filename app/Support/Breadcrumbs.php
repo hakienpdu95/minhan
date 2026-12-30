@@ -2,20 +2,11 @@
 
 namespace App\Support;
 
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
-/**
- * Generates breadcrumb trails from the current route name.
- *
- * Algorithm:
- *  1. Strip skip_root_segments (e.g. 'backend') from the route name.
- *  2. Split remaining segments. The last segment is a CRUD action when it
- *     matches ['index','show','create','edit','store','update','destroy'].
- *  3. Walk each resource segment, linking to its .index route when available.
- *  4. For show/edit actions, append the model's display name from route params.
- *  5. Append 'Tạo mới' / 'Chỉnh sửa' for create/edit action labels.
- */
+/** Đường dẫn ở đầu mỗi trang, suy ra từ tên route. */
 class Breadcrumbs
 {
     /** Actions that consume a route model binding for the previous resource. */
@@ -24,112 +15,79 @@ class Breadcrumbs
     /** All CRUD action names (last segment gets special treatment). */
     private const CRUD_ACTIONS = ['index', 'show', 'create', 'edit', 'store', 'update', 'destroy'];
 
-    public function generate(): array
+    /**
+     * Trang chủ › nhóm menu › danh sách › bản ghi › thao tác. Tên và nhóm lấy từ menu (config/navigation.php); phần không có trong menu
+     * lấy từ config/breadcrumbs.php.
+     *
+     * @param  string|Htmlable|null  $current  tên trang đặt bằng @section('crumb', ...): tên bản ghi ở trang xem, sửa; tên việc ở trang khác
+     * @return list<array{label: string|Htmlable, url: ?string, active: bool}>
+     */
+    public function generate(string|Htmlable|null $current = null): array
     {
         $route = request()->route();
+        $name  = $route?->getName() ?? '';
         if (! $route) {
             return [];
         }
 
-        $routeName = $route->getName() ?? '';
+        $crumbs = [$this->crumb('Trang chủ', route('backend.dashboard'))];
+        $parts  = $name === '' ? [] : explode('.', $name);
+        $prefix = '';
+        while ($parts && in_array($parts[0], (array) config('breadcrumbs.skip_root_segments', ['backend']), true)) {
+            $prefix .= array_shift($parts) . '.';
+        }
+        if ($parts && $name !== 'backend.dashboard') {
+            $crumbs = [...$crumbs, ...$this->trail($name, $prefix, $parts, $route->parameters(), $current)];
+        }
+        $crumbs[count($crumbs) - 1]['active'] = true;
 
-        $homeCrumb = [
-            'label'  => 'Trang chủ',
-            'url'    => route('backend.dashboard'),
-            'active' => false,
-        ];
+        return $crumbs;
+    }
 
-        if (! $routeName || $routeName === 'backend.dashboard') {
-            return [array_merge($homeCrumb, ['active' => true])];
+    /** @param  list<string>  $parts */
+    private function trail(string $name, string $prefix, array $parts, array $params, string|Htmlable|null $current): array
+    {
+        $user = request()->user();
+        if ($place = Navigation::place($name, $user)) {
+            return [$this->crumb($place['group']), $this->crumb($place['label'])];
         }
 
-        $crumbs = [$homeCrumb];
-
-        // Strip configured root prefixes (e.g. 'backend')
-        $skipRoots    = (array) config('breadcrumbs.skip_root_segments', ['backend']);
-        $parts        = explode('.', $routeName);
-        $routePrefix  = '';
-
-        foreach ($skipRoots as $skip) {
-            if (! empty($parts) && $parts[0] === $skip) {
-                $routePrefix = $routePrefix ? $routePrefix . '.' . $skip : $skip;
-                array_shift($parts);
+        $action = in_array(end($parts), self::CRUD_ACTIONS, true) ? array_pop($parts) : null;
+        $crumbs = [];
+        foreach ($parts as $i => $part) {
+            $prefix .= $part . '.';
+            $place = Navigation::place($prefix . 'index', $user);
+            if ($place && $crumbs === []) {
+                $crumbs[] = $this->crumb($place['group']);
+            }
+            $label = $place['label'] ?? $this->label($part);
+            if ($label !== null) {
+                $here     = $i === count($parts) - 1 && ($action === null || $action === 'index');
+                $crumbs[] = $this->crumb($here && $current ? $current : $label, $place ? $place['url'] : $this->safeRoute($prefix . 'index', $params) ?? $this->safeRoute(rtrim($prefix, '.'), $params));
             }
         }
 
-        if (empty($parts)) {
-            return [array_merge($homeCrumb, ['active' => true])];
+        if (in_array($action, self::MODEL_ACTIONS, true)) {
+            $crumbs[] = $this->crumb($current ?? $this->extractModelName($params, config('breadcrumbs.model_name_attributes')) ?? 'Chi tiết',
+                $action === 'show' ? null : $this->safeRoute($prefix . 'show', $params));
         }
-
-        $labels     = config('breadcrumbs.segments', []);
-        $modelAttrs = config('breadcrumbs.model_name_attributes', ['full_name', 'name', 'title', 'subject', 'label']);
-        $params     = $route->parameters();
-
-        // Classify last segment as CRUD action or just a named page
-        $lastPart      = end($parts);
-        $isAction      = in_array($lastPart, self::CRUD_ACTIONS, true);
-        $resourceParts = $isAction ? array_slice($parts, 0, -1) : $parts;
-        $actionPart    = $isAction ? $lastPart : null;
-
-        $currentPrefix = $routePrefix;
-        $count         = count($resourceParts);
-
-        foreach ($resourceParts as $idx => $part) {
-            $currentPrefix = $currentPrefix ? $currentPrefix . '.' . $part : $part;
-            $isLast        = ($idx === $count - 1);
-            $label         = $labels[$part] ?? Str::title(str_replace(['-', '_'], ' ', $part));
-
-            if (! $isLast) {
-                // Intermediate segment – link to its .index route if available
-                $indexRoute = $currentPrefix . '.index';
-                $url        = Route::has($indexRoute) ? $this->safeRoute($indexRoute, $params) : null;
-                $crumbs[]   = ['label' => $label, 'url' => $url, 'active' => false];
-                continue;
-            }
-
-            // ── Last resource segment ─────────────────────────────────────
-
-            $needsModel = $actionPart && in_array($actionPart, self::MODEL_ACTIONS, true);
-
-            if ($needsModel) {
-                // Link the resource list, then show model display name
-                $indexRoute = $currentPrefix . '.index';
-                if (Route::has($indexRoute)) {
-                    $crumbs[] = ['label' => $label, 'url' => $this->safeRoute($indexRoute, $params), 'active' => false];
-                }
-                $modelName    = $this->extractModelName($params, $modelAttrs) ?? $label;
-                $modelIsLast  = ! in_array($actionPart, ['edit', 'update'], true);
-                $crumbs[]     = ['label' => $modelName, 'url' => null, 'active' => $modelIsLast];
-
-            } elseif ($actionPart === 'create') {
-                // Link the resource list, add 'Tạo mới' after the loop
-                $indexRoute = $currentPrefix . '.index';
-                if (Route::has($indexRoute)) {
-                    $crumbs[] = ['label' => $label, 'url' => $this->safeRoute($indexRoute, $params), 'active' => false];
-                } else {
-                    $crumbs[] = ['label' => $label, 'url' => null, 'active' => false];
-                }
-
-            } else {
-                // Terminal page (index or named leaf page with no action)
-                $crumbs[] = ['label' => $label, 'url' => null, 'active' => ($actionPart === null)];
-            }
-        }
-
-        // Append action label for create / edit (not for index/show/destroy)
-        if ($actionPart !== null
-            && array_key_exists($actionPart, $labels)
-            && $labels[$actionPart] !== null
-        ) {
-            $crumbs[] = ['label' => $labels[$actionPart], 'url' => null, 'active' => true];
-        }
-
-        // Guarantee the last crumb is always marked active
-        if (! empty($crumbs)) {
-            $crumbs[count($crumbs) - 1]['active'] = true;
+        if ($action !== null && ($label = config("breadcrumbs.segments.{$action}")) !== null) {
+            $crumbs[] = $this->crumb($action === 'create' && $current ? $current : $label);
         }
 
         return $crumbs;
+    }
+
+    private function label(string $segment): ?string
+    {
+        $labels = config('breadcrumbs.segments');
+
+        return array_key_exists($segment, $labels) ? $labels[$segment] : Str::title(str_replace(['-', '_'], ' ', $segment));
+    }
+
+    private function crumb(string|Htmlable $label, ?string $url = null): array
+    {
+        return ['label' => $label, 'url' => $url, 'active' => false];
     }
 
     private function safeRoute(string $name, array $currentParams): ?string

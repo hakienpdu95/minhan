@@ -172,6 +172,11 @@ export default defineConfig(({ mode }) => {
           'resources/js/modules/swiper.js',
           'resources/js/modules/qrcode.js',
 
+          /* ── TRANG THUỘC app/ (lazy per-page) ─────────────────── */
+          'resources/scss/pages/reporting-periods.scss',
+          'resources/js/pages/reporting-periods.js',
+          'resources/js/pages/list-table.js',
+
           /* ── MODULE ASSETS (lazy per-page) ────────────────────── */
           ...MODULE_ENTRIES,
         ],

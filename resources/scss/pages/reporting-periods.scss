@@ -1,0 +1,4 @@
+@use 'tom-select';
+@use 'list-table' as *;
+
+#period-table, .list-table.tabulator-daisy { @include list-table; }

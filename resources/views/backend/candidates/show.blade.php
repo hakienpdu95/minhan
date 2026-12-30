@@ -1,6 +1,8 @@
 @extends('layouts.backend')
 @section('title', 'Ứng viên ' . $candidate->code)
 
+@section('crumb', $candidate->code)
+
 @section('content')
 @php($profile = $candidate->roleProfile)
 <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
@@ -70,7 +72,7 @@
     <form method="POST" action="{{ route('backend.candidates.qualifications.store', $candidate) }}" class="grid gap-3 sm:grid-cols-4 items-end border-t border-base-200 pt-3">@csrf
         <div class="flex flex-col min-w-0"><label for="req-type" class="text-xs font-medium mb-1">Loại</label>
             <select id="req-type" name="type" x-model="type" class="select select-bordered select-sm w-full ts-init">
-                @foreach (\Modules\RoleProfile\Enums\RequirementType::declarable() as $case)<option value="{{ $case->value }}">{{ $case->label() }}</option>@endforeach
+                @foreach (\Modules\RoleProfile\Enums\RequirementType::declarable() as $case)<option value="{{ $case->value }}" @selected(old('type', 'education') === $case->value)>{{ $case->label() }}</option>@endforeach
             </select></div>
         @include('backend.candidates._fields')
         <label class="flex flex-col"><span class="text-xs font-medium mb-1" x-text="type === 'experience' ? 'Bắt đầu làm' : 'Ngày cấp'"></span>

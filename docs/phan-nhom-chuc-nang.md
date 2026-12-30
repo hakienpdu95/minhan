@@ -40,12 +40,33 @@ Bước 2 bắt buộc trước bước 3. Bước 3, 4, 5 làm song song đư�
 - Phải nộp: mọi xã đang hoạt động; tổ chức có tài khoản `org_manager` (nhu cầu) hoặc `training_center` (đào tạo) đang hoạt động. Đây là quy ước tạm,
   **chờ Sở ban hành danh sách đơn vị phải nộp**.
 - Với xã chỉ hiện "đã có / chưa nộp", không hiện số hồ sơ để tránh lộ nhóm nhỏ.
-- Mục "Cần xử lý" ở Dashboard (`App\Services\Dashboard\CollectionTodos`) lấy việc theo quyền của từng người trong hai kỳ nháp mới nhất và các kỳ chờ duyệt.
+- Mục "Cần xử lý" ở Dashboard (`App\Services\Dashboard\CollectionTodos`) lấy việc theo quyền của từng người trong hai kỳ đang nhập mới nhất và các kỳ chờ duyệt.
+
+## Các trang nối với nhau thế nào
+
+- **Kỳ đang làm** (`App\Support\CurrentPeriod`) dùng chung cho mọi trang của quy trình: chọn ở thanh quy trình hoặc theo `?period=`, được nhớ trong phiên.
+  Chưa chọn thì lấy kỳ đang nhập đã bắt đầu gần nhất. Biểu mẫu ghi dữ liệu luôn gửi `period_id` của chính nó, không dựa vào kỳ đang nhớ.
+- **Thanh quy trình** (`App\Services\PeriodFlow`) ghi mỗi bước còn việc gì, đếm đúng phạm vi người xem, và dẫn tới danh sách đã lọc sẵn.
+- **Tỉnh và xã** luôn đi cùng nhau: dùng `<x-address-picker>` và `App\Rules\ProvinceOfWard`, hiển thị bằng `Ward::fullName()`. Chỉ lưu `ward_code`, vì mã xã đã xác định tỉnh.
+- **Đường dẫn đầu trang** lấy tên và nhóm từ `config/navigation.php` (`App\Support\Breadcrumbs`); trang chi tiết đặt tên bản ghi bằng `@section('crumb', …)`.
+- **Phiếu đồng ý** có ba trang: danh sách (`index`), ghi nhận (`create`), chi tiết (`show`, ghi nhật ký mỗi lần mở; rút lại đồng ý chỉ làm ở đây).
+- **Phiếu đồng ý → hồ sơ lao động**: danh sách phiếu cho biết ai chưa có hồ sơ trong kỳ; nhập hồ sơ từ phiếu (`?consent=`) nên không gõ lại số định danh và số
+  này không nằm trên đường dẫn. Lưu xong có nút sang người tiếp theo.
+- **Nhu cầu tuyển dụng** có bốn trang: danh sách (`index`, xác nhận nhiều dòng), thêm (`create`), sửa (`edit`), chi tiết (`show`: xác nhận, hủy, đưa về dự
+  kiến, lịch sử, sang đặt hàng đào tạo). Danh sách chỉ ghi tóm tắt, yêu cầu đầy đủ nằm ở trang chi tiết.
+- **Dữ liệu đào tạo** (ngành đang dạy, thiết bị) cũng có bốn trang như nhu cầu tuyển dụng; xóa và mở lại chỉ làm ở trang chi tiết. Khối nguồn số liệu và
+  lịch sử dùng chung: `partials/record-source`, `partials/record-history`.
+- **Danh sách** dùng Tabulator (`resources/js/pages/list-table.js`): máy chủ dựng từng trang, tìm và sắp xếp trên toàn bộ dữ liệu
+  (`Concerns\ListsRecords`), nhớ trang và bộ lọc trên đường dẫn.
+- **Cung – cầu → Đặt hàng đào tạo** giữ nguyên kỳ đang xem.
 
 ## Kiểm tra trước khi gửi duyệt
 
-Trang Kỳ báo cáo hiện bảng kiểm tra cho mỗi kỳ nháp hoặc chờ duyệt (`App\Services\PeriodChecklist`), và nhắc lại cảnh báo trong hộp xác nhận khi
-bấm gửi duyệt hoặc chốt. Số đếm là của toàn tỉnh, không nêu tên tổ chức.
+Trang Kỳ báo cáo (`App\Services\PeriodOverview`) là một bảng cho mọi kỳ, tìm theo tên hoặc mã, lọc theo năm và trạng thái; kỳ người xem phải xử lý xếp
+trên cùng. Bấm vào một kỳ để mở trang chi tiết. Kỳ chưa chốt: từng loại số liệu đã thu bao nhiêu, bao nhiêu đơn vị đã nộp, còn cảnh báo gì
+(`App\Services\PeriodChecklist`); gửi duyệt, trả lại và chốt làm ở đây, hộp xác nhận nhắc lại các điểm còn thiếu. Kỳ đã chốt: số toàn tỉnh lấy từ bản đã
+lưu cố định, kèm liên kết xem và tải báo cáo. Số đếm là của toàn tỉnh, không nêu tên tổ chức; dưới ngưỡng nhóm nhỏ thì không nêu số người.
+Trạng thái `nhap` hiển thị là "Đang nhập". Khi lập kỳ, chọn sẵn quý, nửa năm hoặc cả năm; kỳ đã có thì không gợi ý nữa.
 
 | Luồng | Cảnh báo khi |
 |---|---|

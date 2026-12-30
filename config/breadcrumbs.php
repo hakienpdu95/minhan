@@ -83,6 +83,12 @@ return [
         'export'              => 'Xuất dữ liệu',
         'import'              => 'Nhập dữ liệu',
         'summary'             => 'Tóm tắt',
+        'preferences'         => 'Cài đặt nhận thông báo',
+        'dashboard'           => 'Giám sát',
+        'versions'            => 'Lịch sử cấu hình',
+        'subjects'            => null,
+        'twin'                => null,
+        'history'             => 'Lịch sử phiên bản',
 
     ],
 

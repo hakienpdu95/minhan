@@ -1,6 +1,8 @@
 @extends('layouts.backend')
 @section('title', 'Hồ sơ vị trí — ' . $roleProfile->positionName() . ' ' . $roleProfile->version)
 
+@section('crumb', $roleProfile->positionName())
+
 @section('content')
 @php
     use Modules\RoleProfile\Enums\IssueStatus;

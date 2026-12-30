@@ -1,6 +1,8 @@
 @extends('layouts.backend')
 @section('title', 'Khung năng lực — ' . $framework->code)
 
+@section('crumb', $framework->name)
+
 @section('content')
 @php
     $canUpdate = auth()->user()->can('update', $framework);

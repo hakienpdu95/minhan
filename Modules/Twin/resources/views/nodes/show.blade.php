@@ -1,6 +1,8 @@
 @extends('layouts.backend')
 @section('title', 'Lịch sử Bản sao số')
 
+@section('crumb', $node->person->full_name . ' – ' . $node->competency->name)
+
 @section('content')
 
 @php

@@ -8,18 +8,12 @@
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
     <div>
         <h1 class="text-2xl font-bold text-base-content">Cung – cầu lao động</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">
-            {{ $province ? 'Toàn tỉnh' : 'Trong phạm vi tổ chức của bạn' }}@if ($period) · {{ $period->name }} · <span class="badge badge-sm whitespace-nowrap {{ $period->status->badgeClass() }}">{{ $period->status->label() }}</span>@endif
+        <p class="text-sm text-base-content/70 mt-0.5">
+            {{ $province ? 'Toàn tỉnh' : 'Trong phạm vi tổ chức của bạn' }}@if ($period), {{ $period->name }}@endif
         </p>
     </div>
-    @if ($periods->isNotEmpty())
-    <form method="GET" class="flex items-end gap-2">
-        <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Kỳ báo cáo</span>
-            <select name="period" class="select select-bordered select-sm" onchange="this.form.submit()">
-                @foreach ($periods as $item)<option value="{{ $item->id }}" @selected($item->is($period))>{{ $item->code }}</option>@endforeach
-            </select></label>
-        <noscript><button class="btn btn-sm">Xem</button></noscript>
-    </form>
+    @if ($orders = $period ? \App\Support\Navigation::link('backend.training-orders.index', auth()->user(), ['period' => $period->id]) : null)
+    <a href="{{ $orders }}" class="btn btn-outline btn-sm">Đặt hàng đào tạo</a>
     @endif
 </div>
 

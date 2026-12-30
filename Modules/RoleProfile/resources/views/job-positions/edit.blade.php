@@ -1,6 +1,8 @@
 @extends('layouts.backend')
 @section('title', 'Vị trí việc làm — ' . $jobPosition->name)
 
+@section('crumb', $jobPosition->name)
+
 @section('content')
 @php
     use Modules\CompetencyFramework\Enums\ProficiencyScale;

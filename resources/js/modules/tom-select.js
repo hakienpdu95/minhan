@@ -60,6 +60,9 @@ window.TomSelect      = TomSelect;
  * @param {string} wardId     - ID of the ward <select>
  * @param {string} initProv   - pre-selected province_code (edit form / old())
  * @param {string} initWard   - pre-selected ward_code (edit form / old())
+ *
+ * Xã của tỉnh đang chọn đã có sẵn trong <select> thì không tải lại. data-choices trên ô xã = {mã tỉnh: [{ward_code, name}]} khi chỉ
+ * được chọn một số xã.
  */
 function initOrgAddress(provId, wardId, initProv, initWard) {
     const provEl = document.getElementById(provId);
@@ -67,11 +70,14 @@ function initOrgAddress(provId, wardId, initProv, initWard) {
     if (!provEl || !wardEl) return;
 
     let pendingWard = initWard || null;
+    const choices   = wardEl.dataset.choices ? JSON.parse(wardEl.dataset.choices) : null;
+    const ready     = Boolean(initProv) && wardEl.options.length > 1;
+    let latest      = 0;
 
     // Ward: starts disabled, populated on province change
     const wardTs = new TomSelect(wardEl, {
         ...DEFAULTS,
-        placeholder: 'Chọn tỉnh / TP trước',
+        placeholder: ready ? 'Tìm phường / xã...' : 'Chọn tỉnh / TP trước',
         maxOptions: null,
         plugins: ['clear_button'],
         onChange() {
@@ -79,7 +85,7 @@ function initOrgAddress(provId, wardId, initProv, initWard) {
             wardEl.dispatchEvent(new Event('change', { bubbles: true }));
         },
     });
-    wardTs.disable();
+    if (!ready) wardTs.disable();
 
     // Province: full searchable list, triggers ward load on change
     const provTs = new TomSelect(provEl, {
@@ -99,6 +105,7 @@ function initOrgAddress(provId, wardId, initProv, initWard) {
     }
 
     async function loadWards(code) {
+        const turn = ++latest;
         wardTs.clear(true);
         wardTs.clearOptions();
         wardTs.disable();
@@ -111,8 +118,8 @@ function initOrgAddress(provId, wardId, initProv, initWard) {
         setWardPlaceholder('Đang tải...');
 
         try {
-            const res   = await fetch('/api/provinces/' + code + '/wards');
-            const wards = await res.json();
+            const wards = choices ? choices[code] ?? [] : await (await fetch('/api/provinces/' + code + '/wards')).json();
+            if (turn !== latest) return; // đã đổi sang tỉnh khác trong lúc chờ
 
             wards.forEach(w => wardTs.addOption({ value: w.ward_code, text: w.name }));
             setWardPlaceholder('Tìm phường / xã...');
@@ -130,7 +137,7 @@ function initOrgAddress(provId, wardId, initProv, initWard) {
     }
 
     // Pre-load wards if province already set (edit form)
-    if (initProv) loadWards(initProv);
+    if (initProv && !ready) loadWards(initProv);
 }
 
 window.initOrgAddress = initOrgAddress;

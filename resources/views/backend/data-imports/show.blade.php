@@ -1,6 +1,8 @@
 @extends('layouts.backend')
 @section('title', 'Kết quả nạp file')
 
+@section('crumb', 'Kết quả nạp')
+
 @section('content')
 @include('backend.partials.data-process')
 <h1 class="text-2xl font-bold text-base-content">{{ $batch->status->label() }}</h1>

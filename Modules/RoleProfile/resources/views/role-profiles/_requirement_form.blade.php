@@ -39,8 +39,8 @@
     @endswitch
     <div class="flex flex-col min-w-0"><label for="level-{{ $type->value }}" class="text-xs font-medium mb-1">Mức</label>
         <select id="level-{{ $type->value }}" x-model="level" class="select select-bordered select-sm w-full ts-init">
-            <option value="mandatory">Bắt buộc</option><option value="preferred">Ưu tiên</option>
-            @foreach ($bases as $base)<option value="{{ $base->id }}">Thay cho: {{ $base->summary() }}</option>@endforeach
+            <option value="mandatory" @selected($level === 'mandatory')>Bắt buộc</option><option value="preferred" @selected($level === 'preferred')>Ưu tiên</option>
+            @foreach ($bases as $base)<option value="{{ $base->id }}" @selected($level === $base->id)>Thay cho: {{ $base->summary() }}</option>@endforeach
         </select>
         <input type="hidden" name="level" :value="['mandatory', 'preferred'].includes(level) ? level : 'equivalent'">
         <input type="hidden" name="alternative_of_id" :value="['mandatory', 'preferred'].includes(level) ? '' : level"></div>

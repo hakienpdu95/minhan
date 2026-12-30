@@ -116,6 +116,7 @@
 
 // ── Single: item đã chọn ──────────────────────────────────────────────
 .ts-wrapper.single .ts-control .item {
+    line-height:   1.5;
     color:         t.$text;
     overflow:      hidden;
     text-overflow: ellipsis;
