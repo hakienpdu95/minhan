@@ -892,9 +892,42 @@ git checkout v1.1.0
 Bản này chuyển hệ thống sang giờ Việt Nam và cộng 7 tiếng cho thời điểm đã lưu. Mã mới và migration phải lên **cùng một lần**, nếu không giờ ghi giữa hai lần sẽ bị cộng thừa:
 
 1. Sao lưu CSDL.
-2. MySQL có bật binlog: chạy `SET PERSIST log_bin_trust_function_creators = 1;` bằng tài khoản quản trị, vì migration tạo trigger khóa kỳ và khóa khung năng lực.
+2. Cho phép migration tạo trigger, xem [Quyền tạo trigger khi bật binlog](#quyền-tạo-trigger-khi-bật-binlog).
 3. `bash deploy.sh --with-migrations`
 4. Khởi động lại Horizon và queue worker.
+
+### Quyền tạo trigger khi bật binlog
+
+Migration tạo trigger để khóa kỳ đã chốt, khung năng lực đã ban hành và bản chụp hồ sơ vị trí. Tài khoản chạy migration cần quyền `TRIGGER` trên CSDL (đã có trong `GRANT ALL PRIVILEGES`).
+
+Khi máy chủ bật binlog, tạo trigger còn cần quyền `SUPER`, hoặc biến `log_bin_trust_function_creators` bằng 1. Nên dùng biến này, không cấp `SUPER` cho tài khoản của ứng dụng. Kiểm tra bằng tài khoản quản trị:
+
+```sql
+SELECT VERSION(), @@log_bin, @@log_bin_trust_function_creators;
+```
+
+`log_bin` bằng 0 thì bỏ qua phần còn lại. Bằng 1 thì làm theo loại máy chủ:
+
+**MySQL 8**: một lệnh, giữ nguyên sau khi khởi động lại.
+
+```sql
+SET PERSIST log_bin_trust_function_creators = 1;
+```
+
+**MariaDB 10.6**: không có `SET PERSIST`. Đặt cho lần chạy hiện tại:
+
+```sql
+SET GLOBAL log_bin_trust_function_creators = 1;
+```
+
+rồi ghi vào `/etc/mysql/mariadb.conf.d/50-server.cnf` để còn hiệu lực sau khi khởi động lại:
+
+```
+[mysqld]
+log_bin_trust_function_creators = 1
+```
+
+Thiếu bước này, migration dừng với lỗi 1419 (`You do not have the SUPER privilege and binary logging is enabled`). Đặt biến xong thì chạy lại migration.
 
 ## 9. phpMyAdmin qua SSH Tunnel
 
