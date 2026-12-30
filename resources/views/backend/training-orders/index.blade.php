@@ -38,7 +38,7 @@
 @php($own = $writer->unordered($chosen))
 <div class="card bg-base-100 shadow-sm border border-primary mb-5">
     <div class="card-body p-4">
-        <h2 class="font-semibold">Đặt hàng: {{ $chosen->jobCategory->code }} – {{ $chosen->jobCategory->name }}, {{ $chosen->ward->name }}</h2>
+        <h2 class="font-semibold">Đặt hàng: {{ $chosen->jobCategory->code }} – {{ $chosen->jobCategory->name }}, {{ $chosen->ward->fullName() }}</h2>
         @if ($offerings->isEmpty())
         <p class="text-sm">Chưa có cơ sở đào tạo nào dạy nghề này với số liệu đã được Sở Nội vụ xác nhận trong kỳ {{ $period->code }}.</p>
         <div><a href="{{ route('backend.training-orders.index', ['period' => $period->id]) }}" class="btn btn-ghost btn-sm">Quay lại</a></div>
@@ -84,7 +84,7 @@
             <tr>
                 @if ($demands->pluck('organization_id')->unique()->count() > 1)<td>{{ $demand->organization->name }}</td>@endif
                 <td class="min-w-48">{{ $demand->jobCategory->code }} – {{ $demand->jobCategory->name }}</td>
-                <td>{{ $demand->ward->name }}</td>
+                <td>{{ $demand->ward->fullName() }}</td>
                 <td class="text-right tabular-nums">{{ $number($demand->quantity) }}</td>
                 <td class="text-right tabular-nums">{{ $number($own) }}</td>
                 <td class="text-right tabular-nums">@if ($short === null)<span class="text-base-content/60" title="Số người tìm việc quá ít nên không công bố">Không công bố</span>@else{{ $number($short) }}@endif</td>

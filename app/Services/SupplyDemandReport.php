@@ -221,7 +221,7 @@ class SupplyDemandReport
             'demand'      => (int) $demand()->sum('quantity'),
             'confirmed'   => (int) $demand()->where('status', RecruitmentDemandStatus::Confirmed)->sum('quantity'),
             'jobs'        => $this->label($jobs, JobCategory::where('level_depth', 2)->whereIn('code', array_column($jobs, 'key'))->pluck('name', 'code')->all()),
-            'wards'       => $this->label($wards, Ward::whereIn('ward_code', array_column($wards, 'key'))->pluck('name', 'ward_code')->all()),
+            'wards'       => $this->label($wards, Ward::with('province')->whereIn('ward_code', array_column($wards, 'key'))->get()->mapWithKeys(fn (Ward $ward) => [$ward->ward_code => $ward->fullName()])->all()),
             'matches'     => $this->matches($jobs, $supply, $demand, $min),
             'orders'      => $this->orders($period, $organizationId),
             ...$this->skills($demand),

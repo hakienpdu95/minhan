@@ -1,7 +1,7 @@
 {{-- Địa bàn phụ trách, chỉ hiện với vai trò làm việc theo địa bàn. Nằm trong x-data có selectedRole. --}}
 @foreach ([
-    ['ward_officer', 'ward_codes', 'Xã, phường phụ trách', 'Chọn xã, phường', $areas['wards']->pluck('name', 'ward_code'), $areas['ward_codes']],
-    ['zone_manager', 'zone_ids', 'Khu công nghiệp phụ trách', 'Chọn khu công nghiệp', $areas['zones']->pluck('name', 'id'), $areas['zone_ids']],
+    ['ward_officer', 'ward_codes', 'Xã, phường phụ trách thuộc ' . $areas['province'], 'Chọn xã, phường', $areas['wards']->pluck('name', 'ward_code'), $areas['ward_codes']],
+    ['zone_manager', 'zone_ids', 'Khu công nghiệp phụ trách thuộc ' . $areas['province'], 'Chọn khu công nghiệp', $areas['zones']->pluck('name', 'id'), $areas['zone_ids']],
 ] as [$role, $field, $label, $placeholder, $options, $current])
 <div class="form-control mb-5" x-show="selectedRole === '{{ $role }}'">
     <label class="label py-0 pb-1.5" for="{{ $field }}"><span class="label-text font-medium">{{ $label }} <span class="text-error">*</span></span></label>

@@ -7,6 +7,7 @@ use App\Enums\RoleEnum;
 use App\Http\Controllers\Controller;
 use App\Models\IndustrialZone;
 use App\Models\User;
+use App\Models\Province;
 use App\Models\Ward;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -162,6 +163,7 @@ class UserController extends Controller
         $active = fn (string $model) => $model::where('province_code', config('reporting.province_code'))->where('is_active', true)->orderBy('name');
 
         return [
+            'province'   => Province::where('province_code', config('reporting.province_code'))->value('name'),
             'wards'      => $active(Ward::class)->get(['ward_code', 'name']),
             'zones'      => $active(IndustrialZone::class)->get(['id', 'name']),
             'ward_codes' => $user?->wards()->pluck('wards.ward_code')->all() ?? [],

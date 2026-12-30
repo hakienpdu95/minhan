@@ -32,7 +32,7 @@ class TrainingOrderController extends Controller
         $periods  = ReportingPeriod::orderByDesc('starts_on')->get();
         $period   = ($filters['period'] ?? null) ? $periods->firstWhere('id', $filters['period']) ?? abort(404) : $this->currentPeriod($periods);
         $canPlace = $period && $request->user()->can(P::TRAINING_ORDER_PLACE->value);
-        $chosen   = $canPlace && ($filters['demand'] ?? null) ? $this->demands()->where('period_id', $period->id)->with(['jobCategory', 'ward'])->findOrFail($filters['demand']) : null;
+        $chosen   = $canPlace && ($filters['demand'] ?? null) ? $this->demands()->where('period_id', $period->id)->with(['jobCategory', 'ward.province'])->findOrFail($filters['demand']) : null;
 
         return view('backend.training-orders.index', [
             'periods'   => $periods,
@@ -42,7 +42,7 @@ class TrainingOrderController extends Controller
             'canPlace'  => $canPlace,
             'writer'    => $this->writer,
             'shortages' => $canPlace ? $this->writer->shortages($period) : [],
-            'demands'   => $canPlace ? $this->demands()->where('period_id', $period->id)->with(['organization:id,name', 'jobCategory', 'ward'])->orderByDesc('quantity')->orderBy('id')->limit(100)->get() : collect(),
+            'demands'   => $canPlace ? $this->demands()->where('period_id', $period->id)->with(['organization:id,name', 'jobCategory', 'ward.province'])->orderByDesc('quantity')->orderBy('id')->limit(100)->get() : collect(),
             'chosen'    => $chosen,
             'offerings' => $chosen ? $this->writer->offeringsFor($chosen)->with(['organization:id,name', 'academicMajor'])->get() : null,
             'orders'    => $this->visible()->where('period_id', $period?->id)->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))

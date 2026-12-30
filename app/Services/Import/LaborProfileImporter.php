@@ -14,6 +14,7 @@ use App\Models\ImportBatch;
 use App\Models\LaborProfile;
 use App\Models\ReportingPeriod;
 use App\Models\User;
+use App\Models\Ward;
 use App\Services\LaborProfileWriter;
 use App\Shared\Tenancy\Models\Organization;
 use Carbon\CarbonInterface;
@@ -29,7 +30,7 @@ class LaborProfileImporter
 
     public const COLUMNS = ['national_id', 'birth_year', 'employment_status', 'formality', 'is_grassroots_official', 'is_disabled', 'job_category_code', 'ward_code'];
 
-    public const OPTIONAL = ['qualification_level', 'major_code', 'digital_skill_level', 'social_insurance', 'wants_training', 'training_level', 'training_major_code'];
+    public const OPTIONAL = ['province_code', 'qualification_level', 'major_code', 'digital_skill_level', 'social_insurance', 'wants_training', 'training_level', 'training_major_code'];
 
     public function __construct(private readonly ImportBatchRunner $runner, private readonly LaborProfileWriter $writer) {}
 
@@ -48,6 +49,10 @@ class LaborProfileImporter
                     throw new DomainException("Trùng người với dòng trước trong file.");
                 }
                 $seen[$person->id] = true;
+
+                if ($problem = Ward::provinceProblem($row['province_code'], $row['ward_code'])) {
+                    throw new DomainException($problem);
+                }
 
                 $attributes = array_filter([
                     'birth_year'             => $this->year($row['birth_year']),

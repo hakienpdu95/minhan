@@ -25,7 +25,7 @@ class RecruitmentDemandImporter
 
     public const COLUMNS = ['tax_code', 'job_category_code', 'ward_code', 'quantity'];
 
-    public const OPTIONAL = ['salary_min', 'salary_max', 'min_qualification_level', 'required_skills', 'needed_by', 'competency_codes'];
+    public const OPTIONAL = ['province_code', 'salary_min', 'salary_max', 'min_qualification_level', 'required_skills', 'needed_by', 'competency_codes'];
 
     public function __construct(private readonly ImportBatchRunner $runner, private readonly JobRequirementHints $hints) {}
 
@@ -130,6 +130,10 @@ class RecruitmentDemandImporter
         // Excel hay làm mất số 0 ở đầu mã xã: báo lỗi thay vì tự đoán.
         if (! Ward::where('ward_code', $row['ward_code'])->where('is_active', true)->exists()) {
             throw new DomainException('Mã xã không có trong danh mục (đủ 5 số, kể cả số 0 ở đầu).');
+        }
+
+        if ($problem = Ward::provinceProblem($row['province_code'], $row['ward_code'])) {
+            throw new DomainException($problem);
         }
 
         return ['organization_id' => $organizationId, 'job_category_id' => $jobCategoryId, 'ward_code' => $row['ward_code']];

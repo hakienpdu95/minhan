@@ -79,12 +79,13 @@ enum ImportType: string
         $tax    = 'Mã số thuế của tổ chức';
         $job    = 'Mã nghề cấp 4–5 trong Danh mục nghề nghiệp, ví dụ 2511';
         $ward   = 'Mã xã đủ 5 chữ số, kể cả số 0 ở đầu';
+        $province = 'Mã tỉnh đủ 2 chữ số của xã trên, ví dụ 25 = Phú Thọ. Bỏ trống được; nếu ghi thì phải khớp với ward_code';
         $major  = 'Mã ngành trong Danh mục ngành đào tạo';
         $count  = 'Số nguyên, không có dấu phân cách';
 
         return match ($this) {
             self::Demands => [
-                'tax_code' => $tax, 'job_category_code' => $job, 'ward_code' => $ward . ' (nơi làm việc)', 'quantity' => 'Số người cần tuyển, từ 1 trở lên',
+                'tax_code' => $tax, 'job_category_code' => $job, 'ward_code' => $ward . ' (nơi làm việc)', 'province_code' => $province, 'quantity' => 'Số người cần tuyển, từ 1 trở lên',
                 'salary_min' => 'Đồng/tháng, chỉ gồm chữ số', 'salary_max' => 'Đồng/tháng, chỉ gồm chữ số',
                 'min_qualification_level' => $values(QualificationLevel::class), 'required_skills' => 'Mô tả ngắn, tối đa 500 ký tự',
                 'needed_by' => 'Năm-tháng-ngày, ví dụ 2027-06-30', 'competency_codes' => 'Mã năng lực, cách nhau bằng dấu chấm phẩy',
@@ -100,7 +101,7 @@ enum ImportType: string
             self::Labor => [
                 'national_id' => 'Số định danh 12 chữ số của người đã có phiếu đồng ý. Hiện chỉ nhận số giả lập bắt đầu bằng 9999',
                 'birth_year' => 'Bốn chữ số', 'employment_status' => $values(EmploymentStatus::class), 'formality' => $values(EmploymentFormality::class),
-                'is_grassroots_official' => $flag, 'is_disabled' => $flag . '. Cần có đồng ý riêng cho thông tin này', 'job_category_code' => $job, 'ward_code' => $ward,
+                'is_grassroots_official' => $flag, 'is_disabled' => $flag . '. Cần có đồng ý riêng cho thông tin này', 'job_category_code' => $job, 'ward_code' => $ward, 'province_code' => $province,
                 'qualification_level' => $values(QualificationLevel::class), 'major_code' => $major . ', theo qualification_level',
                 'digital_skill_level' => $values(DigitalSkillLevel::class), 'social_insurance' => $values(SocialInsurance::class), 'wants_training' => $flag,
                 'training_level' => 'Bắt buộc khi có training_major_code. ' . $values(EducationLevel::class), 'training_major_code' => $major . ' muốn học',
