@@ -13,6 +13,7 @@ Phần B của lộ trình. Khung dùng lại được cho tỉnh, ngành khác:
 | Kỹ năng | `skills`, nội dung ở `skill_versions` | `open_code` (`KN-…`) bất biến; `ref_code` để hiển thị |
 | Tiêu chí | `criteria`, `skill_version_id` trống = của Bộ chuẩn | không có mã |
 
+- Số nhóm, số Bộ chuẩn do từng khung quyết định, không cố định trong code (`docs/doi-chieu-de-an.md`).
 - Mã bất biến không chứa mã tỉnh, số nhóm hay số thứ tự; trigger chặn đổi. Mã ngẫu nhiên để hai tỉnh cấp mã độc lập không trùng. Riêng 56 Bộ chuẩn nguồn có mã
   tính từ nhóm và mã tham chiếu, nên giống nhau trên mọi máy.
 - Bảng khác vẫn trỏ vào `competencies.id`, nên 8 vị trí `MAU-`, nhu cầu mẫu và dữ liệu chấm điểm không đổi.
