@@ -47,14 +47,14 @@ class CycleResultsTest extends TestCase
     public function test_monitoring_leads_to_each_twin(): void
     {
         $cycle = $this->cycle('T0');
-        $page  = $this->as('quan-ly-1')->get(route('backend.appraisal-cycles.dashboard', $cycle))->assertOk()->assertSee('Bản sao số của đợt')->assertSee('Đạt 4/4 năng lực vị trí cần');
+        $page  = $this->as('quan-ly-1')->get(route('backend.appraisal-cycles.edit', $cycle))->assertOk()->assertSee('Bản sao số của đợt')->assertSee('Đạt 4/4 năng lực vị trí cần');
         $p01   = $page->viewData('results')[$this->person('P01')->id];
         $page->assertSee(route('backend.twin.nodes.show', $p01->firstNodeId));
         $this->assertArrayNotHasKey($this->person('P14')->id, $page->viewData('results')); // đã rút đồng ý
         $this->assertArrayHasKey($this->person('P15')->id, $page->viewData('results')); // hồ sơ đã gộp
 
-        $row = collect($this->getJson(route('backend.api.appraisal-cycles', ['size' => 100]))->json('data'))->firstWhere('id', $cycle->id);
-        $this->assertSame(route('backend.twin.nodes.index', ['cycle' => $cycle->id]), $row['results_url']);
+        $page->assertSee(route('backend.twin.nodes.index', ['cycle' => $cycle->id]));
+        $this->get("/dashboard/appraisal-cycles/{$cycle->id}/dashboard")->assertRedirect(route('backend.appraisal-cycles.edit', $cycle)); // địa chỉ cũ
     }
 
     public function test_other_units_and_workers_are_refused(): void

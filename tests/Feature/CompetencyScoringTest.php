@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Membership;
+use App\Enums\RoleEnum;
 use App\Models\Person;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
@@ -82,7 +83,13 @@ class CompetencyScoringTest extends TestCase
         foreach ([$this->subject, ...$this->assessors] as $person) {
             Membership::create(['person_id' => $person->id, 'organization_id' => $this->org->id, 'role_id' => Membership::value('role_id'), 'effective_from' => now()->subDay(), 'status' => 'active']);
             $this->twinConsent($person, $this->org);
+            // Chấm được thì phải có tài khoản và quyền chấm tại đơn vị.
+            $user = User::forceCreate(['name' => $person->full_name, 'email' => uniqid('t') . '@demo.test', 'password' => 'x', 'organization_id' => $this->org->id]);
+            $person->update(['user_id' => $user->id]);
+            setPermissionsTeamId($this->org->id);
+            $user->assignRole(RoleEnum::Assessor->value);
         }
+        setPermissionsTeamId(null);
         $this->competency = CompetencyDomain::create(['code' => 'T-D', 'name' => 'T'])->competencies()->create(['code' => 'T-C', 'name' => 'Năng lực thử']);
         [$this->framework, $this->criteria] = $this->framework('T-F', $this->competency, $this->rule('simple_average'));
 
@@ -223,7 +230,8 @@ class CompetencyScoringTest extends TestCase
         $this->assertTrue(app(VerifySnapshotHashAction::class)->handle($snapshot));
 
         $matrix = app(GetSubjectCycleScoreMatrixHandler::class)->handle(new GetSubjectCycleScoreMatrixQuery($this->cycle, $this->subject));
-        $this->assertSame([3.4, -0.6, 3], [$matrix['rows'][0]['final_score'], $matrix['rows'][0]['gap'], $matrix['rows'][0]['confidence']]);
+        $this->assertSame([3.4, 3, 3], [$matrix['rows'][0]['final_score'], $matrix['rows'][0]['level'], $matrix['rows'][0]['confidence']]);
+        $this->assertSame('needs_reinforcement', $matrix['rows'][0]['category']->value); // cùng kết luận với bản tổng hợp bên dưới
         $rule->update(['status' => 'retired']); // xem lại đợt cũ vẫn ra đúng điểm
         $this->assertSame(3.4, app(GetSubjectCycleScoreMatrixHandler::class)->handle(new GetSubjectCycleScoreMatrixQuery($this->cycle, $this->subject))['rows'][0]['final_score']);
 

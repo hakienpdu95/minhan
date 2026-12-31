@@ -12,8 +12,8 @@ enum AppraisalCycleStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Planning  => 'Đang lên kế hoạch',
-            self::Active    => 'Đang chạy',
+            self::Planning  => 'Chưa giao việc',
+            self::Active    => 'Đang chấm',
             self::Completed => 'Đã hoàn thành',
             self::Cancelled => 'Đã hủy',
         };

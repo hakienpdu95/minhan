@@ -168,6 +168,9 @@ Xác minh, đồng ý tiêu chí, hỏi thêm đều làm ở trang chi tiết m
 `evidences.description` (minh chứng cho thấy điều gì) bắt buộc khi nộp, dòng cũ có thể trống. In tiêu chí bằng `<x-criterion-text>`.
 Biểu mẫu: chọn có tìm kiếm dùng `select.ts-init`, chọn ngày dùng `input.fp-init` (giới hạn bằng `data-min-date`, `data-max-date`), đặt `<x-form-widgets />` một lần trong trang; không dùng `type="date"`.
 Trạng thái đợt đánh giá suy từ các phiếu bằng `AppraisalCycle::refreshStatus()`, gọi sau khi giao, xóa phân công, chốt hoặc hủy phiếu.
+Trang của đợt là `appraisal-cycles/{id}/edit` (tiến độ, giao việc, kết quả; không còn trang giám sát riêng). Tiến độ và "việc tiếp theo" chỉ viết ở `CycleProgress` (đếm bằng SQL)
+và `FormStanding`; ai giao được, ai chấm được ở `CycleCandidates`; kết quả của đợt ở `CycleResults::scoredIn()`. Giao việc trên màn hình qua `AssignAssessorsAction`.
+Danh sách dài dùng Tabulator phân trang từ máy chủ (mẫu: `appraisal-cycle-index.js`), không nạp quan hệ của từng dòng để đếm.
 Không còn cụm tải ảnh dùng chung (Media Library, Jodit); tệp duy nhất người dùng nộp là tệp minh chứng.
 
 ### Màn hình Bản sao số

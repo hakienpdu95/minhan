@@ -1,295 +1,215 @@
 @extends('layouts.backend')
-@section('title', 'Quản lý đợt đánh giá')
+@section('title', $cycle->name)
+@section('crumb', $cycle->name)
 
 @section('content')
+@php
+    use App\Support\TwinConsent;
+    use Modules\Appraisal\Enums\AppraisalFormStatus as FormStatus;
+    use Modules\Appraisal\Enums\AssessmentMethod as Method;
 
-<div class="flex items-center justify-between mb-6">
-    <div>
-        <h1 class="text-2xl font-bold text-base-content">{{ $cycle->name }}</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">
-            <span class="badge badge-sm {{ $cycle->status->badgeClass() }}">{{ $cycle->status->label() }}</span>
-        </p>
-        @if($cycle->training_order_id)
+    $lacking  = $scored->where('group', 'gap')->count();
+    $ready    = $candidates->whereNull('blocked');
+    $blocked  = $candidates->whereNotNull('blocked')->groupBy('blocked');
+    $weight   = fn (Method $m) => match (true) {
+        $shares === null             => null,
+        $shares[$m->value] == 0      => 'Chỉ để tham khảo, không tính vào cấp.',
+        default                      => 'Chiếm ' . round($shares[$m->value] * 100) . '% kết quả khi đủ các nguồn chấm.',
+    };
+    $dates    = $cycle->start_date->format('d/m/Y') . ($cycle->end_date ? ' đến ' . $cycle->end_date->format('d/m/Y') : '');
+    $latest   = $cycle->end_date?->format('Y-m-d');
+    $editing  = $errors->hasAny(['name', 'start_date', 'end_date']) || old('_method') === 'PUT';
+@endphp
+
+<div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+    <div class="max-w-3xl">
+        <h1 class="text-2xl font-bold text-base-content">{{ $cycle->name }} <span class="badge badge-sm {{ $cycle->status->badgeClass() }} align-middle">{{ $cycle->status->label() }}</span></h1>
+        <p class="text-sm text-base-content/70 mt-0.5">{{ $cycle->organization->name }} · {{ $dates }} · {{ $progress->timeLeft() }}</p>
+        @if ($cycle->training_order_id)
         <p class="text-sm mt-1">Đánh giá lại sau đào tạo, mỗi phiếu chỉ chấm các năng lực đã học. <a href="{{ route('backend.training-orders.show', $cycle->training_order_id) }}" class="link">Mở đơn đào tạo</a></p>
         @endif
     </div>
-    <div class="flex gap-2">
-        <a href="{{ route('backend.appraisal-cycles.index') }}" class="btn btn-ghost btn-sm">Quay lại</a>
-        <a href="{{ route('backend.appraisal-cycles.dashboard', $cycle) }}" class="btn btn-outline btn-sm">Giám sát</a>
-        @unless($cycle->training_order_id)<button type="button" class="btn btn-primary btn-sm" onclick="assignment_modal.showModal()">+ Thêm phân công</button>@endunless
-    </div>
+    <a href="{{ route('backend.appraisal-cycles.index') }}" class="btn btn-ghost btn-sm">Về danh sách đợt</a>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success py-2 px-4 mb-4 text-sm">{{ session('success') }}</div>
-@endif
-@if($errors->any())
-<div class="alert alert-error py-3 px-4 mb-5 text-sm">
-    <ul class="list-disc list-inside">
-        @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-    </ul>
-</div>
+@if (session('success'))<div class="alert alert-success py-2 px-4 mb-4 text-sm">{{ session('success') }}</div>@endif
+@if ($errors->any())
+<div class="alert alert-error py-2 px-4 mb-4 text-sm"><ul class="list-disc list-inside">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
 @endif
 
-{{-- Đợt đánh giá lại lấy học viên từ đơn đào tạo, không thêm tay được. --}}
-@unless($cycle->training_order_id)
-<dialog id="assignment_modal" class="modal">
-    <div class="modal-box max-w-2xl">
-        <h3 class="font-semibold text-lg mb-4">Thêm phân công đánh giá</h3>
-
-        <form method="POST" action="{{ route('backend.appraisal-cycles.assignments.store', $cycle) }}" class="space-y-3" id="assignment-form">
-            @csrf
-
-            <div class="form-control">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Phương pháp</span></label>
-                <select name="assessment_method" id="assessment_method" class="select select-bordered select-sm w-full">
-                    @foreach(\Modules\Appraisal\Enums\AssessmentMethod::cases() as $method)
-                    <option value="{{ $method->value }}">{{ $method->label() }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="form-control">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Người được đánh giá</span></label>
-                <select name="subject_person_id" id="subject_person_id" class="select select-bordered select-sm w-full">
-                    <option value="">— Chọn —</option>
-                    @foreach($eligibleSubjects as $subject)
-                    <option value="{{ $subject['person_id'] }}">{{ $subject['name'] }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="form-control">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Người chấm</span></label>
-                <select name="assessor_person_id" id="assessor_person_id" class="select select-bordered select-sm w-full">
-                    <option value="">— Chọn —</option>
-                    @foreach($eligibleSubjects as $subject)
-                    <option value="{{ $subject['person_id'] }}">{{ $subject['name'] }}</option>
-                    @endforeach
-                </select>
-                <input type="hidden" id="assessor_person_id_hidden">
-                <p id="self-assessment-hint" class="text-xs text-base-content/40 mt-1 hidden">Tự đánh giá — Người chấm chính là Người được đánh giá, đã tự động khóa.</p>
-            </div>
-
-            <div id="autofill-status" class="text-xs text-base-content/50 hidden"></div>
-
-            <div id="manual-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 hidden">
-                <div class="form-control">
-                    <label class="label py-0 pb-1"><span class="label-text text-xs">Hồ sơ vị trí</span></label>
-                    <select name="role_profile_id" id="role_profile_id" class="select select-bordered select-sm w-full">
-                        <option value="">— Chọn —</option>
-                        @foreach($roleProfiles as $rp)
-                        <option value="{{ $rp->id }}">{{ $rp->positionName() }} ({{ $rp->version }})</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="form-control">
-                    <label class="label py-0 pb-1"><span class="label-text text-xs">Khung năng lực</span></label>
-                    <select name="framework_version_id" id="framework_version_id" class="select select-bordered select-sm w-full">
-                        <option value="">— Chọn —</option>
-                        @foreach($frameworks as $fw)
-                        <option value="{{ $fw->id }}">{{ $fw->name }} ({{ $fw->version }})</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-
-            <div id="resolved-fields" class="hidden">
-                <input type="hidden" name="role_profile_id" id="resolved_role_profile_id">
-                <input type="hidden" name="framework_version_id" id="resolved_framework_version_id">
-                <div class="alert alert-success py-2 px-3 text-xs" id="resolved-summary"></div>
-            </div>
-
-            <div class="form-control">
-                <label class="label py-0 pb-1"><span class="label-text text-xs">Hạn chót <span class="text-error">*</span></span></label>
-                <input type="date" name="due_date" class="input input-bordered input-sm w-full"
-                       min="{{ $cycle->start_date->format('Y-m-d') }}"
-                       max="{{ $cycle->end_date?->format('Y-m-d') }}"
-                       required>
-                <p class="text-xs text-base-content/40 mt-1">
-                    Trong khoảng {{ $cycle->start_date->format('d/m/Y') }}
-                    @if($cycle->end_date) — {{ $cycle->end_date->format('d/m/Y') }} @endif
-                    của đợt đánh giá.
-                </p>
-            </div>
-
-            <div class="modal-action">
-                <button type="button" class="btn btn-ghost btn-sm" onclick="assignment_modal.close()">Hủy</button>
-                <button type="submit" class="btn btn-primary btn-sm">Thêm phân công</button>
-            </div>
-        </form>
-    </div>
-    <form method="dialog" class="modal-backdrop"><button>close</button></form>
-</dialog>
-@endunless
-
-@php $bySubject = $cycle->assignments->groupBy('subject_person_id'); @endphp
-
-<div class="space-y-3">
-    @forelse($bySubject as $subjectAssignments)
-        @php $subject = $subjectAssignments->first()->subject; @endphp
-        <div class="card bg-base-100 shadow-sm border border-base-200">
-            <div class="card-body p-4">
-                <h3 class="font-semibold text-sm mb-2">{{ $cycle->training_order_id && ! \App\Support\TwinConsent::allows($subject->id, $cycle->organization_id) ? 'Học viên đã rút đồng ý' : $subject->full_name }}</h3>
-                <div class="overflow-x-auto">
-                    <table class="table table-sm">
-                        <thead>
-                            <tr>
-                                <th>Người chấm</th>
-                                <th>Phương pháp</th>
-                                <th>Hồ sơ vị trí</th>
-                                <th>Trạng thái phiếu</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($subjectAssignments as $assignment)
-                            <tr>
-                                <td>{{ $assignment->assessor->full_name }}</td>
-                                <td><span class="badge badge-sm {{ $assignment->assessment_method->badgeClass() }}">{{ $assignment->assessment_method->label() }}</span></td>
-                                <td class="text-xs">{{ $assignment->roleProfile->jobPosition->name ?? '—' }}</td>
-                                <td>
-                                    @if($assignment->form)
-                                    <span class="badge badge-sm {{ $assignment->form->status->badgeClass() }}">{{ $assignment->form->status->label() }}</span>
-                                    @else
-                                    <span class="badge badge-sm badge-ghost">—</span>
-                                    @endif
-                                </td>
-                                <td class="text-right">
-                                    @if($assignment->form)
-                                    <a href="{{ route('backend.appraisal-forms.show', $assignment->form) }}" class="btn btn-ghost btn-xs">Xem phiếu</a>
-                                    @endif
-                                    @if($assignment->form?->status !== \Modules\Appraisal\Enums\AppraisalFormStatus::Completed)
-                                    <form method="POST" action="{{ route('backend.appraisal-cycles.assignments.destroy', [$cycle, $assignment]) }}" class="inline">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-ghost btn-xs text-error">Xóa</button>
-                                    </form>
-                                    @endif
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+<section class="card bg-base-100 border border-base-200 border-l-4 {{ ['success' => 'border-l-success', 'warning' => 'border-l-warning', 'error' => 'border-l-error', 'info' => 'border-l-info'][$progress->tone()] }} p-5 mb-4" aria-label="Tình trạng đợt">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <p class="text-lg font-semibold">{{ $progress->next() }}</p>
+            <p class="text-sm mt-1">
+                @if ($scored->isNotEmpty())
+                <strong>Kết quả hiện tại:</strong> {{ $lacking ? "{$lacking} trên {$scored->count()} người còn dưới cấp vị trí cần" : "{$scored->count()} người có kết quả, chưa thấy ai dưới cấp vị trí cần" }}.
+                @else
+                Đợt này cho biết từng người đang ở cấp nào so với yêu cầu của vị trí, làm căn cứ chọn người đi đào tạo.
+                @endif
+            </p>
         </div>
-    @empty
-    <div class="card bg-base-100 shadow-sm border border-base-200">
-        <div class="text-center text-base-content/40 py-10">Chưa có phân công nào. Bấm "+ Thêm phân công" để bắt đầu.</div>
+        @if ($scored->isNotEmpty() && $resultsUrl)<a href="{{ $resultsUrl }}" class="btn btn-sm {{ $progress->isFinished() ? 'btn-primary' : '' }}">Bản sao số của đợt</a>@endif
     </div>
-    @endforelse
-</div>
+    <x-work-steps :steps="$progress->steps($scored->count())" label="Các bước của đợt" />
+    <div class="mt-4 empty:hidden">@include('appraisal::cycles._progress')</div>
+</section>
 
-@unless($cycle->training_order_id)
-<script>
-(function () {
-    const subjectSelect   = document.getElementById('subject_person_id');
-    const manualFields    = document.getElementById('manual-fields');
-    const resolvedFields  = document.getElementById('resolved-fields');
-    const resolvedSummary = document.getElementById('resolved-summary');
-    const resolvedRoleProfile = document.getElementById('resolved_role_profile_id');
-    const resolvedFramework   = document.getElementById('resolved_framework_version_id');
-    const roleProfileSelect   = document.getElementById('role_profile_id');
-    const frameworkSelect     = document.getElementById('framework_version_id');
-    const status = document.getElementById('autofill-status');
-    const resolveUrl = @json(route('backend.appraisal-cycles.resolve-subject', $cycle));
+@if ($cycle->training_order_id === null)
+<details class="card bg-base-100 border border-base-200 mb-4" @if ($progress->total === 0 || old('subject_person_ids') || old('due_date')) open @endif>
+    <summary class="p-5 cursor-pointer font-semibold">Giao việc chấm <span class="font-normal text-sm text-base-content/70">Chọn nhiều người một lần. Yêu cầu và tiêu chí lấy theo vị trí từng người đang giữ.</span></summary>
+    <form method="POST" action="{{ route('backend.appraisal-cycles.assignments.store', $cycle) }}" class="px-5 pb-5 space-y-5">
+        @csrf
+        @if ($ready->isEmpty())
+        <p class="text-sm">Chưa giao được cho ai. Xử lý các phần dưới đây trước.</p>
+        @else
+        <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label for="subject_person_ids" class="font-semibold text-sm">1. Người được đánh giá</label>
+                <button type="button" class="btn btn-ghost btn-xs" onclick="const s = document.getElementById('subject_person_ids').tomselect; s.setValue(Object.keys(s.options))">Chọn cả {{ $ready->count() }} người</button>
+            </div>
+            <select id="subject_person_ids" name="subject_person_ids[]" multiple required class="ts-init w-full" data-ts-placeholder="Gõ tên hoặc vị trí">
+                @foreach ($ready as $person)
+                <option value="{{ $person->id }}" @selected(in_array($person->id, (array) old('subject_person_ids'), true))>{{ $person->name }}, {{ $person->position }}</option>
+                @endforeach
+            </select>
+        </div>
 
-    function showManual() {
-        manualFields.classList.remove('hidden');
-        resolvedFields.classList.add('hidden');
-        roleProfileSelect.name = 'role_profile_id';
-        frameworkSelect.name = 'framework_version_id';
-        resolvedRoleProfile.removeAttribute('name');
-        resolvedFramework.removeAttribute('name');
-    }
+        <fieldset>
+            <legend class="font-semibold text-sm mb-1.5">2. Người chấm <span class="font-normal text-base-content/70">Chọn ít nhất một nguồn, mỗi nguồn là một phiếu riêng</span></legend>
+            <div class="grid md:grid-cols-3 gap-4 text-sm">
+                @foreach (['manager_person_id' => Method::Manager, 'expert_person_id' => Method::Expert] as $field => $method)
+                <div class="border border-base-200 rounded-lg p-3">
+                    <label for="{{ $field }}" class="font-semibold">{{ $method->label() }}</label>
+                    <p class="text-base-content/70 mb-2">{{ $method->hint() }} {{ $weight($method) }}</p>
+                    <select id="{{ $field }}" name="{{ $field }}" class="ts-init w-full">
+                        <option value="">Không dùng nguồn này</option>
+                        @foreach ($assessors as $id => $name)<option value="{{ $id }}" @selected(old($field) === $id)>{{ $name }}</option>@endforeach
+                    </select>
+                </div>
+                @endforeach
+                <div class="border border-base-200 rounded-lg p-3">
+                    <span class="font-semibold">{{ Method::Self->label() }}</span>
+                    <p class="text-base-content/70 mb-2">{{ Method::Self->hint() }} {{ $weight(Method::Self) }}</p>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="self" value="1" class="checkbox checkbox-sm" @checked(old('self'))> Yêu cầu tự đánh giá</label>
+                </div>
+            </div>
+            @if ($assessors->isEmpty())<p class="text-sm text-error mt-2">Đơn vị chưa có tài khoản nào có quyền chấm phiếu.</p>@endif
+        </fieldset>
 
-    function showResolved(resolved) {
-        manualFields.classList.add('hidden');
-        resolvedFields.classList.remove('hidden');
-        roleProfileSelect.removeAttribute('name');
-        frameworkSelect.removeAttribute('name');
-        resolvedRoleProfile.setAttribute('name', 'role_profile_id');
-        resolvedRoleProfile.value = resolved.role_profile_id;
-        if (resolved.framework_version_id) {
-            resolvedFramework.setAttribute('name', 'framework_version_id');
-            resolvedFramework.value = resolved.framework_version_id;
-        } else {
-            resolvedFramework.removeAttribute('name');
-        }
-        resolvedSummary.textContent = 'Tự động: ' + resolved.role_profile_label + (resolved.framework_label ? ' · ' + resolved.framework_label : ' · (chưa xác định khung năng lực, vui lòng chọn thủ công nếu cần)');
-    }
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <label for="due_date" class="block font-semibold text-sm mb-1.5">3. Hạn nộp phiếu</label>
+                <input id="due_date" name="due_date" value="{{ old('due_date', $latest) }}" required data-min-date="{{ $cycle->start_date->format('Y-m-d') }}" @if ($latest) data-max-date="{{ $latest }}" @endif class="input input-bordered input-sm w-44 fp-init">
+                <p class="text-xs text-base-content/70 mt-1">Trong thời gian của đợt, {{ $dates }}.</p>
+            </div>
+            <button class="btn btn-primary btn-sm">Giao việc chấm</button>
+        </div>
+        @endif
 
-    const REASON_MESSAGES = {
-        no_position: 'Nhân sự này chưa được gán Vị trí việc làm (chưa có trong Membership hoặc Chiến dịch Pilot nào) — vui lòng chọn thủ công.',
-        no_role_profile: 'Vị trí việc làm của nhân sự này chưa có Hồ sơ vị trí đang hiệu lực — vui lòng chọn thủ công.',
-    };
+        @if ($blocked->isNotEmpty())
+        <details class="text-sm" @if ($ready->isEmpty()) open @endif>
+            <summary class="cursor-pointer w-fit link">{{ $blocked->flatten(1)->count() }} người chưa giao được, vì sao?</summary>
+            <ul class="mt-2 space-y-1">
+                @foreach ($blocked as $reason => $group)
+                <li><strong>{{ $reason }} ({{ $group->count() }}):</strong> {{ $group->take(8)->pluck('name')->join(', ') }}{{ $group->count() > 8 ? ' và ' . $group->count() - 8 . ' người khác' : '' }}</li>
+                @endforeach
+            </ul>
+        </details>
+        @endif
+    </form>
+</details>
+@endif
 
-    subjectSelect?.addEventListener('change', function () {
-        const personId = this.value;
-        applySelfAssessment();
+@if ($people->isNotEmpty())
+<section class="card bg-base-100 border border-base-200 mb-4" aria-labelledby="people">
+    <div class="p-5 pb-3">
+        <h2 id="people" class="font-semibold">Từng người trong đợt</h2>
+        <p class="text-sm text-base-content/70">Người còn phiếu quá hạn hoặc chưa nộp đứng trước. Mở phiếu để xem căn cứ chấm, chốt hoặc hủy.</p>
+    </div>
+    <div class="overflow-x-auto border-t border-base-200">
+        <table class="table table-sm">
+            <thead><tr><th>Người được đánh giá</th><th class="min-w-96">Phiếu chấm</th><th>So với yêu cầu vị trí</th></tr></thead>
+            <tbody>
+                @foreach ($people as $personId => $own)
+                @php
+                    $agreed = in_array($personId, $consented, true);
+                    $hidden = $cycle->training_order_id && ! $agreed;
+                    $result = $results[$personId] ?? null;
+                    $closed = $own->contains(fn ($a) => $a->form?->status === FormStatus::Completed);
+                @endphp
+                <tr class="align-top">
+                    <td><strong>{{ $hidden ? 'Học viên đã rút đồng ý' : $own[0]->subject->full_name }}</strong><span class="block text-xs text-base-content/70">{{ $own[0]->roleProfile?->positionName() }}</span></td>
+                    <td>
+                        <ul class="space-y-1.5">
+                            @foreach ($own as $task)
+                            @php $state = $task->form?->status; @endphp
+                            <li class="flex flex-wrap items-center gap-x-2 whitespace-nowrap">
+                                <span class="badge badge-sm {{ $task->isOverdue() ? 'badge-error' : ($state?->badgeClass() ?? 'badge-ghost') }}">{{ $task->isOverdue() ? 'Quá hạn' : ($task->isOpen() ? 'Chưa nộp' : ($state === FormStatus::Submitted ? 'Chờ chốt' : $state->label())) }}</span>
+                                <span>{{ $task->assessment_method->label() }}{{ $task->isSelfAssessment() ? '' : ': ' . $task->assessor->full_name }}</span>
+                                @if ($task->isOpen() && $task->due_date)<span class="text-xs text-base-content/70">hạn {{ $task->due_date->format('d/m/Y') }}</span>@endif
+                                @if ($task->form)<a href="{{ route('backend.appraisal-forms.show', $task->form) }}" class="link text-xs">{{ $state === FormStatus::Submitted ? 'Xem và chốt' : 'Mở phiếu' }}</a>@endif
+                                @if ($state !== FormStatus::Completed && ! $cycle->training_order_id)
+                                <form method="POST" action="{{ route('backend.appraisal-cycles.assignments.destroy', [$cycle, $task]) }}" onsubmit="return confirm('Gỡ phiếu này khỏi đợt? Điểm đã chấm trong phiếu sẽ không dùng nữa.')">@csrf @method('DELETE')<button class="link text-xs text-error" aria-label="Gỡ phiếu {{ $task->assessment_method->label() }} của {{ $hidden ? 'học viên' : $own[0]->subject->full_name }}">Gỡ</button></form>
+                                @endif
+                            </li>
+                            @endforeach
+                        </ul>
+                    </td>
+                    <td>
+                        @if (! $agreed)
+                        <span class="text-base-content/70">Đã rút đồng ý, không hiện kết quả</span>
+                        @elseif ($result)
+                        <p>{{ $closed ? '' : 'Kết quả từ đợt trước: ' }}{{ $result->required ? ($closed ? 'Đạt' : 'đạt') . " {$result->met}/{$result->required} năng lực vị trí cần" : 'Có kết quả, chưa có yêu cầu để so' }}</p>
+                        @if ($result->gaps->isNotEmpty())<p class="text-xs text-base-content/70">Còn thiếu: {{ $result->gaps->take(2)->map(fn ($i) => "{$i->name} ({$i->label}, cần L{$i->target})")->join('; ') }}{{ $result->gaps->count() > 2 ? ' và ' . $result->gaps->count() - 2 . ' năng lực khác' : '' }}</p>@endif
+                        <p class="flex gap-3 text-xs mt-0.5">
+                            @if ($resultsUrl)<a href="{{ route('backend.twin.nodes.show', $result->firstNodeId) }}" class="link" aria-label="Xem Bản sao số của {{ $own[0]->subject->full_name }}">Bản sao số</a>@endif
+                            @if ($closed)<a href="{{ route('backend.appraisal-cycles.subjects.show', [$cycle, $personId]) }}" class="link">So điểm các nguồn</a>@endif
+                        </p>
+                        @elseif ($closed)
+                        <span>Chờ quản lý hoặc chuyên gia chấm</span> <a href="{{ route('backend.appraisal-cycles.subjects.show', [$cycle, $personId]) }}" class="link text-xs">Xem điểm tự đánh giá</a>
+                        @else
+                        <span class="text-base-content/70">Có sau khi chốt phiếu</span>
+                        @endif
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <div class="p-4 empty:hidden">{{ $people->fragment('people')->links() }}</div>
+</section>
+@endif
 
-        if (!personId) {
-            status.classList.add('hidden');
-            showManual();
-            return;
-        }
+@if ($unclear->isNotEmpty())
+<section class="card bg-base-100 border border-base-200 p-5 mb-4" aria-labelledby="unclear">
+    <h2 id="unclear" class="font-semibold">Năng lực người chấm chưa đủ căn cứ</h2>
+    <p class="text-sm text-base-content/70">Cần thêm minh chứng cho các năng lực này rồi chấm lại.</p>
+    <ul class="mt-2 text-sm space-y-1">@foreach ($unclear->take(5) as $name => $count)<li>{{ $name }}: <strong>{{ $count }}</strong> lượt chấm</li>@endforeach</ul>
+</section>
+@endif
 
-        status.textContent = 'Đang tra cứu Hồ sơ vị trí...';
-        status.classList.remove('hidden');
-
-        fetch(resolveUrl + '?person_id=' + encodeURIComponent(personId), {
-            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-        })
-            .then((r) => r.json())
-            .then((data) => {
-                status.classList.add('hidden');
-                if (data.resolved) {
-                    showResolved(data.resolved);
-                } else {
-                    status.textContent = REASON_MESSAGES[data.reason] || 'Không tự xác định được Hồ sơ vị trí — vui lòng chọn thủ công.';
-                    status.classList.remove('hidden');
-                    showManual();
-                }
-            })
-            .catch(() => {
-                status.textContent = 'Lỗi kết nối khi tra cứu Hồ sơ vị trí — vui lòng chọn thủ công.';
-                status.classList.remove('hidden');
-                showManual();
-            });
-    });
-
-    const assessorSelect = document.getElementById('assessor_person_id');
-    const assessorHidden = document.getElementById('assessor_person_id_hidden');
-    const methodSelect    = document.getElementById('assessment_method');
-    const selfHint        = document.getElementById('self-assessment-hint');
-
-    function applySelfAssessment() {
-        const isSelf = methodSelect.value === 'self';
-
-        if (isSelf) {
-            assessorSelect.value = subjectSelect.value;
-            assessorSelect.disabled = true;
-            assessorSelect.removeAttribute('name');
-            assessorHidden.setAttribute('name', 'assessor_person_id');
-            assessorHidden.value = subjectSelect.value;
-            selfHint.classList.remove('hidden');
-        } else {
-            assessorSelect.disabled = false;
-            assessorSelect.setAttribute('name', 'assessor_person_id');
-            assessorHidden.removeAttribute('name');
-            selfHint.classList.add('hidden');
-            if (assessorSelect.value && assessorSelect.value === subjectSelect.value) {
-                assessorSelect.value = '';
-            }
-        }
-    }
-
-    methodSelect?.addEventListener('change', applySelfAssessment);
-
-    showManual();
-    applySelfAssessment();
-})();
-</script>
-@endunless
-
+<details class="card bg-base-100 border border-base-200" @if ($editing) open @endif>
+    <summary class="p-5 cursor-pointer font-semibold">Sửa tên, thời gian hoặc xóa đợt</summary>
+    <div class="px-5 pb-5">
+        <form method="POST" action="{{ route('backend.appraisal-cycles.update', $cycle) }}" class="flex flex-wrap items-end gap-3">
+            @csrf @method('PUT')
+            <label class="flex flex-col grow min-w-60"><span class="text-sm font-semibold mb-1">Tên đợt</span><input name="name" value="{{ old('name', $cycle->name) }}" maxlength="255" required class="input input-bordered input-sm w-full"></label>
+            <div class="flex flex-col"><label for="start_date" class="text-sm font-semibold mb-1">Bắt đầu</label><input id="start_date" name="start_date" value="{{ old('start_date', $cycle->start_date->format('Y-m-d')) }}" required class="input input-bordered input-sm w-36 fp-init"></div>
+            <div class="flex flex-col"><label for="end_date" class="text-sm font-semibold mb-1">Kết thúc</label><input id="end_date" name="end_date" value="{{ old('end_date', $latest) }}" class="input input-bordered input-sm w-36 fp-init"></div>
+            <button class="btn btn-sm">Lưu</button>
+        </form>
+        @if ($progress->completed === 0)
+        <form method="POST" action="{{ route('backend.appraisal-cycles.destroy', $cycle) }}" class="mt-4" onsubmit="return confirm('Xóa đợt này cùng mọi phiếu chưa chốt?')">@csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-error">Xóa đợt</button></form>
+        @else
+        <p class="text-sm text-base-content/70 mt-3">Đợt có {{ $progress->completed }} phiếu đã chốt đang là căn cứ của Bản sao số nên không xóa được.</p>
+        @endif
+    </div>
+</details>
 @endsection
+
+<x-form-widgets />
+
+@push('styles')
+    @vite(['Modules/Appraisal/resources/assets/sass/appraisal.scss'], 'build/backend')
+@endpush

@@ -14,17 +14,13 @@ Route::middleware(['auth'])->prefix('backend/api')->name('backend.api.')->group(
 
 Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
     // breakglass: super-admin phải nêu lý do trước khi mở điểm, phiếu của một người.
-    Route::resource('appraisal-cycles', AppraisalCycleController::class)->except(['show', 'update']);
-
-
-    Route::get('appraisal-cycles/{appraisal_cycle}/resolve-subject', [AppraisalCycleController::class, 'resolveSubjectRoleProfile'])
-        ->name('appraisal-cycles.resolve-subject');
+    Route::resource('appraisal-cycles', AppraisalCycleController::class)->except(['show', 'edit']);
+    Route::get('appraisal-cycles/{appraisal_cycle}/edit', [AppraisalCycleController::class, 'edit'])->name('appraisal-cycles.edit')->middleware('breakglass');
+    // Trang giám sát cũ đã gộp vào trang của đợt.
+    Route::get('appraisal-cycles/{appraisal_cycle}/dashboard', fn (string $appraisal_cycle) => redirect()->route('backend.appraisal-cycles.edit', $appraisal_cycle));
 
     Route::get('appraisal-cycles/{appraisal_cycle}/subjects/{person}', [AppraisalCycleController::class, 'subjectDashboard'])
         ->name('appraisal-cycles.subjects.show')->middleware('breakglass');
-
-    Route::get('appraisal-cycles/{appraisal_cycle}/dashboard', [AppraisalCycleController::class, 'dashboard'])
-        ->name('appraisal-cycles.dashboard')->middleware('breakglass');
 
     Route::post('appraisal-cycles/{cycle}/assignments', [AppraisalAssignmentController::class, 'store'])
         ->name('appraisal-cycles.assignments.store');
