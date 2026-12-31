@@ -36,7 +36,6 @@ final class SensitiveDataAccess
         P::LABOR_SENSITIVE_VIEW->value,
         P::CONSENT_MANAGE->value,
         P::GAP_DEV_MANAGE->value,
-        P::GAP_DEV_VIEW_OWN->value,
     ];
 
     /**

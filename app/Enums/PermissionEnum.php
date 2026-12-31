@@ -15,7 +15,6 @@ enum PermissionEnum: string
     case USERS_MANAGE = 'users.manage';
 
     case GAP_DEV_MANAGE = 'gap_dev.manage';
-    case GAP_DEV_VIEW_OWN = 'gap_dev.view_own';
     case CEO_DASH_FULL = 'ceo_dashboard.full';
 
     case DEV_ACTIVITY_MANAGE = 'dev_activity.manage';
@@ -77,7 +76,6 @@ enum PermissionEnum: string
             self::USERS_HR => 'Tạo tài khoản nội bộ (onboarding)',
             self::USERS_MANAGE => 'Quản lý toàn bộ tài khoản',
             self::GAP_DEV_MANAGE => 'Phân tích khoảng cách & lộ trình phát triển',
-            self::GAP_DEV_VIEW_OWN => 'Xem phân tích khoảng cách năng lực của bản thân',
             self::CEO_DASH_FULL => 'Xem báo cáo tổng quan doanh nghiệp',
             self::DEV_ACTIVITY_MANAGE => 'Quản lý chương trình/khóa đào tạo',
             self::INTERVENTION_RESULT_VIEW => 'Xem kết quả trước–sau đào tạo',
@@ -130,7 +128,7 @@ enum PermissionEnum: string
             self::CONSENT_MANAGE => 'Quyền riêng tư (PRV)',
             self::USERS_VIEW, self::USERS_HR, self::USERS_MANAGE, self::IAM_FULL => 'Tài khoản (IAM)',
             self::CFM_FULL, self::CFM_APPROVE, self::ROLE_PROFILE_MANAGE_OWN, self::CANDIDATE_MANAGE => 'Khung năng lực (CFM)',
-            self::GAP_DEV_MANAGE, self::GAP_DEV_VIEW_OWN, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW,
+            self::GAP_DEV_MANAGE, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW,
             self::TRAINING_ORDER_PLACE, self::TRAINING_ORDER_RESPOND, self::TRAINING_ORDER_APPROVE, self::TRAINING_ORDER_OVERSEE => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
             self::CONSENT_RECORD, self::CONSENT_STATUS_VIEW, self::LABOR_VIEW, self::LABOR_MANAGE, self::LABOR_CONFIRM, self::LABOR_SENSITIVE_VIEW, self::PERSON_LINK => 'Quyền riêng tư (PRV)',
