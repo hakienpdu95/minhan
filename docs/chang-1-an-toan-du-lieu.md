@@ -16,10 +16,11 @@ Không thêm tính năng, không mở menu Giai đoạn 2. Test nghiệm thu: `t
   mở hoặc tải minh chứng cũng được ghi. Email trong nhật ký luôn bị che (`App\Support\EmailMask`).
 - **Xóa minh chứng, ánh xạ**: đã được viện dẫn trong bất kỳ phiếu nào (kể cả phiếu đã hủy, vì bản chụp cũ vẫn dựa vào đó) thì không xóa được. Chủ minh chứng dùng
   **Thu hồi** kèm lý do ở trang chi tiết: minh chứng và file vẫn còn, Bản sao số được gắn cảnh báo. Người đánh giá có thể bác bỏ ánh xạ.
+- **Thu hồi khi đã dùng để chấm**: được phép, kể cả khi phiếu đã chốt. Bản chụp hiện hành đang dựa vào minh chứng đó sinh ra bản mới có cảnh báo, phân tích khoảng cách
+  báo "hết hiệu lực". **Điểm không tự tính lại**: phải hủy phiếu hoặc chấm lại ở đợt mới. Điểm hiện hành lấy từ đợt khác thì không bị cảnh báo. Phiếu chốt sau khi
+  minh chứng bị thu hồi cũng ra bản chụp có cảnh báo.
+- **Chính chủ đã thu hồi là quyết định cuối**: mọi yêu cầu xác minh lại bị từ chối (422 với JSON, báo lỗi trên trang với form). Muốn dùng lại thì nộp bản mới, nối với bản cũ
+  bằng cột `resubmitted_from_evidence_id` có sẵn. Ai thu hồi đọc từ `evidence_state_transitions`, không thêm cột. Người đánh giá tự thu hồi nhầm thì vẫn sửa lại được.
 - **Xóa phân công, đợt đánh giá**: còn phiếu đã chốt thì không xóa được. Hủy phiếu trước để Bản sao số tính lại.
 - **Nhật ký cũ**: migration `2026_12_31_110100_mask_emails_in_old_activity_logs` che email đầy đủ còn sót; không lùi lại được.
 - **API** `v1/users`, `v1/roleprofiles`, `v1/rulesengines` đã gỡ; giữ `v1/users/options`.
-
-## Còn lại, chưa làm
-
-- Người đánh giá vẫn xác minh lại được minh chứng mà chủ của nó đã thu hồi. Khi đó cảnh báo ở Bản sao số mất đi ở lần tính lại kế tiếp.

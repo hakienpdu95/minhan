@@ -2,6 +2,13 @@
 
 Tổng hợp ngày 31/12/2026 từ các file `docs/phan-he-*` và `docs/phan-nhom-chuc-nang.md`. Có quyết định thì ghi vào file của phân hệ và bỏ dòng ở đây.
 
+Đây là bản kỹ thuật, dùng nội bộ, cùng số thứ tự với bản gửi Sở: `docs/xin-y-kien-so.md`.
+
+**Câu trả lời của Sở là cấu hình cho đơn vị thí điểm, không phải luật chung.** Không viết cứng vào code cho mọi tỉnh hay doanh nghiệp. Hiện đổi được mà không sửa logic:
+phiên bản mẫu đồng ý (`config/identity.php`), ngưỡng ẩn nhóm nhỏ và mã tỉnh (`config/reporting.php`), vai trò nào có quyền gì (`config/permissions.php`), các danh mục.
+Các file này áp dụng cho cả bản cài đặt, chưa tách theo từng đơn vị. Điểm 3, 5, 6, 7, 9 đang là hành vi cố định trong code: khi có câu trả lời khác hiện trạng thì đưa thành
+cấu hình, giá trị mặc định là hiện trạng.
+
 ## A. Phải có trước khi nhập dữ liệu thật của người lao động
 
 | # | Cần quyết định | Hiện phần mềm đang làm |

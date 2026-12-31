@@ -77,6 +77,14 @@ class Evidence extends Model
         return in_array($this->verification?->verification_status, [EvidenceVerificationStatus::Verified, EvidenceVerificationStatus::PartiallyVerified], true);
     }
 
+    /** Chính chủ đã thu hồi thì là quyết định cuối: không ai xác minh lại được, muốn dùng tiếp phải nộp bản mới. Đọc từ lịch sử trạng thái, không cần cột riêng. */
+    public function isWithdrawnByOwner(): bool
+    {
+        $owner = $this->person?->user_id;
+
+        return $owner !== null && $this->stateTransitions()->where('to_status', EvidenceVerificationStatus::Revoked->value)->where('transitioned_by', $owner)->exists();
+    }
+
     /**
      * Minh chứng người đánh giá được xem: của người đang thuộc đơn vị mình, hoặc của người mình được giao chấm (kể cả chuyên gia ngoài đơn vị).
      * Chỉ xét phạm vi, không xét quyền: nơi gọi phải tự kiểm tra quyền trước. Quản trị cao nhất chỉ qua được bước đó khi đang mở truy cập khẩn cấp.

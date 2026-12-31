@@ -5,6 +5,7 @@ namespace Modules\Evidence\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Modules\Organization\Services\MembershipSyncService;
 use Modules\Evidence\Actions\VerifyEvidenceAction;
 use Modules\Evidence\Data\VerifyEvidenceData;
@@ -39,7 +40,11 @@ class EvidenceVerificationController extends Controller
         $verifier = $this->membershipSyncService->ensurePerson($request->user());
         $data     = VerifyEvidenceData::validateAndCreate($request->all());
 
-        $verification = $action->handle($evidence, $verifier, $request->user(), $data);
+        try {
+            $verification = $action->handle($evidence, $verifier, $request->user(), $data);
+        } catch (\DomainException $e) {
+            throw ValidationException::withMessages(['error' => $e->getMessage()]);
+        }
 
         return redirect()->route('backend.evidence-verifications.index')
             ->with('success', 'Đã cập nhật kết quả xác minh: ' . $verification->verification_status->label() . '.');

@@ -142,6 +142,38 @@ class OrganizationIsolationTest extends TestCase
         $this->get(route('backend.evidences.show', $this->evidence))->assertOk()->assertDontSee('Thu hồi minh chứng');
     }
 
+    public function test_withdrawn_evidence_cannot_be_verified_again(): void
+    {
+        $this->subject->memberships()->update(['organization_id' => $this->user('assessor@demo.test')->organization_id]);
+        $status = fn () => $this->evidence->verification()->value('verification_status')->value;
+        $url    = route('backend.evidences.verification.store', $this->evidence);
+
+        // Người đánh giá tự thu hồi nhầm thì vẫn sửa lại được.
+        $this->as('assessor@demo.test')->post($url, ['verification_status' => 'revoked', 'verification_method' => 'manual_review', 'transition_reason' => 'Nhầm'])->assertSessionHasNoErrors();
+        $this->verify()->assertSessionHasNoErrors();
+        $this->assertSame('verified', $status());
+
+        $this->as('nguyenvana@agroviet.test')->post(route('backend.evidences.withdraw', $this->evidence), ['reason' => 'Nộp nhầm'])->assertSessionHasNoErrors();
+        $history = $this->evidence->stateTransitions()->count();
+        $node    = TwinStateNode::where('person_id', $this->subject->id)->whereHas('currentSnapshot', fn ($q) => $q->where('has_invalidated_inputs', true))->firstOrFail();
+
+        $this->as('assessor@demo.test');
+        foreach (['verified', 'partially_verified', 'pending', 'rejected', 'revoked', 'expired'] as $to) {
+            $this->postJson($url, ['verification_status' => $to, 'verification_method' => 'manual_review', 'transition_reason' => 'x'])
+                ->assertStatus(422)->assertJsonPath('message', fn ($m) => str_contains($m, 'phải nộp bản mới'));
+        }
+        $this->from(route('backend.evidence-verifications.index'))->followingRedirects()->post($url, ['verification_status' => 'verified', 'verification_method' => 'manual_review'])->assertOk()->assertSee('phải nộp bản mới');
+        $this->assertSame(['revoked', $history], [$status(), $this->evidence->stateTransitions()->count()]);
+        $this->assertTrue($node->fresh()->currentSnapshot->has_invalidated_inputs);
+        $this->get(route('backend.evidences.show', $this->evidence))->assertOk()->assertSee('không xác minh lại được');
+
+        // Nộp lại là một minh chứng mới, xác minh riêng; bản cũ giữ nguyên.
+        $this->as('nguyenvana@agroviet.test')->get(route('backend.evidences.create', ['resubmit_of' => $this->evidence->id]))->assertOk();
+        $new = Evidence::create(['resubmitted_from_evidence_id' => $this->evidence->id, 'intake_status' => 'format_checked'] + $this->evidence->only(['person_id', 'evidence_source_id', 'title', 'evidence_category', 'received_at']));
+        $this->as('assessor@demo.test')->postJson(route('backend.evidences.verification.store', $new), ['verification_status' => 'verified', 'verification_method' => 'manual_review'])->assertRedirect();
+        $this->assertSame(['verified', 'revoked'], [$new->verification()->value('verification_status')->value, $status()]);
+    }
+
     public function test_scored_cycle_and_assignment_are_refused_on_screen(): void
     {
         $cycle = $this->assignment->cycle;

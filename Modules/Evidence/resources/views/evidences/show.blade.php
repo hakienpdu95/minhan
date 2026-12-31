@@ -79,6 +79,10 @@
                     @endif
                 </div>
 
+                @if($evidence->isWithdrawnByOwner())
+                <p class="mt-1.5 text-xs text-base-content/60">Chủ minh chứng đã thu hồi. Minh chứng này không xác minh lại được; muốn dùng lại phải nộp bản mới.</p>
+                @endif
+
                 @if($evidence->verification?->verification_status->isWithdrawable() && auth()->user()->can('withdraw', $evidence))
                 <details class="mt-2 text-xs">
                     <summary class="cursor-pointer text-error">Thu hồi minh chứng</summary>

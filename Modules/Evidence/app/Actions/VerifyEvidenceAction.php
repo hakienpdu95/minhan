@@ -25,7 +25,11 @@ class VerifyEvidenceAction
         }
 
         return DB::transaction(function () use ($evidence, $verifier, $actor, $data) {
-            $verification = $evidence->verification;
+            // Khóa rồi mới kiểm tra: chủ minh chứng có thể thu hồi đúng lúc người đánh giá bấm duyệt.
+            $verification = $evidence->verification()->lockForUpdate()->first();
+            if ($evidence->isWithdrawnByOwner()) {
+                throw new \DomainException('Chủ minh chứng đã thu hồi minh chứng này nên không xác minh lại được. Muốn dùng lại, chủ minh chứng phải nộp bản mới.');
+            }
             $fromStatus   = $verification?->verification_status?->value;
 
             $verification = $evidence->verification()->updateOrCreate([], [

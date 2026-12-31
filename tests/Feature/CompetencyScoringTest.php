@@ -29,8 +29,11 @@ use Modules\CompetencyFramework\Models\CompetencyDomain;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\Evidence\Actions\DestroyEvidenceAction;
 use Modules\Evidence\Actions\DestroyEvidenceCriterionMappingAction;
+use Modules\Evidence\Actions\UpdateEvidenceCriterionMappingStatusAction;
 use Modules\Evidence\Actions\VerifyEvidenceAction;
+use Modules\Evidence\Actions\WithdrawEvidenceAction;
 use Modules\Evidence\Data\VerifyEvidenceData;
+use Modules\Evidence\Enums\EvidenceCriterionMappingStatus;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceCriterionMapping;
 use Modules\Evidence\Models\EvidenceSource;
@@ -336,6 +339,32 @@ class CompetencyScoringTest extends TestCase
         app(DestroyAppraisalCycleAction::class)->handle($this->cycle);
         $this->assertSoftDeleted($form->assignment);
         $this->assertSoftDeleted($this->cycle);
+    }
+
+    public function test_invalid_evidence_only_flags_the_snapshot_that_relies_on_it(): void
+    {
+        $evidenceUsed = $this->mapping('verified');
+        $mappingUsed  = $this->mapping('verified');
+        $this->complete($this->form('self'), 2, [$evidenceUsed->id, $mappingUsed->id]);
+        $this->cycle = AppraisalCycle::create(['organization_id' => $this->org->id, 'name' => 'T2', 'start_date' => now()->subDay(), 'end_date' => now()->addMonth(), 'status' => 'active']);
+        $this->complete($this->form('self'), 4, [$this->mapping('verified')->id]);
+
+        // Điểm hiện hành lấy từ đợt mới, không dùng hai minh chứng của đợt cũ.
+        $this->verify($evidenceUsed->evidence, 'revoked');
+        app(UpdateEvidenceCriterionMappingStatusAction::class)->handle($mappingUsed, EvidenceCriterionMappingStatus::Rejected);
+        $this->assertSame([false, 2, '4.00'], [$this->snapshot()->has_invalidated_inputs, $this->snapshot()->version_number, $this->snapshot()->numeric_score]);
+    }
+
+    public function test_evidence_withdrawn_before_completion_flags_the_new_snapshot(): void
+    {
+        $mapping = $this->mapping('verified');
+        $form    = $this->form('self');
+        $this->answer($form, 3, [$mapping->id]);
+        app(SubmitAppraisalFormAction::class)->handle($form->fresh());
+        app(WithdrawEvidenceAction::class)->handle($mapping->evidence->fresh(), User::firstOrFail(), 'Nộp nhầm');
+        app(CompleteAppraisalFormAction::class)->handle($form->fresh());
+        $this->assertTrue($this->snapshot()->has_invalidated_inputs);
+        $this->assertSame('expired', $this->gap());
     }
 
     public function test_hash_covers_the_score_and_chains_to_the_previous_snapshot(): void
