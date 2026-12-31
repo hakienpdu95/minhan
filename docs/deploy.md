@@ -885,6 +885,26 @@ git checkout v1.1.0
 /usr/bin/php8.5 artisan route:cache
 ```
 
+### Mở dữ liệu thật
+
+> **Chưa thực hiện được.** Mục này áp dụng sau khi hoàn thành gói G11 (`docs/dac-ta-dot-a.md`, mục 5). Hiện `RealDataGate` và ràng buộc CSDL chặn mọi dữ liệu thật của người lao động, và chưa có nút hay biến môi trường nào để mở.
+
+Điều kiện trước khi mở, thiếu một điều thì dừng:
+
+- Mẫu phiếu đồng ý đã được duyệt, có phiên bản điều khoản chính thức cho từng mục đích.
+- Đã thử tải, kiểm tra bảo mật và khôi phục thử được bản sao lưu.
+- Có văn bản cho phép của đơn vị chủ quản dữ liệu.
+
+Các bước:
+
+1. Sao lưu CSDL và khóa mã hóa số định danh.
+2. Dùng CSDL sạch, không có dữ liệu mẫu. **Không đổi cờ `is_synthetic` từ 1 sang 0** để biến người mẫu thành người thật: hai loại không được lẫn nhau.
+3. Kiểm tra mọi bảng có cột `is_synthetic` không còn dòng bằng 1.
+4. Phát hành một bản riêng gồm: `RealDataGate` cho phép dữ liệu thật, và migration gỡ các `CHECK … is_synthetic = 1`. Hai phần phải lên **cùng một lần**. Cờ vẫn do hệ thống suy ra từ người và đơn vị gốc, không nhận từ màn hình.
+5. Thử bằng một người đã ký đồng ý: người đó ghi được, người chưa đồng ý vẫn bị chặn ở cả bốn phần Minh chứng, Đánh giá, Bản sao số, Khoảng cách.
+
+Quay lại: tắt việc nhập ở `RealDataGate` trước. Không gắn lại `CHECK` khi đã có dữ liệu thật, vì lệnh sẽ lỗi; không xóa dữ liệu thật để gắn lại được.
+
 ---
 
 ### Lần cập nhật đổi múi giờ (29/12/2026)

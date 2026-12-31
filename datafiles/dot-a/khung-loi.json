@@ -1,0 +1,363 @@
+{
+  "format": "khung-nang-luc-mo/1",
+  "framework": {
+    "code": "KNL-LOI",
+    "version": "v0.1",
+    "name": "Khung năng lực lõi dùng chung",
+    "description": "Bản nháp Đợt A, chờ chuyên môn duyệt. Khung trung lập, dùng được cho cơ quan nhà nước và doanh nghiệp ở mọi địa phương. Đơn vị cần thêm năng lực riêng thì lập khung riêng, không sửa khung này."
+  },
+  "standards": [
+    {
+      "ref_code": "LOI-01",
+      "group": {
+        "code": "LOI-N1",
+        "name": "Năng lực chung"
+      },
+      "name": "Sử dụng công cụ số trong công việc",
+      "definition": "Khả năng chọn và dùng thiết bị, phần mềm, dịch vụ số để hoàn thành công việc được giao một cách đúng, an toàn và hiệu quả.",
+      "scope_and_exclusion": "Gồm thao tác với thiết bị, phần mềm công việc, lưu trữ, chia sẻ và bảo vệ tài khoản. Không gồm phân tích dữ liệu (LOI-06), lập trình hay quản trị hệ thống. Không phải chỉ số kỹ năng số tự khai trong điều tra lao động.",
+      "target_audience": "Mọi người lao động có dùng thiết bị hoặc phần mềm trong công việc",
+      "assessment_basis": "Đánh giá theo 5 cấp độ, mỗi cấp một tiêu chí. Đạt một cấp khi có đủ cả 3 chỉ báo của cấp đó và của các cấp thấp hơn.",
+      "criteria": [
+        {
+          "level": "L1",
+          "name": "Làm quen công cụ số",
+          "description": "Nhận biết các công cụ số được cấp và thực hiện thao tác đơn giản khi có người hướng dẫn trực tiếp. Chỉ báo: (1) Gọi đúng tên và công dụng của công cụ số dùng ở vị trí mình; (2) Đăng nhập, mở, lưu được tài liệu hoặc phiếu khi có người chỉ; (3) Nêu được việc không được làm với mật khẩu và tài khoản.",
+          "is_critical": false
+        },
+        {
+          "level": "L2",
+          "name": "Dùng công cụ số theo hướng dẫn có sẵn",
+          "description": "Thực hiện các thao tác quen thuộc trên công cụ số theo hướng dẫn có sẵn, chỉ cần hỗ trợ khi gặp tình huống lạ. Chỉ báo: (1) Nhập, sửa, tìm đúng thông tin theo quy trình đã có; (2) Tự khắc phục lỗi thường gặp đã có trong hướng dẫn; (3) Báo đúng người khi gặp lỗi hoặc dấu hiệu mất an toàn.",
+          "is_critical": false
+        },
+        {
+          "level": "L3",
+          "name": "Tự chủ dùng công cụ số",
+          "description": "Tự chọn và dùng công cụ số phù hợp để hoàn thành công việc thường xuyên, không cần người hướng dẫn. Chỉ báo: (1) Chọn đúng công cụ cho từng loại việc và nêu được lý do; (2) Kiểm tra lại kết quả trước khi chuyển cho người khác; (3) Lưu trữ và chia sẻ đúng nơi, đúng quyền truy cập.",
+          "is_critical": false
+        },
+        {
+          "level": "L4",
+          "name": "Cải tiến cách làm bằng công cụ số",
+          "description": "Kết hợp nhiều công cụ số để rút ngắn hoặc giảm sai sót trong công việc và hướng dẫn được người khác. Chỉ báo: (1) Chỉ ra điểm chậm hoặc hay sai của một việc và đưa công cụ số vào xử lý; (2) Hướng dẫn được đồng nghiệp tự làm theo cách mới; (3) Xử lý được tình huống phức tạp mà hướng dẫn có sẵn không nêu.",
+          "is_critical": false
+        },
+        {
+          "level": "L5",
+          "name": "Dẫn dắt việc dùng công cụ số",
+          "description": "Định hướng việc lựa chọn và sử dụng công cụ số cho cả đơn vị hoặc nhiều nhóm. Chỉ báo: (1) Đề xuất và bảo vệ được phương án công cụ số cho đơn vị, có so sánh lợi ích, chi phí, rủi ro; (2) Xây dựng quy định hoặc tài liệu dùng chung đang được áp dụng; (3) Đo được kết quả trước và sau khi áp dụng.",
+          "is_critical": false
+        }
+      ]
+    },
+    {
+      "ref_code": "LOI-02",
+      "group": {
+        "code": "LOI-N1",
+        "name": "Năng lực chung"
+      },
+      "name": "Phối hợp và giao tiếp công việc",
+      "definition": "Khả năng trao đổi thông tin rõ ràng, tôn trọng và cùng người khác hoàn thành công việc chung, trong và ngoài đơn vị.",
+      "scope_and_exclusion": "Gồm giao tiếp nói, viết và qua môi trường số, phối hợp trong nhóm và giữa các bộ phận, ứng xử với người dân, khách hàng, đối tác. Không gồm việc lãnh đạo nhóm (LOI-07) và soạn thảo văn bản chuyên ngành.",
+      "target_audience": "Mọi người lao động",
+      "assessment_basis": "Đánh giá theo 5 cấp độ, mỗi cấp một tiêu chí. Đạt một cấp khi có đủ cả 3 chỉ báo của cấp đó và của các cấp thấp hơn.",
+      "criteria": [
+        {
+          "level": "L1",
+          "name": "Trao đổi thông tin cơ bản",
+          "description": "Tiếp nhận và truyền đạt lại thông tin đơn giản trong nhóm khi có người hỗ trợ. Chỉ báo: (1) Nhắc lại đúng yêu cầu vừa nhận; (2) Biết hỏi lại khi chưa rõ; (3) Giữ thái độ lịch sự, tôn trọng khi trao đổi.",
+          "is_critical": false
+        },
+        {
+          "level": "L2",
+          "name": "Phối hợp trong công việc quen thuộc",
+          "description": "Trao đổi đúng người, đúng lúc và làm đúng phần việc của mình trong công việc nhóm quen thuộc. Chỉ báo: (1) Thông báo kịp thời tiến độ và vướng mắc phần việc của mình; (2) Trao đổi đủ ý, người nhận không phải hỏi lại nhiều lần; (3) Thực hiện đúng việc đã thống nhất với nhóm.",
+          "is_critical": false
+        },
+        {
+          "level": "L3",
+          "name": "Chủ động phối hợp",
+          "description": "Chủ động phối hợp với người hoặc bộ phận khác để hoàn thành việc chung, tự xử lý khác biệt thông thường. Chỉ báo: (1) Thống nhất trước việc ai làm, khi nào xong, bàn giao thế nào; (2) Điều chỉnh cách nói, cách viết theo từng người nhận; (3) Giải quyết được bất đồng thông thường mà không cần cấp trên can thiệp.",
+          "is_critical": false
+        },
+        {
+          "level": "L4",
+          "name": "Điều phối nhiều bên",
+          "description": "Điều phối trao đổi giữa nhiều bên có lợi ích khác nhau và giúp người khác phối hợp tốt hơn. Chỉ báo: (1) Dẫn dắt được buổi làm việc nhiều bên đi tới kết luận rõ ràng; (2) Xử lý được mâu thuẫn hoặc phản ánh khó mà vẫn giữ quan hệ công việc; (3) Góp ý, hướng dẫn đồng nghiệp về cách trao đổi và phối hợp.",
+          "is_critical": false
+        },
+        {
+          "level": "L5",
+          "name": "Xây dựng môi trường hợp tác",
+          "description": "Xây dựng cách phối hợp và quan hệ hợp tác có tác động tới cả đơn vị hoặc nhiều đơn vị. Chỉ báo: (1) Thiết lập cơ chế phối hợp đang được nhiều bộ phận áp dụng; (2) Tạo và duy trì được quan hệ hợp tác mang lại kết quả cụ thể; (3) Đại diện đơn vị trong trao đổi quan trọng, được các bên tin cậy.",
+          "is_critical": false
+        }
+      ]
+    },
+    {
+      "ref_code": "LOI-03",
+      "group": {
+        "code": "LOI-N1",
+        "name": "Năng lực chung"
+      },
+      "name": "Đạo đức và trách nhiệm nghề nghiệp",
+      "definition": "Mức độ hiểu, tuân thủ và giữ gìn chuẩn mực nghề nghiệp, sự trung thực và trách nhiệm với kết quả công việc, với người khác và cộng đồng.",
+      "scope_and_exclusion": "Chỉ xét hành vi quan sát được trong công việc. Không xét đời tư, quan điểm cá nhân, tôn giáo hay thành phần xuất thân. Không thay cho việc đánh giá, xếp loại hoặc xử lý kỷ luật của đơn vị.",
+      "target_audience": "Mọi người lao động",
+      "assessment_basis": "Đánh giá theo 5 cấp độ, mỗi cấp một tiêu chí. Đạt một cấp khi có đủ cả 3 chỉ báo của cấp đó và của các cấp thấp hơn.",
+      "criteria": [
+        {
+          "level": "L1",
+          "name": "Biết chuẩn mực",
+          "description": "Nêu được các quy tắc ứng xử và trách nhiệm cơ bản của vị trí mình. Chỉ báo: (1) Kể được những việc phải làm và không được làm ở vị trí mình; (2) Nhận ra được tình huống vi phạm rõ ràng khi được nêu ví dụ; (3) Biết báo cho ai khi có băn khoăn.",
+          "is_critical": false
+        },
+        {
+          "level": "L2",
+          "name": "Tuân thủ chuẩn mực",
+          "description": "Làm đúng quy tắc ứng xử và nhận trách nhiệm về phần việc của mình trong tình huống quen thuộc. Chỉ báo: (1) Thực hiện đúng quy định về bảo mật, tài sản và ứng xử; (2) Báo cáo trung thực, kể cả khi kết quả không tốt; (3) Nhận và sửa sai sót của mình khi được chỉ ra.",
+          "is_critical": false
+        },
+        {
+          "level": "L3",
+          "name": "Tự giác và nhất quán",
+          "description": "Tự giác giữ chuẩn mực mà không cần nhắc nhở và tự xử lý được tình huống khó xử thông thường. Chỉ báo: (1) Chủ động nêu xung đột lợi ích hoặc sai sót của mình trước khi bị phát hiện; (2) Từ chối đúng cách yêu cầu trái quy định; (3) Giữ cam kết công việc ổn định qua nhiều việc khác nhau.",
+          "is_critical": false
+        },
+        {
+          "level": "L4",
+          "name": "Bảo vệ chuẩn mực",
+          "description": "Giúp người khác giữ chuẩn mực và xử lý được tình huống đạo đức phức tạp. Chỉ báo: (1) Phân tích được các lựa chọn và hệ quả trong một tình huống khó, đưa ra cách xử lý công bằng; (2) Góp ý hoặc báo cáo sai phạm đúng quy trình, bảo vệ người liên quan; (3) Hướng dẫn được đồng nghiệp áp dụng quy tắc vào việc cụ thể.",
+          "is_critical": false
+        },
+        {
+          "level": "L5",
+          "name": "Xây dựng văn hóa trách nhiệm",
+          "description": "Xây dựng và làm gương về chuẩn mực nghề nghiệp ở phạm vi đơn vị trở lên. Chỉ báo: (1) Xây dựng hoặc hoàn thiện quy tắc ứng xử đang được áp dụng; (2) Thiết lập kênh phản ánh an toàn và có xử lý; (3) Quyết định của mình được giải thích công khai, nhất quán với chuẩn mực.",
+          "is_critical": false
+        }
+      ]
+    },
+    {
+      "ref_code": "LOI-04",
+      "group": {
+        "code": "LOI-N1",
+        "name": "Năng lực chung"
+      },
+      "name": "Tổ chức thực hiện công việc",
+      "definition": "Khả năng lập kế hoạch, sắp xếp, theo dõi và hoàn thành công việc của mình hoặc của nhóm đúng yêu cầu, đúng hạn.",
+      "scope_and_exclusion": "Gồm lập kế hoạch, sắp thứ tự ưu tiên, theo dõi, báo cáo và cải tiến cách làm. Không gồm việc ra quyết định và lãnh đạo con người (LOI-07).",
+      "target_audience": "Người làm chuyên môn và người quản lý",
+      "assessment_basis": "Đánh giá theo 5 cấp độ, mỗi cấp một tiêu chí. Đạt một cấp khi có đủ cả 3 chỉ báo của cấp đó và của các cấp thấp hơn.",
+      "criteria": [
+        {
+          "level": "L1",
+          "name": "Làm theo phân công",
+          "description": "Hiểu công việc được giao và hoàn thành từng bước khi có người theo sát. Chỉ báo: (1) Nêu lại được yêu cầu, thời hạn và sản phẩm phải nộp; (2) Làm đúng từng bước được chỉ; (3) Báo lại khi xong hoặc khi bị vướng.",
+          "is_critical": false
+        },
+        {
+          "level": "L2",
+          "name": "Hoàn thành việc quen thuộc",
+          "description": "Tự sắp xếp để hoàn thành các việc quen thuộc đúng yêu cầu, đúng hạn. Chỉ báo: (1) Có danh sách việc và thời hạn của mình; (2) Hoàn thành phần lớn việc đúng hạn mà không phải nhắc; (3) Báo trước khi có nguy cơ trễ hạn.",
+          "is_critical": false
+        },
+        {
+          "level": "L3",
+          "name": "Tự lập kế hoạch và kiểm soát",
+          "description": "Tự lập kế hoạch cho việc có nhiều bước, theo dõi và điều chỉnh để đạt kết quả. Chỉ báo: (1) Chia việc thành các bước có thời hạn và thứ tự ưu tiên hợp lý; (2) Nhận ra rủi ro sớm và có phương án dự phòng; (3) Kiểm tra chất lượng trước khi bàn giao.",
+          "is_critical": false
+        },
+        {
+          "level": "L4",
+          "name": "Tổ chức việc phức tạp",
+          "description": "Tổ chức công việc phức tạp có nhiều người tham gia và cải tiến được cách làm. Chỉ báo: (1) Phân việc, theo dõi và tháo gỡ vướng mắc cho nhiều người; (2) Điều chỉnh kế hoạch khi điều kiện thay đổi mà vẫn giữ mục tiêu; (3) Rút kinh nghiệm và cải tiến được ít nhất một quy trình.",
+          "is_critical": false
+        },
+        {
+          "level": "L5",
+          "name": "Thiết kế cách vận hành",
+          "description": "Thiết kế cách tổ chức công việc cho đơn vị hoặc nhiều bộ phận và chịu trách nhiệm về hiệu quả chung. Chỉ báo: (1) Xây dựng quy trình hoặc hệ thống theo dõi đang được nhiều bộ phận dùng; (2) Gắn kế hoạch với mục tiêu và nguồn lực của đơn vị; (3) Chứng minh được hiệu quả bằng số liệu trước và sau.",
+          "is_critical": false
+        }
+      ]
+    },
+    {
+      "ref_code": "LOI-05",
+      "group": {
+        "code": "LOI-N2",
+        "name": "Năng lực chuyên môn dùng chung"
+      },
+      "name": "An toàn và kỷ luật lao động",
+      "definition": "Khả năng nhận biết nguy cơ, tuân thủ quy trình an toàn và kỷ luật nơi làm việc để bảo vệ bản thân, đồng nghiệp và tài sản.",
+      "scope_and_exclusion": "Áp dụng cho xưởng, kho, công trường lẫn văn phòng. Không thay cho giấy chứng nhận huấn luyện hoặc chứng chỉ mà pháp luật bắt buộc đối với từng công việc.",
+      "target_audience": "Người lao động trực tiếp; người quản lý nơi có rủi ro mất an toàn",
+      "assessment_basis": "Đánh giá theo 5 cấp độ, mỗi cấp một tiêu chí. Đạt một cấp khi có đủ cả 3 chỉ báo của cấp đó và của các cấp thấp hơn.",
+      "criteria": [
+        {
+          "level": "L1",
+          "name": "Nhận biết quy định an toàn",
+          "description": "Nêu được quy định an toàn cơ bản và làm theo khi có người giám sát. Chỉ báo: (1) Chỉ được lối thoát, thiết bị an toàn và người cần báo tin; (2) Dùng đúng đồ bảo hộ khi được nhắc; (3) Nhận ra biển báo, cảnh báo tại nơi làm việc.",
+          "is_critical": false
+        },
+        {
+          "level": "L2",
+          "name": "Tuân thủ trong việc quen thuộc",
+          "description": "Tự tuân thủ quy trình an toàn và giờ giấc, nội quy trong công việc quen thuộc. Chỉ báo: (1) Kiểm tra dụng cụ và nơi làm việc trước khi bắt đầu; (2) Làm đúng quy trình an toàn mà không phải nhắc; (3) Dừng việc và báo ngay khi thấy nguy hiểm.",
+          "is_critical": false
+        },
+        {
+          "level": "L3",
+          "name": "Chủ động phòng ngừa",
+          "description": "Tự đánh giá nguy cơ của công việc mình làm và chủ động phòng ngừa. Chỉ báo: (1) Chỉ ra được nguy cơ chính của từng việc và cách giảm; (2) Ghi nhận đầy đủ sự cố và tình huống suýt xảy ra sự cố; (3) Xử lý bước đầu đúng cách khi có sự cố.",
+          "is_critical": false
+        },
+        {
+          "level": "L4",
+          "name": "Hướng dẫn và kiểm soát an toàn",
+          "description": "Hướng dẫn, kiểm tra việc giữ an toàn của người khác và xử lý tình huống phức tạp. Chỉ báo: (1) Hướng dẫn được người mới làm việc an toàn; (2) Kiểm tra định kỳ và theo dõi tới khi khắc phục xong; (3) Phân tích được nguyên nhân gốc của sự cố và đề xuất biện pháp.",
+          "is_critical": false
+        },
+        {
+          "level": "L5",
+          "name": "Xây dựng hệ thống an toàn",
+          "description": "Xây dựng quy trình và văn hóa an toàn cho đơn vị. Chỉ báo: (1) Xây dựng hoặc cải tiến quy trình an toàn đang được áp dụng; (2) Tổ chức được diễn tập hoặc huấn luyện và đánh giá kết quả; (3) Theo dõi số liệu sự cố và chứng minh được xu hướng cải thiện.",
+          "is_critical": false
+        }
+      ]
+    },
+    {
+      "ref_code": "LOI-06",
+      "group": {
+        "code": "LOI-N2",
+        "name": "Năng lực chuyên môn dùng chung"
+      },
+      "name": "Khai thác dữ liệu",
+      "definition": "Khả năng thu thập, kiểm tra, xử lý và diễn giải dữ liệu để phục vụ công việc và ra quyết định, đồng thời bảo vệ dữ liệu.",
+      "scope_and_exclusion": "Gồm làm sạch, tổng hợp, trình bày, diễn giải và bảo vệ dữ liệu. Không gồm lập trình hệ thống, xây dựng mô hình trí tuệ nhân tạo hay quản trị hạ tầng dữ liệu.",
+      "target_audience": "Người làm việc thường xuyên với số liệu; người quản lý dùng số liệu để quyết định",
+      "assessment_basis": "Đánh giá theo 5 cấp độ, mỗi cấp một tiêu chí. Đạt một cấp khi có đủ cả 3 chỉ báo của cấp đó và của các cấp thấp hơn.",
+      "criteria": [
+        {
+          "level": "L1",
+          "name": "Nhận biết dữ liệu",
+          "description": "Đọc được bảng số liệu đơn giản và nhập dữ liệu khi có người hướng dẫn. Chỉ báo: (1) Đọc đúng ý nghĩa của cột, dòng và đơn vị tính; (2) Nhập đúng dữ liệu theo mẫu khi được hướng dẫn; (3) Biết dữ liệu nào không được chia sẻ ra ngoài.",
+          "is_critical": false
+        },
+        {
+          "level": "L2",
+          "name": "Ghi chép và tổng hợp cơ bản",
+          "description": "Thu thập, nhập và tổng hợp dữ liệu theo mẫu có sẵn, phát hiện được lỗi rõ ràng. Chỉ báo: (1) Dữ liệu nhập đầy đủ và đúng mẫu; (2) Phát hiện dòng trùng, thiếu hoặc vô lý; (3) Lập được bảng tổng hợp theo mẫu có sẵn.",
+          "is_critical": false
+        },
+        {
+          "level": "L3",
+          "name": "Tự xử lý và diễn giải",
+          "description": "Tự làm sạch, tổng hợp và diễn giải dữ liệu để trả lời một câu hỏi công việc cụ thể. Chỉ báo: (1) Ghi rõ nguồn, thời điểm và cách xử lý để người khác làm lại được; (2) Chọn cách trình bày phù hợp với câu hỏi; (3) Nêu được giới hạn của số liệu và không kết luận quá mức.",
+          "is_critical": false
+        },
+        {
+          "level": "L4",
+          "name": "Phân tích phục vụ quyết định",
+          "description": "Phân tích dữ liệu từ nhiều nguồn cho vấn đề phức tạp và hướng dẫn người khác. Chỉ báo: (1) Đối chiếu được nhiều nguồn và giải thích chỗ lệch nhau; (2) Đưa ra khuyến nghị dựa trên số liệu, có phương án thay thế; (3) Hướng dẫn đồng nghiệp về chất lượng và bảo vệ dữ liệu.",
+          "is_critical": false
+        },
+        {
+          "level": "L5",
+          "name": "Định hướng sử dụng dữ liệu",
+          "description": "Định hướng việc quản lý và dùng dữ liệu cho đơn vị. Chỉ báo: (1) Xây dựng bộ chỉ tiêu hoặc quy định dữ liệu đang được áp dụng; (2) Đưa số liệu thành căn cứ thường xuyên trong quyết định của đơn vị; (3) Kiểm soát được rủi ro về chất lượng, bảo mật và quyền riêng tư.",
+          "is_critical": false
+        }
+      ]
+    },
+    {
+      "ref_code": "LOI-07",
+      "group": {
+        "code": "LOI-N3",
+        "name": "Năng lực quản lý"
+      },
+      "name": "Lãnh đạo và ra quyết định",
+      "definition": "Khả năng xác định hướng đi, ra quyết định có căn cứ, tập hợp mọi người thực hiện và chịu trách nhiệm về kết quả.",
+      "scope_and_exclusion": "Gồm xác định mục tiêu, ra quyết định, giao việc và chịu trách nhiệm. Không gồm đào tạo, phát triển nhân sự (LOI-08). Không phụ thuộc chức danh: người chưa giữ chức vụ vẫn được đánh giá nếu có hành vi tương ứng.",
+      "target_audience": "Người quản lý và người trong diện kế cận",
+      "assessment_basis": "Đánh giá theo 5 cấp độ, mỗi cấp một tiêu chí. Đạt một cấp khi có đủ cả 3 chỉ báo của cấp đó và của các cấp thấp hơn.",
+      "criteria": [
+        {
+          "level": "L1",
+          "name": "Hiểu vai trò lãnh đạo",
+          "description": "Nêu được mục tiêu của nhóm và tham gia góp ý khi được hỏi. Chỉ báo: (1) Nói được mục tiêu chung và phần đóng góp của mình; (2) Nêu được thông tin cần có trước khi quyết định một việc đơn giản; (3) Chấp hành quyết định chung sau khi đã góp ý.",
+          "is_critical": false
+        },
+        {
+          "level": "L2",
+          "name": "Quyết định trong phạm vi hẹp",
+          "description": "Quyết định được việc quen thuộc trong phạm vi được giao và hỗ trợ người phụ trách. Chỉ báo: (1) Quyết định đúng thẩm quyền, biết việc nào phải xin ý kiến; (2) Nêu được lý do cho lựa chọn của mình; (3) Phụ trách được một nhóm nhỏ trong việc ngắn hạn.",
+          "is_critical": false
+        },
+        {
+          "level": "L3",
+          "name": "Lãnh đạo nhóm",
+          "description": "Tự chủ dẫn dắt một nhóm, ra quyết định kịp thời dựa trên thông tin và chịu trách nhiệm. Chỉ báo: (1) Đặt mục tiêu rõ ràng và giao việc phù hợp với từng người; (2) So sánh các phương án, rủi ro trước khi quyết định; (3) Theo dõi kết quả và sửa quyết định khi có thông tin mới.",
+          "is_critical": false
+        },
+        {
+          "level": "L4",
+          "name": "Lãnh đạo trong tình huống phức tạp",
+          "description": "Dẫn dắt bộ phận qua tình huống phức tạp hoặc thay đổi lớn, ra quyết định khi thông tin chưa đầy đủ. Chỉ báo: (1) Xác định đúng vấn đề cốt lõi và huy động các bên liên quan; (2) Quyết định kịp thời khi thông tin thiếu, có kế hoạch dự phòng; (3) Giúp mọi người hiểu và làm theo thay đổi.",
+          "is_critical": false
+        },
+        {
+          "level": "L5",
+          "name": "Định hướng chiến lược",
+          "description": "Xác định hướng phát triển của đơn vị và tạo thay đổi bền vững. Chỉ báo: (1) Xây dựng định hướng nhiều năm, có mục tiêu đo được; (2) Phân bổ nguồn lực theo ưu tiên và giải thích được; (3) Kết quả dài hạn được chứng minh bằng số liệu.",
+          "is_critical": false
+        }
+      ]
+    },
+    {
+      "ref_code": "LOI-08",
+      "group": {
+        "code": "LOI-N3",
+        "name": "Năng lực quản lý"
+      },
+      "name": "Phát triển nhân lực",
+      "definition": "Khả năng nhận biết nhu cầu phát triển, hướng dẫn, giao việc và tạo điều kiện để người khác nâng cao năng lực.",
+      "scope_and_exclusion": "Gồm kèm cặp, phản hồi, lập kế hoạch phát triển và chuẩn bị người kế cận. Không gồm tuyển dụng, tiền lương, khen thưởng và kỷ luật.",
+      "target_audience": "Người quản lý, người hướng dẫn, người phụ trách nhân sự",
+      "assessment_basis": "Đánh giá theo 5 cấp độ, mỗi cấp một tiêu chí. Đạt một cấp khi có đủ cả 3 chỉ báo của cấp đó và của các cấp thấp hơn.",
+      "criteria": [
+        {
+          "level": "L1",
+          "name": "Nhận biết việc phát triển nhân lực",
+          "description": "Nêu được vì sao cần phát triển năng lực và chia sẻ kinh nghiệm khi được đề nghị. Chỉ báo: (1) Kể được năng lực chính mà nhóm mình cần; (2) Chia sẻ được việc mình biết khi có người hỏi; (3) Tiếp nhận góp ý về năng lực của mình.",
+          "is_critical": false
+        },
+        {
+          "level": "L2",
+          "name": "Kèm cặp việc quen thuộc",
+          "description": "Hướng dẫn được người mới làm các việc quen thuộc. Chỉ báo: (1) Hướng dẫn từng bước và cho người học làm thử; (2) Góp ý cụ thể vào việc, không nhận xét về con người; (3) Xác nhận được người học đã tự làm được hay chưa.",
+          "is_critical": false
+        },
+        {
+          "level": "L3",
+          "name": "Phát triển thành viên nhóm",
+          "description": "Tự xác định nhu cầu và lập kế hoạch phát triển cho từng người trong nhóm. Chỉ báo: (1) Chỉ ra được khoảng cách năng lực của từng người dựa trên căn cứ; (2) Có kế hoạch phát triển gồm việc giao, đào tạo và thời hạn; (3) Trao đổi, phản hồi định kỳ và ghi nhận tiến bộ.",
+          "is_critical": false
+        },
+        {
+          "level": "L4",
+          "name": "Phát triển đội ngũ",
+          "description": "Tổ chức việc phát triển năng lực cho cả bộ phận và xử lý trường hợp khó. Chỉ báo: (1) Gắn kế hoạch đào tạo với nhu cầu công việc của bộ phận; (2) Chuẩn bị được người kế cận cho vị trí quan trọng; (3) Đánh giá được hiệu quả sau đào tạo bằng thay đổi trong công việc.",
+          "is_critical": false
+        },
+        {
+          "level": "L5",
+          "name": "Xây dựng hệ thống phát triển nhân lực",
+          "description": "Xây dựng chính sách và văn hóa học tập cho đơn vị. Chỉ báo: (1) Xây dựng chương trình hoặc chính sách phát triển đang được áp dụng; (2) Tạo được đội ngũ người hướng dẫn nội bộ; (3) Theo dõi năng lực đội ngũ bằng số liệu qua nhiều năm.",
+          "is_critical": false
+        }
+      ]
+    }
+  ]
+}

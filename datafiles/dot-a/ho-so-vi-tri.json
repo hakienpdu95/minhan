@@ -1,0 +1,180 @@
+{
+  "framework": {
+    "code": "KNL-LOI",
+    "version": "v0.1"
+  },
+  "status": "nhap_cho_duyet",
+  "positions": [
+    {
+      "code": "LOI-VT-01",
+      "name": "Nhân viên kho và vận hành",
+      "sector_type": "common",
+      "job_category_code": "4321",
+      "based_on": [
+        "MAU-07"
+      ],
+      "competencies": [
+        {
+          "code": "LOI-01",
+          "min_level": 2,
+          "target_level": 3,
+          "is_mandatory": true,
+          "basis": "MAU-07, PT-1.02: 2/3"
+        },
+        {
+          "code": "LOI-02",
+          "min_level": 2,
+          "target_level": 3,
+          "is_mandatory": true,
+          "basis": "Suy từ vị trí gần nhất (MAU-06, PT-2.06: 2/2)"
+        },
+        {
+          "code": "LOI-03",
+          "min_level": 2,
+          "target_level": 3,
+          "is_mandatory": true,
+          "basis": "Suy từ vị trí gần nhất (MAU-03, PT-8.04: 2/3)"
+        },
+        {
+          "code": "LOI-05",
+          "min_level": 2,
+          "target_level": 3,
+          "is_mandatory": true,
+          "basis": "MAU-07, PT-2.05: 2/3"
+        },
+        {
+          "code": "LOI-06",
+          "min_level": 2,
+          "target_level": 2,
+          "is_mandatory": false,
+          "basis": "MAU-07, PT-3.03: 2/2, không bắt buộc"
+        }
+      ],
+      "not_applicable": [
+        "LOI-04",
+        "LOI-07",
+        "LOI-08"
+      ]
+    },
+    {
+      "code": "LOI-VT-02",
+      "name": "Chuyên viên dữ liệu và chuyển đổi số",
+      "sector_type": "common",
+      "job_category_code": "2529",
+      "based_on": [
+        "MAU-03",
+        "UBNDXHG-CMNV-27"
+      ],
+      "competencies": [
+        {
+          "code": "LOI-01",
+          "min_level": 3,
+          "target_level": 4,
+          "is_mandatory": true,
+          "basis": "Giả định, cần chuyên môn xác nhận (CMNV-27, CHUNG-06 chỉ ghi 2/3)"
+        },
+        {
+          "code": "LOI-02",
+          "min_level": 2,
+          "target_level": 3,
+          "is_mandatory": true,
+          "basis": "CMNV-27, CHUNG-04 và CHUNG-05: 2/3"
+        },
+        {
+          "code": "LOI-03",
+          "min_level": 2,
+          "target_level": 3,
+          "is_mandatory": true,
+          "basis": "CMNV-27, CHUNG-01: 2/3; MAU-03, PT-8.04: 2/3"
+        },
+        {
+          "code": "LOI-04",
+          "min_level": 2,
+          "target_level": 3,
+          "is_mandatory": true,
+          "basis": "CMNV-27, CHUNG-02: 2/3"
+        },
+        {
+          "code": "LOI-06",
+          "min_level": 3,
+          "target_level": 4,
+          "is_mandatory": true,
+          "basis": "MAU-03, PT-3.03: 3/4"
+        }
+      ],
+      "not_applicable": [
+        "LOI-05",
+        "LOI-07",
+        "LOI-08"
+      ]
+    },
+    {
+      "code": "LOI-VT-03",
+      "name": "Trưởng phòng, trưởng bộ phận",
+      "sector_type": "common",
+      "job_category_code": null,
+      "based_on": [
+        "UBNDXHG-LĐQL-03"
+      ],
+      "competencies": [
+        {
+          "code": "LOI-01",
+          "min_level": 2,
+          "target_level": 3,
+          "is_mandatory": true,
+          "basis": "LĐQL-03, CHUNG-06: 2/3"
+        },
+        {
+          "code": "LOI-02",
+          "min_level": 3,
+          "target_level": 4,
+          "is_mandatory": true,
+          "basis": "LĐQL-03, CHUNG-04 và CHUNG-05: 3/4"
+        },
+        {
+          "code": "LOI-03",
+          "min_level": 3,
+          "target_level": 4,
+          "is_mandatory": true,
+          "basis": "LĐQL-03, CHUNG-01: 3/4"
+        },
+        {
+          "code": "LOI-04",
+          "min_level": 3,
+          "target_level": 4,
+          "is_mandatory": true,
+          "basis": "LĐQL-03, CHUNG-02: 3/4"
+        },
+        {
+          "code": "LOI-05",
+          "min_level": 2,
+          "target_level": 3,
+          "is_mandatory": false,
+          "basis": "Giả định, cần chuyên môn xác nhận"
+        },
+        {
+          "code": "LOI-06",
+          "min_level": 2,
+          "target_level": 3,
+          "is_mandatory": false,
+          "basis": "Giả định, cần chuyên môn xác nhận"
+        },
+        {
+          "code": "LOI-07",
+          "min_level": 3,
+          "target_level": 4,
+          "is_mandatory": true,
+          "basis": "LĐQL-03, QL-01 và QL-03: 3/4"
+        },
+        {
+          "code": "LOI-08",
+          "min_level": 3,
+          "target_level": 4,
+          "is_mandatory": true,
+          "basis": "LĐQL-03, QL-05: 3/4"
+        }
+      ],
+      "not_applicable": []
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+﻿standard_ref,levels,sector,evidence_type,description,valid_months
+LOI-01,L1;L2,public_sector,log,Nhật ký thao tác trên hệ thống xử lý công việc,12
+LOI-01,L1;L2,private_sector,log,"Nhật ký thao tác trên phần mềm kho, bán hàng hoặc sản xuất",12
+LOI-01,L3,public_sector,product,Hồ sơ công việc đã tự xử lý trên hệ thống,12
+LOI-01,L3,private_sector,product,"Báo cáo, phiếu hoặc đơn hàng đã tự lập trên phần mềm",12
+LOI-01,L4;L5,public_sector,product,Tài liệu hướng dẫn hoặc quy trình số đã đưa vào dùng,12
+LOI-01,L4;L5,private_sector,product,"Quy trình số đã đưa vào dùng, kèm số liệu trước và sau",12
+LOI-01,L2;L3,common,certificate,Chứng chỉ hoặc chứng nhận kỹ năng số,36
+LOI-02,L1;L2,public_sector,360_review,Nhận xét của người hướng dẫn và đồng nghiệp trong bộ phận,12
+LOI-02,L1;L2,private_sector,360_review,Nhận xét của tổ trưởng và đồng nghiệp cùng ca,12
+LOI-02,L3,public_sector,360_review,Nhận xét của bộ phận phối hợp hoặc người dân được phục vụ,12
+LOI-02,L3,private_sector,360_review,Nhận xét của bộ phận phối hợp hoặc khách hàng,12
+LOI-02,L4;L5,public_sector,product,"Biên bản, kết luận buổi làm việc nhiều bên do mình điều phối",12
+LOI-02,L4;L5,private_sector,product,"Thỏa thuận hoặc cơ chế phối hợp giữa các bộ phận, đối tác do mình điều phối",12
+LOI-03,L1;L2,public_sector,log,Ghi nhận việc phổ biến và cam kết quy tắc ứng xử,12
+LOI-03,L1;L2,private_sector,log,Ghi nhận việc phổ biến và cam kết nội quy,12
+LOI-03,L3,public_sector,360_review,Nhận xét của quản lý và đồng nghiệp về việc giữ chuẩn mực,12
+LOI-03,L3,private_sector,360_review,"Nhận xét của quản lý, đồng nghiệp hoặc khách hàng về việc giữ cam kết",12
+LOI-03,L4;L5,public_sector,product,"Quy tắc, tài liệu hoặc buổi hướng dẫn về đạo đức công vụ do mình thực hiện",12
+LOI-03,L4;L5,private_sector,product,"Quy tắc, tài liệu hoặc buổi hướng dẫn về chuẩn mực kinh doanh do mình thực hiện",12
+LOI-04,L1;L2,public_sector,log,Sổ hoặc hệ thống theo dõi việc được giao,12
+LOI-04,L1;L2,private_sector,log,"Bảng phân công, theo dõi công việc",12
+LOI-04,L3,public_sector,product,Kế hoạch công việc và báo cáo kết quả do mình lập,12
+LOI-04,L3,private_sector,product,Kế hoạch triển khai và biên bản bàn giao do mình lập,12
+LOI-04,L4;L5,public_sector,product,"Quy trình đã cải tiến, kèm kết quả giải quyết công việc",12
+LOI-04,L4;L5,private_sector,product,"Quy trình vận hành đã cải tiến, kèm số liệu hiệu quả",12
+LOI-05,L1;L2,common,certificate,Giấy chứng nhận huấn luyện an toàn,36
+LOI-05,L1;L2,public_sector,log,"Phiếu kiểm tra nơi làm việc, thiết bị",12
+LOI-05,L1;L2,private_sector,log,Phiếu kiểm tra đầu ca,12
+LOI-05,L3,public_sector,log,"Sổ ghi nhận nguy cơ, sự cố có phần mình báo cáo",12
+LOI-05,L3,private_sector,log,"Sổ ghi nhận nguy cơ, tình huống suýt xảy ra sự cố có phần mình báo cáo",12
+LOI-05,L4;L5,public_sector,product,"Phương án hoặc báo cáo diễn tập, khắc phục sự cố do mình phụ trách",12
+LOI-05,L4;L5,private_sector,product,Quy trình an toàn hoặc báo cáo phân tích sự cố do mình phụ trách,12
+LOI-06,L1;L2,public_sector,product,Bảng số liệu đã nhập hoặc tổng hợp theo mẫu báo cáo,12
+LOI-06,L1;L2,private_sector,product,"Bảng kiểm kê, số liệu bán hàng hoặc sản xuất đã nhập",12
+LOI-06,L3,public_sector,product,Báo cáo số liệu có ghi nguồn và cách xử lý,12
+LOI-06,L3,private_sector,product,"Báo cáo phân tích bán hàng, kho hoặc sản xuất có ghi nguồn",12
+LOI-06,L4;L5,public_sector,product,Báo cáo phân tích được dùng làm căn cứ tham mưu,12
+LOI-06,L4;L5,private_sector,product,Báo cáo phân tích được dùng làm căn cứ quyết định kinh doanh,12
+LOI-06,L3;L4,common,certificate,Chứng chỉ về dữ liệu hoặc thống kê,36
+LOI-07,L1;L2,public_sector,360_review,Nhận xét của người phụ trách về việc nhỏ được giao dẫn dắt,12
+LOI-07,L1;L2,private_sector,360_review,Nhận xét của quản lý về việc nhỏ được giao dẫn dắt,12
+LOI-07,L3,public_sector,product,"Kế hoạch, thông báo phân công và báo cáo kết quả của bộ phận",12
+LOI-07,L3,private_sector,product,"Mục tiêu, phân công và kết quả kinh doanh hoặc sản xuất của nhóm",12
+LOI-07,L4;L5,public_sector,product,"Đề án hoặc phương án đã trình, kèm kết quả thực hiện",12
+LOI-07,L4;L5,private_sector,product,"Phương án đầu tư hoặc thay đổi đã triển khai, kèm kết quả",12
+LOI-07,L3;L4;L5,common,360_review,"Phản hồi của cấp dưới, cấp ngang và cấp trên",12
+LOI-08,L1;L2,public_sector,360_review,Nhận xét của người được hướng dẫn,12
+LOI-08,L1;L2,private_sector,360_review,Nhận xét của người mới được kèm cặp,12
+LOI-08,L3,public_sector,product,Kế hoạch bồi dưỡng cho từng người trong bộ phận,12
+LOI-08,L3,private_sector,product,Kế hoạch phát triển cá nhân của từng thành viên nhóm,12
+LOI-08,L4;L5,public_sector,product,Kế hoạch bồi dưỡng của đơn vị và đánh giá sau bồi dưỡng,12
+LOI-08,L4;L5,private_sector,product,Chương trình đào tạo nội bộ và đánh giá sau đào tạo,12
