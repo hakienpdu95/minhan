@@ -189,7 +189,7 @@ class OrganizationIsolationTest extends TestCase
     public function test_scored_cycle_and_assignment_are_refused_on_screen(): void
     {
         $cycle = $this->assignment->cycle;
-        $this->as('business_admin@demo.test');
+        $this->as('tranthib@agroviet.test');
         $this->delete(route('backend.appraisal-cycles.assignments.destroy', [$cycle, $this->assignment]))->assertSessionHasErrors('error');
         $this->deleteJson(route('backend.appraisal-cycles.destroy', $cycle))->assertStatus(422)->assertJsonPath('message', fn ($m) => str_contains($m, 'đã chốt'));
         $this->assertNotSoftDeleted($this->assignment);
@@ -241,7 +241,7 @@ class OrganizationIsolationTest extends TestCase
         $this->withBrokenLog(fn () => $this->verify());
         $this->assertSame('pending', $this->evidence->verification()->value('verification_status')->value);
 
-        $this->as('business_admin@demo.test');
+        $this->as('tranthib@agroviet.test');
         $this->assignment->form()->update(['status' => 'draft']);
         $this->withBrokenLog(fn () => $this->delete(route('backend.appraisal-cycles.assignments.destroy', [$this->assignment->cycle, $this->assignment])));
         $this->assertNotSoftDeleted($this->assignment);

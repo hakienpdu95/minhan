@@ -10,6 +10,7 @@ use App\Models\Person;
 use App\Models\User;
 use App\Shared\Tenancy\Enums\OrganizationStatus;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\DemoData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -55,6 +56,8 @@ class DigitalTwinAgricultureSeeder extends Seeder
 
     public function run(): void
     {
+        DemoData::refuseInProduction();
+
         if (User::where('email', self::USER_A_EMAIL)->exists()) {
             $this->consent(User::where('email', self::USER_A_EMAIL)->firstOrFail()->person, Organization::where('slug', self::SLUG)->firstOrFail());
             $this->command?->warn('Đã có dữ liệu DigitalTwinAgricultureSeeder. Bỏ qua.');

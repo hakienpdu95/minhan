@@ -3,6 +3,7 @@
 namespace Modules\CompetencyFramework\Services;
 
 use App\Models\User;
+use App\Support\AreaScope;
 use Illuminate\Support\Collection;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus as Status;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
@@ -16,7 +17,7 @@ final class FrameworkList
      */
     public static function rows(User $user, Collection $profiles): Collection
     {
-        return CompetencyFramework::with('organization')->withCount('frameworkCompetencies')->orderBy('name')->latest()->get()
+        return CompetencyFramework::with('organization')->unless(AreaScope::allOrganizations($user), fn ($q) => $q->usableBy($user->organization_id))->withCount('frameworkCompetencies')->orderBy('name')->latest()->get()
             ->map(fn (CompetencyFramework $framework) => self::row($framework, $user, (int) $profiles->get($framework->id, 0)))->sortBy('rank')->values();
     }
 

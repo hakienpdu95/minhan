@@ -32,7 +32,7 @@ class OpenFrameworkTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        $this->sender   = User::where('email', 'business_admin@demo.test')->firstOrFail();
+        $this->sender   = User::where('email', 'admin@system.local')->firstOrFail();
         $this->approver = User::where('email', 'super-admin@system.local')->firstOrFail();
         foreach ([$this->sender, $this->approver] as $user) {
             $user->forceFill(['two_factor_confirmed_at' => now()])->save();
@@ -136,7 +136,7 @@ class OpenFrameworkTest extends TestCase
     public function test_nothing_changes_when_the_log_cannot_be_written(): void
     {
         $framework = $this->import($this->document());
-        $admin     = User::where('email', 'business_admin@demo.test')->firstOrFail();
+        $admin     = User::where('email', 'admin@system.local')->firstOrFail();
         $admin->forceFill(['two_factor_confirmed_at' => now()])->save();
         $this->actingAs($admin);
         $total = $framework->frameworkCompetencies()->count();

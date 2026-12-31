@@ -5,6 +5,7 @@ namespace Modules\Appraisal\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Person;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\AreaScope;
 use App\Support\TwinConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class AppraisalCycleController extends Controller
 
     public function index(Request $request)
     {
-        $canManageAll = $request->user()->can('appraisal.manage');
+        $canManageAll = AreaScope::allOrganizations($request->user());
 
         $countQuery = AppraisalCycle::query();
         if (! $canManageAll) {
@@ -63,7 +64,7 @@ class AppraisalCycleController extends Controller
 
     public function create(Request $request)
     {
-        $isGlobalManager = $request->user()->can('appraisal.manage');
+        $isGlobalManager = AreaScope::allOrganizations($request->user());
         $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
 
         return view('appraisal::cycles.create', compact('isGlobalManager', 'organizations'));

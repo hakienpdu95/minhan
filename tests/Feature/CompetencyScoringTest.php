@@ -94,10 +94,11 @@ class CompetencyScoringTest extends TestCase
 
     private function rule(string $template, array $weights = [], string $status = 'active'): ScoringRuleVersion
     {
-        $rule = ScoringRuleFamily::create(['code' => uniqid('T-R'), 'name' => 'T'])->versions()->create(['version_number' => 'v1.0', 'rule_template_code' => $template, 'status' => $status, 'effective_from' => now()->subDay()]);
+        $rule = ScoringRuleFamily::create(['code' => uniqid('T-R'), 'name' => 'T'])->versions()->create(['version_number' => 'v1.0', 'rule_template_code' => $template, 'status' => 'draft', 'effective_from' => now()->subDay()]);
         foreach ($weights as $source => $value) {
             $rule->definitions()->create(['variable_code' => "w_{$source}", 'variable_name' => 'T', 'data_type' => 'decimal', 'is_required' => true, 'value' => $value]);
         }
+        $rule->update(['status' => $status]); // rời bản nháp là khóa
 
         return $rule;
     }
@@ -510,6 +511,6 @@ class CompetencyScoringTest extends TestCase
         }
         $this->assertStringContainsString('"Khung năng lực"', $menu); // danh mục, không có điểm cá nhân
         $this->get(route('backend.twin.nodes.index'))->assertOk();
-        $this->get(route('backend.gap-analyses.index'))->assertOk();
+        $this->get(route('backend.gap-analyses.index'))->assertRedirect(route('break-glass.create')); // super-admin phải nêu lý do
     }
 }

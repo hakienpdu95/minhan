@@ -7,6 +7,7 @@ use App\Models\NotificationPreference;
 use App\Models\PushSubscription;
 use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
+use App\Support\DemoData;
 use App\Support\EmailMask;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -112,6 +113,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->organization_id !== null;
     }
 
+    /** Mọi đường đăng nhập và mọi yêu cầu sau đó đều hỏi ở đây. */
+    public function canLogin(): bool
+    {
+        return $this->status->canLogin() && ! DemoData::blocksLogin($this);
+    }
+
     public function isSuspended(): bool
     {
         return $this->status === AccountLifecycleStatus::Suspended;
@@ -140,6 +147,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function belongsToOrganization(string $organizationId): bool
     {
         return $this->organization_id === $organizationId;
+    }
+
+    /**
+     * Vai trò của tài khoản gán theo đơn vị của tài khoản, nên quyền quản lý chỉ có tác dụng với dữ liệu của đúng đơn vị đó,
+     * dù người này đang là thành viên đơn vị khác hay gửi X-Organization-ID. Việc liên đơn vị là của super-admin (Gate::before).
+     */
+    public function managesOrganization(?string $organizationId): bool
+    {
+        return $organizationId !== null && $organizationId === $this->organization_id;
     }
 
     public function getActivitylogOptions(): LogOptions

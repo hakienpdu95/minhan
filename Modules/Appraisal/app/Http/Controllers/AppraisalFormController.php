@@ -85,10 +85,7 @@ class AppraisalFormController extends Controller
 
     public function complete(AppraisalForm $form, CompleteAppraisalFormAction $action): RedirectResponse
     {
-        $this->authorize('view', $form);
-        if (! request()->user()->can('appraisal.manage') && ! request()->user()->can('appraisal.manage_own')) {
-            abort(403);
-        }
+        $this->authorize('manage', $form);
 
         try {
             $action->handle($form);
@@ -102,10 +99,7 @@ class AppraisalFormController extends Controller
 
     public function void(AppraisalForm $form, VoidAppraisalFormAction $action): RedirectResponse
     {
-        $this->authorize('view', $form);
-        if (! request()->user()->can('appraisal.manage') && ! request()->user()->can('appraisal.manage_own')) {
-            abort(403);
-        }
+        $this->authorize('manage', $form);
 
         try {
             $action->handle($form);

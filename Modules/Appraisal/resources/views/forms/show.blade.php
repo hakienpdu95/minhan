@@ -214,7 +214,7 @@
 </div>
 @endcan
 
-@if(auth()->user()->can('appraisal.manage') || auth()->user()->can('appraisal.manage_own'))
+@can('manage', $form)
 <div class="flex justify-end gap-2 mt-3">
     @if($form->status->value === 'submitted')
     <form method="POST" action="{{ route('backend.appraisal-forms.complete', $form) }}">
@@ -229,7 +229,7 @@
     </form>
     @endif
 </div>
-@endif
+@endcan
 
 <script>
 (function () {

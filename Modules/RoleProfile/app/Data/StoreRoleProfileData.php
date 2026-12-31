@@ -2,6 +2,7 @@
 
 namespace Modules\RoleProfile\Data;
 
+use App\Support\AreaScope;
 use Illuminate\Validation\Rule;
 use Modules\RoleProfile\Support\SelectableCompetencies;
 use Spatie\LaravelData\Data;
@@ -21,7 +22,7 @@ class StoreRoleProfileData extends Data
         return [
             'job_position_id' => ['required', 'exists:job_positions,id'],
             'organization_id' => ['nullable', 'exists:organizations,id'],
-            'framework_code'  => self::frameworkRules(request()->user()?->can('cfm.full') ? request('organization_id') : request()->user()?->organization_id),
+            'framework_code'  => self::frameworkRules(request()->user() && AreaScope::allOrganizations(request()->user()) ? request('organization_id') : request()->user()?->organization_id),
             // Cùng tổ chức hay không: kiểm tra ở StoreRoleProfileAction, nơi biết tổ chức thật của hồ sơ.
             'copy_from'       => ['nullable', 'uuid'],
         ];

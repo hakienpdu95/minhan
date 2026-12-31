@@ -5,6 +5,7 @@ namespace Modules\RoleProfile\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\ForeignLanguageCertificate;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\AreaScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -31,7 +32,7 @@ class RoleProfileController extends Controller
 
     public function index(Request $request)
     {
-        $isGlobalManager = $request->user()->can('cfm.full');
+        $isGlobalManager = AreaScope::allOrganizations($request->user());
         $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
         $statuses        = collect(RoleProfileStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
 
@@ -40,7 +41,7 @@ class RoleProfileController extends Controller
 
     public function create(Request $request)
     {
-        $isGlobalManager = $request->user()->can('cfm.full');
+        $isGlobalManager = AreaScope::allOrganizations($request->user());
         $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
 
         return view('roleprofile::role-profiles.create', compact('organizations', 'isGlobalManager') + ['frameworks' => SelectableCompetencies::options($isGlobalManager ? (old('organization_id') ?: null) : auth()->user()->organization_id)]);
@@ -52,7 +53,7 @@ class RoleProfileController extends Controller
             $this->nullifyEmpty($request->all(), ['organization_id', 'copy_from'])
         );
 
-        if ($request->user()->can('cfm.full') && $data->organization_id === null) {
+        if (AreaScope::allOrganizations($request->user()) && $data->organization_id === null) {
             throw ValidationException::withMessages([
                 'organization_id' => 'Vui lòng chọn tổ chức.',
             ]);

@@ -28,7 +28,7 @@ class RoleProfileSnapshotTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $admin = User::where('email', 'business_admin@demo.test')->firstOrFail();
+        $admin = User::where('email', 'admin@system.local')->firstOrFail();
         $admin->forceFill(['two_factor_confirmed_at' => now()])->save();
         $this->actingAs($admin);
         $organization    = Organization::create(['name' => 'Tổ chức A', 'status' => 'active']);

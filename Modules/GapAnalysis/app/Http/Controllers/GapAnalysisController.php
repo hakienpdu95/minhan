@@ -3,6 +3,7 @@
 namespace Modules\GapAnalysis\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Support\AreaScope;
 use App\Support\TwinConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class GapAnalysisController extends Controller
     {
         $this->authorize('viewAny', GapAnalysis::class);
 
-        $canViewAll = $request->user()->hasAnyRole(['super-admin', 'business_admin']);
+        $canViewAll = AreaScope::allOrganizations($request->user());
         // Chuỗi rỗng = không khớp gì: null ở hai truy vấn dưới nghĩa là không giới hạn.
         if ($canViewAll || $request->user()->can('gap_dev.manage')) {
             $organizationId  = $canViewAll ? null : (string) $request->user()->organization_id;
@@ -53,12 +54,12 @@ class GapAnalysisController extends Controller
         }
 
         // Quản lý tổ chức chỉ chạy cho người đang thuộc tổ chức mình; chạy lại sẽ thay thế báo cáo cũ của người đó.
-        $manageAll = $request->user()->hasAnyRole(['super-admin', 'business_admin']);
+        $manageAll = AreaScope::allOrganizations($request->user());
         abort_if($canManageAll && ! $manageAll && ! \App\Models\Membership::where('person_id', $personId)
             ->where('organization_id', (string) $request->user()->organization_id)->activeNow()->exists(), 403);
 
         $person = \App\Models\Person::find($personId);
-        $roleProfile = $person !== null ? $resolveHandler->handle(new ResolvePersonRoleProfileQuery($person->id, $manageAll ? null : $request->user()->current_organization_id)) : null;
+        $roleProfile = $person !== null ? $resolveHandler->handle(new ResolvePersonRoleProfileQuery($person->id, $manageAll ? null : ($canManageAll ? $request->user()->organization_id : $request->user()->current_organization_id))) : null;
 
         if ($person === null || $roleProfile === null) {
             return back()->withErrors(['error' => 'Không tự xác định được Hồ sơ vị trí đang hiệu lực cho nhân sự này — cần gán vị trí cho người này trong tổ chức trước.']);

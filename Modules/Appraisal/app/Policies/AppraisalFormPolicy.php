@@ -11,16 +11,14 @@ class AppraisalFormPolicy
 {
     public function view(User $user, AppraisalForm $form): bool
     {
-        if ($user->can(P::APPRAISAL_MANAGE->value)) {
-            return true;
-        }
+        return $this->manage($user, $form) || $this->isOwnAssessor($user, $form);
+    }
 
-        if ($user->can(P::APPRAISAL_MANAGE_OWN->value)
-            && $form->assignment->cycle->organization_id === $user->current_organization_id) {
-            return true;
-        }
-
-        return $this->isOwnAssessor($user, $form);
+    /** Chốt, hủy phiếu: chỉ đơn vị mở đợt. Người chấm được mời từ đơn vị khác không chốt được, dù là quản lý ở đơn vị mình. */
+    public function manage(User $user, AppraisalForm $form): bool
+    {
+        return ($user->can(P::APPRAISAL_MANAGE->value) || $user->can(P::APPRAISAL_MANAGE_OWN->value))
+            && $user->managesOrganization($form->assignment->organizationId());
     }
 
     public function score(User $user, AppraisalForm $form): bool

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\AreaScope;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -45,11 +46,11 @@ class Candidate extends Model
         }), 20, fn ($e) => $e instanceof UniqueConstraintViolationException);
     }
 
-    /** Vị trí người dùng được quản lý: quản trị nghiệp vụ xem hết, còn lại chỉ tổ chức mình. */
+    /** Vị trí người dùng được quản lý: super-admin xem hết, còn lại chỉ tổ chức mình. */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
-        if (! $user->can('cfm.full')) {
-            $query->whereHas('roleProfile', fn ($q) => $q->where('organization_id', $user->current_organization_id));
+        if (! AreaScope::allOrganizations($user)) {
+            $query->whereHas('roleProfile', fn ($q) => $q->where('organization_id', (string) $user->organization_id));
         }
     }
 

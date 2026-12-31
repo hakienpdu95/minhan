@@ -29,15 +29,7 @@ class TwinStateNodePolicy
             return true;
         }
 
-        if ($user->can(P::TWIN_MANAGE->value)) {
-            return true;
-        }
-
-        if ($user->can(P::TWIN_MANAGE_OWN->value)) {
-            return $node->organization_id === $user->current_organization_id
-                && Person::activeIn($node->organization_id)->whereKey($node->person_id)->exists();
-        }
-
-        return false;
+        return $this->viewAny($user) && $user->managesOrganization($node->organization_id)
+            && Person::activeIn($node->organization_id)->whereKey($node->person_id)->exists();
     }
 }

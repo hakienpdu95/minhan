@@ -27,7 +27,7 @@ class JobDescriptionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::where('email', 'business_admin@demo.test')->firstOrFail();
+        $this->admin = User::where('email', 'admin@system.local')->firstOrFail();
         $this->admin->forceFill(['two_factor_confirmed_at' => now()])->save();
         // Nạp vào một tổ chức riêng để không phụ thuộc phần đã chỉnh trên máy.
         $data = json_decode(file_get_contents(base_path('spec/normalized/qd1089-chuan-hoa.json')), true);

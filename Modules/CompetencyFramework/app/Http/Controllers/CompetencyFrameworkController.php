@@ -2,9 +2,8 @@
 
 namespace Modules\CompetencyFramework\Http\Controllers;
 
-use App\Enums\PermissionEnum;
 use App\Http\Controllers\Controller;
-use App\Shared\Tenancy\Models\Organization;
+use App\Support\AreaScope;
 use Closure;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -42,7 +41,7 @@ class CompetencyFrameworkController extends Controller
     {
         $this->authorize('create', CompetencyFramework::class);
 
-        return view('competencyframework::competency-frameworks.create', ['owners' => Organization::orderBy('name')->get(['id', 'name'])]);
+        return view('competencyframework::competency-frameworks.create', ['owners' => CompetencyFramework::owners()]);
     }
 
     public function store(Request $request, StoreCompetencyFrameworkAction $action): RedirectResponse
@@ -68,7 +67,7 @@ class CompetencyFrameworkController extends Controller
         return view('competencyframework::competency-frameworks.edit', [
             'editable'  => $editable,
             // Có phiên bản khác thì chủ của khung đã cố định, không hiện ô chọn.
-            'owners'    => $editable && ! $competency_framework->hasOtherVersions() ? Organization::orderBy('name')->get(['id', 'name']) : null,
+            'owners'    => $editable && ! $competency_framework->hasOtherVersions() ? CompetencyFramework::owners() : null,
             'usage'     => FrameworkUsage::of($competency_framework, $this->usageScope($request)),
             'nextRefs'  => $editable ? FrameworkContent::nextRefs($groups) : [],
             'framework' => $competency_framework->load(['organization', 'submitter:id,name', 'approver:id,name'])->loadCount('frameworkCompetencies'),
@@ -249,11 +248,11 @@ class CompetencyFrameworkController extends Controller
             ->with('success', 'Đã xóa khung năng lực phiên bản "' . $version . '".');
     }
 
-    /** Quản lý tổ chức chỉ thấy hồ sơ vị trí của tổ chức mình. */
+    /** Người của một tổ chức chỉ thấy hồ sơ vị trí của tổ chức mình. */
     private function usageScope(Request $request): ?string
     {
         $user = $request->user();
 
-        return $user->can(PermissionEnum::CFM_FULL->value) || $user->can(PermissionEnum::CFM_APPROVE->value) ? null : (string) $user->current_organization_id;
+        return AreaScope::allOrganizations($user) ? null : (string) $user->organization_id;
     }
 }

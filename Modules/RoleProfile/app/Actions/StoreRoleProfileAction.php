@@ -2,8 +2,8 @@
 
 namespace Modules\RoleProfile\Actions;
 
-use App\Enums\PermissionEnum as P;
 use App\Models\User;
+use App\Support\AreaScope;
 use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\RoleProfile\Data\StoreRoleProfileData;
@@ -18,7 +18,7 @@ class StoreRoleProfileAction
 
     public function handle(User $actor, StoreRoleProfileData $data): RoleProfile
     {
-        $organizationId = $actor->can(P::CFM_FULL->value)
+        $organizationId = AreaScope::allOrganizations($actor)
             ? $data->organization_id
             : $actor->organization_id;
 

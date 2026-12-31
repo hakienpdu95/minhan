@@ -3,6 +3,7 @@
 namespace Modules\Twin\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\AreaScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Twin\Models\TwinStateNode;
@@ -27,7 +28,7 @@ class TwinStateNodeApiController extends Controller
         $sortField = is_array($sortRaw) ? (string) ($sortRaw['field'] ?? 'created_at') : 'created_at';
         $sortDir   = is_array($sortRaw) && ($sortRaw['dir'] ?? '') === 'asc' ? 'asc' : 'desc';
 
-        $canViewAll = $request->user()->can('twin.manage');
+        $canViewAll = AreaScope::allOrganizations($request->user()) && $request->user()->can('twin.manage'); // can(): super-admin phải nêu lý do trước
 
         $query = new ListTwinNodesQuery(
             organizationId: $canViewAll ? ($validated['organization_id'] ?? null) : (string) $request->user()->organization_id, // chuỗi rỗng = không khớp gì

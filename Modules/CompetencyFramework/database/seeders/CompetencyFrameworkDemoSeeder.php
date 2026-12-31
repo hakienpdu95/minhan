@@ -2,6 +2,7 @@
 
 namespace Modules\CompetencyFramework\Database\Seeders;
 
+use App\Support\DemoData;
 use Illuminate\Database\Seeder;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
@@ -21,6 +22,8 @@ class CompetencyFrameworkDemoSeeder extends Seeder
 {
     public function run(): void
     {
+        DemoData::refuseInProduction();
+
         if (CompetencyFramework::where('code', 'TCF-01')->exists()) {
             $this->command?->warn('Đã có khung TCF-01. Bỏ qua.');
             return;

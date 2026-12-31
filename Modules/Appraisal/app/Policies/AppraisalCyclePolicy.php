@@ -15,12 +15,7 @@ class AppraisalCyclePolicy
 
     public function view(User $user, AppraisalCycle $cycle): bool
     {
-        if ($user->can(P::APPRAISAL_MANAGE->value)) {
-            return true;
-        }
-
-        return $user->can(P::APPRAISAL_MANAGE_OWN->value)
-            && $cycle->organization_id === $user->current_organization_id;
+        return $this->viewAny($user) && $user->managesOrganization($cycle->organization_id);
     }
 
     public function create(User $user): bool

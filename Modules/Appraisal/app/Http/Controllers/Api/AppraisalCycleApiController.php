@@ -3,6 +3,7 @@
 namespace Modules\Appraisal\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\AreaScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Appraisal\Enums\AppraisalCycleStatus;
@@ -31,7 +32,7 @@ class AppraisalCycleApiController extends Controller
         $sortField = is_array($sortRaw) ? (string) ($sortRaw['field'] ?? 'start_date') : 'start_date';
         $sortDir   = is_array($sortRaw) && ($sortRaw['dir'] ?? '') === 'asc' ? 'asc' : 'desc';
 
-        $isGlobalManager = $request->user()->can('appraisal.manage');
+        $isGlobalManager = AreaScope::allOrganizations($request->user());
 
         $query = new ListAppraisalCyclesQuery(
             organizationId: $isGlobalManager ? ($validated['organization_id'] ?? null) : $request->user()->organization_id,
