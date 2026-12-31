@@ -2,7 +2,7 @@
 @section('title', 'Bản sao số năng lực')
 
 @section('content')
-@php($link = fn (array $change) => route('backend.twin.nodes.index', array_filter([...request()->only('q', 'organization_id', 'cycle', 'group'), ...$change])))
+@php($link = fn (array $change) => route('backend.twin.nodes.index', array_filter([...request()->only('q', 'organization_id', 'cycle', 'group', 'size', 'sort', 'dir'), ...$change])))
 
 <div class="mb-4">
     <h1 class="text-2xl font-bold text-base-content">Bản sao số năng lực</h1>
@@ -16,11 +16,11 @@
 </div>
 @endif
 
-<nav class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4" aria-label="Lọc theo kết luận">
+<nav id="twin-groups" data-list-sync class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4" aria-label="Lọc theo kết luận">
     @foreach (['' => ['Tất cả', 'Người đã có kết quả và còn đồng ý cho dùng'], ...\Modules\Twin\Support\TwinOverview::GROUPS] as $key => [$label, $hint])
     <a href="{{ $link(['group' => $key]) }}" @if ((string) $group === $key) aria-current="true" @endif
        class="bg-base-100 border rounded-box p-4 hover:border-primary {{ (string) $group === $key ? 'border-primary' : 'border-base-200' }}">
-        <span class="block text-sm font-medium">{{ $label }}</span>
+        <span class="block text-sm font-semibold">{{ $label }}</span>
         <span class="block text-2xl font-bold my-0.5">{{ $key === '' ? $counts->sum() : $counts->get($key, 0) }} <span class="text-sm font-normal">người</span></span>
         <span class="block text-xs text-base-content/70">{{ $hint }}</span>
     </a>
@@ -30,35 +30,41 @@
 @include('twin::nodes._legend')
 
 <section class="card bg-base-100 border border-base-200" aria-label="Danh sách">
-    <form method="GET" class="flex flex-wrap items-end gap-3 p-4">
+    <form method="GET" data-list-filters class="flex flex-wrap items-end gap-3 p-4">
         @foreach (['cycle', 'group'] as $keep)
         @if (is_string(request($keep)))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif
         @endforeach
-        <label class="flex flex-col grow sm:max-w-sm"><span class="text-xs font-medium mb-1">Họ tên hoặc vị trí</span>
+        <label class="flex flex-col grow sm:max-w-sm"><span class="text-xs font-semibold mb-1">Họ tên hoặc vị trí</span>
             <input type="search" name="q" value="{{ is_string(request('q')) ? request('q') : '' }}" autocomplete="off" class="input input-bordered input-sm w-full"></label>
         @if ($organizations->isNotEmpty())
-        <label class="flex flex-col"><span class="text-xs font-medium mb-1">Đơn vị</span>
-            <select id="filter-organization" name="organization_id" class="select select-bordered select-sm">
+        <div class="flex flex-col w-72"><label for="filter-organization" class="text-xs font-semibold mb-1">Đơn vị</label>
+            <select id="filter-organization" name="organization_id" class="select select-bordered select-sm ts-init">
                 <option value="">Tất cả đơn vị</option>
                 @foreach ($organizations as $organization)
                 <option value="{{ $organization->id }}" @selected(request('organization_id') === $organization->id)>{{ $organization->name }}</option>
                 @endforeach
-            </select></label>
+            </select></div>
         @endif
         <button class="btn btn-sm">Tìm</button>
     </form>
-    <div class="overflow-x-auto border-t border-base-200">
-        <table class="table table-sm">
-            <thead><tr><th>Người, vị trí</th><th>Đạt yêu cầu vị trí</th><th>Cần chú ý</th><th>Kết quả mới nhất</th><th></th></tr></thead>
+    <div class="overflow-x-auto border-t border-base-200 tabulator-daisy" data-list-holder>
+        <table class="table table-sm" data-list-table data-page="{{ $people->currentPage() }}" data-last-page="{{ $people->lastPage() }}" data-total="{{ $people->total() }}" data-size="{{ $people->perPage() }}">
+            <thead><tr>
+                <th data-sort="name" data-min="200" data-grow="2" data-rank="0">Người, vị trí</th>
+                <th data-sort="met" data-width="190" data-rank="1">Đạt yêu cầu</th>
+                <th data-min="240" data-grow="3" data-rank="2">Cần chú ý</th>
+                <th data-sort="updated" data-width="130" data-rank="3">Cập nhật</th>
+                <th data-width="80" data-align="right" data-rank="0"></th>
+            </tr></thead>
             <tbody>
                 @forelse ($people as $person)
                 @php($notes = $person->gaps->map(fn ($i) => "{$i->name}: {$i->label}, cần L{$i->target}")->concat($person->unclear->map(fn ($i) => "{$i->name}: " . Str::lcfirst($i->category?->label() ?? $i->label))))
                 <tr>
-                    <td><a href="{{ route('backend.twin.nodes.show', $person->firstNodeId) }}" class="font-medium link link-hover">{{ $person->name }}</a>
+                    <td><a href="{{ route('backend.twin.nodes.show', $person->firstNodeId) }}" class="font-semibold link link-hover">{{ $person->name }}</a>
                         <span class="block text-xs text-base-content/70">{{ $person->position ?? 'Chưa có hồ sơ vị trí' }}{{ $canViewAll ? ' · ' . $person->organization : '' }}</span></td>
                     <td class="whitespace-nowrap">
                         @if ($person->required)
-                        <span class="flex items-center gap-2"><progress class="progress progress-success w-20" value="{{ $person->met }}" max="{{ $person->required }}" aria-hidden="true"></progress>{{ $person->met }}/{{ $person->required }} năng lực</span>
+                        <span class="flex items-center gap-2"><progress class="progress progress-success w-20" value="{{ $person->met }}" max="{{ $person->required }}" aria-hidden="true"></progress>{{ $person->met }}/{{ $person->required }}</span>
                         @else
                         Chưa có yêu cầu để so
                         @endif
@@ -81,5 +87,12 @@
         </table>
     </div>
 </section>
-<div class="mt-4">{{ $people->links() }}</div>
+<div class="mt-4" data-list-links>{{ $people->links() }}</div>
 @endsection
+
+@include('backend.partials.list-table')
+@push('styles')
+    @vite(['Modules/Appraisal/resources/assets/sass/appraisal.scss'], 'build/backend')
+@endpush
+
+<x-form-widgets />
