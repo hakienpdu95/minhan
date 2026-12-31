@@ -30,6 +30,8 @@ class EvidenceDetailTest extends TestCase
         $page     = $this->as('quan-ly-1')->page($evidence)->assertSee('đã hết hiệu lực từ ngày ' . today()->subDay()->format('d/m/Y'))
             ->assertSee('1 kết quả Bản sao số dựa vào minh chứng này cần chấm lại')->assertSee(route('backend.twin.nodes.show', $node))
             ->assertSee('Chờ người xác minh gia hạn')->assertDontSee('Đổi quyết định')->assertDontSee('format_checked'); // người nộp thay không tự xác minh
+        $page->assertSee('Ghi 12 nguy cơ thấy được')->assertSee('Dữ liệu giả lập');
+        $this->assertSame(['done', 'done', 'fail', 'done', 'done'], array_column($page->viewData('steps'), 1));
         $this->assertSame([true, true], [$page->viewData('usage')->sole()->stale, $page->viewData('usage')->sole()->node->is($node)]);
 
         // Người xác minh gia hạn ngay tại trang; kết quả cũ vẫn phải chấm lại.

@@ -56,11 +56,11 @@
         <div class="grid sm:grid-cols-2 gap-4">
             <div>
                 <label for="start_date" class="block font-medium text-sm mb-1.5">Bắt đầu <span class="text-error">*</span></label>
-                <input id="start_date" type="date" name="start_date" value="{{ old('start_date', now()->toDateString()) }}" required class="input input-bordered input-sm w-full @error('start_date') input-error @enderror">
+                <input id="start_date" name="start_date" value="{{ old('start_date', now()->toDateString()) }}" required class="input input-bordered input-sm w-full fp-init @error('start_date') input-error @enderror">
             </div>
             <div>
                 <label for="end_date" class="block font-medium text-sm mb-1.5">Kết thúc</label>
-                <input id="end_date" type="date" name="end_date" value="{{ old('end_date', now()->addMonth()->toDateString()) }}" class="input input-bordered input-sm w-full @error('end_date') input-error @enderror">
+                <input id="end_date" name="end_date" value="{{ old('end_date', now()->addMonth()->toDateString()) }}" class="input input-bordered input-sm w-full fp-init @error('end_date') input-error @enderror">
             </div>
             <p class="sm:col-span-2 -mt-2 text-xs text-base-content/70">Hạn chấm của mỗi phiếu phải nằm trong khoảng này.</p>
         </div>
@@ -74,3 +74,5 @@
 
 </div>
 @endsection
+
+<x-form-widgets />

@@ -95,12 +95,15 @@ class EvidenceController extends Controller
         $isOwner   = (bool) $user->person?->owns($evidence->person_id);
         $canVerify = $user->can('verify', $evidence) && ! $evidence->isWithdrawnByOwner();
 
+        $usage     = EvidenceReview::usage($evidence, $user, $isOwner);
+
         return view('evidence::evidences.show', [
             'evidence'  => $evidence,
             'isOwner'   => $isOwner,
             'canVerify' => $canVerify,
             'standing'  => EvidenceReview::standing($evidence, $isOwner, $canVerify),
-            'usage'     => EvidenceReview::usage($evidence, $user, $isOwner),
+            'usage'     => $usage,
+            'steps'     => EvidenceReview::steps($evidence, $usage->isNotEmpty()),
             // Tiêu chí gắn được: theo yêu cầu vị trí người này đang giữ, như lúc nộp.
             'guide'     => collect(SubmissionGuide::for($evidence->person->groupIds(), [$evidence->organization_id])['profiles'])->values(),
         ]);

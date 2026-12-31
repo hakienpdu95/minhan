@@ -50,7 +50,7 @@ final class SubmissionGuide
             ->contains(fn (array $p) => collect($p['competencies'])->flatMap(fn (array $c) => $c['criteria'])->contains('id', $criterionId));
     }
 
-    /** @return list<array{name: string, criteria: list<array{id: string, label: string, suggestions: list<string>}>}> */
+    /** @return list<array{name: string, criteria: list<array{id: string, label: string, signs: list<string>, suggestions: list<string>}>}> */
     private static function competencies(RoleProfile $profile): array
     {
         $framework = $profile->framework_code === null ? null : CompetencyFramework::usableBy($profile->organization_id)
@@ -71,7 +71,8 @@ final class SubmissionGuide
             'criteria' => $version->proficiencyLevels->sortBy('level_value')->reject(fn (ProficiencyLevel $l) => $l->level_value > $targets[$version->competency_id])
                 ->flatMap(fn (ProficiencyLevel $l) => $l->criteria->map(fn (Criterion $c) => [
                     'id'          => $c->id,
-                    'label'       => "Mức {$l->level_value}: " . ($c->name ?: $c->description),
+                    'label'       => "L{$l->level_value}: " . ($c->name ?: Criterion::parts($c->description)[0]),
+                    'signs'       => Criterion::parts($c->description)[1],
                     'suggestions' => self::suggestions($c->baselineEvidenceRules, $sector),
                 ]))->values()->all(),
         ])->filter(fn (array $c) => $c['criteria'] !== [])->values()->all();

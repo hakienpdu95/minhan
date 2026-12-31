@@ -38,6 +38,7 @@ class Evidence extends Model
         'organization_id',
         'evidence_source_id',
         'title',
+        'description',
         'submitted_by',
         'evidence_category',
         'intake_status',

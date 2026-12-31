@@ -76,9 +76,9 @@
             </select></div>
         @include('backend.candidates._fields')
         <label class="flex flex-col"><span class="text-xs font-medium mb-1" x-text="type === 'experience' ? 'Bắt đầu làm' : 'Ngày cấp'"></span>
-            <input type="date" name="starts_on" value="{{ old('starts_on') }}" max="{{ $candidate->applied_on->toDateString() }}" class="input input-bordered input-sm w-full"></label>
+            <input name="starts_on" value="{{ old('starts_on') }}" data-max-date="{{ $candidate->applied_on->toDateString() }}" class="input input-bordered input-sm w-full fp-init"></label>
         <label class="flex flex-col" x-show="type !== 'education'"><span class="text-xs font-medium mb-1" x-text="type === 'experience' ? 'Thôi làm (trống là đang làm)' : 'Hết hạn (nếu có)'"></span>
-            <input type="date" name="ends_on" value="{{ old('ends_on') }}" class="input input-bordered input-sm w-full"></label>
+            <input name="ends_on" value="{{ old('ends_on') }}" class="input input-bordered input-sm w-full fp-init"></label>
         <button class="btn btn-primary btn-sm">Thêm</button>
     </form>
 </div></div>
@@ -88,6 +88,4 @@
     @vite(['Modules/RoleProfile/resources/assets/sass/role-profile.scss'], 'build/backend')
 @endpush
 
-@push('scripts')
-    @vite(['resources/js/modules/tom-select.js', 'resources/js/modules/form-selects.js'], 'build/backend')
-@endpush
+<x-form-widgets />

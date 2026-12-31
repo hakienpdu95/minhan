@@ -32,7 +32,7 @@ class SubmissionAndCycleFormsTest extends TestCase
         Queue::fake();
 
         return $this->post(route('backend.evidences.store'), $input + [
-            'title' => 'Bảng kiểm kê thử', 'evidence_category' => 'product', 'source_category' => 'self_declared', 'organization_id' => $this->unit()->id,
+            'title' => 'Bảng kiểm kê thử', 'description' => 'Tự kiểm kê và đối chiếu số liệu.', 'evidence_category' => 'product', 'source_category' => 'self_declared', 'organization_id' => $this->unit()->id,
             'files' => [UploadedFile::fake()->create('kiem-ke.pdf', 10, 'application/pdf')],
         ]);
     }
@@ -87,6 +87,7 @@ class SubmissionAndCycleFormsTest extends TestCase
         $this->assertNotNull($foreign);
 
         $this->submit(['criterion_id' => $foreign])->assertSessionHasErrors('error');
+        $this->submit(['description' => ''])->assertSessionHasErrors('description');
         $this->submit(['source_category' => 'system_generated'])->assertSessionHasErrors('source_category');
         $this->submit(['files' => [UploadedFile::fake()->create('a.zip', 10, 'application/zip')]])->assertSessionHasErrors('files.0');
         $this->assertSame(0, Evidence::where('title', 'Bảng kiểm kê thử')->count());

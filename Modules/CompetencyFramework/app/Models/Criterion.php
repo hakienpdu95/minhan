@@ -33,6 +33,20 @@ class Criterion extends Model
         ];
     }
 
+    /**
+     * Khung lõi viết tiêu chí dạng "Mô tả. Chỉ báo: (1) …; (2) …". Dạng khác thì cả câu là phần mô tả.
+     *
+     * @return array{0: string, 1: list<string>} câu mô tả, các biểu hiện nhìn thấy được
+     */
+    public static function parts(string $text): array
+    {
+        if (preg_match('/^(.*?)\s*Chỉ báo:\s*(\(1\).+)$/us', $text, $match) !== 1) {
+            return [$text, []];
+        }
+
+        return [$match[1], array_map(fn (string $sign) => rtrim(trim($sign), ';.'), preg_split('/[;.]?\s*\(\d+\)\s*/u', $match[2], -1, PREG_SPLIT_NO_EMPTY))];
+    }
+
     public function proficiencyLevel(): BelongsTo
     {
         return $this->belongsTo(ProficiencyLevel::class, 'proficiency_level_id');

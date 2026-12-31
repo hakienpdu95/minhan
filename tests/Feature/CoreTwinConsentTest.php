@@ -115,7 +115,7 @@ class CoreTwinConsentTest extends TestCase
         } catch (DomainException $e) {
             $this->assertStringContainsString('rào chắn', $e->getMessage());
         }
-        $this->as('P01')->from('/')->post(route('backend.evidences.store'), ['title' => 'T', 'evidence_category' => 'log', 'source_category' => 'self_declared', 'is_synthetic' => 1,
+        $this->as('P01')->from('/')->post(route('backend.evidences.store'), ['title' => 'T', 'description' => 'M', 'evidence_category' => 'log', 'source_category' => 'self_declared', 'is_synthetic' => 1,
             'files' => [\Illuminate\Http\UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')]]);
         $this->assertSame($count, Evidence::count());
 

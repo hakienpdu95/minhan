@@ -17,7 +17,7 @@
 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
     <div>
         <h1 class="text-2xl font-bold text-base-content">{{ $evidence->title }}</h1>
-        <p class="text-sm text-base-content/70 mt-0.5">{{ $evidence->evidence_category->label() }} của {{ $isOwner ? 'bạn' : $evidence->person->full_name }}{{ $position !== '' ? ", {$position}" : '' }}</p>
+        <p class="text-sm text-base-content/70 mt-0.5">{{ $evidence->evidence_category->label() }} của {{ $isOwner ? 'bạn' : $evidence->person->full_name }}{{ $position !== '' ? ", {$position}" : '' }}@if ($evidence->is_synthetic) <span class="badge badge-sm badge-outline">Dữ liệu giả lập</span>@endif</p>
     </div>
     @if ($isOwner || auth()->user()->cannot('evidence.verify'))
     <a href="{{ route('backend.evidences.index') }}" class="btn btn-ghost btn-sm">Về danh sách minh chứng</a>
@@ -48,6 +48,19 @@
     @endcan
     @endif
 
+    <ol class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4 text-sm" aria-label="Các bước của minh chứng">
+        @foreach ($steps as [$name, $state, $note])
+        <li class="border-t-4 pt-2 {{ ['done' => 'border-success', 'now' => 'border-warning', 'fail' => 'border-error', 'todo' => 'border-base-300'][$state] }}">
+            <p class="font-semibold">{{ $loop->iteration }}. {{ $name }}</p>
+            <p class="text-base-content/70">{{ $note }}</p>
+        </li>
+        @endforeach
+    </ol>
+</section>
+
+<section class="card bg-base-100 border border-base-200 p-5 mb-4" aria-labelledby="about">
+    <h2 id="about" class="font-semibold">Minh chứng này cho thấy điều gì</h2>
+    <p class="mt-1 {{ $evidence->description ? 'whitespace-pre-line' : 'text-base-content/70' }}">{{ $evidence->description ?? 'Người nộp chưa mô tả. Chỉ có tên và tệp để xem xét.' }}</p>
     <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 mt-4 pt-4 border-t border-base-200 text-sm">
         <div><dt class="text-base-content/70">Nộp cho</dt><dd class="font-medium">{{ $evidence->organization->name }}</dd></div>
         <div><dt class="text-base-content/70">Ngày nộp</dt><dd class="font-medium">{{ $evidence->received_at->format('d/m/Y') }}{{ $byOther ? ", {$evidence->submitter->name} nộp thay" : '' }}</dd></div>
@@ -95,14 +108,14 @@
             @else
             <details class="mt-3 text-sm">
                 <summary class="cursor-pointer w-fit link">{{ $canVerify ? 'Gắn thêm tiêu chí' : 'Đề xuất thêm tiêu chí' }}</summary>
-                <form method="POST" action="{{ route('backend.evidences.criterion-mappings.store', $evidence) }}" class="flex flex-wrap gap-2 mt-2">
+                <form method="POST" action="{{ route('backend.evidences.criterion-mappings.store', $evidence) }}" class="space-y-2 mt-2">
                     @csrf
-                    <select name="criterion_id" class="select select-bordered select-sm grow min-w-0 w-full sm:w-auto" aria-label="Tiêu chí vị trí yêu cầu" required>
+                    <select name="criterion_id" class="select select-bordered select-sm w-full ts-init" aria-label="Tiêu chí vị trí yêu cầu" required>
                         <option value="">Chọn tiêu chí vị trí yêu cầu</option>
                         @foreach ($guide->flatMap(fn ($p) => $p['competencies']) as $competency)
                         <optgroup label="{{ $competency['name'] }}">
                             @foreach ($competency['criteria'] as $criterion)
-                            @if (! $linked->contains($criterion['id']))<option value="{{ $criterion['id'] }}">{{ Str::limit(Str::before($criterion['label'], ' Chỉ báo:'), 110) }}</option>@endif
+                            @if (! $linked->contains($criterion['id']))<option value="{{ $criterion['id'] }}">{{ $criterion['label'] }}</option>@endif
                             @endforeach
                         </optgroup>
                         @endforeach
@@ -204,7 +217,7 @@
                     @endforeach
                 </fieldset>
                 <label class="block"><span class="font-medium">Có hiệu lực đến</span>
-                    <input type="date" name="expiry_date" min="{{ today()->toDateString() }}" value="{{ old('expiry_date', $check?->expiry_date?->isFuture() ? $check->expiry_date->toDateString() : '') }}" class="input input-bordered input-sm w-full mt-1">
+                    <input name="expiry_date" placeholder="Chọn ngày" data-min-date="{{ today()->toDateString() }}" value="{{ old('expiry_date', $check?->expiry_date?->isFuture() ? $check->expiry_date->toDateString() : '') }}" class="input input-bordered input-sm w-full mt-1 fp-init">
                     <span class="text-base-content/70">Để trống nếu không có hạn.</span></label>
                 <label class="block"><span class="font-medium">Lý do</span>
                     <textarea name="transition_reason" rows="2" maxlength="255" class="textarea textarea-bordered textarea-sm w-full mt-1">{{ old('transition_reason') }}</textarea>
@@ -217,11 +230,11 @@
                 <summary class="cursor-pointer w-fit link">Chưa đủ căn cứ: hỏi thêm người nộp</summary>
                 <form method="POST" action="{{ route('backend.evidences.clarification-requests.store', $evidence) }}" class="mt-2 space-y-2">
                     @csrf
-                    <select name="request_type" class="select select-bordered select-sm w-full" aria-label="Loại yêu cầu" required>
+                    <select name="request_type" class="select select-bordered select-sm w-full ts-init" aria-label="Loại yêu cầu" required>
                         @foreach (\Modules\Evidence\Enums\ClarificationRequestType::cases() as $type)<option value="{{ $type->value }}">{{ $type->label() }}</option>@endforeach
                     </select>
                     <input type="text" name="title" maxlength="255" class="input input-bordered input-sm w-full" placeholder="Cần bổ sung gì" aria-label="Cần bổ sung gì" required>
-                    <label class="block">Trả lời trước ngày (nếu có)<input type="date" name="due_date" class="input input-bordered input-sm w-full mt-1"></label>
+                    <label class="block">Trả lời trước ngày (nếu có)<input name="due_date" placeholder="Chọn ngày" data-min-date="{{ today()->toDateString() }}" class="input input-bordered input-sm w-full mt-1 fp-init"></label>
                     <button class="btn btn-outline btn-sm w-full">Gửi yêu cầu</button>
                 </form>
             </details>
@@ -259,3 +272,8 @@
     </div>
 </div>
 @endsection
+
+@push('styles')
+@vite(['Modules/Evidence/resources/assets/sass/evidence.scss'], 'build/backend')
+@endpush
+<x-form-widgets />

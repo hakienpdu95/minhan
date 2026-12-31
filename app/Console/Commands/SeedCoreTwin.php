@@ -96,6 +96,18 @@ class SeedCoreTwin extends Command
         'P17' => [self::WAREHOUSE, self::ENTERPRISE, true, true],
     ];
 
+    /** Minh chứng mẫu: người => [năng lực, tên, mô tả]. */
+    public const EVIDENCES = [
+        'P01' => ['LOI-01', 'Bảng theo dõi xuất nhập kho trên bảng tính, tháng 11/2026',
+            'Tự lập bảng tính theo dõi xuất, nhập, tồn của kho trong một tháng, có công thức cộng dồn và báo khi hàng dưới mức tối thiểu. Đã đối chiếu với số kiểm kê cuối tháng trước khi gửi bộ phận kế toán.'],
+        'P06' => ['LOI-05', 'Sổ ghi nguy cơ và sự cố an toàn tại kho, quý 4/2026',
+            'Ghi 12 nguy cơ thấy được khi làm việc tại kho và cách đã xử lý, trong đó có 2 tình huống suýt xảy ra tai nạn khi xe nâng lùi. Cho thấy người ghi tự nhận ra nguy cơ và phòng ngừa, không chờ nhắc.'],
+        'P15' => ['LOI-06', 'Bảng tổng hợp dữ liệu nhập liệu theo mẫu, tháng 10/2026',
+            'Nhập và tổng hợp số liệu theo mẫu của phòng, kèm danh sách các dòng trùng, thiếu hoặc vô lý đã phát hiện và cách sửa.'],
+        'P16' => ['LOI-02', 'Biên bản thống nhất giao nhận giữa kho và vận chuyển',
+            'Ghi lại buổi làm việc do người nộp chủ trì: ai làm phần nào, khi nào xong, bàn giao ra sao, và cách giải quyết việc hai bên lệch giờ nhận hàng.'],
+    ];
+
     private const STAFF = ['quan-ly-1' => 'Quản lý mẫu 1', 'quan-ly-2' => 'Quản lý mẫu 2', 'chuyen-gia' => 'Chuyên gia mẫu'];
 
     protected $signature = 'sample:core-twin {--remove : Gỡ toàn bộ dữ liệu mẫu này}';
@@ -401,7 +413,7 @@ class SeedCoreTwin extends Command
         $organization = $this->organizations[self::ENTERPRISE];
         setPermissionsTeamId($organization->id);
         $evidence = TenantContext::runForOrganization($organization, fn () => app(UploadEvidenceFileAction::class)->handle($owner, new UploadEvidenceFileData(
-            "Minh chứng mẫu {$key} cho {$code}", 'log', 'self_declared', [], organization_id: $organization->id,
+            self::EVIDENCES[$key][1], 'log', 'self_declared', [], organization_id: $organization->id, description: self::EVIDENCES[$key][2],
         ), $owner->user ?? $this->staff['quan-ly-1']));
         $evidence->update(['intake_status' => EvidenceIntakeStatus::FormatChecked]); // bản mẫu không kèm tệp nên không có bước quét
         $this->verify($evidence, 'verified');

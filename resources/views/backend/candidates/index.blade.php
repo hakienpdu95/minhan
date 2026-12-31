@@ -20,7 +20,7 @@
                 @foreach ($selectable as $item)<option value="{{ $item->id }}" @selected(old('role_profile_id', $profile) === $item->id)>{{ $item->positionName() }} – {{ $item->version }} ({{ $item->status->label() }})</option>@endforeach
             </select></div>
         <label class="flex flex-col"><span class="text-xs font-medium mb-1">Ngày dự tuyển</span>
-            <input type="date" name="applied_on" value="{{ old('applied_on', today()->toDateString()) }}" max="{{ today()->toDateString() }}" required class="input input-bordered input-sm w-full"></label>
+            <input name="applied_on" value="{{ old('applied_on', today()->toDateString()) }}" data-max-date="{{ today()->toDateString() }}" required class="input input-bordered input-sm w-full fp-init"></label>
         <button class="btn btn-primary btn-sm">Thêm</button>
     </form>
     @endif
@@ -56,6 +56,4 @@
     @vite(['Modules/RoleProfile/resources/assets/sass/role-profile.scss'], 'build/backend')
 @endpush
 
-@push('scripts')
-    @vite(['resources/js/modules/tom-select.js', 'resources/js/modules/form-selects.js'], 'build/backend')
-@endpush
+<x-form-widgets />
