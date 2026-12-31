@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\OrderParticipants;
 use App\Services\TrainingOrderWriter;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\SamplePeriods;
 use DomainException;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
@@ -84,7 +85,7 @@ class SeedUpskilling extends Command
         }
         $team = getPermissionsTeamId();
         try {
-            DB::transaction(fn () => $this->option('remove') ? $this->remove() : $this->seed());
+            $this->option('remove') ? SamplePeriods::unlocked(fn () => DB::transaction(fn () => $this->remove())) : DB::transaction(fn () => $this->seed());
 
             return self::SUCCESS;
         } catch (DomainException $e) {

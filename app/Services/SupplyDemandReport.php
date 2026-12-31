@@ -25,6 +25,7 @@ use App\Models\ReportingPeriodSnapshot;
 use App\Models\TrainingOffering;
 use App\Models\TrainingOrder;
 use App\Models\Ward;
+use App\Support\OpenPeriodEstimate;
 use App\Support\SmallCellGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\CompetencyFramework\Models\Competency;
@@ -81,7 +82,32 @@ class SupplyDemandReport
     public function forPeriod(ReportingPeriod $period, ?string $organizationId): array
     {
         return $period->status === ReportingPeriodStatus::Locked ? $this->thaw($period, $organizationId)
-            : $this->build($period, $organizationId) + ['frozen' => false, 'corrections' => []];
+            : ($organizationId === null && OpenPeriodEstimate::applies($period) ? $this->estimate($this->build($period, null)) : $this->build($period, $organizationId) + ['estimate' => false])
+                + ['frozen' => false, 'corrections' => []];
+    }
+
+    /** Làm tròn số người; số cần tuyển, chỉ tiêu và số trong đơn do tổ chức khai nên giữ nguyên. Tỷ lệ và chênh lệch tính lại từ số đã làm tròn. */
+    private function estimate(array $report): array
+    {
+        $round  = OpenPeriodEstimate::round(...);
+        $people = fn (?array $rows) => array_map(fn ($row) => $this->row($row['key'], $round($row['employed']), $round($row['unemployed']), $row['demand']) + $row, $rows);
+        $status = OpenPeriodEstimate::all($report['status']);
+        $shares = array_map(fn (?array $share) => $share === null ? null : OpenPeriodEstimate::all($share), $report['shares']);
+
+        return [
+            'total'           => $round($report['total']),
+            'entered'         => $round($report['entered']),
+            'status'          => $status,
+            'formality'       => OpenPeriodEstimate::all($report['formality']),
+            'rate'            => $this->rate($status[EmploymentStatus::Employed->value], $status[EmploymentStatus::Unemployed->value]),
+            'jobs'            => $people($report['jobs']),
+            'wards'           => $people($report['wards']),
+            'matches'         => $people($report['matches']),
+            'profile'         => array_map(OpenPeriodEstimate::all(...), $report['profile']),
+            'training_fields' => array_map(fn ($row) => ['wants' => $round($row['wants'])] + $row, $report['training_fields']),
+            'estimate'        => true,
+            ...$this->percents($shares),
+        ] + $report;
     }
 
     /** Lưu số của toàn tỉnh và của từng tổ chức có số liệu. Chỉ lưu số đã ẩn nhóm nhỏ, không lưu số gốc. */
@@ -188,6 +214,7 @@ class SupplyDemandReport
             // Kỳ chốt trước khi lưu số đơn đặt hàng: null, khác với không có đơn nào.
             'orders'    => $values->isNotEmpty() && ! $values->has('orders') ? null : $counts('orders') + array_fill_keys(self::ORDERS, 0),
             'frozen'    => true,
+            'estimate'  => false,
             'corrections' => $cells->filter(fn ($cell) => $cell->value !== $cell->original)->values()->all(),
             'profile'     => $profile = $legacy ? null : array_combine(array_keys(self::PROFILE), array_map(
                 // Cách chia chưa có lúc chốt kỳ: null, khác với không có ai.
@@ -384,6 +411,13 @@ class SupplyDemandReport
         };
         [$untrained, $noDegree] = [QualificationLevel::Untrained->value, QualificationLevel::TrainedUncertified->value];
         $shares  = ['trained' => $share('qualification', [$untrained]), 'certified' => $share('qualification', [$untrained, $noDegree]), 'digital' => $share('digital', [DigitalSkillLevel::None->value])];
+
+        return $this->percents($shares);
+    }
+
+    /** @param  array{trained: ?array, certified: ?array, digital: ?array}  $shares */
+    private function percents(array $shares): array
+    {
         $percent = fn (?array $row) => $row === null || $row['denominator'] <= 0 ? null : round($row['numerator'] / $row['denominator'] * 100, 1);
 
         return ['shares' => $shares, 'trained_rate' => $percent($shares['trained']), 'certified_rate' => $percent($shares['certified']), 'digital_rate' => $percent($shares['digital'])];

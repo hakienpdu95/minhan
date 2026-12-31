@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Models\Ward;
 use App\Services\SupplyDemandReport;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\SamplePeriods;
 use DomainException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Modules\RoleProfile\Models\JobCategory;
@@ -215,12 +216,12 @@ class SupplyDemandReportTest extends TestCase
         $page = fn () => $this->actingAs(User::where('email', 'regulator@demo.test')->firstOrFail())->get(route('backend.supply-demand.index', ['period' => $this->period->id]))->assertOk();
         $page()->assertSee('So khớp theo nghề')->assertSee('70%')->assertSee('PT-3.04')->assertSee('14/20');
         $this->lock();
-        RecruitmentDemand::withoutTenant()->where('period_id', $this->period->id)->toBase()->update(['quantity' => 1]);
+        SamplePeriods::unlocked(fn () => RecruitmentDemand::withoutTenant()->where('period_id', $this->period->id)->toBase()->update(['quantity' => 1]));
         $this->assertEquals(['frozen' => true] + $live, $this->report());
 
         // Kỳ chốt trước khi có phần này.
-        \Illuminate\Support\Facades\DB::table('reporting_period_snapshot_values')->where(fn ($q) => $q->whereIn('dimension', ['matches', 'skills'])->orWhere('item_key', 'demand_with_skills'))
-            ->whereIn('snapshot_id', ReportingPeriodSnapshot::where('period_id', $this->period->id)->select('id'))->delete();
+        SamplePeriods::unlocked(fn () => \Illuminate\Support\Facades\DB::table('reporting_period_snapshot_values')->where(fn ($q) => $q->whereIn('dimension', ['matches', 'skills'])->orWhere('item_key', 'demand_with_skills'))
+            ->whereIn('snapshot_id', ReportingPeriodSnapshot::where('period_id', $this->period->id)->select('id'))->delete());
         $this->assertNull($this->report()['matches']);
         $page()->assertSee('trước khi hệ thống so khớp')->assertDontSee('Năng lực được yêu cầu nhiều nhất');
     }
@@ -321,13 +322,13 @@ class SupplyDemandReportTest extends TestCase
         $page()->assertSee('Qua đào tạo 50,0%')->assertSee('Ngành chưa gắn nghề')->assertSee('đã xác nhận (4/5 ngành)');
 
         // Kỳ chốt trước khi có bước xác nhận đào tạo.
-        \Illuminate\Support\Facades\DB::table('reporting_period_snapshot_values')->whereIn('item_key', ['offerings', 'offerings_confirmed'])
-            ->whereIn('snapshot_id', ReportingPeriodSnapshot::where('period_id', $this->period->id)->select('id'))->delete();
+        SamplePeriods::unlocked(fn () => \Illuminate\Support\Facades\DB::table('reporting_period_snapshot_values')->whereIn('item_key', ['offerings', 'offerings_confirmed'])
+            ->whereIn('snapshot_id', ReportingPeriodSnapshot::where('period_id', $this->period->id)->select('id'))->delete());
         $page()->assertSee('tự khai, chưa qua xác nhận');
 
         // Kỳ chốt trước khi có phần này: báo là không có số, không hiện số 0.
-        \Illuminate\Support\Facades\DB::table('reporting_period_snapshot_values')->whereNotIn('dimension', ['summary', 'status', 'formality', 'jobs', 'wards'])
-            ->whereIn('snapshot_id', ReportingPeriodSnapshot::where('period_id', $this->period->id)->select('id'))->delete();
+        SamplePeriods::unlocked(fn () => \Illuminate\Support\Facades\DB::table('reporting_period_snapshot_values')->whereNotIn('dimension', ['summary', 'status', 'formality', 'jobs', 'wards'])
+            ->whereIn('snapshot_id', ReportingPeriodSnapshot::where('period_id', $this->period->id)->select('id'))->delete());
         $page()->assertSee('Kỳ này chốt trước khi')->assertDontSee('Trình độ chuyên môn');
     }
 

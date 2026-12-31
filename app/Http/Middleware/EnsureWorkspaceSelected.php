@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureWorkspaceSelected
 {
-    private const EXEMPT_ROUTE_PATTERNS = ['workspace.*', 'logout', 'two-factor.*'];
+    private const EXEMPT_ROUTE_PATTERNS = ['workspace.*', 'logout'];
 
     public function handle(Request $request, Closure $next): Response
     {

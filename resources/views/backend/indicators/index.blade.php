@@ -22,11 +22,11 @@
 @else
 @php($when = $period->locked_at ? 'Số đã lưu lúc chốt kỳ ' . $period->locked_at->format('d/m/Y H:i') . '.' : 'Số tạm tính tại thời điểm xem.')
 @if ($system)
-@include('backend.indicators._table', ['title' => config('reporting.scope_label'), 'items' => $system,
-    'note' => $when . ' Nhóm dưới ' . config('reporting.min_cell_size') . ' người bị ẩn, kể cả khi suy ra được bằng phép trừ.'])
+@include('backend.indicators._table', ['title' => config('reporting.scope_label'), 'items' => $system, 'tally' => $systemTally,
+    'note' => $when . (\App\Support\OpenPeriodEstimate::applies($period) ? ' ' . \App\Support\OpenPeriodEstimate::label() . ': áp dụng cho số người có dấu ≈, tỷ lệ tính từ số đã làm tròn.' : '') . ' Nhóm dưới ' . config('reporting.min_cell_size') . ' người bị ẩn, kể cả khi suy ra được bằng phép trừ.'])
 @endif
 @if ($organization)
-@include('backend.indicators._table', ['title' => 'Toàn đơn vị', 'items' => $organization,
+@include('backend.indicators._table', ['title' => 'Toàn đơn vị', 'items' => $organization, 'tally' => $ownTally,
     'note' => $when . ' Số thật của đơn vị bạn, chỉ người quản lý phát triển nhân sự của đơn vị thấy.'])
 @endif
 

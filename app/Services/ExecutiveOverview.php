@@ -72,6 +72,7 @@ class ExecutiveOverview
         return [
             'period'      => $period,
             'frozen'      => $report['frozen'],
+            'estimate'    => $report['estimate'],
             'total'       => $report['total'],
             'seeking'     => $report['status']['unemployed'],
             'rate'        => $report['rate'],

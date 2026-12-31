@@ -43,7 +43,7 @@ class SystemDataSeeder extends Seeder
             // ── 2. Additional module permissions (cần roles tồn tại trước)
             ActivityLogPermissionsSeeder::class,
 
-            // ── 3. Super-admin role + 2 tài khoản hệ thống ───────────────
+            // ── 3. Super-admin role + tài khoản đầu tiên ───────────────
             AuthDatabaseSeeder::class,
 
             // ── 4. Template roles cấp org (owner/admin/manager/member) ────

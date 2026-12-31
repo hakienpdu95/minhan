@@ -3,12 +3,12 @@
 namespace App\Services;
 
 use App\Models\DataSource;
-use App\Models\ReportingPeriod;
 use App\Models\TrainingEquipment;
 use App\Models\TrainingOffering;
 use App\Models\TrainingOfferingCompetency;
 use App\Models\TrainingOrder;
 use App\Models\User;
+use App\Support\PeriodLock;
 use Closure;
 use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -115,7 +115,7 @@ class TrainingDataWriter
     {
         try {
             return DB::transaction(function () use ($periodId, $action) {
-                ReportingPeriod::whereKey($periodId)->lockForUpdate()->firstOrFail()->assertEditable();
+                PeriodLock::forWriting($periodId);
 
                 return $action();
             });

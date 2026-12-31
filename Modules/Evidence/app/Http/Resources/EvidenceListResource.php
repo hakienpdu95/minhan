@@ -23,8 +23,8 @@ class EvidenceListResource extends JsonResource
             'source_category_label' => $this->source?->source_category?->label(),
 
             'intake_status_value' => $intake->value,
-            'intake_status_label' => $intake->label(),
-            'intake_status_badge' => $intake->badgeClass(),
+            'intake_status_label' => $this->resource->intakeLabel(),
+            'intake_status_badge' => $this->resource->intakeBadge(),
             'intake_processing'   => $intake->isProcessing(),
 
             'verification_status_value' => $verification?->verification_status?->value,

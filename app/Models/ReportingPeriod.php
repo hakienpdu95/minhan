@@ -7,6 +7,7 @@ use App\Enums\ReportingPeriodStatus as Status;
 use App\Services\IndicatorRecorder;
 use App\Services\PeriodNotifier;
 use App\Services\SupplyDemandReport;
+use App\Support\SamplePeriods;
 use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -54,6 +55,9 @@ class ReportingPeriod extends Model
         static::creating(function (self $period) {
             if ($period->status !== Status::Draft) {
                 throw new DomainException('Kỳ báo cáo mới phải ở trạng thái nháp.');
+            }
+            if (app()->isProduction() && SamplePeriods::isSample($period->code)) {
+                throw new DomainException('Mã bắt đầu bằng ' . SamplePeriods::PREFIX . ' dành cho kỳ giả lập, không dùng trên production.');
             }
         });
         static::updating(fn (self $period) => $period->guardUpdate());

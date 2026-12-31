@@ -19,8 +19,8 @@ use Modules\Twin\Database\Seeders\DigitalTwinAgricultureSeeder;
 use RuntimeException;
 use Tests\TestCase;
 
-/** Tài khoản mẫu không vào được production; tài khoản khóa hoặc chưa bật MFA không lách qua API được. */
-class DemoAccountsAndMfaTest extends TestCase
+/** Tài khoản mẫu không vào được production; tài khoản khóa không lách qua API được. */
+class DemoAccountsTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -31,10 +31,9 @@ class DemoAccountsAndMfaTest extends TestCase
         $this->withHeader('Referer', 'http://' . config('sanctum.stateful')[0]);
     }
 
-    private function account(string $name, bool $mfa = true): User
+    private function account(string $name): User
     {
         $user = User::where('email', $name . DemoData::DOMAIN)->firstOrFail();
-        $user->forceFill(['two_factor_confirmed_at' => $mfa ? now() : null])->save();
         TenantContext::flush();
         // Mỗi tài khoản một phiên mới: Sanctum đối chiếu phiên với người đang đăng nhập.
         $this->flushSession();
@@ -108,23 +107,13 @@ class DemoAccountsAndMfaTest extends TestCase
         $this->assertSame([10, $kept], [$open(), $others()]);
     }
 
-    public function test_api_refuses_accounts_that_must_use_mfa_but_have_not(): void
+    public function test_api_refuses_locked_accounts_and_no_role_is_stuck_on_a_second_factor(): void
     {
-        $paths = [['get', '/api/notifications'], ['get', '/api/notifications/unread-count'], ['post', '/api/notifications/read-all']];
-        foreach (['admin', 'business_admin'] as $name) {
-            $this->actingAs($this->account($name, mfa: false));
-            foreach ($paths as [$method, $path]) {
-                $this->json($method, $path)->assertForbidden()->assertJsonPath('message', fn ($m) => str_contains($m, 'MFA'));
-                $this->{$method}($path)->assertForbidden(); // không khai Accept: json cũng không được chuyển hướng
-            }
-            $this->getJson(route('backend.api.users'))->assertForbidden(); // API nội bộ nằm ở nhóm web
-            $this->get(route('backend.dashboard'))->assertRedirect(route('auth.profile'));
-            $this->get(route('auth.profile'))->assertOk();
-            $this->actingAs($this->account($name))->getJson('/api/notifications/unread-count')->assertOk();
+        foreach (['admin', 'business_admin', 'regulator', 'individual'] as $name) {
+            $user = $this->account($name);
+            $this->actingAs($user)->getJson('/api/notifications/unread-count')->assertOk();
+            $this->actingAs($user)->get(route('backend.dashboard'))->assertOk();
         }
-        // Vai trò không buộc MFA thì vẫn dùng được; tài khoản bị khóa thì không.
-        $user = $this->account('individual', mfa: false);
-        $this->actingAs($user)->getJson('/api/notifications/unread-count')->assertOk();
         $user->forceFill(['status' => 'suspended'])->save();
         $this->actingAs($user->fresh())->getJson('/api/notifications/unread-count')->assertForbidden();
         $this->app['auth']->forgetGuards();

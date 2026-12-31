@@ -38,16 +38,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \Modules\ActivityLog\Http\Middleware\CaptureHttpContext::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\SecurityHeaders::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureUserIsActive::class);
-        // SRS01-FR-AUTH-003 (GAP_ANALYSIS_v1.0.md §3.3 AUTH-01) — MFA bắt buộc cho role nhạy cảm
-        $middleware->appendToGroup('web', \App\Http\Middleware\EnsureMfaForSensitiveRole::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureWorkspaceSelected::class);
         // EnsureFrontendRequestsAreStateful phải đứng đầu api group để auth:sanctum
         // có thể dùng session cookie từ browser (SPA/Tabulator AJAX calls).
         // Không có middleware này, sanctum chỉ nhận Bearer token → 401.
         $middleware->prependToGroup('api', \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class);
-        // Phiên đăng nhập dùng chung với web, nên tài khoản bị khóa hoặc chưa bật MFA cũng phải bị chặn ở đây (403).
+        // Phiên đăng nhập dùng chung với web, nên tài khoản bị khóa cũng phải bị chặn ở đây (403).
         $middleware->appendToGroup('api', \App\Http\Middleware\EnsureUserIsActive::class);
-        $middleware->appendToGroup('api', \App\Http\Middleware\EnsureMfaForSensitiveRole::class);
         $middleware->appendToGroup('api', \Illuminate\Routing\Middleware\ThrottleRequests::class . ':api');
         $middleware->appendToGroup('api', \Modules\ActivityLog\Http\Middleware\CaptureHttpContext::class);
     })

@@ -916,21 +916,37 @@ Bản này chuyển hệ thống sang giờ Việt Nam và cộng 7 tiếng cho 
 3. `bash deploy.sh --with-migrations`
 4. Khởi động lại Horizon và queue worker.
 
+### Tài khoản quản trị đầu tiên
+
+Seeder không còn tạo tài khoản với mật khẩu ghi sẵn. Sau khi `db:seed`, tạo tài khoản super-admin:
+
+```bash
+php artisan user:create-admin quan-tri@don-vi.vn   # hỏi mật khẩu, không hiện ra màn hình; ít nhất 12 ký tự, có chữ hoa, chữ thường, chữ số
+```
+
+Hoặc đặt `SYSTEM_ADMIN_EMAIL`, `SYSTEM_ADMIN_PASSWORD` trong `.env` trước khi `db:seed`, rồi xóa mật khẩu khỏi `.env`.
+
+Máy đã cài từ trước còn `admin@system.local` và `super-admin@system.local` với mật khẩu cũ: chạy lệnh trên với từng email để đặt mật khẩu mới. Trên production, đăng nhập bằng mật khẩu cũ bị từ chối. Hệ thống không dùng MFA, nên mật khẩu super-admin phải dài và không dùng lại ở nơi khác.
+
 ### Khóa tài khoản mẫu
 
-Trên production, mọi tài khoản `@demo.test` (cả nhóm `mau-*` của `sample:core-twin`) không đăng nhập được, dù trạng thái đang hoạt động. Nếu chép CSDL có dữ liệu mẫu lên máy thật thì vẫn nên khóa hẳn:
+Trên production, mọi tài khoản mẫu không đăng nhập được, dù trạng thái đang hoạt động: `@demo.test` (cả nhóm `mau-*`), 3 tài khoản `@agroviet.test` và `nhanvien_test@thuchocvn.com`. Nếu chép CSDL có dữ liệu mẫu lên máy thật thì vẫn nên khóa hẳn:
 
 ```bash
 php artisan accounts:lock-demo          # 10 tài khoản mẫu theo vai trò; báo còn bao nhiêu tài khoản mẫu khác đăng nhập được
-php artisan accounts:lock-demo --all    # khóa thêm nhóm mau-*, tức mọi tài khoản @demo.test
+php artisan accounts:lock-demo --all    # khóa mọi tài khoản mẫu nêu trên
 php artisan accounts:lock-demo --all --unlock   # mở lại
 ```
 
 Lệnh xóa luôn phiên đăng nhập của các tài khoản đó và ghi nhật ký. Thêm `--force` để không hỏi lại.
 
+### Kỳ giả lập `MOCK-*`
+
+Từ migration `2027_01_02_040100`, kỳ `MOCK-*` đã chốt bị CSDL khóa như kỳ thật. Chỉ các lệnh `sample:* --remove` mở được, trong đúng kết nối của lệnh, và các lệnh này từ chối chạy khi `APP_ENV=production`. Production cũng không tạo được kỳ mã `MOCK-*`. Người có quyền ghi trực tiếp vào CSDL vẫn tự đặt được biến `@minhan_sample_cleanup`, nên không chép kỳ giả lập lên máy thật và giới hạn ai vào được CSDL.
+
 ### Quyền tạo trigger khi bật binlog
 
-Migration tạo trigger để khóa kỳ đã chốt, khung năng lực đã ban hành và bản chụp hồ sơ vị trí. Từ bước vận hành kỳ (migration `2027_01_01_01…`) có thêm trigger trên `persons` (chặn chuỗi gộp), `period_submissions`, `period_corrections` và `period_correction_items`. Migration `2027_01_02_010700` thêm trigger trên `scoring_rule_versions` và `rule_version_definitions` (khóa trọng số chấm điểm khi phiên bản rời bản nháp). Các migration `2027_01_02_0201…` và `0202…` thêm trigger trên `gap_summaries`, `gap_summary_items`, `gap_summary_item_levels`, `training_orders`, `training_order_competencies` và `training_offering_competencies`. Tài khoản chạy migration cần quyền `TRIGGER` trên CSDL (đã có trong `GRANT ALL PRIVILEGES`).
+Migration tạo trigger để khóa kỳ đã chốt, khung năng lực đã ban hành và bản chụp hồ sơ vị trí. Từ bước vận hành kỳ (migration `2027_01_01_01…`) có thêm trigger trên `persons` (chặn chuỗi gộp), `period_submissions`, `period_corrections` và `period_correction_items`. Migration `2027_01_02_010700` thêm trigger trên `scoring_rule_versions` và `rule_version_definitions` (khóa trọng số chấm điểm khi phiên bản rời bản nháp). Migration `2027_01_02_040100` tạo lại các trigger khóa kỳ để khóa cả kỳ `MOCK-*`. Các migration `2027_01_02_0201…` và `0202…` thêm trigger trên `gap_summaries`, `gap_summary_items`, `gap_summary_item_levels`, `training_orders`, `training_order_competencies` và `training_offering_competencies`. Tài khoản chạy migration cần quyền `TRIGGER` trên CSDL (đã có trong `GRANT ALL PRIVILEGES`).
 
 Khi máy chủ bật binlog, tạo trigger còn cần quyền `SUPER`, hoặc biến `log_bin_trust_function_creators` bằng 1. Nên dùng biến này, không cấp `SUPER` cho tài khoản của ứng dụng. Kiểm tra bằng tài khoản quản trị:
 

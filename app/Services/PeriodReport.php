@@ -137,7 +137,7 @@ class PeriodReport
         };
 
         return $this->section('Chỉ số', 'Chỉ số có công thức đã phê duyệt', $note, ['Chỉ số', 'Giá trị', 'Đơn vị tính', 'Độ phủ (%)', 'Loại số liệu', 'Văn bản phê duyệt'], array_map(fn ($item) => [
-            "{$item['name']} ({$item['code']})", $item['value'] === null ? ($item['state'] === IndicatorBoard::HIDDEN ? self::HIDDEN : self::NONE) : (float) $item['value'], $item['unit'], $this->known($item['coverage']),
+            "{$item['name']} ({$item['code']})", $item['value'] === null ? match ($item['state']) { IndicatorBoard::HIDDEN => self::HIDDEN, IndicatorBoard::NOT_DUE => 'Chưa có đơn tới hạn', default => self::NONE } : (float) $item['value'], $item['unit'], $this->known($item['coverage']),
             $item['sample'] ? 'Số mẫu' : 'Số thật', $item['approval_ref'] ?? self::NONE], array_values($approved)));
     }
 

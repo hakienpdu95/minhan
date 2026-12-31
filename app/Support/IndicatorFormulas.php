@@ -21,7 +21,7 @@ final class IndicatorFormulas
         'HPI25' => [1, 'chỗ cần tuyển cho mỗi người tìm việc', 'Số người cần tuyển trong nhu cầu đã xác nhận', 'Người đang tìm việc, hồ sơ đã xác nhận', 'chỗ cần tuyển đã xác nhận', 'mới là dự kiến', 'Bằng 1 là cân bằng, trên 1 là thiếu người, dưới 1 là thiếu việc. Số chung có thể cân bằng trong khi từng nghề vẫn lệch.'],
         'HPI14' => [100, '%', 'Người đạt mức tối thiểu ở mọi năng lực bắt buộc của vị trí', 'Người giữ vị trí có kết quả dùng được ở mọi năng lực bắt buộc, theo bản tổng hợp khoảng cách đã chốt mới nhất của từng đơn vị và vị trí', 'người đủ kết quả ở mọi năng lực bắt buộc', 'chưa đủ', self::POSITIONS],
         'HPI31' => [100, '%', 'Tổng số cấp còn thiếu so với mục tiêu, cộng qua mọi người và mọi năng lực bắt buộc', 'Tổng số cấp mục tiêu của những người đó, theo bản tổng hợp khoảng cách đã chốt mới nhất của từng đơn vị và vị trí', 'lượt năng lực có kết quả dùng được', 'chưa có', 'Bằng 0% là mọi người đạt mục tiêu; càng cao càng thiếu. ' . self::POSITIONS],
-        'DON-DT' => [100, '%', 'Người đã đào tạo trong các đơn hoàn thành', 'Người trong các đơn cơ sở đã nhận, đang học hoặc hoàn thành, có ngày cần nằm trong kỳ', 'đơn có ghi ngày cần', 'chưa ghi', 'Xếp kỳ theo ngày cần, nên đơn trễ hạn vẫn nằm trong mẫu số.'],
+        'DON-DT' => [100, '%', 'Người đã đào tạo trong các đơn hoàn thành', 'Người trong các đơn cơ sở đã nhận, đang học hoặc hoàn thành, có ngày cần nằm trong kỳ và đã tới hạn hoặc đã hoàn thành sớm', 'đơn có ghi ngày cần', 'chưa ghi', 'Xếp kỳ theo ngày cần. Đơn trễ hạn vẫn nằm trong mẫu số; đơn chưa tới hạn thì chưa tính.'],
     ];
 
     /** @return list<string> */

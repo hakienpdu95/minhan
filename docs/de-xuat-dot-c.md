@@ -15,7 +15,7 @@ Trạng thái: đã chốt quyết định ngày 31/12/2026 (mục 6) và đã l
 | HPI25 Cân bằng cung – cầu | Σ `quantity` của nhu cầu `da_xac_nhan` | Số người `unemployed` | `recruitment_demands`, `labor_profiles` |
 | HPI14 Đạt mức tối thiểu | Người có mọi năng lực bắt buộc từ `min_level` | Người đã có kết quả ở mọi năng lực bắt buộc | Lúc chốt `gap_summaries` |
 | HPI31 Khoảng cách kỹ năng | Σ `MAX(0, target_level − level_value) × people_count` | Σ `target_level × people_count` | `gap_summary_items`, `gap_summary_item_levels` |
-| Hoàn thành đơn đào tạo | Σ `MIN(trained_quantity, quantity)` của đơn `completed` | Σ `quantity` của đơn `accepted`, `in_progress`, `completed` | `training_orders`, `needed_by` nằm trong kỳ |
+| Hoàn thành đơn đào tạo | Σ `MIN(trained_quantity, quantity)` của đơn `completed` | Σ `quantity` của đơn `accepted`, `in_progress`, `completed` | `training_orders`, `needed_by` nằm trong kỳ. Từ D0: đơn chưa tới `needed_by` mà chưa xong thì chưa vào mẫu số |
 
 - **HPI25** là tỷ số, không phải %: 1 là cân bằng, trên 1 là thiếu người. Đề án không ghi đơn vị. Số chung có thể cân bằng trong khi từng nghề lệch, nên luôn kèm bảng So khớp theo nghề.
 - **HPI14, HPI31** lấy bản tổng hợp `finalized` mới nhất của mỗi vị trí có `finalized_at` không sau ngày cuối kỳ. Bản này bất biến nên tính lại lúc nào cũng ra cùng số. Người giữ hai vị trí được tính ở cả hai.

@@ -11,14 +11,14 @@ use Modules\ActivityLog\Core\ActivityLogger;
 
 class LockDemoAccounts extends Command
 {
-    protected $signature = 'accounts:lock-demo {--all : Gồm cả tài khoản mau-* của lệnh sample:core-twin} {--unlock : Mở lại} {--force : Không hỏi lại}';
+    protected $signature = 'accounts:lock-demo {--all : Gồm mọi tài khoản mẫu: mau-*, @agroviet.test, nhanvien_test} {--unlock : Mở lại} {--force : Không hỏi lại}';
 
     protected $description = 'Khóa 10 tài khoản mẫu @demo.test và đăng xuất chúng khỏi mọi thiết bị; --unlock để mở lại';
 
     public function handle(): int
     {
         [$from, $to] = $this->option('unlock') ? [Status::Suspended, Status::Active] : [null, Status::Suspended];
-        $demo  = User::where('email', 'like', '%' . DemoData::DOMAIN)->orderBy('email')->get();
+        $demo  = DemoData::accounts()->orderBy('email')->get();
         $named = array_map(fn (string $name) => $name . DemoData::DOMAIN, DemoData::ACCOUNTS);
         $scope = $this->option('all') ? $demo : $demo->whereIn('email', $named);
         $users = $scope->filter(fn (User $user) => $from ? $user->status === $from : $user->canLogin() && $user->status !== $to);
@@ -35,8 +35,8 @@ class LockDemoAccounts extends Command
             $this->info("Đã đổi {$users->count()} tài khoản.");
         }
 
-        $open = User::where('email', 'like', '%' . DemoData::DOMAIN)->get()->filter->canLogin()->count();
-        $open && ! $this->option('unlock') && $this->warn("Còn {$open} tài khoản mẫu đăng nhập được." . ($this->option('all') ? '' : ' Thêm --all để khóa cả tài khoản mau-*.'));
+        $open = DemoData::accounts()->get()->filter->canLogin()->count();
+        $open && ! $this->option('unlock') && $this->warn("Còn {$open} tài khoản mẫu đăng nhập được." . ($this->option('all') ? '' : ' Thêm --all để khóa hết.'));
 
         return self::SUCCESS;
     }

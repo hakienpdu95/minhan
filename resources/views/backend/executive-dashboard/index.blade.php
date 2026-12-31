@@ -56,6 +56,7 @@
     ];
 @endphp
 @if ($data['tally'])<p class="text-sm mb-3"><b>Hồ sơ lao động.</b> {{ $data['tally'] }}. Số tổng hợp chỉ gồm hồ sơ đã xác nhận.</p>@endif
+@if ($now['estimate'])<p class="text-sm mb-3"><b>{{ \App\Support\OpenPeriodEstimate::label() }}.</b> Áp dụng cho số người lao động, phần còn thiếu và các tỷ lệ của kỳ chưa chốt.</p>@endif
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5">
     @foreach ($tiles as [$label, $value, $hint, $change])
     <div class="card bg-base-100 shadow-sm border border-base-200 p-4">
@@ -118,7 +119,7 @@
         <tbody>
             @foreach ($data['history'] as $row)
             <tr @class(['font-medium' => $loop->first])>
-                <td class="whitespace-nowrap">{{ $row['period']->code }}<p class="text-xs font-normal text-base-content/70">{{ $row['frozen'] ? 'Số đã chốt' : 'Số tạm tính' }}</p></td>
+                <td class="whitespace-nowrap">{{ $row['period']->code }}<p class="text-xs font-normal text-base-content/70">{{ $row['frozen'] ? 'Số đã chốt' : ($row['estimate'] ? '≈ Số tạm tính, làm tròn' : 'Số tạm tính') }}</p></td>
                 <td class="text-right tabular-nums">{{ $number($row['total']) }}</td>
                 <td class="text-right tabular-nums">{{ $number($row['seeking']) }}</td>
                 <td class="text-right tabular-nums">{{ $number($row['demand']) }}</td>

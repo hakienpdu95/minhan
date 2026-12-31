@@ -3,6 +3,7 @@
 namespace Modules\Auth\Actions\Auth;
 
 use App\Models\User;
+use App\Support\DefaultPassword;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -33,6 +34,13 @@ class LoginUserAction
         if (! $user->canLogin()) {
             throw ValidationException::withMessages([
                 'email' => 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
+            ]);
+        }
+
+        // Chỉ biết mật khẩu gốc ở đây, nên đây là chỗ duy nhất chặn được mật khẩu mặc định của CSDL chép từ máy phát triển.
+        if (app()->isProduction() && DefaultPassword::matches((string) $request->string('password'))) {
+            throw ValidationException::withMessages([
+                'email' => 'Tài khoản còn dùng mật khẩu mặc định nên không đăng nhập được. Hãy đặt mật khẩu mới bằng "Quên mật khẩu" hoặc nhờ quản trị máy chủ.',
             ]);
         }
 

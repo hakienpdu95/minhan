@@ -8,6 +8,7 @@ use App\Models\DataSource;
 use App\Models\ImportBatch;
 use App\Models\ReportingPeriod;
 use App\Models\User;
+use App\Support\PeriodLock;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -73,7 +74,7 @@ class ImportBatchRunner
                 }
 
                 // Khóa kỳ để không ghi lọt sau khi người khác vừa gửi duyệt.
-                $period && ReportingPeriod::whereKey($period->id)->lockForUpdate()->firstOrFail()->assertEditable();
+                $period && PeriodLock::forWriting($period->id);
 
                 $counts = array_fill_keys(array_column(ImportRowResult::cases(), 'value'), 0);
                 $errors = [];

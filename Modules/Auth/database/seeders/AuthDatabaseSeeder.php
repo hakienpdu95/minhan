@@ -4,14 +4,14 @@ namespace Modules\Auth\Database\Seeders;
 
 use App\Models\User;
 use App\Support\SensitiveDataAccess;
+use App\Support\SystemAdmins;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Seed: tạo role super-admin + 2 tài khoản quản trị hệ thống mặc định.
+ * Seed: tạo role super-admin và tài khoản quản trị hệ thống đầu tiên.
  *
  * super-admin:
  *  - Không thuộc bất kỳ Organization nào (organization_id = null)
@@ -19,11 +19,8 @@ use Spatie\Permission\PermissionRegistrar;
  *  - Có tất cả permissions hiện tại, TRỪ các permission nhạy cảm (SensitiveDataAccess) —
  *    truy cập dữ liệu chuyên môn nhạy cảm phải qua luồng break-glass, không mặc nhiên có.
  *
- * Tài khoản mặc định:
- *  admin@system.local        / Admin@123!
- *  super-admin@system.local  / Admin@123!
- *
- * ⚠️  Đổi mật khẩu ngay sau khi deploy production.
+ * Tài khoản đầu tiên: đặt SYSTEM_ADMIN_EMAIL, SYSTEM_ADMIN_PASSWORD trong .env trước khi cài, hoặc cài xong thì chạy
+ * `php artisan user:create-admin <email>`. Không có mật khẩu mặc định.
  */
 class AuthDatabaseSeeder extends Seeder
 {
@@ -31,19 +28,19 @@ class AuthDatabaseSeeder extends Seeder
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $superAdminRole = $this->createSuperAdminRole();
-        $this->createSystemAdmins($superAdminRole);
+        $this->createSuperAdminRole();
+        $account = $this->createFirstAdmin();
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $this->command->info('  ✓ super-admin role + 2 system accounts seeded.');
+        $this->command?->info("  ✓ Vai trò super-admin: {$account}");
     }
 
     // ── Tạo role super-admin với toàn bộ permissions ──────────────────
-    private function createSuperAdminRole(): Role
+    private function createSuperAdminRole(): void
     {
         $role = Role::firstOrCreate([
-            'name'       => 'super-admin',
+            'name'       => SystemAdmins::ROLE,
             'guard_name' => 'web',
         ]);
 
@@ -51,49 +48,20 @@ class AuthDatabaseSeeder extends Seeder
         $role->syncPermissions(
             Permission::whereNotIn('name', SensitiveDataAccess::sensitivePermissionNames())->get()
         );
-
-        return $role;
     }
 
-    // ── Tạo 2 tài khoản quản trị hệ thống mặc định ───────────────────
-    private function createSystemAdmins(Role $role): void
+    /** Tài khoản đầu tiên lấy từ .env. Đã có super-admin thì không tạo thêm và không đụng tới mật khẩu. */
+    private function createFirstAdmin(): string
     {
-        $now = now();
-
-        $admins = [
-            [
-                'name'  => 'System Administrator',
-                'email' => 'admin@system.local',
-            ],
-            [
-                'name'  => 'Super Administrator',
-                'email' => 'super-admin@system.local',
-            ],
-        ];
-
-        foreach ($admins as $data) {
-            // withoutGlobalScopes: tránh OrganizationScope filter khi seed
-            $user = User::withoutGlobalScopes()->firstOrCreate(
-                ['email' => $data['email']],
-                [
-                    'name'             => $data['name'],
-                    'password'         => Hash::make('Admin@123!'),
-                    'organization_id'  => null,
-                    // Email pre-verified, trust_level = 2 (bypass toàn bộ eKYC)
-                    'email_verified_at' => $now,
-                    'trust_level'       => 2,
-                ]
-            );
-
-            // Nếu user đã tồn tại từ seed trước, đảm bảo luôn ở trạng thái fully verified
-            if (! $user->wasRecentlyCreated) {
-                $user->forceFill([
-                    'email_verified_at' => $user->email_verified_at ?? $now,
-                    'trust_level'       => max($user->trust_level, 2),
-                ])->save();
-            }
-
-            $user->syncRoles($role);
+        if (User::withoutGlobalScopes()->role(SystemAdmins::ROLE)->exists()) {
+            return 'đã có tài khoản, giữ nguyên.';
         }
+        ['email' => $email, 'password' => $password] = config('auth.first_admin');
+        if (blank($email) || blank($password)) {
+            return 'CHƯA có tài khoản nào. Chạy: php artisan user:create-admin <email>';
+        }
+        SystemAdmins::save($email, $password);
+
+        return "đã tạo {$email}. Hãy xóa SYSTEM_ADMIN_PASSWORD khỏi .env.";
     }
 }

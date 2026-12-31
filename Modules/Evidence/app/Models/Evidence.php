@@ -19,6 +19,7 @@ use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalAssignment;
 use Modules\Evidence\Enums\EvidenceCategory;
 use Modules\Evidence\Enums\EvidenceIntakeStatus;
+use Modules\Evidence\Enums\EvidenceScanResult;
 use Modules\Evidence\Enums\EvidenceVerificationStatus;
 use Modules\Evidence\Observers\EvidenceObserver;
 
@@ -81,6 +82,27 @@ class Evidence extends Model
     public function files(): HasMany
     {
         return $this->hasMany(EvidenceFile::class);
+    }
+
+    /** Trạng thái tiếp nhận kèm kết quả quét: "đúng định dạng" không có nghĩa là an toàn. */
+    public function intakeLabel(): string
+    {
+        return $this->intake_status->label() . match (true) {
+            $this->intake_status !== EvidenceIntakeStatus::FormatChecked => '',
+            $this->files->isEmpty()                                      => ', không có tệp',
+            $this->isScannedClean()                                      => ', đã quét mã độc',
+            default                                                      => ', chưa quét mã độc',
+        };
+    }
+
+    public function intakeBadge(): string
+    {
+        return $this->intake_status === EvidenceIntakeStatus::FormatChecked && ! $this->isScannedClean() ? 'badge-warning' : $this->intake_status->badgeClass();
+    }
+
+    private function isScannedClean(): bool
+    {
+        return $this->files->isNotEmpty() && $this->files->every(fn (EvidenceFile $file) => $file->latestScan?->scan_result === EvidenceScanResult::Clean);
     }
 
     public function verification(): HasOne

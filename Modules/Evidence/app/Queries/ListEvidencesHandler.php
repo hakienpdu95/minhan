@@ -20,7 +20,7 @@ class ListEvidencesHandler implements QueryHandlerInterface
         $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
 
         $q = Evidence::query()
-            ->with(['files', 'source', 'verification'])
+            ->with(['files.latestScan', 'source', 'verification'])
             ->whereIn('person_id', Person::groupOf($query->personId));
 
         if ($query->search !== null && $query->search !== '') {
