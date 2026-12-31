@@ -32,6 +32,7 @@ class ListAssignmentCriteriaHandler implements QueryHandlerInterface
         $roleProfileCompetencies = RoleProfileCompetency::query()
             ->where('role_profile_id', $assignment->role_profile_id)
             ->whereNotNull('competency_id')
+            ->when($assignment->competencyScope(), fn ($q, $ids) => $q->whereIn('competency_id', $ids))
             ->with('competency')
             ->get();
 

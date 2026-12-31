@@ -44,7 +44,7 @@
 
 @php $scoredCount = $checklist->filter(fn($g) => $existingByCompetency->has($g['role_profile_competency']->competency_id))->count(); @endphp
 <div class="alert py-2 px-4 mb-5 text-sm bg-base-200 border-base-300">
-    Đã chấm {{ $scoredCount }}/{{ $checklist->count() }} năng lực bắt buộc.
+    Đã chấm {{ $scoredCount }}/{{ $checklist->count() }} {{ $scope ? 'năng lực đã học. Các năng lực khác của vị trí giữ nguyên kết quả cũ.' : 'năng lực bắt buộc.' }}
 </div>
 
 @foreach($checklist as $group)

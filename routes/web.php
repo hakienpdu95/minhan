@@ -19,6 +19,7 @@ use App\Http\Controllers\Backend\SupplyDemandController;
 use App\Http\Controllers\Backend\TrainingDataController;
 use App\Http\Controllers\Backend\CandidateController;
 use App\Http\Controllers\Backend\TrainingOrderController;
+use App\Http\Controllers\Backend\UpskillingOrderController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
 use App\Http\Controllers\Backend\Api\DashboardChartController;
 use App\Http\Controllers\Backend\Api\ForeignLanguageCertificateApiController;
@@ -169,17 +170,40 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::put('{type}/{record}', 'update')->name('update');
             Route::delete('{type}/{record}', 'destroy')->name('destroy');
         });
+        Route::middleware('can:training_data.manage')->group(function () {
+            Route::post('offerings/{record}/competencies', 'storeCompetency')->name('competencies.store');
+            Route::delete('offerings/{record}/competencies/{competency}', 'destroyCompetency')->name('competencies.destroy');
+        });
     });
     // ── Kết nối đào tạo ─────────────────────────────────────────────────
     Route::controller(TrainingOrderController::class)->prefix('training-orders')->name('training-orders.')->group(function () {
         Route::get('/', 'index')->name('index')->middleware('permission:training_order.place|training_order.respond|training_data.view');
         Route::post('/', 'store')->name('store')->middleware('can:training_order.place');
         Route::post('{order}/cancel', 'cancel')->name('cancel')->middleware('permission:training_order.place|training_order.respond');
+        Route::post('{order}/submit', 'submit')->name('submit')->middleware('can:training_order.place');
+        Route::middleware('can:training_order.approve')->group(function () {
+            Route::put('approval-mode', 'approvalMode')->name('approval-mode');
+            Route::post('{order}/approve', 'approve')->name('approve');
+            Route::post('{order}/return', 'returnToDraft')->name('return');
+        });
         Route::middleware('can:training_order.respond')->group(function () {
             Route::post('{order}/accept', 'accept')->name('accept');
             Route::post('{order}/reject', 'reject')->name('reject');
+            Route::post('{order}/start', 'start')->name('start');
             Route::post('{order}/complete', 'complete')->name('complete');
         });
+    });
+    // ── Đơn đào tạo nâng cao, theo bản tổng hợp khoảng cách ─────────────
+    Route::controller(UpskillingOrderController::class)->prefix('training-orders')->name('training-orders.')->group(function () {
+        Route::middleware('can:training_order.place')->group(function () {
+            Route::get('upskilling/create', 'create')->name('upskilling.create');
+            Route::post('upskilling', 'store')->name('upskilling.store');
+            Route::post('{order}/participants', 'addParticipant')->name('participants.store')->whereUuid('order');
+            Route::put('{order}/participants/{participant}', 'updateParticipant')->name('participants.update')->whereUuid('order');
+            Route::delete('{order}/participants/{participant}', 'removeParticipant')->name('participants.destroy')->whereUuid('order');
+            Route::post('{order}/reassess', 'reassess')->name('reassess')->whereUuid('order');
+        });
+        Route::get('{order}', 'show')->name('show')->whereUuid('order')->middleware('permission:training_order.place|training_order.respond|training_order.approve');
     });
     // ── Ứng viên giả lập, đối chiếu điều kiện đầu vào của vị trí ──────────
     Route::controller(CandidateController::class)->prefix('candidates')->name('candidates.')->middleware('can:candidate.manage')->group(function () {

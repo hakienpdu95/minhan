@@ -136,7 +136,9 @@ class TrainingDataController extends Controller
                 ? $beside(TrainingEquipment::class)->where(fn ($q) => $q->where('academic_major_id', $found->academic_major_id)->orWhereNull('academic_major_id'))->orderByRaw('academic_major_id IS NULL')->orderBy('name')->get()
                 : ($found->academic_major_id ? $beside(TrainingOffering::class)->where('academic_major_id', $found->academic_major_id)->with('academicMajor')->get() : null),
             'orders'   => $offerings && ($user->can('training_order.respond') || $user->can('training_data.view'))
-                ? TrainingOrder::where('provider_id', $found->organization_id)->where($found->only(['period_id', 'academic_major_id']))->with('organization:id,name')->latest()->latest('id')->get() : null,
+                ? TrainingOrder::where('provider_id', $found->organization_id)->whereNotNull('sent_at')->where($found->only(['period_id', 'academic_major_id']))->with('organization:id,name')->latest()->latest('id')->get() : null,
+            'taught'   => $offerings ? $found->competencies()->with(['competency:id,code,name', 'framework:id,code,version'])->get()->sortBy('competency.code') : null,
+            'standards' => $offerings && $editable && $pending && $own && $user->can('training_data.manage') ? $this->writer->standards($found) : null,
             'history'  => ActivityLog::forSubject($found)->whereIn('action', array_map(fn ($action) => "{$found->getTable()}.{$action}", ['created', 'updated', 'confirmed', 'reopened']))->with(['contexts', 'causer'])->oldest('id')->get(),
         ]);
     }
@@ -178,6 +180,23 @@ class TrainingDataController extends Controller
         $found = $this->editable($type)->findOrFail($record);
 
         return $this->attempt(fn () => $this->writer->delete($found, $request->user()), 'Đã xóa.', route('backend.training-data.index', ['type' => $type, 'period' => $found->period_id]));
+    }
+
+    public function storeCompetency(Request $request, string $record): RedirectResponse
+    {
+        $found = $this->editable('offerings')->findOrFail($record);
+        $data  = $request->validate(['standard' => ['required', 'string', 'regex:/^[0-9a-f-]{36}:[0-9a-f-]{36}$/'], 'entry_level' => ['required', 'integer', 'between:0,4'], 'exit_level' => ['required', 'integer', 'between:1,5']],
+            ['standard.*' => 'Chọn năng lực.', 'entry_level.*' => 'Chọn cấp đầu vào.', 'exit_level.*' => 'Chọn cấp đầu ra.']);
+        [$framework, $competency] = explode(':', $data['standard']);
+
+        return $this->attempt(fn () => $this->writer->addCompetency($found, $framework, $competency, (int) $data['entry_level'], (int) $data['exit_level'], $request->user()), 'Đã thêm năng lực đầu ra.');
+    }
+
+    public function destroyCompetency(Request $request, string $record, string $competency): RedirectResponse
+    {
+        $found = $this->editable('offerings')->findOrFail($record);
+
+        return $this->attempt(fn () => $this->writer->removeCompetency($found, $competency, $request->user()), 'Đã xóa năng lực đầu ra.');
     }
 
     /** Xác nhận nhiều dòng một lần; một dòng không hợp lệ thì không dòng nào được xác nhận. */

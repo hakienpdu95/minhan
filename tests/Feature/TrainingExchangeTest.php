@@ -141,7 +141,7 @@ class TrainingExchangeTest extends TestCase
 
         $this->place($demand, $offering, 9)->assertSessionHasNoErrors();
         $order = $this->lastOrder();
-        $this->assertSame([$this->company->id, $this->school->id, 9, 'cho_duyet', $this->buyer->id], [$order->organization_id, $order->provider_id, $order->quantity, $order->status->value, $order->sent_by]);
+        $this->assertSame([$this->company->id, $this->school->id, 9, 'sent', $this->buyer->id], [$order->organization_id, $order->provider_id, $order->quantity, $order->status->value, $order->sent_by]);
         $this->place($demand, $offering, 4)->assertSessionHasErrors();          // chỉ còn thiếu 3
         $page = $this->get(route('backend.training-orders.index', ['period' => $this->period->id, 'demand' => $demand->id]))->assertOk()->assertSee('Trường thử A')->assertSee('max="3"', false);
         $this->assertSame([7421 => 3], $page->viewData('shortages'));
@@ -221,7 +221,7 @@ class TrainingExchangeTest extends TestCase
         $this->order('complete', $order, $this->buyer, ['trained_quantity' => 8])->assertForbidden();
         $this->order('complete', $order, $this->teacher, ['trained_quantity' => 8])->assertSessionHasNoErrors();
         $order->refresh();
-        $this->assertSame(['hoan_thanh', 8, $this->teacher->id], [$order->status->value, $order->trained_quantity, $order->responded_by]);
+        $this->assertSame(['completed', 8, $this->teacher->id], [$order->status->value, $order->trained_quantity, $order->responded_by]);
         $this->order('cancel', $order, $this->buyer, ['note' => 'x'])->assertForbidden();
     }
 
@@ -233,7 +233,7 @@ class TrainingExchangeTest extends TestCase
         $this->as($admin)->post(route('backend.training-orders.store'), ['demand_id' => $demand->id, 'offering_id' => $offering->id, 'quantity' => 2])->assertSessionHasNoErrors();
         $mine = TrainingOrder::where('sent_by', $admin->id)->where('period_id', $this->period->id)->sole();
         $this->order('accept', $mine, $admin)->assertSessionHasErrors();
-        $this->assertSame('cho_duyet', $mine->fresh()->status->value);
+        $this->assertSame('sent', $mine->fresh()->status->value);
         $this->order('accept', $order, $admin)->assertSessionHasNoErrors();
 
         foreach ([['responded_by' => $admin->id], ['provider_id' => $this->company->id]] as $bad) {
@@ -269,7 +269,7 @@ class TrainingExchangeTest extends TestCase
         // 7 người chưa dạy được thì đặt lại được: 12 - 3 = 9.
         $this->place($demand, $offering, 10)->assertSessionHasErrors();
         $this->place($demand, $offering, 9)->assertSessionHasNoErrors();
-        $second = TrainingOrder::where('period_id', $this->period->id)->where('status', 'cho_duyet')->sole();
+        $second = TrainingOrder::where('period_id', $this->period->id)->where('status', 'sent')->sole();
         $this->assertSame([7421 => [12, 19, 10, 3, 9, 'waiting']], $rows());
         $this->order('accept', $second, $this->teacher);
         $this->order('complete', $second, $this->teacher, ['trained_quantity' => 9]);

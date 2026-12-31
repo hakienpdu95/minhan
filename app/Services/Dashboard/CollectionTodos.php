@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboard;
 
+use Closure;
 use App\Enums\CorrectionStatus;
 use App\Enums\ExchangeStatus;
 use App\Enums\LaborProfileStatus;
@@ -77,20 +78,29 @@ class CollectionTodos
         return $items;
     }
 
-    /** Đơn của tổ chức khác đang chờ tổ chức mình trả lời; không tính đơn do chính người này gửi. */
+    /** Đơn chờ tổ chức mình trả lời hoặc duyệt nội bộ, và đơn của mình bị trả lại; không tính đơn do chính người này phải nhường người khác xử lý. */
     private function orders(User $user): array
     {
-        if (! TenantContext::isSet() || ! $this->holds($user, P::TRAINING_ORDER_RESPOND)) {
+        if (! TenantContext::isSet()) {
             return [];
         }
-        $pending = fn () => TrainingOrder::where('provider_id', TenantContext::getOrganizationId())->where('status', ExchangeStatus::Pending)->where('sent_by', '!=', $user->id);
-        if (! $count = $pending()->count()) {
-            return [];
-        }
+        $own    = TenantContext::getOrganizationId();
+        $others = fn () => TrainingOrder::where('sent_by', '!=', $user->id);
 
-        // Trang đơn xem theo kỳ, nên mở đúng kỳ của đơn chờ lâu nhất.
-        return [['type' => 'workflow_approval', 'title' => "{$count} đơn đặt hàng đào tạo chờ trả lời", 'subtitle' => 'Kết nối đào tạo', 'badge' => 'Trả lời', 'badge_color' => 'info',
-            'link' => route('backend.training-orders.index', ['status' => ExchangeStatus::Pending->value, 'period' => $pending()->oldest()->value('period_id')])]];
+        return array_values(array_filter([
+            $this->holds($user, P::TRAINING_ORDER_RESPOND) ? $this->orderItem(fn () => $others()->where('provider_id', $own), ExchangeStatus::Sent, 'đơn đặt hàng đào tạo chờ trả lời', 'Trả lời') : null,
+            $this->holds($user, P::TRAINING_ORDER_APPROVE) ? $this->orderItem(fn () => $others()->where('organization_id', $own), ExchangeStatus::PendingApproval, 'đơn đào tạo chờ duyệt nội bộ', 'Duyệt') : null,
+            $this->holds($user, P::TRAINING_ORDER_PLACE) ? $this->orderItem(fn () => TrainingOrder::where('organization_id', $own)->where('sent_by', $user->id), ExchangeStatus::Draft, 'đơn đào tạo bị trả lại', 'Xem lại') : null,
+        ]));
+    }
+
+    /** Đơn tuyển dụng xem theo kỳ nên mở đúng kỳ của đơn chờ lâu nhất; đơn nâng cao không theo kỳ và luôn có trên trang. */
+    private function orderItem(Closure $orders, ExchangeStatus $status, string $title, string $badge): ?array
+    {
+        $count = $orders()->where('status', $status)->count();
+
+        return $count === 0 ? null : ['type' => 'workflow_approval', 'title' => "{$count} {$title}", 'subtitle' => 'Kết nối đào tạo', 'badge' => $badge, 'badge_color' => 'info',
+            'link' => route('backend.training-orders.index', array_filter(['status' => $status->value, 'period' => $orders()->where('status', $status)->whereNotNull('period_id')->oldest()->value('period_id')]))];
     }
 
     /** Việc của người nhập số liệu. */

@@ -280,7 +280,7 @@ class SupplyDemandReport
     private function orders(ReportingPeriod $period, ?string $organizationId): array
     {
         $row = TrainingOrder::where('period_id', $period->id)->whereIn('status', ExchangeStatus::COUNTED)->when($organizationId, fn ($q) => $q->where('organization_id', $organizationId))
-            ->selectRaw('SUM(quantity) ordered, SUM(CASE WHEN status <> ? THEN quantity ELSE 0 END) taken, SUM(COALESCE(trained_quantity, 0)) trained', [ExchangeStatus::Pending->value])->toBase()->first();
+            ->selectRaw('SUM(quantity) ordered, SUM(CASE WHEN status <> ? THEN quantity ELSE 0 END) taken, SUM(COALESCE(trained_quantity, 0)) trained', [ExchangeStatus::Sent->value])->toBase()->first();
 
         return array_map(fn ($key) => (int) $row->$key, array_combine(self::ORDERS, self::ORDERS));
     }

@@ -7,6 +7,7 @@ use App\Models\Concerns\IsTrainingData;
 use DomainException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\RoleProfile\Models\JobCategory;
 
 /**
@@ -50,6 +51,12 @@ class TrainingOffering extends Model
     public function missing(): array
     {
         return array_keys(array_filter(['nghề ra làm' => $this->job_category_id === null, 'chỉ tiêu tuyển sinh' => $this->enrollment_quota === null, 'số tốt nghiệp' => $this->graduates === null]));
+    }
+
+    /** Năng lực đầu ra của khóa, khai theo từng phiên bản khung. */
+    public function competencies(): HasMany
+    {
+        return $this->hasMany(TrainingOfferingCompetency::class);
     }
 
     public function jobCategory(): BelongsTo

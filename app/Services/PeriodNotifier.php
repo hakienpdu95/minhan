@@ -66,13 +66,25 @@ class PeriodNotifier
     public function orderPlaced(TrainingOrder $order): void
     {
         $this->send($this->holders(P::TRAINING_ORDER_RESPOND)->where('organization_id', $order->provider_id), 'training_order_placed', 'Có đơn đặt hàng đào tạo mới', "{$order->quantity} người, chờ trả lời.",
-            route('backend.training-orders.index', ['period' => $order->period_id]), 'info', ['order_id' => $order->id, 'quantity' => $order->quantity]);
+            $this->orderUrl($order), 'info', ['order_id' => $order->id, 'quantity' => $order->quantity]);
+    }
+
+    /** Người lập không tự duyệt đơn của mình nên không báo cho họ. */
+    public function orderAwaitingApproval(TrainingOrder $order): void
+    {
+        $this->send($this->holders(P::TRAINING_ORDER_APPROVE)->where('organization_id', $order->organization_id)->where('id', '!=', $order->sent_by), 'training_order_approval', 'Đơn đào tạo chờ duyệt nội bộ', "{$order->quantity} người.",
+            $this->orderUrl($order), 'info', ['order_id' => $order->id, 'quantity' => $order->quantity]);
+    }
+
+    private function orderUrl(TrainingOrder $order): string
+    {
+        return $order->isUpskilling() ? route('backend.training-orders.show', $order) : route('backend.training-orders.index', ['period' => $order->period_id]);
     }
 
     public function orderAnswered(TrainingOrder $order): void
     {
         $this->send(User::withoutGlobalScopes()->whereKey($order->sent_by)->get(), 'training_order_answered', "Đơn đặt hàng đào tạo: {$order->status->label()}", "{$order->quantity} người.",
-            route('backend.training-orders.index', ['period' => $order->period_id]), 'info', ['order_id' => $order->id, 'quantity' => $order->quantity]);
+            $this->orderUrl($order), 'info', ['order_id' => $order->id, 'quantity' => $order->quantity]);
     }
 
     public function correctionSubmitted(PeriodCorrection $correction): void

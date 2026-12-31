@@ -20,6 +20,7 @@ return [
         P::CEO_DASH_FULL->value,
         P::DEMAND_MANAGE->value,
         P::TRAINING_ORDER_PLACE->value,
+        P::TRAINING_ORDER_APPROVE->value,
         P::ROLE_PROFILE_MANAGE_OWN->value,
         P::CANDIDATE_MANAGE->value,
         P::APPRAISAL_MANAGE_OWN->value,
@@ -57,6 +58,7 @@ return [
         P::DEMAND_MANAGE->value,
         P::TRAINING_DATA_MANAGE->value,
         P::TRAINING_ORDER_PLACE->value,
+        P::TRAINING_ORDER_APPROVE->value,
         P::TRAINING_ORDER_RESPOND->value,
     ],
 

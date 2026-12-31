@@ -124,7 +124,7 @@ class RecruitmentDemand extends Model
         }
 
         // Cơ sở đào tạo đã nhận dạy theo nhu cầu này. Đơn còn chờ thì không giữ: lúc nhận đơn sẽ kiểm tra lại nhu cầu.
-        if ($this->status === Status::Confirmed && TrainingOrder::where('recruitment_demand_id', $this->id)->where('status', ExchangeStatus::Accepted)->exists()) {
+        if ($this->status === Status::Confirmed && TrainingOrder::where('recruitment_demand_id', $this->id)->whereIn('status', ExchangeStatus::RUNNING)->exists()) {
             throw new DomainException('Đã có cơ sở nhận đào tạo theo nhu cầu này. Phải hủy đơn đặt hàng trước.');
         }
 

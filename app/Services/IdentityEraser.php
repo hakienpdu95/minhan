@@ -20,7 +20,7 @@ class IdentityEraser
 
     /** Người còn xuất hiện ở các bảng này thì họ tên đang dùng cho việc khác, không thuộc phạm vi phiếu đồng ý. */
     private const OTHER_USES = [
-        'memberships' => ['person_id'], 'evidences' => ['person_id'], 'twin_state_nodes' => ['person_id'], 'gap_analyses' => ['person_id'],
+        'memberships' => ['person_id'], 'evidences' => ['person_id'], 'twin_state_nodes' => ['person_id'], 'gap_analyses' => ['person_id'], 'training_order_participants' => ['person_id'],
         'appraisal_assignments' => ['subject_person_id', 'assessor_person_id'], 'evidence_verifications' => ['verifier_person_id'],
     ];
 

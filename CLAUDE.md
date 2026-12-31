@@ -39,6 +39,7 @@ php artisan sample:candidates                      # điều kiện đầu vào 
 php artisan sample:open-framework                 # khung mẫu MAU-KHUNG đang hiệu lực để thử trang tra cứu, không nằm trong db:seed; --remove để gỡ
 php artisan import:core-framework                 # khung lõi KNL-LOI, gợi ý minh chứng, 3 vị trí từ datafiles/dot-a, dạng nháp; xem docs/dac-ta-dot-a.md
 php artisan sample:core-twin                      # 17 người giả lập ở 2 đơn vị cho Bản sao số; --remove để gỡ (gỡ trước pilot-positions)
+php artisan sample:upskilling                     # 12 người kho, 3 cơ sở bồi dưỡng, khóa K1–K8, đơn đào tạo nâng cao; chạy sau và gỡ trước sample:core-twin
 php artisan import:job-descriptions                # vị trí, bản mô tả công việc và khung từ spec/normalized, dạng nháp; xem docs/chuan-hoa-vtvl-qd1089.md
 php artisan periods:remind-deadlines               # nhắc đơn vị sắp tới hạn nộp, chạy tự động 07:30 hằng ngày
 php artisan accounts:lock-demo                    # khóa 10 tài khoản mẫu @demo.test (--all gồm cả mau-*); --unlock để mở lại
@@ -158,6 +159,11 @@ Tìm dữ liệu của một người bằng `Person::groupOf($id)` hoặc `$per
 Minh chứng, phiếu đánh giá, Bản sao số, khoảng cách đều thuộc một người **và** một đơn vị (`evidences.organization_id`, `twin_state_nodes.organization_id`).
 Ghi thì gọi `TwinConsent::assert()`, danh sách dùng `TwinConsent::limit()` hoặc scope `consented()`, trang xem kiểm ở controller (không ở policy, vì `Gate::before` bỏ qua policy).
 Người đã gộp: mỗi dòng cần đồng ý của chính dòng đó. Cờ `is_synthetic` do model tự suy từ người và đơn vị, không gán từ request; tạo người hoặc đơn vị mẫu thì gọi `markSynthetic()`.
+
+### Tổng hợp khoảng cách và đơn nâng cao
+
+Số của bản tổng hợp chỉ đưa ra qua `GapSummaryTable`, ô ẩn là `null` (trong Blade đừng viết `?? 0`). Hạn mức đặt đơn chỉ tính ở `UpskillingOrders::quotas()`.
+Danh tính học viên không được tới cơ sở đào tạo, kể cả qua thông báo hay nhật ký. Luật: `docs/dac-ta-dot-b.md`.
 
 ### Nhật ký
 

@@ -9,7 +9,7 @@
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
     <div>
         <h1 class="text-2xl font-bold text-base-content">Đặt hàng đào tạo</h1>
-        <p class="text-sm text-base-content/60 mt-0.5">Doanh nghiệp đặt cơ sở đào tạo dạy nghề đang thiếu người, dựa trên nhu cầu tuyển dụng đã xác nhận.</p>
+        <p class="text-sm text-base-content/60 mt-0.5">Đặt cơ sở đào tạo dạy nghề đang thiếu người, hoặc đào tạo nâng cao cho người đang làm.</p>
     </div>
     @if ($period)
     <form method="GET" class="flex flex-wrap items-end gap-2">
@@ -29,6 +29,20 @@
 <div class="alert alert-error py-3 px-4 mb-5 text-sm">
     <ul class="list-disc list-inside">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
 </div>
+@endif
+
+@if ($approvalMode)
+<form method="POST" action="{{ route('backend.training-orders.approval-mode') }}" class="card bg-base-100 border border-base-200 p-4 mb-5 flex-row flex-wrap items-end gap-2">
+    @csrf @method('PUT')
+    <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Đơn của đơn vị bạn được gửi thế nào</span>
+        <select name="mode" class="select select-bordered select-sm">@foreach (\App\Support\OrderApproval::LABELS as $value => $label)<option value="{{ $value }}" @selected($approvalMode === $value)>{{ $label }}</option>@endforeach</select></label>
+    <button class="btn btn-outline btn-sm">Lưu</button>
+    <p class="text-xs text-base-content/70 basis-full">Áp dụng cho đơn lập từ lúc lưu. Người duyệt phải khác người lập đơn.</p>
+</form>
+@endif
+
+@if ($upskilling->isNotEmpty() || $canUpskill)
+@include('backend.training-orders._upskilling')
 @endif
 
 @if (! $period)
@@ -99,7 +113,7 @@
 @endif
 
 <div class="card bg-base-100 shadow-sm border border-base-200 overflow-x-auto">
-    <h2 class="font-semibold px-4 pt-4">Đơn đặt hàng</h2>
+    <h2 class="font-semibold px-4 pt-4">Đơn đào tạo cho nhu cầu tuyển dụng</h2>
     <table class="table table-sm">
         <thead><tr><th>Doanh nghiệp</th><th>Cơ sở đào tạo</th><th>Nghề, ngành</th><th class="text-right">Số người</th><th>Yêu cầu</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody>
@@ -112,10 +126,6 @@
                 <td class="text-xs">@if ($order->needed_by)<p class="whitespace-nowrap">Cần trước {{ $order->needed_by->format('d/m/Y') }}</p>@endif{{ $order->note }}</td>
                 <td>@include('backend.partials.exchange-status', ['request' => $order])</td>
                 <td class="text-right">
-                    @if ($may['received'] && $order->status === \App\Enums\ExchangeStatus::Accepted)
-                    <form method="POST" action="{{ route('backend.training-orders.complete', $order) }}" class="flex justify-end gap-1 mb-1">@csrf
-                        <input type="number" name="trained_quantity" min="0" max="{{ $order->quantity }}" required aria-label="Số người đã đào tạo" placeholder="Đã dạy" class="input input-bordered input-xs w-20"><button class="btn btn-outline btn-xs">Hoàn thành</button></form>
-                    @endif
                     @include('backend.partials.exchange-actions', ['request' => $order, 'may' => $may, 'route' => 'backend.training-orders'])
                 </td>
             </tr>

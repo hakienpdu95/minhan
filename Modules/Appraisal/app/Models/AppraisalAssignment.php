@@ -9,8 +9,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Modules\Appraisal\Enums\AppraisalAssignmentStatus;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Enums\AssessmentMethod;
@@ -98,6 +100,19 @@ class AppraisalAssignment extends Model
     public function scopeScored(Builder $query): void
     {
         $query->whereHas('form', fn (Builder $form) => $form->where('status', AppraisalFormStatus::Completed));
+    }
+
+    public function scopedCompetencies(): HasMany
+    {
+        return $this->hasMany(AppraisalAssignmentCompetency::class, 'assignment_id');
+    }
+
+    /** @return Collection<int, string>|null năng lực được chấm; null là mọi năng lực của vị trí */
+    public function competencyScope(): ?Collection
+    {
+        $ids = $this->scopedCompetencies()->pluck('competency_id');
+
+        return $ids->isEmpty() ? null : $ids;
     }
 
     public function isSelfAssessment(): bool

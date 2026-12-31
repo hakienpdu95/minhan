@@ -930,7 +930,7 @@ Lệnh xóa luôn phiên đăng nhập của các tài khoản đó và ghi nh�
 
 ### Quyền tạo trigger khi bật binlog
 
-Migration tạo trigger để khóa kỳ đã chốt, khung năng lực đã ban hành và bản chụp hồ sơ vị trí. Từ bước vận hành kỳ (migration `2027_01_01_01…`) có thêm trigger trên `persons` (chặn chuỗi gộp), `period_submissions`, `period_corrections` và `period_correction_items`. Migration `2027_01_02_010700` thêm trigger trên `scoring_rule_versions` và `rule_version_definitions` (khóa trọng số chấm điểm khi phiên bản rời bản nháp). Tài khoản chạy migration cần quyền `TRIGGER` trên CSDL (đã có trong `GRANT ALL PRIVILEGES`).
+Migration tạo trigger để khóa kỳ đã chốt, khung năng lực đã ban hành và bản chụp hồ sơ vị trí. Từ bước vận hành kỳ (migration `2027_01_01_01…`) có thêm trigger trên `persons` (chặn chuỗi gộp), `period_submissions`, `period_corrections` và `period_correction_items`. Migration `2027_01_02_010700` thêm trigger trên `scoring_rule_versions` và `rule_version_definitions` (khóa trọng số chấm điểm khi phiên bản rời bản nháp). Các migration `2027_01_02_0201…` và `0202…` thêm trigger trên `gap_summaries`, `gap_summary_items`, `gap_summary_item_levels`, `training_orders`, `training_order_competencies` và `training_offering_competencies`. Tài khoản chạy migration cần quyền `TRIGGER` trên CSDL (đã có trong `GRANT ALL PRIVILEGES`).
 
 Khi máy chủ bật binlog, tạo trigger còn cần quyền `SUPER`, hoặc biến `log_bin_trust_function_creators` bằng 1. Nên dùng biến này, không cấp `SUPER` cho tài khoản của ứng dụng. Kiểm tra bằng tài khoản quản trị:
 

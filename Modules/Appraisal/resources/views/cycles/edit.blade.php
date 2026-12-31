@@ -9,11 +9,14 @@
         <p class="text-sm text-base-content/50 mt-0.5">
             <span class="badge badge-sm {{ $cycle->status->badgeClass() }}">{{ $cycle->status->label() }}</span>
         </p>
+        @if($cycle->training_order_id)
+        <p class="text-sm mt-1">Đánh giá lại sau đào tạo, mỗi phiếu chỉ chấm các năng lực đã học. <a href="{{ route('backend.training-orders.show', $cycle->training_order_id) }}" class="link">Mở đơn đào tạo</a></p>
+        @endif
     </div>
     <div class="flex gap-2">
         <a href="{{ route('backend.appraisal-cycles.index') }}" class="btn btn-ghost btn-sm">Quay lại</a>
         <a href="{{ route('backend.appraisal-cycles.dashboard', $cycle) }}" class="btn btn-outline btn-sm">Giám sát</a>
-        <button type="button" class="btn btn-primary btn-sm" onclick="assignment_modal.showModal()">+ Thêm phân công</button>
+        @unless($cycle->training_order_id)<button type="button" class="btn btn-primary btn-sm" onclick="assignment_modal.showModal()">+ Thêm phân công</button>@endunless
     </div>
 </div>
 
@@ -28,6 +31,8 @@
 </div>
 @endif
 
+{{-- Đợt đánh giá lại lấy học viên từ đơn đào tạo, không thêm tay được. --}}
+@unless($cycle->training_order_id)
 <dialog id="assignment_modal" class="modal">
     <div class="modal-box max-w-2xl">
         <h3 class="font-semibold text-lg mb-4">Thêm phân công đánh giá</h3>
@@ -116,6 +121,7 @@
     </div>
     <form method="dialog" class="modal-backdrop"><button>close</button></form>
 </dialog>
+@endunless
 
 @php $bySubject = $cycle->assignments->groupBy('subject_person_id'); @endphp
 
@@ -124,7 +130,7 @@
         @php $subject = $subjectAssignments->first()->subject; @endphp
         <div class="card bg-base-100 shadow-sm border border-base-200">
             <div class="card-body p-4">
-                <h3 class="font-semibold text-sm mb-2">{{ $subject->full_name }}</h3>
+                <h3 class="font-semibold text-sm mb-2">{{ $cycle->training_order_id && ! \App\Support\TwinConsent::allows($subject->id, $cycle->organization_id) ? 'Học viên đã rút đồng ý' : $subject->full_name }}</h3>
                 <div class="overflow-x-auto">
                     <table class="table table-sm">
                         <thead>
@@ -174,6 +180,7 @@
     @endforelse
 </div>
 
+@unless($cycle->training_order_id)
 <script>
 (function () {
     const subjectSelect   = document.getElementById('subject_person_id');
@@ -283,5 +290,6 @@
     applySelfAssessment();
 })();
 </script>
+@endunless
 
 @endsection

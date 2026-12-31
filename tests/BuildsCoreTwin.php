@@ -28,11 +28,15 @@ trait BuildsCoreTwin
 {
     use BuildsWorkers;
 
+    /** @var list<string> tư cách thành viên của P05–P10, theo thứ tự nạp */
+    private array $withoutAccount = [];
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->artisan('sample:core-twin --remove')->assertSuccessful();
         $this->artisan('sample:core-twin')->assertSuccessful();
+        $this->withoutAccount = DB::table('activity_log')->where('action', 'member.added_without_account')->orderByDesc('id')->limit(6)->pluck('subject_id')->reverse()->values()->all();
     }
 
     protected function unit(string $slug = SeedCoreTwin::ENTERPRISE): Organization
@@ -57,9 +61,8 @@ trait BuildsCoreTwin
         if ($person = PersonIdentifier::findPersonByValue(SeedCoreTwin::nationalId($key))) {
             return $person;
         }
-        $logs = DB::table('activity_log')->where('action', 'member.added_without_account')->orderByDesc('id')->limit(6)->pluck('subject_id')->reverse()->values();
 
-        return Person::whereHas('memberships', fn ($q) => $q->whereKey($logs[array_search($key, ['P05', 'P06', 'P07', 'P08', 'P09', 'P10'], true)]))->firstOrFail();
+        return Person::whereHas('memberships', fn ($q) => $q->whereKey($this->withoutAccount[array_search($key, ['P05', 'P06', 'P07', 'P08', 'P09', 'P10'], true)]))->firstOrFail();
     }
 
     protected function as(string $key): static

@@ -55,6 +55,7 @@ enum PermissionEnum: string
     case TRAINING_DATA_CONFIRM = 'training_data.confirm';
     case TRAINING_ORDER_PLACE = 'training_order.place';
     case TRAINING_ORDER_RESPOND = 'training_order.respond';
+    case TRAINING_ORDER_APPROVE = 'training_order.approve';
     case LABOR_STATISTICS = 'labor.statistics';
     case LABOR_SENSITIVE_VIEW = 'labor.sensitive_view';
 
@@ -108,6 +109,7 @@ enum PermissionEnum: string
             self::TRAINING_DATA_CONFIRM => 'Xác nhận dữ liệu đào tạo',
             self::TRAINING_ORDER_PLACE => 'Gửi đơn đặt hàng đào tạo',
             self::TRAINING_ORDER_RESPOND => 'Nhận đơn đặt hàng đào tạo',
+            self::TRAINING_ORDER_APPROVE => 'Duyệt nội bộ đơn đào tạo trước khi gửi',
             self::LABOR_STATISTICS => 'Xem số liệu lao động tổng hợp toàn tỉnh',
             self::LABOR_SENSITIVE_VIEW => 'Xem dân tộc, khuyết tật của người lao động',
             self::AI_LIMITED_READ => 'Đọc dữ liệu hạn chế cho tác vụ AI',
@@ -125,7 +127,7 @@ enum PermissionEnum: string
             self::USERS_VIEW, self::USERS_HR, self::USERS_MANAGE, self::IAM_FULL => 'Tài khoản (IAM)',
             self::CFM_FULL, self::CFM_APPROVE, self::ROLE_PROFILE_MANAGE_OWN, self::CANDIDATE_MANAGE => 'Khung năng lực (CFM)',
             self::GAP_DEV_MANAGE, self::GAP_DEV_VIEW_OWN, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW,
-            self::TRAINING_ORDER_PLACE, self::TRAINING_ORDER_RESPOND => 'Phát triển (DEV)',
+            self::TRAINING_ORDER_PLACE, self::TRAINING_ORDER_RESPOND, self::TRAINING_ORDER_APPROVE => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
             self::CONSENT_RECORD, self::CONSENT_STATUS_VIEW, self::LABOR_VIEW, self::LABOR_MANAGE, self::LABOR_CONFIRM, self::LABOR_SENSITIVE_VIEW, self::PERSON_LINK => 'Quyền riêng tư (PRV)',
             self::REPORTING_PERIOD_SUBMIT, self::REPORTING_PERIOD_APPROVE, self::LABOR_STATISTICS,

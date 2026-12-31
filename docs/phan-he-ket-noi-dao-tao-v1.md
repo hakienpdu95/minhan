@@ -21,6 +21,21 @@ Luồng: doanh nghiệp gửi → cơ sở đào tạo nhận hoặc từ chối
 
 Cơ sở đã nhận đơn thì nhu cầu làm căn cứ không đưa về dự kiến hay hủy được; phải hủy đơn trước.
 
+## Đơn đào tạo nâng cao
+
+Cho người đang làm, căn cứ là bản tổng hợp khoảng cách đã chốt chứ không phải nhu cầu tuyển dụng. Không theo kỳ, không tính vào "còn thiếu" toàn tỉnh, Sở không thấy.
+Luồng: lập đơn → (duyệt nội bộ nếu đơn vị chọn) → cơ sở nhận → đang học → hoàn thành → tạo đợt đánh giá lại. Quy tắc: `docs/dac-ta-dot-b.md`.
+
+- Cơ sở đào tạo chỉ thấy số người và năng lực cần học. Danh sách học viên chỉ đơn vị đặt hàng thấy.
+- Số đã đào tạo do cơ sở khai. Lệch với số học viên hoàn thành thì trang đơn cảnh báo cho đơn vị đặt hàng.
+
+| Mã trạng thái | Nghĩa |
+|---|---|
+| `draft`, `pending_internal_approval` | Nháp, chờ duyệt nội bộ: chỉ đơn vị đặt hàng thấy |
+| `sent` | Chờ cơ sở trả lời |
+| `accepted`, `in_progress` | Đã nhận, đang học |
+| `completed`, `rejected`, `cancelled` | Hoàn thành, bị từ chối, đã hủy |
+
 ## Bảng theo dõi theo nghề
 
 Ở đầu trang Đặt hàng đào tạo, chỉ hiện với người có `training_data.view` (Sở Nội vụ, super-admin). Tính bằng `TrainingOrderProgress`, không lưu bảng riêng.
@@ -45,12 +60,15 @@ Kỳ chưa chốt: nếu người học xong lại khai là đang tìm việc th
 | Quyền | Vai trò |
 |---|---|
 | `training_order.place` | `org_manager`, `business_admin` |
+| `training_order.approve` (duyệt nội bộ, khác người lập) | `org_manager`, `business_admin` |
 | `training_order.respond` | `training_center`, `business_admin` |
 
 ## Dữ liệu mẫu
 
 `php artisan sample:training-exchange` (`--remove` để gỡ, gỡ trước `sample:pilot-positions`). Tạo 2 cơ sở đào tạo có tên kèm "(dữ liệu mẫu)", tài khoản
 `training_center1@demo.test`, `training_center2@demo.test`, số liệu mang nguồn `MOCK`. Không chạy trên production.
+
+`php artisan sample:upskilling` (chạy sau và gỡ trước `sample:core-twin`): 12 người kho, 3 cơ sở bồi dưỡng, khóa K1–K8, 1 bản tổng hợp, 2 đơn nâng cao.
 
 ## Chờ Sở quyết định (chưa viết vào code)
 

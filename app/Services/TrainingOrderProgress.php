@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ExchangeStatus as Status;
+use App\Enums\TrainingOrderType;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingOrder;
 use Modules\RoleProfile\Models\JobCategory;
@@ -24,9 +25,9 @@ class TrainingOrderProgress
         $matches = ($report ?? $this->report->forPeriod($period, null))['matches'];
         $gaps    = array_column($matches ?? [], null, 'key');
         $orders  = TrainingOrder::where('training_orders.period_id', $period->id)->whereIn('training_orders.status', Status::COUNTED)
-            ->join('job_categories', 'job_categories.id', '=', 'training_orders.job_category_id')->groupByRaw('LEFT(job_categories.code, 4)')
+            ->ofType(TrainingOrderType::Recruitment)->join('job_categories', 'job_categories.id', '=', 'training_orders.job_category_id')->groupByRaw('LEFT(job_categories.code, 4)')
             ->selectRaw('LEFT(job_categories.code, 4) k, SUM(quantity) ordered, SUM(CASE WHEN training_orders.status <> ? THEN quantity ELSE 0 END) taken,
-                SUM(CASE WHEN training_orders.status = ? THEN quantity ELSE 0 END) running, SUM(COALESCE(trained_quantity, 0)) trained', [Status::Pending->value, Status::Accepted->value])
+                SUM(CASE WHEN training_orders.status IN (?, ?) THEN quantity ELSE 0 END) running, SUM(COALESCE(trained_quantity, 0)) trained', [Status::Sent->value, Status::Accepted->value, Status::InProgress->value])
             ->toBase()->get()->keyBy('k');
         $names = JobCategory::where('level_depth', 4)->whereIn('code', $orders->keys()->map(strval(...)))->pluck('name', 'code');
 
