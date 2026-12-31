@@ -68,7 +68,7 @@
         <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Số người (từ {{ $low }} đến {{ $high }})</span>
             <input type="number" name="quantity" value="{{ old('quantity', $low) }}" min="{{ $low }}" max="{{ $high }}" required class="input input-bordered input-sm w-full"></label>
         <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Cần xong trước ngày</span>
-            <input type="date" name="needed_by" value="{{ old('needed_by') }}" min="{{ today()->format('Y-m-d') }}" required class="input input-bordered input-sm w-full"></label>
+            <input name="needed_by" value="{{ old('needed_by') }}" data-min-date="{{ today()->format('Y-m-d') }}" required class="input input-bordered input-sm w-full fp-init"></label>
         <label class="flex flex-col sm:col-span-2"><span class="label-text text-xs font-medium mb-1">Yêu cầu thêm (cơ sở đào tạo đọc được, không ghi tên người học)</span>
             <input type="text" name="note" value="{{ old('note') }}" maxlength="500" class="input input-bordered input-sm w-full"></label>
     </div>
@@ -78,3 +78,5 @@
 </form>
 @endif
 @endsection
+
+<x-form-widgets />

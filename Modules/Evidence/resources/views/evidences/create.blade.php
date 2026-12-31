@@ -57,7 +57,7 @@
 </div>
 @else
 <form method="POST" action="{{ route('backend.evidences.store') }}" enctype="multipart/form-data"
-      x-data="evidenceForm({{ Js::from(['guide' => $guide, 'person' => old('person_id', request('person_id')) ?? '', 'organization' => old('organization_id') ?? $consented->first()?->id ?? '', 'staffOrganization' => auth()->user()->current_organization_id, 'criterion' => old('criterion_id') ?? '']) }})">
+      x-data="evidenceForm({{ Js::from(['guide' => $guide, 'person' => old('person_id', request('person_id')) ?? '', 'organization' => old('organization_id') ?? $consented->first()?->id ?? '', 'staffOrganization' => auth()->user()->current_organization_id, 'criterion' => old('criterion_id', request('criterion_id')) ?? '']) }})">
     @csrf
     @if ($resubmitOf)<input type="hidden" name="resubmitted_from_evidence_id" value="{{ $resubmitOf->id }}">@endif
 
@@ -82,7 +82,7 @@
                 <input type="hidden" name="organization_id" value="{{ $fixedOrganization->id }}">
                 @elseif ($organizations->isNotEmpty())
                 <label for="organization_id" class="block font-medium text-sm mb-1.5">Đơn vị nhận</label>
-                <select id="organization_id" name="organization_id" x-model="organization" class="select select-bordered select-sm w-full">
+                <select id="organization_id" name="organization_id" x-model="organization" class="select select-bordered select-sm w-full ts-init">
                     @foreach ($organizations as $item)<option value="{{ $item->id }}" @disabled(! $consented->contains($item))>{{ $item->name }}{{ $consented->contains($item) ? '' : ' (bạn chưa đồng ý)' }}</option>@endforeach
                 </select>
                 <p class="mt-1 text-xs text-base-content/70">Chỉ đơn vị này thấy và dùng được. Muốn dùng ở nơi khác thì nộp thêm một lần.</p>
@@ -93,17 +93,12 @@
                 <label for="criterion_id" class="block font-medium text-sm mb-1.5">Chứng minh cho năng lực nào</label>
                 <template x-if="profile">
                     <div>
-                        <select id="criterion_id" name="criterion_id" class="select select-bordered select-sm w-full" @change="criterion = $event.target.value">
-                            <option value="">Chưa rõ, để người xác minh chọn</option>
-                            <template x-for="competency in profile.competencies" :key="competency.name">
-                                <optgroup :label="competency.name">
-                                    <template x-for="item in competency.criteria" :key="item.id">
-                                        <option :value="item.id" :selected="item.id === criterion" x-text="item.label"></option>
-                                    </template>
-                                </optgroup>
-                            </template>
-                        </select>
+                        <select id="criterion_id" name="criterion_id" class="w-full" x-init="$nextTick(() => fill($el)); $watch('profile', () => fill($el))"></select>
                         <p class="mt-1 text-xs text-base-content/70">Theo yêu cầu của vị trí <span x-text="profile.position"></span><span x-show="chosen">, năng lực <strong x-text="chosen?.name"></strong></span>. Người xác minh sẽ xác nhận lại.</p>
+                        <div x-show="picked?.signs.length" class="mt-2 text-sm">
+                            <p class="font-medium">Tệp nên cho thấy người này</p>
+                            <ul class="list-disc list-inside mt-1"><template x-for="text in picked?.signs ?? []" :key="text"><li x-text="text"></li></template></ul>
+                        </div>
                         <div x-show="suggestions.length" class="mt-2 rounded-lg bg-base-200 p-3 text-sm">
                             <p class="font-medium">Nên nộp một trong các loại sau cho năng lực <span x-text="chosen?.name"></span></p>
                             <ul class="list-disc list-inside mt-1"><template x-for="text in suggestions" :key="text"><li x-text="text"></li></template></ul>
@@ -117,6 +112,13 @@
                 <label for="title" class="block font-medium text-sm mb-1.5">Tên minh chứng <span class="text-error">*</span></label>
                 <input id="title" type="text" name="title" value="{{ old('title', $resubmitOf?->title) }}" maxlength="255" required
                        class="input input-bordered input-sm w-full @error('title') input-error @enderror" placeholder="VD: Bảng kiểm kê kho quý 3/2026 do tôi lập">
+            </div>
+
+            <div>
+                <label for="description" class="block font-medium text-sm mb-1.5">Minh chứng này cho thấy điều gì <span class="text-error">*</span></label>
+                <textarea id="description" name="description" rows="3" maxlength="2000" required class="textarea textarea-bordered textarea-sm w-full @error('description') textarea-error @enderror"
+                          placeholder="VD: Tôi tự lập bảng kiểm kê 320 mặt hàng, phát hiện 6 mặt hàng lệch và đã báo thủ kho điều chỉnh.">{{ old('description', $resubmitOf?->description) }}</textarea>
+                <p class="mt-1 text-xs text-base-content/70">Đã làm việc gì, khi nào, kết quả ra sao. Người xác minh và người chấm đọc phần này trước khi mở tệp.</p>
             </div>
 
             @foreach (['evidence_category' => ['Loại minh chứng', $categories, $category], 'source_category' => ['Ai xác nhận nội dung', $sources, $source]] as $field => [$legend, $options, $chosen])
@@ -155,10 +157,8 @@
 @push('styles')
 @vite(['Modules/Evidence/resources/assets/sass/evidence.scss'], 'build/backend')
 @endpush
+<x-form-widgets />
 @push('scripts')
-@if ($onBehalfOf !== null)
-@vite(['resources/js/modules/tom-select.js', 'resources/js/modules/form-selects.js'], 'build/backend')
-@endif
 @vite(['resources/js/modules/filepond.js'], 'build/backend')
 <script>
 document.addEventListener('alpine:init', () => {
@@ -172,7 +172,25 @@ document.addEventListener('alpine:init', () => {
             return this.profile?.competencies.find((c) => c.criteria.some((i) => i.id === this.criterion)) ?? null;
         },
         get suggestions() {
-            return this.chosen?.criteria.find((i) => i.id === this.criterion).suggestions ?? [];
+            return this.picked?.suggestions ?? [];
+        },
+        get picked() {
+            return this.chosen?.criteria.find((i) => i.id === this.criterion) ?? null;
+        },
+        // Danh sách đổi theo người và đơn vị nên dựng lại ô chọn mỗi lần đổi vị trí.
+        fill(el) {
+            const groups = this.profile?.competencies ?? [];
+            if (! groups.some((g) => g.criteria.some((c) => c.id === this.criterion))) this.criterion = '';
+            el.tomselect?.destroy();
+            el.innerHTML = '<option value=""></option>';
+            window.createTs(el, {
+                placeholder: 'Chưa rõ, để người xác minh chọn',
+                options: groups.flatMap((g) => g.criteria.map((c) => ({ value: c.id, text: c.label, group: g.name }))),
+                optgroups: groups.map((g) => ({ value: g.name, label: g.name })),
+                optgroupField: 'group', lockOptgroupOrder: true, searchField: ['text', 'group'],
+                items: this.criterion ? [this.criterion] : [],
+                onChange: (value) => { this.criterion = value; },
+            });
         },
     }));
 });

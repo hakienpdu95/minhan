@@ -53,6 +53,7 @@ class UploadEvidenceFileAction
                 'organization_id'               => $organizationId,
                 'evidence_source_id'             => $source->id,
                 'title'                           => $data->title,
+                'description'                     => $data->description,
                 'submitted_by'                    => $submitter?->id,
                 'evidence_category'               => $data->evidence_category,
                 'intake_status'                   => EvidenceIntakeStatus::Unchecked->value,

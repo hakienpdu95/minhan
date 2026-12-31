@@ -55,11 +55,30 @@ class TwinOverviewTest extends TestCase
     {
         $this->as('quan-ly-1');
         $this->get(route('backend.twin.nodes.show', $this->node('P05', 'LOI-01')))->assertOk()
-            ->assertSee('còn thiếu')->assertSee('Vị trí cần')->assertSee('Cần làm được gì để đạt')->assertSee('Căn cứ của kết quả hiện nay')
+            ->assertSee('còn thiếu')->assertSee('Vị trí cần')->assertSee('Cần làm được để đạt')->assertSee('Vì sao có kết quả này')
             ->assertSee(route('backend.twin.nodes.show', $this->node('P05', 'LOI-02')))->assertDontSee('Kiểm tra bản ghi');
         $this->get(route('backend.twin.nodes.show', $this->node('P16', 'LOI-02')))->assertOk()->assertSee('không còn hiệu lực')->assertSee('chấm lại');
         $this->get(route('backend.twin.nodes.show', $this->node('P08', 'LOI-03')))->assertOk()->assertSee('Chưa đủ dữ liệu để xếp cấp');
         $this->get(route('backend.twin.nodes.show', $this->node('P02', 'LOI-01')))->assertOk()->assertSee('Chi tiết bản T0')->assertSee('Chi tiết bản T1');
+    }
+
+    public function test_next_steps_lead_to_prefilled_forms(): void
+    {
+        $page = $this->as('P11')->get(route('backend.twin.nodes.show', $this->node('P11', 'LOI-03')))->assertOk()->assertSee('Đang làm được ở L3')
+            ->assertSee('Tự đánh giá cao hơn kết quả 2 điểm')->assertDontSee('Tổng hợp để đặt lớp')->assertDontSee('Xem người khác trong đơn vị');
+        $url = route('backend.evidences.create', ['criterion_id' => $this->criterion('LOI-03', 4)]);
+        $page->assertSee($url);
+        $this->get($url)->assertOk()->assertSee($this->criterion('LOI-03', 4));
+
+        // Quản lý: có lối đặt lớp, chuyển người; chỉ được nộp thay khi đơn vị cho phép.
+        $show = fn () => $this->as('quan-ly-1')->get(route('backend.twin.nodes.show', $this->node('P11', 'LOI-03')))->assertOk();
+        $policy = fn (string $value) => \Modules\Organization\Models\OrganizationSetting::updateOrCreate(['organization_id' => $this->unit()->id, 'key' => 'evidence.submission_policy'], ['value' => $value]);
+        $policy('owner');
+        $page = $show()->assertSee('Tổng hợp để đặt lớp')->assertSee('Mở đợt đánh giá')->assertDontSee('evidences/create');
+        $this->assertNotContains($this->person('P14')->id, $page->viewData('colleagues')->pluck('id')); // đã rút đồng ý
+        $this->assertNotContains($this->person('P13')->id, $page->viewData('colleagues')->pluck('id'));
+        $policy('staff');
+        $show()->assertSee(route('backend.evidences.create', ['person_id' => $this->person('P11')->id, 'criterion_id' => $this->criterion('LOI-03', 4)]));
     }
 
     public function test_worker_sees_own_results_only(): void

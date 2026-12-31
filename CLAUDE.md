@@ -165,6 +165,8 @@ Người đã gộp: mỗi dòng cần đồng ý của chính dòng đó. Cờ 
 
 Năng lực mà người nộp chọn (`SubmissionGuide`, theo hồ sơ vị trí đang giữ) chỉ là ánh xạ nháp, người xác minh đồng ý mới dùng để chấm.
 Xác minh, đồng ý tiêu chí, hỏi thêm đều làm ở trang chi tiết minh chứng; hàng chờ chỉ là danh sách. Câu "dùng để chấm được không" chỉ viết ở `EvidenceReview::standing()`.
+`evidences.description` (minh chứng cho thấy điều gì) bắt buộc khi nộp, dòng cũ có thể trống. In tiêu chí bằng `<x-criterion-text>`.
+Biểu mẫu: chọn có tìm kiếm dùng `select.ts-init`, chọn ngày dùng `input.fp-init` (giới hạn bằng `data-min-date`, `data-max-date`), đặt `<x-form-widgets />` một lần trong trang; không dùng `type="date"`.
 Trạng thái đợt đánh giá suy từ các phiếu bằng `AppraisalCycle::refreshStatus()`, gọi sau khi giao, xóa phân công, chốt hoặc hủy phiếu.
 Không còn cụm tải ảnh dùng chung (Media Library, Jodit); tệp duy nhất người dùng nộp là tệp minh chứng.
 

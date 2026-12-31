@@ -64,13 +64,13 @@
             @csrf
             <input type="hidden" name="demand_id" value="{{ $chosen->id }}">
             <label class="flex flex-col min-w-0 md:col-span-4"><span class="label-text text-xs font-medium mb-1">Cơ sở đào tạo và ngành</span>
-                <select name="offering_id" required class="select select-bordered select-sm w-full"><option value="">Chọn cơ sở</option>
+                <select name="offering_id" required class="select select-bordered select-sm w-full ts-init"><option value="">Chọn cơ sở</option>
                     @foreach ($offerings as $offering)<option value="{{ $offering->id }}" @selected(old('offering_id') === $offering->id)>{{ $offering->organization->name }} – {{ $offering->academicMajor->optionLabel() }}@if ($offering->enrollment_quota !== null), chỉ tiêu {{ $number($offering->enrollment_quota) }}@endif</option>@endforeach
                 </select></label>
             <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Số người</span>
                 <input type="number" name="quantity" value="{{ old('quantity', min($own, $left($chosen) ?? $own)) }}" min="1" max="{{ min($own, $left($chosen) ?? $own) }}" required class="input input-bordered input-sm w-full"></label>
             <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Cần trước ngày</span>
-                <input type="date" name="needed_by" value="{{ old('needed_by') }}" min="{{ today()->format('Y-m-d') }}" class="input input-bordered input-sm w-full"></label>
+                <input name="needed_by" value="{{ old('needed_by') }}" data-min-date="{{ today()->format('Y-m-d') }}" class="input input-bordered input-sm w-full fp-init"></label>
             <label class="flex flex-col md:col-span-4"><span class="label-text text-xs font-medium mb-1">Yêu cầu thêm</span>
                 <input type="text" name="note" value="{{ old('note') }}" maxlength="500" placeholder="VD: thực hành tại nhà máy 2 tháng cuối" class="input input-bordered input-sm w-full"></label>
             <div class="flex gap-2 justify-end md:col-span-2">
@@ -141,3 +141,5 @@
 <div class="mt-4">{{ $orders->links() }}</div>
 @endif
 @endsection
+
+<x-form-widgets />

@@ -44,6 +44,36 @@ final class EvidenceReview
     }
 
     /**
+     * Minh chứng đã đi tới đâu trên đường từ lúc nộp đến lúc dùng để chấm.
+     *
+     * @return list<array{0: string, 1: string, 2: string}> tên bước, trạng thái (done, now, fail, todo), ghi chú
+     */
+    public static function steps(Evidence $evidence, bool $isUsed): array
+    {
+        $check  = $evidence->verification?->verification_status;
+        $mapped = $evidence->criterionMappings->contains('status', EvidenceCriterionMappingStatus::Confirmed);
+        $file   = match (true) {
+            $evidence->intake_status === EvidenceIntakeStatus::RejectedMalware => ['fail', 'Tệp không hợp lệ'],
+            $evidence->intake_status->isProcessing()                           => ['now', 'Đang kiểm tra'],
+            $evidence->files->isEmpty()                                        => ['done', 'Không có tệp'],
+            default                                                            => ['done', 'Đúng định dạng'],
+        };
+        $verified = match (true) {
+            $evidence->isUsableForScoring()           => ['done', $check->label()],
+            $check === null, $check === Status::Pending => [$file[0] === 'done' ? 'now' : 'todo', 'Đang chờ'],
+            default                                   => ['fail', $check->label()],
+        };
+
+        return [
+            ['Nộp', 'done', $evidence->received_at->format('d/m/Y')],
+            ['Kiểm tra tệp', ...$file],
+            ['Xác minh', ...$verified],
+            ['Gắn năng lực', ...($mapped ? ['done', 'Đã đồng ý'] : [$verified[0] === 'done' ? 'now' : 'todo', 'Chưa có'])],
+            ['Dùng để chấm', ...($isUsed ? ['done', 'Đã dùng'] : ['todo', 'Chưa dùng'])],
+        ];
+    }
+
+    /**
      * Các năng lực đã chấm (phiếu đã chốt) dựa vào minh chứng này. Cấp chỉ đưa ra khi người xem mở được kết quả đó.
      *
      * @return Collection<int, object{name: string, node: ?TwinStateNode, status: string, stale: bool}>

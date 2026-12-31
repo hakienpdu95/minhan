@@ -16,7 +16,7 @@
         <tbody>
             @forelse ($evidences as $evidence)
             <tr>
-                <td><span class="font-medium">{{ $evidence->title }}</span><span class="block text-xs text-base-content/70">{{ $evidence->evidence_category->label() }}</span></td>
+                <td><span class="font-medium">{{ $evidence->title }}</span><span class="block text-xs text-base-content/70">{{ $evidence->evidence_category->label() }}{{ $evidence->description ? ': ' . Str::limit($evidence->description, 90) : '' }}</span></td>
                 <td>{{ $evidence->person->full_name }}<span class="block text-xs text-base-content/70">{{ $evidence->organization->name }}</span></td>
                 <td>
                     @forelse ($evidence->criterionMappings as $mapping)
