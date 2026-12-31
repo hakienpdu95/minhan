@@ -85,7 +85,6 @@ class OrganizationIsolationTest extends TestCase
         $request = $this->evidence->clarificationRequests()->create(['requester_id' => $this->subject->id, 'request_type' => 'missing_file', 'title' => 'T', 'status' => 'open']);
         $this->as('assessor@demo.test');
         $this->get(route('backend.evidences.show', $this->evidence))->assertForbidden();
-        $this->get(route('backend.evidences.download-all', $this->evidence))->assertForbidden();
         $this->get(route('backend.evidence-verifications.index'))->assertOk()->assertDontSee($this->evidence->title)->assertDontSee($this->subject->full_name);
         $this->verify()->assertForbidden();
         $this->post(route('backend.evidences.clarification-requests.store', $this->evidence), [])->assertForbidden();

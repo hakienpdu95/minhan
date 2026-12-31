@@ -55,7 +55,7 @@ class ExpireEvidenceVerificationsJob implements ShouldQueue
             'from_status'       => $fromStatus,
             'to_status'         => EvidenceVerificationStatus::Expired->value,
             'transitioned_by'   => null,
-            'transition_reason' => 'Tự động hết hiệu lực theo expiry_date',
+            'transition_reason' => 'Quá hạn hiệu lực ' . $verification->expiry_date->format('d/m/Y'),
             'transitioned_at'   => now(),
         ]);
         $flagged = app(HandleEvidenceRevocationAction::class)->handle($evidence); // gắn cảnh báo vào Bản sao số đang dựa trên minh chứng này

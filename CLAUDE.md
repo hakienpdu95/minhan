@@ -164,6 +164,7 @@ Người đã gộp: mỗi dòng cần đồng ý của chính dòng đó. Cờ 
 ### Minh chứng và đợt đánh giá
 
 Năng lực mà người nộp chọn (`SubmissionGuide`, theo hồ sơ vị trí đang giữ) chỉ là ánh xạ nháp, người xác minh đồng ý mới dùng để chấm.
+Xác minh, đồng ý tiêu chí, hỏi thêm đều làm ở trang chi tiết minh chứng; hàng chờ chỉ là danh sách. Câu "dùng để chấm được không" chỉ viết ở `EvidenceReview::standing()`.
 Trạng thái đợt đánh giá suy từ các phiếu bằng `AppraisalCycle::refreshStatus()`, gọi sau khi giao, xóa phân công, chốt hoặc hủy phiếu.
 Không còn cụm tải ảnh dùng chung (Media Library, Jodit); tệp duy nhất người dùng nộp là tệp minh chứng.
 

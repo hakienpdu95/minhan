@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalAssignment;
 use Modules\Evidence\Enums\EvidenceCategory;
+use Modules\Evidence\Enums\EvidenceCriterionMappingStatus;
 use Modules\Evidence\Enums\EvidenceIntakeStatus;
 use Modules\Evidence\Enums\EvidenceScanResult;
 use Modules\Evidence\Enums\EvidenceVerificationStatus;
@@ -74,6 +75,12 @@ class Evidence extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    /** Tài khoản đã nộp; khác chủ minh chứng khi đơn vị nộp thay. */
+    public function submitter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'submitted_by');
+    }
+
     public function source(): BelongsTo
     {
         return $this->belongsTo(EvidenceSource::class, 'evidence_source_id');
@@ -114,6 +121,18 @@ class Evidence extends Model
     public function isUsableForScoring(): bool
     {
         return in_array($this->verification?->verification_status, [EvidenceVerificationStatus::Verified, EvidenceVerificationStatus::PartiallyVerified], true);
+    }
+
+    /** Có ít nhất một tiêu chí được người xác minh đồng ý. */
+    public function isMapped(): bool
+    {
+        return $this->criterionMappings()->where('status', EvidenceCriterionMappingStatus::Confirmed)->exists();
+    }
+
+    /** Không còn giá trị nên nộp được bản thay thế: bị từ chối, thu hồi hoặc hết hạn. */
+    public function isReplaceable(): bool
+    {
+        return in_array($this->verification?->verification_status, [EvidenceVerificationStatus::Rejected, EvidenceVerificationStatus::Revoked, EvidenceVerificationStatus::Expired], true);
     }
 
     /** Chính chủ đã thu hồi thì là quyết định cuối: không ai xác minh lại được, muốn dùng tiếp phải nộp bản mới. Đọc từ lịch sử trạng thái, không cần cột riêng. */

@@ -25,7 +25,7 @@ class EvidenceClarificationRequestController extends Controller
 
         $action->handle($evidence, $requester, $data);
 
-        return redirect()->route('backend.evidence-verifications.index')
+        return redirect()->route('backend.evidences.show', $evidence)
             ->with('success', 'Đã gửi yêu cầu làm rõ cho minh chứng "' . $evidence->title . '".');
     }
 
