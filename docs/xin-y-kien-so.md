@@ -34,7 +34,8 @@ dữ liệu đã lưu chưa bị xóa.
 
 **Phương án đề xuất.**
 - Người dân nộp yêu cầu tại xã; cán bộ ghi nhận trong 2 ngày làm việc. Hồ sơ ẩn ngay khi ghi nhận.
-- Trong 30 ngày sau đó, xóa họ tên và số định danh, để phần còn lại không gắn trực tiếp với người đó. Phần mềm chưa có bước này, sẽ làm khi được duyệt.
+- Trong 30 ngày sau đó, xóa họ tên và số định danh, để phần còn lại không gắn trực tiếp với người đó. Phần mềm đã có bước này nhưng đang tắt, chỉ bật với số ngày được duyệt.
+- Năm sinh, xã và nghề vẫn còn trong hồ sơ chi tiết, nên ở xã ít người vẫn có thể đoán ra. Đề nghị pháp chế cho biết có phải xóa cả phần này không.
 - Giữ phiếu đồng ý và phiếu yêu cầu rút để làm bằng chứng, thời hạn lưu do pháp chế quyết định.
 
 ☐ Đồng ý  ☐ Điều chỉnh: ………………………………………………

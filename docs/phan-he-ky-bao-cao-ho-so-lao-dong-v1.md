@@ -24,8 +24,8 @@ pháp chế cho quy tắc "số đã chốt vẫn tính cả người rút đồ
 
 - `consents` + `consent_scopes`: căn cứ theo mục đích, từng nhóm dữ liệu (số định danh, lao động, dân tộc, khuyết
   tật). Thiếu căn cứ còn hiệu lực thì model từ chối ghi.
-- Rút đồng ý có hiệu lực ngay với việc ghi và xem (hồ sơ ẩn khỏi danh sách); dữ liệu đã lưu chưa bị xóa vật lý,
-  chờ quy định về ẩn danh/xóa.
+- Rút đồng ý có hiệu lực ngay với việc ghi và xem (hồ sơ ẩn khỏi danh sách); họ tên và số định danh
+  xóa sau một thời hạn, xem "Xóa danh tính" bên dưới.
 - Dân tộc, khuyết tật chỉ đọc qua `SensitiveLaborDataReader`: cần quyền `labor.sensitive_view` (chưa gán cho vai
   trò nào), lý do, căn cứ còn hiệu lực. Không ghi được nhật ký thì không trả dữ liệu.
 - Màn hình: `/dashboard/reporting-periods` (gửi: `business_admin`, duyệt: `regulator`), `/dashboard/my-consents`,
@@ -47,6 +47,18 @@ pháp chế cho quy tắc "số đã chốt vẫn tính cả người rút đồ
   hoặc sửa số lượng gần nhất (`entered_by`); dòng nạp bằng lệnh không có người nhập nên ai có quyền cũng xác nhận được.
 - Phiếu giấy: chỉ cho người không có tài khoản; phiếu ký trước lần thay đổi gần nhất bị từ chối. Phiên bản điều
   khoản lấy từ `config/identity.php`, đang là `mau-tam-chua-duyet`, chờ Sở Nội vụ/pháp chế duyệt mẫu.
+
+## Xóa danh tính sau khi rút đồng ý
+
+`App\Services\IdentityEraser`, lệnh `identity:erase-withdrawn`, chạy 02:30 hằng đêm. **Đang tắt**: bật bằng `IDENTITY_ERASE_AFTER_DAYS` (số ngày chờ) sau khi đơn vị
+triển khai duyệt thời hạn. Xem trước, không xóa gì: `php artisan identity:erase-withdrawn --dry-run --days=30`.
+
+- Xóa: họ tên, ảnh, số định danh (cả bản mã hóa và mã băm). Giữ: phiếu đồng ý, yêu cầu rút, nhật ký, dòng hồ sơ lao động, số tổng hợp đã chốt.
+- Chỉ xóa khi phiếu sau cùng đã bị rút, không còn căn cứ nào hiệu lực, và lần rút gần nhất đã quá số ngày chờ. Phiếu hết hạn, phiếu được thay hay rút một phần thì không tính.
+- Bỏ qua người có tài khoản, người thuộc tổ chức, người có minh chứng, đánh giá hoặc Bản sao số. Lệnh có báo số người bị bỏ qua.
+- Dòng hồ sơ còn năm sinh, xã, nghề nên ở xã nhỏ vẫn có thể đoán ra người. Hồ sơ kỳ đã chốt bị trigger khóa, muốn xóa cả phần này phải làm riêng.
+- Xóa xong thì hệ thống không nhận ra người cũ: phiếu giấy ký **trước** ngày rút nếu nộp lại sẽ được nhận như phiếu của người mới. Cán bộ phải kiểm tra ngày trên phiếu.
+- Bản sao lưu CSDL vẫn còn danh tính cho tới khi bản đó hết hạn lưu. Khôi phục bản cũ thì phải chạy lại lệnh này.
 
 ## Giới hạn đã biết
 

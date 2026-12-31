@@ -14,7 +14,7 @@ cấu hình, giá trị mặc định là hiện trạng.
 | # | Cần quyết định | Hiện phần mềm đang làm |
 |---|---|---|
 | 1 | Duyệt mẫu phiếu đồng ý, nêu rõ cả trình độ, bằng cấp, kỹ năng số, BHXH, nhu cầu học nghề | Mẫu tạm, chưa duyệt |
-| 2 | Người dân rút đồng ý thì dữ liệu đã lưu được xóa hay ẩn danh, trong bao lâu | Ẩn khỏi danh sách ngay, chưa xóa |
+| 2 | Người dân rút đồng ý thì dữ liệu đã lưu được xóa hay ẩn danh, trong bao lâu | Ẩn ngay. Lệnh xóa họ tên, số định danh đã có nhưng đang tắt, chờ duyệt số ngày (`IDENTITY_ERASE_AFTER_DAYS`) |
 | 3 | Số của kỳ đã chốt có vẫn tính người rút đồng ý sau đó không | Vẫn tính, vì số đã chốt không đổi |
 | 4 | Ai được xem dữ liệu nhạy cảm (dân tộc, khuyết tật) | Chưa vai trò nào có quyền |
 

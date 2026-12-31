@@ -41,6 +41,12 @@ Schedule::command('evidence:expire-verifications')
     ->dailyAt('01:00')
     ->onOneServer();
 
+// Xóa danh tính người đã rút đồng ý; không làm gì khi chưa đặt IDENTITY_ERASE_AFTER_DAYS
+Schedule::command('identity:erase-withdrawn')
+    ->name('identity:erase-withdrawn')
+    ->dailyAt('02:30')
+    ->onOneServer();
+
 // File CSV tải lên rồi bỏ dở ở bước xem trước
 Schedule::call(fn () => app(WebImport::class)->purge())->hourly()->name('imports:purge-staged');
 

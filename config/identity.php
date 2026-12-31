@@ -14,4 +14,10 @@ return [
      */
     'consent_policy_version' => 'mau-tam-chua-duyet',
 
+    /*
+     * Số ngày chờ sau khi người dân rút toàn bộ đồng ý thì xóa họ tên, số định danh (lệnh identity:erase-withdrawn, chạy hằng đêm).
+     * Để trống = tắt. Chỉ đặt khi đơn vị triển khai đã duyệt thời hạn: xóa rồi không khôi phục được.
+     */
+    'erase_after_withdrawal_days' => env('IDENTITY_ERASE_AFTER_DAYS'),
+
 ];
