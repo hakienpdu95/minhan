@@ -13,6 +13,17 @@
     $position = $person?->position;
     $you      = $isSubject ? 'bạn' : 'người này';
 
+    // Kết quả chỉ dựa vào nhận định của người chấm thì phải nói rõ.
+    $weighted   = $current ? $snapshots->firstWhere('id', $current->id)?->inputs->filter(fn ($i) => (float) $i->contribution_weight > 0) : null;
+    $noEvidence = $weighted?->isNotEmpty() && $weighted->every(fn ($i) => ($i->criterionResult?->resultEvidences ?? collect())->every(fn ($used) => $used->mapping_id === null));
+    $lacking    = $level !== null && $target !== null ? $levels->filter(fn ($step) => $step->level_value > $level && $step->level_value <= $target) : collect();
+    $groups     = $person ? [
+        'Còn thiếu'                => $person->gaps,
+        'Chưa kết luận được'       => $person->unclear,
+        'Đã đáp ứng'               => $person->items->where('category', GapCategory::Met),
+        'Vị trí không bắt buộc'    => $person->items->filter(fn ($i) => $i->category === null && $i->nodeId !== null),
+    ] : [];
+
     $headline = match (true) {
         $current === null                       => 'Chưa có kết quả.',
         $item?->category === GapCategory::Expired => "Kết quả đang ghi là {$current->levelLabel()}, nhưng minh chứng dùng để chấm không còn hiệu lực.",
@@ -25,7 +36,7 @@
         $current === null                         => 'Cần ít nhất một phiếu đánh giá của quản lý hoặc chuyên gia được chốt.',
         $item?->category === GapCategory::Expired => 'Cần nộp minh chứng thay thế và chấm lại trong một đợt đánh giá mới.',
         $level === null                           => 'Cần bổ sung minh chứng, rồi chấm lại trong đợt đánh giá tiếp theo.',
-        $target !== null && $level < $target      => 'Xem tiêu chí của các cấp còn thiếu ở thang bên dưới, bồi dưỡng và nộp minh chứng cho những tiêu chí đó.',
+        $target !== null && $level < $target      => 'Bồi dưỡng theo các tiêu chí dưới đây, nộp minh chứng cho từng tiêu chí, rồi chấm lại ở đợt đánh giá sau.',
         ($current->confidence_level ?? 3) < 3     => 'Kết quả chưa thật chắc. Nên bổ sung minh chứng đã xác minh trước lần đánh giá sau.',
         default                                   => null,
     };
@@ -34,12 +45,27 @@
 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
     <div>
         <h1 class="text-2xl font-bold text-base-content">{{ $node->person->full_name }}</h1>
-        <p class="text-sm text-base-content/70 mt-0.5">{{ $position ?? 'Chưa có hồ sơ vị trí' }} · {{ $node->organization->name }}@if ($person?->required) · Đạt {{ $person->met }}/{{ $person->required }} năng lực vị trí yêu cầu @endif</p>
+        <p class="text-sm text-base-content/70 mt-0.5">{{ $position ?? 'Chưa có hồ sơ vị trí' }} · {{ $node->organization->name }}</p>
     </div>
     <div class="flex flex-wrap gap-2">
         <a href="{{ $isSubject ? route('backend.twin.my') : route('backend.twin.nodes.index') }}" class="btn btn-ghost btn-sm">Về danh sách</a>
     </div>
 </div>
+
+@if ($person?->required)
+<section class="card bg-base-100 border border-base-200 p-5 mb-4" aria-label="Tổng quan">
+    <p class="text-lg font-semibold">Đạt {{ $person->met }}/{{ $person->required }} năng lực vị trí yêu cầu{{ $person->gaps->isNotEmpty() ? ", còn thiếu {$person->gaps->count()}" : '' }}{{ $person->unclear->isNotEmpty() ? ", chưa kết luận được {$person->unclear->count()}" : '' }}.</p>
+    <div class="flex h-2 rounded-full overflow-hidden bg-base-200 mt-3" aria-hidden="true">
+        <div class="bg-success" style="width: {{ $person->met / $person->required * 100 }}%"></div>
+        <div class="bg-warning" style="width: {{ $person->gaps->count() / $person->required * 100 }}%"></div>
+    </div>
+    @if ($person->gaps->isNotEmpty())
+    @can('gap_dev.manage')
+    <p class="text-sm mt-3">Muốn đặt lớp bồi dưỡng cho nhiều người cùng thiếu: <a href="{{ route('backend.gap-summaries.index') }}" class="link">lập bản tổng hợp khoảng cách</a>.</p>
+    @endcan
+    @endif
+</section>
+@endif
 
 @if (! $item)
 <div class="alert py-2 px-4 mb-4 text-sm">Đây là kết quả của dòng hồ sơ đã gộp, giữ lại để tra cứu, không phải kết quả chính thức.</div>
@@ -49,20 +75,22 @@
     @if ($person)
     <nav class="card bg-base-100 border border-base-200 p-2" aria-label="Các năng lực của {{ $you }}">
         <h2 class="font-semibold px-3 py-2">Các năng lực của {{ $you }}</h2>
+        @foreach ($groups as $label => $rows)
+        @continue($rows->isEmpty())
+        <h3 class="px-3 pt-3 pb-1 text-xs font-semibold text-base-content/70">{{ $label }} ({{ $rows->count() }})</h3>
         <ul>
-            @foreach ($person->items as $row)
+            @foreach ($rows as $row)
             @php $selected = $row->nodeId === $node->id; @endphp
             <li>
                 @if ($row->nodeId)<a href="{{ route('backend.twin.nodes.show', $row->nodeId) }}" @if ($selected) aria-current="page" @endif class="block rounded-lg px-3 py-2 hover:bg-base-200 {{ $selected ? 'bg-base-200' : '' }}">@else<div class="px-3 py-2">@endif
                     <span class="block text-sm {{ $selected ? 'font-semibold' : '' }}">{{ $row->name }}</span>
-                    <span class="flex flex-wrap items-center justify-between gap-2 mt-0.5 text-xs text-base-content/70">
-                        <span>{{ $row->nodeId ? $row->label : 'Chưa có' }}{{ $row->target ? ", cần L{$row->target}" : '' }}</span>
-                        @include('twin::nodes._verdict', ['item' => $row])
-                    </span>
+                    @include('twin::nodes._ladder', ['level' => $row->level, 'target' => $row->target])
+                    <span class="block mt-0.5 text-xs text-base-content/70">{{ $row->category === GapCategory::Expired ? 'Cần chấm lại' : ($row->nodeId ? $row->label : 'Chưa có kết quả') }}{{ $row->target ? ", vị trí cần L{$row->target}" : '' }}</span>
                 @if ($row->nodeId)</a>@else</div>@endif
             </li>
             @endforeach
         </ul>
+        @endforeach
     </nav>
     @endif
 
@@ -76,34 +104,44 @@
 
             <p class="text-base font-medium mt-4">{{ $headline }}</p>
             @if ($next)
-            <p class="text-sm mt-1"><strong class="font-medium">Việc tiếp theo:</strong> {{ $next }}
+            <p class="text-sm mt-1"><strong>Việc tiếp theo:</strong> {{ $next }}
                 @if ($isSubject)@can('create', \Modules\Evidence\Models\Evidence::class)<a href="{{ route('backend.evidences.create') }}" class="link">Nộp minh chứng</a>@endcan @endif</p>
             @endif
             @if ($current)
-            <p class="text-sm text-base-content/70 mt-1">Điểm {{ $current->numeric_score ?? 'chưa có' }}{{ $current->numeric_score !== null ? '/5' : '' }} · Độ tin cậy: {{ Str::lower(TwinOverview::confidenceLabel($current->confidence_level)) }} · Có kết quả ngày {{ $current->created_at->format('d/m/Y') }}</p>
+            <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4 text-sm">
+                <div><dt class="text-base-content/70">Hiện có</dt><dd class="text-xl font-semibold">{{ $current->levelLabel() }}</dd></div>
+                <div><dt class="text-base-content/70">Vị trí cần</dt><dd class="text-xl font-semibold">{{ $target ? "L{$target}" : 'Không bắt buộc' }}</dd></div>
+                <div><dt class="text-base-content/70">Điểm</dt><dd class="text-xl font-semibold">{{ $current->numeric_score !== null ? number_format((float) $current->numeric_score, 1, ',', '.') . '/5' : 'Chưa có' }}</dd></div>
+                <div><dt class="text-base-content/70">Độ tin cậy</dt><dd class="text-xl font-semibold">{{ TwinOverview::confidenceLabel($current->confidence_level) }}</dd></div>
+            </dl>
+            <p class="text-sm mt-3">Có kết quả ngày {{ $current->created_at->format('d/m/Y') }}.{{ $noEvidence ? ' Chưa có minh chứng nào kèm theo, kết quả chỉ dựa vào nhận định của người chấm.' : '' }}</p>
+            @endif
+
+            @if ($lacking->isNotEmpty())
+            <h3 class="font-medium mt-5">Cần làm được gì để đạt L{{ $target }}</h3>
+            @foreach ($lacking as $step)
+            <div class="mt-2 border-l-4 border-l-warning pl-3 text-sm">
+                <p class="font-medium">{{ $step->level_code }}: {{ $step->general_behavior }}</p>
+                @foreach ($step->criteria as $criterion)<x-criterion-text :text="$criterion->description" class="mt-1" />@endforeach
+            </div>
+            @endforeach
             @endif
 
             @if ($levels->isNotEmpty())
-            <h3 class="font-medium mt-5 mb-2">Thang cấp độ</h3>
-            <ol class="space-y-1">
-                @foreach ($levels as $step)
-                @php $isNow = $level === $step->level_value; @endphp
-                @php $isLacking = $level !== null && $target !== null && $step->level_value > $level && $step->level_value <= $target; @endphp
-                <li class="rounded-lg border px-3 py-2 text-sm {{ $isNow ? 'border-primary bg-primary/5' : ($isLacking ? 'border-warning' : 'border-base-200') }}">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <strong>{{ $step->level_code }}</strong><span>{{ $step->general_behavior }}</span>
-                        @if ($isNow)<span class="badge badge-sm badge-primary">{{ $item?->category === GapCategory::Expired ? 'Đang ghi, cần chấm lại' : 'Hiện có' }}</span>@endif
-                        @if ($target === $step->level_value)<span class="badge badge-sm badge-outline">Vị trí cần</span>@endif
-                    </div>
-                    @if ($step->criteria->isNotEmpty())
-                    <details @if ($isLacking) open @endif class="mt-1">
-                        <summary class="cursor-pointer text-xs text-base-content/70 w-fit">{{ $isLacking ? 'Tiêu chí cần đạt' : 'Tiêu chí' }} ({{ $step->criteria->count() }})</summary>
-                        <ul class="list-disc pl-5 mt-1 space-y-0.5">@foreach ($step->criteria as $criterion)<li>{{ $criterion->description }}</li>@endforeach</ul>
-                    </details>
-                    @endif
-                </li>
-                @endforeach
-            </ol>
+            <details class="mt-5 text-sm">
+                <summary class="cursor-pointer w-fit link">Xem cả thang cấp độ của năng lực này</summary>
+                <ol class="mt-2 divide-y divide-base-200">
+                    @foreach ($levels as $step)
+                    <li class="py-2">
+                        <p class="flex flex-wrap items-center gap-2"><strong>{{ $step->level_code }}</strong> {{ $step->general_behavior }}
+                            @if ($level === $step->level_value)<span class="badge badge-sm badge-primary">{{ $item?->category === GapCategory::Expired ? 'Đang ghi, cần chấm lại' : 'Hiện có' }}</span>@endif
+                            @if ($target === $step->level_value)<span class="badge badge-sm badge-outline">Vị trí cần</span>@endif
+                        </p>
+                        @foreach ($step->criteria as $criterion)<x-criterion-text :text="$criterion->description" class="mt-1 text-base-content/80" />@endforeach
+                    </li>
+                    @endforeach
+                </ol>
+            </details>
             @endif
         </section>
 

@@ -36,7 +36,7 @@
 <div class="alert alert-warning py-3 px-4 mb-4 text-sm">
     <div>
         <p class="font-semibold">Nộp lại cho "{{ $resubmitOf->title }}"</p>
-        @if ($reason = $resubmitOf->stateTransitions()->latest('transitioned_at')->first()?->transition_reason)<p class="mt-1">Lý do chưa được chấp nhận: {{ $reason }}</p>@endif
+        @if ($reason = $resubmitOf->stateTransitions()->latest('transitioned_at')->first()?->transition_reason)<p class="mt-1">Lý do bản cũ không dùng được: {{ $reason }}</p>@endif
         <p class="mt-1">Bản cũ vẫn được giữ trong lịch sử.</p>
     </div>
 </div>

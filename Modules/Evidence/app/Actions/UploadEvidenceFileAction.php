@@ -14,7 +14,6 @@ use Modules\Evidence\Data\StoreEvidenceCriterionMappingData;
 use Modules\Evidence\Data\UploadEvidenceFileData;
 use Modules\Evidence\Enums\EvidenceIntakeStatus;
 use Modules\Evidence\Enums\EvidenceSourceCategory;
-use Modules\Evidence\Enums\EvidenceVerificationStatus;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceSource;
 use Modules\Evidence\Support\EvidenceSubmissionPolicy;
@@ -100,9 +99,7 @@ class UploadEvidenceFileAction
             ->where('organization_id', $organizationId)
             ->first();
 
-        $rejectable = [EvidenceVerificationStatus::Rejected->value, EvidenceVerificationStatus::Revoked->value];
-
-        if (! $original || ! $original->verification || ! in_array($original->verification->verification_status->value, $rejectable, true)) {
+        if (! $original?->isReplaceable()) {
             throw ValidationException::withMessages([
                 'resubmitted_from_evidence_id' => 'Minh chứng gốc không hợp lệ để nộp lại.',
             ]);

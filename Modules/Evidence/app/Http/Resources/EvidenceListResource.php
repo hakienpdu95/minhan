@@ -36,10 +36,8 @@ class EvidenceListResource extends JsonResource
             'received_at' => $this->received_at?->format('d/m/Y'),
 
             'show_url'          => route('backend.evidences.show', $this->resource),
-            'download_all_url'  => route('backend.evidences.download-all', $this->resource),
             'delete_url'        => route('backend.evidences.destroy', $this->resource),
             'can_delete'        => $request->user()?->can('delete', $this->resource) ?? false,
-            'has_valid_file'    => $this->files->contains(fn ($f) => $f->isValid()),
         ];
     }
 }

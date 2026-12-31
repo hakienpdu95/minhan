@@ -24,8 +24,6 @@ class StoreEvidenceCriterionMappingAction
             $mapping = $evidence->criterionMappings()->create([
                 'criterion_id'      => $data->criterion_id,
                 'mapping_source'    => EvidenceCriterionMappingSource::Manual->value,
-                'relevance_score'   => $data->relevance_score,
-                'confidence_score'  => $data->confidence_score,
                 'status'            => $actor->can('evidence.verify') && ! $actor->person?->owns($evidence->person_id) && $evidence->submitted_by !== $actor->id // không tự xác nhận ánh xạ của mình
                     ? EvidenceCriterionMappingStatus::Confirmed->value
                     : EvidenceCriterionMappingStatus::Draft->value,

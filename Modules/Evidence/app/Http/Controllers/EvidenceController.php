@@ -23,6 +23,7 @@ use Modules\Evidence\Enums\EvidenceSourceCategory;
 use Modules\Evidence\Enums\EvidenceVerificationStatus;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceFile;
+use Modules\Evidence\Support\EvidenceReview;
 use Modules\Evidence\Support\EvidenceSubmissionPolicy;
 use Modules\Evidence\Support\SubmissionGuide;
 use Modules\Organization\Services\MembershipSyncService;
@@ -79,7 +80,8 @@ class EvidenceController extends Controller
             'source',
             'person',
             'organization',
-            'verification',
+            'submitter',
+            'verification.verifier',
             'stateTransitions' => fn ($q) => $q->latest('transitioned_at'),
             'stateTransitions.transitionedByUser',
             'clarificationRequests' => fn ($q) => $q->latest('created_at'),
@@ -89,7 +91,19 @@ class EvidenceController extends Controller
             'resubmissions',
         ]);
 
-        return view('evidence::evidences.show', compact('evidence'));
+        $user      = auth()->user();
+        $isOwner   = (bool) $user->person?->owns($evidence->person_id);
+        $canVerify = $user->can('verify', $evidence) && ! $evidence->isWithdrawnByOwner();
+
+        return view('evidence::evidences.show', [
+            'evidence'  => $evidence,
+            'isOwner'   => $isOwner,
+            'canVerify' => $canVerify,
+            'standing'  => EvidenceReview::standing($evidence, $isOwner, $canVerify),
+            'usage'     => EvidenceReview::usage($evidence, $user, $isOwner),
+            // Tiêu chí gắn được: theo yêu cầu vị trí người này đang giữ, như lúc nộp.
+            'guide'     => collect(SubmissionGuide::for($evidence->person->groupIds(), [$evidence->organization_id])['profiles'])->values(),
+        ]);
     }
 
     public function create(Request $request)
@@ -101,8 +115,7 @@ class EvidenceController extends Controller
                 ->whereIn('person_id', Person::groupOf($request->user()->person?->id))
                 ->first();
 
-            $rejectable = ['rejected', 'revoked'];
-            if (! $resubmitOf || ! $resubmitOf->verification || ! in_array($resubmitOf->verification->verification_status->value, $rejectable, true)) {
+            if (! $resubmitOf?->isReplaceable()) {
                 abort(403, 'Minh chứng gốc không hợp lệ để nộp lại.');
             }
         }
@@ -178,29 +191,6 @@ class EvidenceController extends Controller
         $this->recordAccess($evidence, 'downloaded', ['file_id' => $file->id]);
 
         return Storage::disk($file->storage_disk)->download($file->file_path, $file->original_file_name);
-    }
-
-    public function downloadAll(Evidence $evidence)
-    {
-        $this->authorize('view', $evidence);
-
-        $evidence->assertReadableBy(auth()->user());
-        $files = $evidence->files()->with('latestScan')->get()->filter(fn (EvidenceFile $f) => $f->isValid());
-
-        abort_if($files->isEmpty(), 404);
-
-        $this->recordAccess($evidence, 'downloaded', ['files' => $files->count()]);
-
-        $zipPath = tempnam(sys_get_temp_dir(), 'evidence_') . '.zip';
-
-        $zip = new \ZipArchive();
-        $zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
-        foreach ($files as $file) {
-            $zip->addFromString($file->original_file_name, Storage::disk($file->storage_disk)->get($file->file_path));
-        }
-        $zip->close();
-
-        return response()->download($zipPath, Str::slug($evidence->title) . '.zip')->deleteFileAfterSend(true);
     }
 
     public function destroy(Evidence $evidence, DestroyEvidenceAction $action): RedirectResponse

@@ -156,3 +156,9 @@ Test qua HTTP thật (không phải suy đoán): chủ sở hữu tự đề xu�
 `mapping_source=manual` đúng; Assessor thấy trong khối "Ngữ cảnh đánh giá" ở trang hàng chờ → bấm Xác nhận
 → `status=confirmed`; Assessor tự map trực tiếp → thẳng `confirmed` không qua `draft`. Đã dọn sạch dữ liệu
 test (kể cả 1 `Criterion` tạo tạm vì DB chưa có criteria thật tại thời điểm test).
+
+## Cập nhật 31/12/2026
+
+Trang chi tiết minh chứng là nơi duy nhất để xem, xác minh, đồng ý tiêu chí và hỏi thêm người nộp. Đã gỡ `ListMappableCriteriaQuery`/`Handler`
+(liệt kê mọi tiêu chí của mọi khung): danh sách tiêu chí nay lấy theo hồ sơ vị trí, dùng chung `SubmissionGuide` với lúc nộp. Đã gỡ ô nhập
+`relevance_score`, `confidence_score` và `verification_method` vì không nơi nào dùng; cột trong CSDL giữ nguyên. Minh chứng hết hạn nộp lại được.
