@@ -45,7 +45,10 @@ class IdentityEraser
     /** @return Builder<Person> người tới hạn, chưa xóa */
     public function due(int $days): Builder
     {
-        $query = $this->withdrawn(now()->subDays($days))->whereNull('user_id');
+        // Người có nhiều dòng đã gộp chỉ được xóa khi mọi dòng đã rút hết; dòng nào chưa từng có phiếu thì không cản.
+        $query = $this->withdrawn(now()->subDays($days))->whereNull('user_id')
+            ->whereNotExists(fn (QueryBuilder $q) => $this->relatives($q)->where(fn (QueryBuilder $w) => $w->whereNotNull('rel.user_id')
+                ->orWhereExists(fn (QueryBuilder $c) => $c->from('consents')->whereColumn('consents.person_id', 'rel.id')->where(fn (QueryBuilder $open) => $this->stillOpen($open, now()->subDays($days))))));
         foreach (self::OTHER_USES as $table => $columns) {
             foreach ($columns as $column) {
                 $query->whereNotExists(fn (QueryBuilder $q) => $q->from($table)->whereColumn("{$table}.{$column}", 'persons.id'));
@@ -90,8 +93,19 @@ class IdentityEraser
                 ->where(fn (QueryBuilder $w) => $w->whereColumn('newer.created_at', '>', 'consents.created_at')
                     ->orWhere(fn (QueryBuilder $same) => $same->whereColumn('newer.created_at', 'consents.created_at')->whereColumn('newer.id', '>', 'consents.id')))))
             // Còn căn cứ nào hiệu lực (kể cả theo luật), hoặc còn lần rút nào chưa đủ ngày chờ, thì chưa xóa.
-            ->whereDoesntHave('consents', fn (Builder $q) => $q->where(fn (Builder $w) => $w
-                ->where('withdrawn_at', '>', $before)
-                ->orWhere(fn (Builder $open) => $open->whereNull('withdrawn_at')->where(fn (Builder $e) => $e->whereNull('expires_at')->orWhere('expires_at', '>', now())))));
+            ->whereDoesntHave('consents', fn (Builder $q) => $q->where(fn (Builder $w) => $this->stillOpen($w, $before)));
+    }
+
+    private function stillOpen(Builder|QueryBuilder $query, CarbonInterface $before): void
+    {
+        $query->where('withdrawn_at', '>', $before)
+            ->orWhere(fn ($open) => $open->whereNull('withdrawn_at')->where(fn ($e) => $e->whereNull('expires_at')->orWhere('expires_at', '>', now())));
+    }
+
+    /** Các dòng khác của cùng một người. */
+    private function relatives(QueryBuilder $query): QueryBuilder
+    {
+        return $query->from('persons as rel')->whereColumn('rel.id', '!=', 'persons.id')
+            ->whereRaw('COALESCE(rel.merged_into_person_id, rel.id) = COALESCE(persons.merged_into_person_id, persons.id)');
     }
 }

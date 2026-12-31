@@ -28,6 +28,12 @@
         <h1 class="text-2xl font-bold flex flex-wrap items-center gap-2">{{ $period->name }} <span class="badge badge-sm {{ $period->status->badgeClass() }}">{{ $period->status->label() }}</span></h1>
         <p class="text-sm text-base-content/70 mt-1">{{ $period->starts_on->format('d/m/Y') }} – {{ $period->ends_on->format('d/m/Y') }} · mã <span class="font-mono">{{ $period->code }}</span></p>
         <p class="text-sm mt-1">{{ $note }}</p>
+        @if (! $locked && ! $pending && $me->can('reporting_period.submit'))
+        <form method="POST" action="{{ route('backend.reporting-periods.due', $period) }}" class="flex flex-wrap items-end gap-2 mt-2">@csrf @method('PUT')
+            <label class="flex flex-col w-40"><span class="text-xs font-medium mb-1">Hạn các đơn vị nộp</span><input name="due_on" value="{{ $period->due_on?->toDateString() }}" class="input input-bordered input-sm w-full fp-init"></label>
+            <button class="btn btn-outline btn-sm">Lưu hạn</button>
+        </form>
+        @elseif ($period->due_on)<p class="text-sm mt-1">Hạn các đơn vị nộp: {{ $period->due_on->format('d/m/Y') }}</p>@endif
     </div>
     <div class="flex flex-wrap items-center gap-2">
         @if ($locked)
@@ -62,6 +68,7 @@
     <div class="card bg-base-100 border border-base-200 p-4 sm:px-6"><dt class="text-sm">{{ $label }}</dt><dd><span class="text-2xl font-semibold">{{ $format($figures[$key] ?? null) }}</span><span class="block text-sm text-base-content/70">{{ $about }}</span></dd></div>
     @endforeach
 </dl>
+@if ($fix = Navigation::link('backend.period-corrections.index', $me, ['period' => $period->id]))<p class="text-sm mt-3">{{ $corrections ? "Kỳ này đã có {$corrections} lần đính chính được duyệt; số ở trên là số sau đính chính." : 'Phát hiện sai sau khi chốt thì lập đính chính.' }} <a href="{{ $fix }}" class="link link-primary">Đính chính số liệu</a></p>@endif
 <p class="text-sm text-base-content/70 mt-3">Số toàn tỉnh đã lưu cố định lúc chốt.@if (in_array(null, array_map(fn ($key) => $figures[$key] ?? null, ['total', 'demand', 'offerings_confirmed']), true)) Dấu – là số chưa được lưu khi chốt kỳ này.@endif</p>
 @else
 <section class="card bg-base-100 border border-base-200" aria-label="Số liệu đã thu">

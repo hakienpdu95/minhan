@@ -91,7 +91,7 @@ class PaperConsentAndLaborProfileTest extends TestCase
         $this->submit(['signed_on' => today()->subDays(9)->toDateString()])->assertSessionHasErrors();
 
         PersonIdentifier::findPersonByValue(self::NUMBER)->update(['user_id' => User::where('email', 'regulator@demo.test')->value('id')]);
-        $this->submit()->assertSessionHasErrors();
+        $this->submit()->assertSessionHasNoErrors(); // có tài khoản vẫn ký giấy được
     }
 
     public function test_old_paper_cannot_revive_withdrawn_consent(): void

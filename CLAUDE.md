@@ -38,6 +38,7 @@ php artisan sample:training-exchange              # cơ sở đào tạo, đơn 
 php artisan sample:candidates                      # điều kiện đầu vào và ứng viên giả lập của MAU-01; --remove để gỡ (gỡ trước pilot-positions)
 php artisan sample:open-framework                 # khung mẫu MAU-KHUNG đang hiệu lực để thử trang tra cứu, không nằm trong db:seed; --remove để gỡ
 php artisan import:job-descriptions                # vị trí, bản mô tả công việc và khung từ spec/normalized, dạng nháp; xem docs/chuan-hoa-vtvl-qd1089.md
+php artisan periods:remind-deadlines               # nhắc đơn vị sắp tới hạn nộp, chạy tự động 07:30 hằng ngày
 php artisan sample:previous-period                # kỳ giả lập 2026 đã chốt, để so sánh giữa các kỳ; --remove để gỡ
 ```
 
@@ -138,6 +139,11 @@ thì gỡ ở cả JSON, file migration đã sinh, và thêm migration xóa bả
 (**xóa sạch CSDL**), không dùng `migrate` trên CSDL trắng. `CHECK` không ghi được trong JSON: đặt ở migration của module, thêm riêng, không lồng
 trong điều kiện "cột chưa có". Trigger khóa kỳ đã chốt cũng vậy: bảng mới
 có `period_id` phải thêm trigger (`docs/phan-he-ky-bao-cao-ho-so-lao-dong-v1.md`). Giờ lưu trong CSDL là giờ Việt Nam. Sau `php artisan migration:sync` xem lại diff, nhất là cột khai bằng hằng số hoặc hàm phụ.
+
+### Hồ sơ lao động và người đã gộp
+
+Số tổng hợp chỉ đếm hồ sơ đã xác nhận, mỗi người một lần: dùng `LaborProfile::counted()`, không tự đếm. Kỳ đã chốt đọc qua `PublishedFigures`.
+Tìm dữ liệu của một người bằng `Person::groupOf($id)` hoặc `$person->owns($id)`, không so `person_id` trực tiếp: người đó có thể có dòng đã gộp. Luật: `docs/thiet-ke-buoc-2.md`.
 
 ### Nhật ký
 

@@ -54,6 +54,7 @@ return [
         P::CONSENT_RECORD->value,
         P::LABOR_VIEW->value,
         P::LABOR_MANAGE->value,
+        P::LABOR_CONFIRM->value,
         P::DEMAND_MANAGE->value,
         P::TRAINING_DATA_MANAGE->value,
         P::TRAINING_ORDER_PLACE->value,
@@ -62,6 +63,7 @@ return [
 
     R::SystemAdmin->value => [
         P::IAM_FULL->value,
+        P::PERSON_LINK->value,
         P::SYS_CONFIG_MANAGE->value,
         P::USERS_VIEW->value,
         P::USERS_HR->value,
@@ -80,6 +82,7 @@ return [
         P::CONSENT_RECORD->value,
         P::LABOR_VIEW->value,
         P::LABOR_MANAGE->value,
+        P::LABOR_CONFIRM->value,
     ],
 
     R::ZoneManager->value => [

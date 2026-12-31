@@ -7,7 +7,7 @@ policy chặn. Đổi nhóm không đổi đường dẫn, tên route, quyền h
 |---|---|---|
 | Tổng quan | Dashboard, Trang điều hành (`docs/phan-he-trang-dieu-hanh-v1.md`), Thông báo | `app/` |
 | Của tôi | Đồng ý của tôi; Bản sao số của tôi, Phiếu đánh giá của tôi (GĐ2) | `app/`, `Twin`, `Appraisal` |
-| Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Nạp từ file CSV, Tiến độ thu thập, Cung – cầu lao động | `app/` |
+| Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Nạp từ file CSV, Nộp số liệu, Tiến độ thu thập, Đính chính số liệu, Cung – cầu lao động | `app/` |
 | Kết nối đào tạo | Đặt hàng đào tạo (`docs/phan-he-ket-noi-dao-tao-v1.md`) | `app/` |
 | Vị trí & khung năng lực | Vị trí việc làm, Tra cứu khung năng lực (công khai), Khung năng lực (danh sách, tạo khung bằng tay hoặc file, duyệt), Hồ sơ vị trí, Ứng viên (`docs/phan-he-ung-vien-v1.md`), Phiên bản & Quy tắc (GĐ2) | `RoleProfile`, `CompetencyFramework`, `RulesEngine`, `app/` |
 | Đánh giá & phát triển | (GĐ2) Minh chứng, Hàng chờ xác minh, Đợt đánh giá, Bản sao số toàn hệ thống, Phân tích khoảng cách | `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |

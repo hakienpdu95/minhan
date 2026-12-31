@@ -60,7 +60,7 @@ class TwinNodeController extends Controller
         $snapshots = $handler->handle(new GetTwinNodeTimelineQuery($node));
         $targetCompetency = $targetHandler->handle(new GetTargetLevelQuery($node));
 
-        $isSubjectViewer = $request->user()->person !== null && $request->user()->person->id === $node->person_id;
+        $isSubjectViewer = $request->user()->person !== null && $request->user()->person->owns($node->person_id);
         $canVerifyHash = $request->user()->can('system.config');
 
         return view('twin::nodes.show', compact('node', 'snapshots', 'targetCompetency', 'isSubjectViewer', 'canVerifyHash'));

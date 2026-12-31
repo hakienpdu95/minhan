@@ -23,7 +23,7 @@ class RunGapAnalysisAction
     {
         return DB::transaction(function () use ($person, $roleProfile) {
             GapAnalysis::query()
-                ->where('person_id', $person->id)
+                ->whereIn('person_id', $person->groupIds())
                 ->where('role_profile_id', $roleProfile->id)
                 ->where('status', GapAnalysisStatus::Draft->value)
                 ->update(['status' => GapAnalysisStatus::Superseded->value]);
@@ -55,7 +55,7 @@ class RunGapAnalysisAction
     private function buildItem(GapAnalysis $analysis, Person $person, RoleProfileCompetency $rpc): GapAnalysisItem
     {
         $node = TwinStateNode::query()
-            ->where('person_id', $person->id)
+            ->whereIn('person_id', $person->groupIds())->official() // chuỗi của dòng chính là chuỗi chính thức
             ->where('competency_id', $rpc->competency_id)
             ->first();
 

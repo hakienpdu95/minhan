@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\AreaType;
 use App\Enums\DigitalSkillLevel;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
+use App\Enums\Gender;
 use App\Enums\QualificationLevel;
 use App\Enums\ReportingPeriodStatus;
 use App\Enums\SocialInsurance;
@@ -46,7 +48,8 @@ class PeriodReport
 
         return [
             $this->section('Tổng hợp', 'Số liệu chính', 'Mọi số đã lưu lúc chốt kỳ, kể cả đơn đặt hàng đào tạo; đơn gửi hoặc hoàn thành sau đó không tính vào đây.', ['Nội dung', 'Số liệu'], [
-                ['Hồ sơ lao động', $this->people($now['total'])],
+                ['Hồ sơ lao động đã xác nhận', $this->people($now['total'])],
+                ...($report['entered'] === null ? [] : [['Hồ sơ đã nhập, gồm cả hồ sơ chờ xác nhận không tính vào báo cáo', $report['entered']]]),
                 ['Đang làm việc', $this->people($report['status'][EmploymentStatus::Employed->value])],
                 ['Đang tìm việc', $this->people($now['seeking'])],
                 ['Tỷ lệ tìm việc trong số người làm việc và tìm việc (%)', $this->known($now['rate'])],
@@ -74,6 +77,7 @@ class PeriodReport
                     array_map(fn ($row) => [$row['name'], $row['needed'], $row['advanced']], $report['skills'])),
             ]),
             ...$this->trainingSections($report),
+            ...$this->corrections($report['corrections']),
             $this->supplyDemand('Theo xã, phường', 'Cung – cầu theo xã, phường', 'Người lao động tính theo nơi ở, nhu cầu tuyển tính theo nơi làm việc.', 'Xã, phường', $report['wards'], true),
         ];
     }
@@ -129,6 +133,12 @@ class PeriodReport
                 'Bảo hiểm xã hội'     => [$report['profile']['insurance'], SocialInsurance::cases()],
                 'Nhu cầu học nghề'    => [$report['profile']['wants'], ['yes' => 'Có nhu cầu', 'no' => 'Không có nhu cầu']],
             ];
+            // Kỳ chốt trước khi có các cách chia này thì không có số.
+            $groups += array_filter([
+                'Giới tính'               => [$report['profile']['gender'], Gender::cases()],
+                'Thành thị, nông thôn'    => [$report['profile']['area'], AreaType::cases()],
+                'Có tay nghề nhưng không có văn bằng, từ ' . config('reporting.skilled_min_years') . ' năm làm nghề' => [$report['profile']['skilled'], ['yes' => 'Có', 'no' => 'Không']],
+            ], fn (array $group) => $group[0] !== null);
         }
         $rows = [];
         foreach ($groups as $group => [$counts, $names]) {
@@ -141,6 +151,14 @@ class PeriodReport
         }
 
         return [$this->section('Lao động', 'Cơ cấu lao động', $report['profile'] === null ? 'Kỳ này chốt trước khi hệ thống lưu số về trình độ, kỹ năng số, BHXH.' : 'Theo thông tin người lao động khai.', ['Nhóm', 'Cách chia', 'Số người'], $rows)];
+    }
+
+    /** Số gốc luôn đi cùng số sau đính chính, để người đọc bản cũ đối chiếu được. */
+    private function corrections(array $cells): array
+    {
+        return $cells === [] ? [] : [$this->section('Đính chính', 'Các số đã đính chính sau khi chốt', 'Mọi bảng trong báo cáo này dùng số sau đính chính.', ['Con số', 'Số gốc', 'Số sau đính chính', 'Chênh lệch'],
+            array_map(fn ($cell) => [PublishedFigures::label($cell->dimension, $cell->item_key, $cell->metric, $cell->item_name), $this->people($cell->original), $this->people($cell->value),
+                $cell->value === null || $cell->original === null ? self::HIDDEN : $cell->value - $cell->original], $cells))];
     }
 
     private function trainingSections(array $report): array

@@ -15,7 +15,7 @@ class EvidencePolicy
 
     public function view(User $user, Evidence $evidence): bool
     {
-        if ($user->can(P::EVIDENCE_CRUD->value) && $user->person?->id === $evidence->person_id) {
+        if ($user->can(P::EVIDENCE_CRUD->value) && $user->person?->owns($evidence->person_id)) {
             return true;
         }
 
@@ -29,7 +29,7 @@ class EvidencePolicy
 
     public function delete(User $user, Evidence $evidence): bool
     {
-        return $user->can(P::EVIDENCE_CRUD->value) && $user->person?->id === $evidence->person_id;
+        return $user->can(P::EVIDENCE_CRUD->value) && (bool) $user->person?->owns($evidence->person_id);
     }
 
     public function withdraw(User $user, Evidence $evidence): bool
@@ -39,7 +39,7 @@ class EvidencePolicy
 
     public function verify(User $user, Evidence $evidence): bool
     {
-        if ($user->person !== null && $user->person->id === $evidence->person_id) {
+        if ($user->person?->owns($evidence->person_id) || $evidence->submitted_by === $user->id) {
             return false;
         }
 
@@ -53,7 +53,7 @@ class EvidencePolicy
 
     public function mapToCriteria(User $user, Evidence $evidence): bool
     {
-        if ($user->can(P::EVIDENCE_CRUD->value) && $user->person?->id === $evidence->person_id) {
+        if ($user->can(P::EVIDENCE_CRUD->value) && $user->person?->owns($evidence->person_id)) {
             return true;
         }
 

@@ -15,7 +15,7 @@ use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/** Cán bộ ghi nhận phiếu đồng ý giấy cho người không có tài khoản; tạo hồ sơ người đó nếu chưa có. */
+/** Cán bộ ghi nhận phiếu đồng ý giấy cho người lao động, có hay không có tài khoản; tạo hồ sơ người đó nếu chưa có. */
 class PaperConsentRecorder
 {
     /** @param  list<DataCategory>  $categories  luôn phải gồm số định danh, vì phiếu được gắn với người qua số này */
@@ -51,9 +51,6 @@ class PaperConsentRecorder
 
     private function assertSamePerson(Person $person, string $fullName): void
     {
-        if ($person->user_id !== null) {
-            throw new DomainException('Người này đã có tài khoản, không ghi nhận bằng phiếu giấy.');
-        }
         if (Str::lower(Str::squish($person->full_name)) !== Str::lower($fullName)) {
             throw new DomainException('Số định danh này đã có hồ sơ với họ tên khác. Kiểm tra lại phiếu.');
         }
@@ -62,7 +59,7 @@ class PaperConsentRecorder
     /** Phiếu ký trước lần đồng ý hoặc rút lại gần nhất không được làm sống lại phạm vi cũ. */
     private function assertNotOutdated(Person $person, Organization $organization, CarbonInterface $signedOn): void
     {
-        $latest = $person->consents()->with('scopes')->where('organization_id', $organization->id)
+        $latest = Consent::whereIn('person_id', $person->groupIds())->with('scopes')->where('organization_id', $organization->id)
             ->where('purpose', ConsentPurpose::LaborStatistics)->get()
             ->flatMap(fn (Consent $c) => [$c->granted_at, $c->withdrawn_at, ...$c->scopes->where('is_allowed', false)->pluck('updated_at')])
             ->filter()->max();

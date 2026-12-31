@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ConsentPurpose;
 use App\Enums\DataCategory;
+use App\Enums\LaborProfileStatus;
 use App\Enums\RecruitmentDemandStatus as DemandStatus;
 use App\Enums\ReportingPeriodStatus as Status;
 use App\Enums\TrainingDataStatus;
@@ -16,6 +17,7 @@ use App\Models\TrainingOffering;
 use App\Models\User;
 use App\Shared\Tenancy\TenantContext;
 use App\Support\AreaScope;
+use App\Support\ConfirmationTally;
 use App\Support\CurrentPeriod;
 use App\Support\Navigation;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,7 +49,7 @@ class PeriodFlow
         }
         $list = Str::endsWith($name, ['.index', '.create']) ? $name : Str::beforeLast($name, '.') . '.index';
 
-        return route($list, ['period' => $period->id, ...request()->only(['type', 'stream', 'status', 'state', 'gap', 'consent']),
+        return route($list, ['period' => $period->id, ...request()->only(['type', 'stream', 'status', 'state', 'gap', 'consent', 'confirmation']),
             ...array_filter(['type' => request()->route('type')])]); // loại số liệu nằm trên đường dẫn
     }
 
@@ -55,7 +57,8 @@ class PeriodFlow
     public static function awaitingProfile(User $user, ReportingPeriod $period): Builder
     {
         return Consent::onPaperFor($user)->covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics)
-            ->whereDoesntHave('person.laborProfiles', fn ($q) => $q->where('period_id', $period->id));
+            ->whereDoesntHave('person.laborProfiles', fn ($q) => $q->where('period_id', $period->id))
+            ->whereHas('person', fn ($q) => $q->whereNull('merged_into_person_id'));
     }
 
     /** @return array{0: ?string, 1: bool, 2: array<string, string>}|null */
@@ -91,7 +94,11 @@ class PeriodFlow
         if (! $this->scoped($user)) {
             return null;
         }
-        $total = AreaScope::for($user)->limitLaborProfiles(LaborProfile::visibleTo($this->organizationId($user)))->where('period_id', $period->id)->count();
+        $tally = ConfirmationTally::of(AreaScope::for($user)->limitLaborProfiles(LaborProfile::visibleTo($this->organizationId($user))), $period);
+        $total = $tally->entered;
+        if ($tally->pending() > 0) {
+            return [$this->count($tally->pending(), 'chờ xác nhận'), true, $user->can('labor.confirm') ? ['confirmation' => LaborProfileStatus::Pending->value] : []];
+        }
 
         return [$total ? $this->count($total, 'hồ sơ') : 'Chưa có hồ sơ', $total === 0, []];
     }

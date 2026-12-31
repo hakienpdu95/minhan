@@ -68,7 +68,9 @@ class SeedPreviousPeriod extends Command
             if ($i % 11 >= 9) {
                 continue; // năm trước thu thập được ít hơn
             }
-            $profile->replicate()->fill(['period_id' => $period->id])->save();
+            $copy = $profile->replicate()->fill(['period_id' => $period->id]);
+            $copy->save();
+            $copy->confirm($approver);
         }
         $base = ['organization_id' => $demo, 'data_source_id' => $source];
         foreach (RecruitmentDemand::withoutTenant()->where($base)->where('period_id', $from->id)->whereDoesntHave('competencies')->where('status', '!=', RecruitmentDemandStatus::Cancelled)->get() as $demand) {
@@ -101,9 +103,10 @@ class SeedPreviousPeriod extends Command
             || DB::table('indicator_values')->where($id)->exists();
         $foreign && throw new DomainException('Kỳ ' . self::CODE . ' có số liệu hoặc đơn do người dùng thêm, chưa gỡ gì.');
 
+        DB::table('period_correction_items')->whereIn('correction_id', DB::table('period_corrections')->where($id)->select('id'))->delete();
         $snapshots = DB::table('reporting_period_snapshots')->where($id)->pluck('id');
         DB::table('reporting_period_snapshot_values')->whereIn('snapshot_id', $snapshots)->delete();
-        foreach (['reporting_period_snapshots', 'labor_profiles', 'recruitment_demands', 'training_offerings'] as $table) {
+        foreach (['period_corrections', 'period_submissions', 'reporting_period_snapshots', 'labor_profiles', 'recruitment_demands', 'training_offerings'] as $table) {
             DB::table($table)->where($id)->delete();
         }
         DB::table('reporting_periods')->where('id', $period->id)->delete();

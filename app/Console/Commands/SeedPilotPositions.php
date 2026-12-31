@@ -7,6 +7,7 @@ use App\Enums\DataCategory;
 use App\Enums\DigitalSkillLevel;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
+use App\Enums\Gender;
 use App\Enums\RecruitmentDemandStatus;
 use App\Enums\ReportingPeriodStatus;
 use App\Enums\SocialInsurance;
@@ -16,6 +17,7 @@ use App\Models\LaborProfile;
 use App\Models\Person;
 use App\Models\PersonIdentifier;
 use App\Models\RecruitmentDemand;
+use App\Models\User;
 use App\Models\ReportingPeriod;
 use App\Models\Ward;
 use App\Shared\Tenancy\Models\Organization;
@@ -149,11 +151,14 @@ class SeedPilotPositions extends Command
         $person   = Person::create(['full_name' => sprintf('Người mẫu thí điểm %03d', $number)]);
         Consent::grant($person, $organization, ConsentPurpose::LaborStatistics, [DataCategory::NationalId, DataCategory::LaborProfile], 'mock-v1', self::PROOF);
         PersonIdentifier::register($person, $id);
-        LaborProfile::create([
+        $person->update(['gender' => $number % 2 ? Gender::Male : Gender::Female]);
+        $profile = LaborProfile::create([
             'person_id' => $person->id, 'employment_status' => $status, 'birth_year' => 1975 + $number % 30, 'digital_skill_level' => DigitalSkillLevel::cases()[$number % 3],
             'formality' => $employed ? EmploymentFormality::Formal : null, 'social_insurance' => $employed ? SocialInsurance::Compulsory : SocialInsurance::None,
-            'wants_training' => false, ...$attributes,
+            'wants_training' => false, 'trade_experience_years' => $number % 6, 'is_skilled_uncertified' => $number % 3 === 0, ...$attributes,
         ]);
+        $confirmer = User::where('email', 'regulator@demo.test')->first();
+        $confirmer && $profile->confirm($confirmer);
     }
 
     private function workers(): Builder

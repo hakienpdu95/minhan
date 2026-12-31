@@ -2,6 +2,7 @@
 
 namespace Modules\GapAnalysis\Queries;
 
+use App\Models\Person;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -17,11 +18,9 @@ class ListGapAnalysesHandler implements QueryHandlerInterface
         return GapAnalysis::query()
             ->where('status', GapAnalysisStatus::Draft->value)
             ->with(['person', 'roleProfile.jobPosition', 'items'])
-            ->when($query->personId !== null, fn ($q) => $q->where('person_id', $query->personId))
+            ->when($query->personId !== null, fn ($q) => $q->whereIn('person_id', Person::groupOf($query->personId)))
             ->when($query->organizationId !== null, function ($q) use ($query) {
-                $q->whereHas('person.memberships', function ($q2) use ($query) {
-                    $q2->where('organization_id', $query->organizationId)->activeNow();
-                });
+                $q->whereHas('person', fn ($p) => $p->activeIn($query->organizationId));
             })
             ->orderByDesc('analyzed_at')
             ->get();

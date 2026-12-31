@@ -2,6 +2,7 @@
 
 namespace Modules\Evidence\Http\Controllers;
 
+use App\Models\Person;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,14 +35,14 @@ class EvidenceController extends Controller
         $person = $this->membershipSyncService->ensurePerson($request->user());
 
         $verificationCounts = Evidence::query()
-            ->where('person_id', $person->id)
+            ->whereIn('person_id', $person->groupIds())
             ->join('evidence_verifications', 'evidence_verifications.evidence_id', '=', 'evidences.id')
             ->selectRaw('evidence_verifications.verification_status, count(*) as total')
             ->groupBy('evidence_verifications.verification_status')
             ->pluck('total', 'verification_status');
 
         $stats = [
-            'total'    => Evidence::where('person_id', $person->id)->count(),
+            'total'    => Evidence::whereIn('person_id', $person->groupIds())->count(),
             'verified' => (int) ($verificationCounts[EvidenceVerificationStatus::Verified->value] ?? 0)
                 + (int) ($verificationCounts[EvidenceVerificationStatus::PartiallyVerified->value] ?? 0),
             'pending'  => (int) ($verificationCounts[EvidenceVerificationStatus::Pending->value] ?? 0),
@@ -49,7 +50,7 @@ class EvidenceController extends Controller
                 + (int) ($verificationCounts[EvidenceVerificationStatus::Revoked->value] ?? 0)
                 + (int) ($verificationCounts[EvidenceVerificationStatus::Expired->value] ?? 0),
             'storage_used_bytes' => (int) EvidenceFile::query()
-                ->whereHas('evidence', fn ($q) => $q->where('person_id', $person->id))
+                ->whereHas('evidence', fn ($q) => $q->whereIn('person_id', $person->groupIds()))
                 ->sum('file_size_bytes'),
         ];
 
@@ -99,7 +100,7 @@ class EvidenceController extends Controller
         if ($request->filled('resubmit_of')) {
             $resubmitOf = Evidence::with('verification')
                 ->where('id', $request->string('resubmit_of'))
-                ->where('person_id', $request->user()->person?->id)
+                ->whereIn('person_id', Person::groupOf($request->user()->person?->id))
                 ->first();
 
             $rejectable = ['rejected', 'revoked'];
@@ -117,7 +118,7 @@ class EvidenceController extends Controller
 
         $data = UploadEvidenceFileData::validateAndCreate($request->all());
 
-        $evidence = $action->handle($person, $data);
+        $evidence = $action->handle($person, $data, $request->user());
         $fileCount = $evidence->files()->count();
 
         return redirect()->route('backend.evidences.index')
@@ -200,7 +201,7 @@ class EvidenceController extends Controller
     /** Người khác xem hoặc tải minh chứng của ai thì phải ghi lại; chủ minh chứng tự xem thì không. */
     private function recordAccess(Evidence $evidence, string $action, array $context = []): void
     {
-        if (auth()->user()->person?->id !== $evidence->person_id) {
+        if (! auth()->user()->person?->owns($evidence->person_id)) {
             DB::transaction(fn () => ActivityLogger::record('evidence', $action, $evidence, $context));
         }
     }

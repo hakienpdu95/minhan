@@ -2,6 +2,7 @@
 
 namespace Modules\Appraisal\Queries;
 
+use App\Models\Person;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -19,7 +20,7 @@ class ListMyAppraisalFormsHandler implements QueryHandlerInterface
         $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
 
         $q = AppraisalForm::query()
-            ->whereHas('assignment', fn ($a) => $a->where('assessor_person_id', $query->assessorPersonId))
+            ->whereHas('assignment', fn ($a) => $a->whereIn('assessor_person_id', Person::groupOf($query->assessorPersonId)))
             ->with(['assignment.subject', 'assignment.cycle']);
 
         if ($query->search !== null && $query->search !== '') {

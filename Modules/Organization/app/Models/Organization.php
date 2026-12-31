@@ -33,6 +33,7 @@ class Organization extends BaseOrganization implements HasMedia
         'industry',
         'industry_sector_id',
         'industrial_zone_id',
+        'ownership_type_id',
         'description',
         'logo_path',
         'address',

@@ -48,6 +48,8 @@
                     <label class="flex flex-col w-36"><span class="text-xs font-medium mb-1">Đến ngày</span>
                         <input name="ends_on" value="{{ old('ends_on') }}" required class="input input-bordered input-sm w-full fp-init"></label>
                 </fieldset>
+                <label class="flex flex-col w-44"><span class="text-xs font-medium mb-1">Hạn nộp (không bắt buộc)</span>
+                    <input name="due_on" value="{{ old('due_on') }}" class="input input-bordered input-sm w-full fp-init"></label>
                 <div class="flex gap-2 sm:ml-auto">
                     <button type="button" class="btn btn-ghost btn-sm" @click="adding = false">Hủy</button>
                     <button class="btn btn-primary btn-sm">Lập kỳ</button>

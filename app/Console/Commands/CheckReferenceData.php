@@ -25,6 +25,7 @@ class CheckReferenceData extends Command
         'Nhóm trọng điểm'       => [['datafiles/priority_groups.json'], 'priority_groups', ['code'], ['name', 'priority_level']],
         'Chỉ tiêu HPI'          => [['datafiles/indicators.json'], 'indicators', ['code'], ['name', 'unit']],
         'Bộ chuẩn năng lực'     => [['datafiles/competency_standards.json'], 'competencies', ['code'], ['name', 'definition']],
+        'Loại hình sở hữu'      => [['datafiles/ownership_types.json'], 'ownership_types', ['code'], ['name', 'parent_group']],
         'Nguồn dữ liệu'         => [['datafiles/data_sources.json'], 'data_sources', ['code'], ['name', 'source_type']],
     ];
 

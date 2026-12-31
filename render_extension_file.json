@@ -9,6 +9,7 @@
         "website///string///255///_NULL///NULL///__///Website của tổ chức",
         "industry///string///100///_NULL///NULL///->index()///Ngành nghề kinh doanh",
         "industry_sector_id///foreignUuid///__///_NULL///NULL///->constrained('industry_sectors')->nullOnDelete()///Ngành kinh tế cấp 4-5 theo danh mục chuẩn",
+        "ownership_type_id///foreignUuid///__///_NULL///NULL///->constrained('ownership_types')->onDelete('restrict')///Loại hình sở hữu",
         "industrial_zone_id///foreignUuid///__///_NULL///NULL///->constrained('industrial_zones')->nullOnDelete()///Khu công nghiệp/khu kinh tế nơi đặt trụ sở (nếu có)",
         "address///string///500///_NULL///NULL///__///Địa chỉ đầy đủ",
         "city///string///100///_NULL///NULL///__///Thành phố",

@@ -6,6 +6,7 @@ use App\Enums\DigitalSkillLevel;
 use App\Enums\EducationLevel;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
+use App\Enums\Gender;
 use App\Enums\ImportRowResult;
 use App\Enums\QualificationLevel;
 use App\Enums\SocialInsurance;
@@ -30,7 +31,7 @@ class LaborProfileImporter
 
     public const COLUMNS = ['national_id', 'birth_year', 'employment_status', 'formality', 'is_grassroots_official', 'is_disabled', 'job_category_code', 'ward_code'];
 
-    public const OPTIONAL = ['province_code', 'qualification_level', 'major_code', 'digital_skill_level', 'social_insurance', 'wants_training', 'training_level', 'training_major_code'];
+    public const OPTIONAL = ['province_code', 'qualification_level', 'major_code', 'digital_skill_level', 'social_insurance', 'wants_training', 'training_level', 'training_major_code', 'gender', 'trade_experience_years', 'is_skilled_uncertified'];
 
     public function __construct(private readonly ImportBatchRunner $runner, private readonly LaborProfileWriter $writer) {}
 
@@ -68,6 +69,9 @@ class LaborProfileImporter
                     'social_insurance'       => $this->enum(SocialInsurance::class, $row, 'social_insurance'),
                     'wants_training'         => $this->flag($row, 'wants_training'),
                     'training_major_id'      => $this->major($row['training_major_code'], $this->enum(EducationLevel::class, $row, 'training_level'), 'training_major_code cần đi cùng training_level'),
+                    'gender'                 => $this->enum(Gender::class, $row, 'gender'),
+                    'trade_experience_years' => $this->years($row['trade_experience_years']),
+                    'is_skilled_uncertified' => $this->flag($row, 'is_skilled_uncertified'),
                 ], fn ($value) => $value !== null);
                 $keys    = ['person_id' => $person->id, 'period_id' => $period->id];
                 $profile = LaborProfile::where($keys)->first() ?? new LaborProfile([...$keys, 'source_id' => $source->id]);
@@ -102,6 +106,10 @@ class LaborProfileImporter
                     if (! $profile->fill($attributes)->isDirty() && ! $hides) {
                         return ImportRowResult::Duplicate;
                     }
+                    // Dòng chép từ kỳ trước chưa ai sửa thì file được ghi đè, vì chép chỉ là điểm bắt đầu.
+                    if ($profile->carried_from_id !== null && $profile->source_id === null && $profile->updated_at->equalTo($profile->created_at)) {
+                        $profile->source_id = $source->id;
+                    }
                     if ($profile->source_id !== $source->id) {
                         throw new DomainException('Hồ sơ trong kỳ đã được nhập từ nguồn khác với số liệu khác, không ghi đè.');
                     }
@@ -116,6 +124,15 @@ class LaborProfileImporter
     {
         if ($value !== '' && ! preg_match('/^\d{4}$/D', $value)) {
             throw new DomainException('Năm sinh phải gồm 4 chữ số.');
+        }
+
+        return $value === '' ? null : (int) $value;
+    }
+
+    private function years(string $value): ?int
+    {
+        if ($value !== '' && ! preg_match('/^\d{1,2}$/D', $value)) {
+            throw new DomainException('Cột trade_experience_years phải là số năm, từ 0 đến 70.');
         }
 
         return $value === '' ? null : (int) $value;

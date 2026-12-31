@@ -6,6 +6,7 @@ use App\Models\LaborProfile;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingOffering;
+use App\Support\ConfirmationTally;
 use Illuminate\Support\Collection;
 
 /**
@@ -49,6 +50,7 @@ class ExecutiveOverview
         usort($short, fn ($a, $b) => [-$a['gap'], $a['key']] <=> [-$b['gap'], $b['key']]);
 
         return [
+            'tally'    => ConfirmationTally::published($period, $report, null),
             'now'      => $rows[0],
             'before'   => $rows[1] ?? null,
             'history'  => $rows,

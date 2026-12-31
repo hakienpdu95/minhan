@@ -8,6 +8,7 @@ enum AreaClassificationType: string
     case Mountainous  = 'mountainous';
     case GrowthRegion = 'growth_region';
     case PriorityArea = 'priority_area';
+    case UrbanRural   = 'urban_rural';
 
     /** Các giá trị được phép; null = tự do. */
     public function allowedValues(): ?array
@@ -15,6 +16,7 @@ enum AreaClassificationType: string
         return match ($this) {
             self::EthnicZone  => ['I', 'II', 'III'],
             self::Mountainous => ['yes'],
+            self::UrbanRural  => array_column(AreaType::cases(), 'value'),
             default           => null,
         };
     }
@@ -26,6 +28,7 @@ enum AreaClassificationType: string
             self::Mountainous  => 'Miền núi',
             self::GrowthRegion => 'Vùng động lực',
             self::PriorityArea => 'Địa bàn ưu tiên',
+            self::UrbanRural   => 'Thành thị, nông thôn',
         };
     }
 }

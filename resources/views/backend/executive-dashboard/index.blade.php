@@ -54,6 +54,7 @@
         ['Lao động qua đào tạo', $rate($now['trained_rate']), 'Trong số người đã khai trình độ', $trend('trained_rate', true)],
     ];
 @endphp
+@if ($data['tally'])<p class="text-sm mb-3"><b>Hồ sơ lao động.</b> {{ $data['tally'] }}. Số tổng hợp chỉ gồm hồ sơ đã xác nhận.</p>@endif
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5">
     @foreach ($tiles as [$label, $value, $hint, $change])
     <div class="card bg-base-100 shadow-sm border border-base-200 p-4">
@@ -77,7 +78,7 @@
                 @if ($unit[Progress::DONE])<div class="bg-success" style="width:{{ round($unit[Progress::DONE] / $total * 100, 1) }}%"></div>@endif
                 @if ($unit[Progress::PENDING])<div class="bg-warning" style="width:{{ round($unit[Progress::PENDING] / $total * 100, 1) }}%"></div>@endif
             </div>
-            <p class="text-xs text-base-content/70 mt-1">Xong {{ $unit[Progress::DONE] }}@if ($key !== 'wards') · Chờ xác nhận {{ $unit[Progress::PENDING] }}@endif · Chưa nộp {{ $unit[Progress::MISSING] }}</p>
+            <p class="text-xs text-base-content/70 mt-1">Xong {{ $unit[Progress::DONE] }} · Chờ xác nhận {{ $unit[Progress::PENDING] }} · Chưa nộp {{ $unit[Progress::MISSING] }}</p>
         </div>
         @endforeach
     </div>

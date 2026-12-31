@@ -27,6 +27,7 @@ class StoreOrganizationAction
                 'website'       => $data->website,
                 'industry_sector_id' => $data->industry_sector_id,
                 'industrial_zone_id' => $data->industrial_zone_id,
+                'ownership_type_id'  => $data->ownership_type_id,
                 'description'   => sanitize_rich_text($data->description),
                 'logo_path'     => $data->logo_path,
                 'province_code' => $data->province_code,

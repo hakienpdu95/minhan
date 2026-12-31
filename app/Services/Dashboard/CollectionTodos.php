@@ -2,13 +2,17 @@
 
 namespace App\Services\Dashboard;
 
+use App\Enums\CorrectionStatus;
 use App\Enums\ExchangeStatus;
+use App\Enums\LaborProfileStatus;
 use App\Enums\PermissionEnum as P;
 use App\Enums\RecruitmentDemandStatus;
 use App\Enums\ReportingPeriodStatus;
 use App\Enums\RoleEnum;
 use App\Enums\TrainingDataStatus;
 use App\Models\LaborProfile;
+use App\Models\PeriodCorrection;
+use App\Models\PersonMerge;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingEquipment;
@@ -42,11 +46,35 @@ class CollectionTodos
                 $items[] = $this->item($period, 'data_missing', "Kỳ bị trả lại: {$period->returned_reason}", route('backend.reporting-periods.show', $period), 'Sửa, gửi lại');
             }
         }
+        array_push($items, ...$this->corrections($user));
         foreach (ReportingPeriod::where('status', ReportingPeriodStatus::Draft)->orderByDesc('starts_on')->limit(self::MAX_DRAFTS)->get() as $period) {
             array_push($items, ...$this->entry($user, $period), ...$this->confirmation($user, $period), ...$this->oversight($user, $period));
         }
 
         return [...$items, ...$this->orders($user)];
+    }
+
+    /** Đính chính chờ duyệt, bị trả lại, và kỳ đã chốt còn người bị đếm hai lần sau khi gộp hồ sơ. */
+    private function corrections(User $user): array
+    {
+        $items = [];
+        if ($this->holds($user, P::REPORTING_PERIOD_APPROVE)) {
+            foreach (PeriodCorrection::with('period')->where('status', CorrectionStatus::Pending)->where('created_by', '!=', $user->id)->orderBy('submitted_at')->get() as $correction) {
+                $items[] = $this->item($correction->period, 'workflow_approval', "Đính chính số {$correction->number} chờ duyệt", route('backend.period-corrections.show', $correction), 'Duyệt');
+            }
+        }
+        if ($this->holds($user, P::REPORTING_PERIOD_SUBMIT)) {
+            foreach (PeriodCorrection::with('period')->where('status', CorrectionStatus::Draft)->whereNotNull('returned_reason')->where('created_by', $user->id)->get() as $correction) {
+                $items[] = $this->item($correction->period, 'data_missing', "Đính chính số {$correction->number} bị trả lại", route('backend.period-corrections.show', $correction), 'Sửa, gửi lại');
+            }
+            foreach (ReportingPeriod::whereIn('id', PersonMerge::whereNull('unmerged_at')->whereNotNull('duplicate_periods')->get()->flatMap->duplicate_periods->unique())->get() as $period) {
+                if ($count = PersonMerge::awaitingCorrection($period->id)->count()) {
+                    $items[] = $this->item($period, 'data_missing', "Chờ lập đính chính: {$count} người bị đếm hai lần", route('backend.period-corrections.index', ['period' => $period->id]), 'Lập đính chính');
+                }
+            }
+        }
+
+        return $items;
     }
 
     /** Đơn của tổ chức khác đang chờ tổ chức mình trả lời; không tính đơn do chính người này gửi. */
@@ -103,6 +131,12 @@ class CollectionTodos
         $items  = [];
         $others = fn ($query) => $query->where('period_id', $period->id)->where(fn ($q) => $q->whereNull('entered_by')->orWhere('entered_by', '!=', $user->id))->count();
         $area   = AreaScope::for($user);
+        $org = AreaScope::allOrganizations($user) ? null : (TenantContext::isSet() ? TenantContext::getOrganizationId() : false);
+        if ($this->holds($user, P::LABOR_CONFIRM) && $org !== false
+            && $count = $others($area->limitLaborProfiles(LaborProfile::visibleTo($org))->where('labor_profiles.status', LaborProfileStatus::Pending))) {
+            $items[] = $this->item($period, 'workflow_approval', "{$count} hồ sơ lao động chờ xác nhận",
+                route('backend.labor-profiles.index', ['period' => $period->id, 'confirmation' => LaborProfileStatus::Pending->value]), 'Xác nhận');
+        }
         if ($this->holds($user, P::DEMAND_CONFIRM) && $area->reviewsDemands()
             && $count = $others($area->limitDemands(RecruitmentDemand::withoutTenant())->where('status', RecruitmentDemandStatus::Planned))) {
             $items[] = $this->item($period, 'workflow_approval', "{$count} nhu cầu tuyển dụng chờ xác nhận",

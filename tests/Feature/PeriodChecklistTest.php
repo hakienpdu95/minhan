@@ -62,7 +62,7 @@ class PeriodChecklistTest extends TestCase
         $person  = Person::create(['full_name' => 'T']);
         $consent = Consent::grant($person, $this->org, ConsentPurpose::LaborStatistics, [DataCategory::NationalId, DataCategory::LaborProfile], 'v1', 'P');
         PersonIdentifier::register($person, '999966660001');
-        LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id]);
+        $this->confirmed(LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id]));
 
         $source = DataSource::where('code', 'KHAO-SAT')->value('id');
         $job    = JobCategory::where('code', '2511')->value('id');
@@ -131,7 +131,7 @@ class PeriodChecklistTest extends TestCase
         $person = Person::create(['full_name' => 'T']);
         Consent::grant($person, $this->org, ConsentPurpose::LaborStatistics, [DataCategory::NationalId, DataCategory::LaborProfile], 'v1', 'P');
         PersonIdentifier::register($person, '999966660001');
-        LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id]);
+        $this->confirmed(LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id]));
         $this->assertNull($mine('business_admin')['labor']);
         $this->assertSame('Dưới ' . config('reporting.min_cell_size'), $mine('business_admin')['few']);
 

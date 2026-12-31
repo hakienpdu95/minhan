@@ -28,13 +28,13 @@ class TwinStateNodePolicy
         }
 
         if ($user->can(P::TWIN_MANAGE_OWN->value)) {
-            $organizationId = $node->person->activeMembership()?->organization_id;
+            $organizationId = $node->person->canonical()->activeMembership()?->organization_id;
 
             return $organizationId !== null && $organizationId === $user->current_organization_id;
         }
 
         return $user->can(P::TWIN_VIEW->value)
             && $user->person !== null
-            && $user->person->id === $node->person_id;
+            && $user->person->owns($node->person_id);
     }
 }

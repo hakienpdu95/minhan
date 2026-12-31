@@ -2,6 +2,7 @@
 
 namespace Modules\Appraisal\Queries;
 
+use App\Models\Person;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Illuminate\Support\Collection;
@@ -20,7 +21,7 @@ class ListAssignmentCriteriaHandler implements QueryHandlerInterface
         $assignment = $query->assignment;
 
         $subjectEvidenceIds = Evidence::query()
-            ->where('person_id', $assignment->subject_person_id)
+            ->whereIn('person_id', Person::groupOf($assignment->subject_person_id))
             ->pluck('id');
 
         $roleProfileCompetencies = RoleProfileCompetency::query()

@@ -10,8 +10,7 @@
         'demands'  => ['Nhu cầu tuyển dụng', 'tổ chức đã khai', 'Tổ chức', 'Số liệu'],
         'training' => ['Dữ liệu đào tạo', 'cơ sở đã khai', 'Cơ sở đào tạo', 'Số liệu'],
     ];
-    $states = [Progress::MISSING => ['Chưa nộp', 'badge-error'], Progress::PENDING => ['Chờ xác nhận', 'badge-warning'], Progress::DONE => [$stream === 'wards' ? 'Đã có' : 'Đã xác nhận', 'badge-success']];
-    if ($stream === 'wards') unset($states[Progress::PENDING]); // hồ sơ lao động không có bước xác nhận
+    $states = [Progress::MISSING => ['Chưa nộp', 'badge-error'], Progress::PENDING => ['Chờ xác nhận', 'badge-warning'], Progress::DONE => ['Đã xác nhận', 'badge-success']];
     $page = fn (array $query) => route('backend.collection-progress.index', array_filter(['period' => $period?->id, 'stream' => $stream, 'state' => $state, ...$query]));
 @endphp
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">

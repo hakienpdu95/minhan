@@ -5,8 +5,10 @@ namespace App\Models;
 use App\Enums\QualificationLevel;
 use App\Enums\ExchangeStatus;
 use App\Enums\RecruitmentDemandStatus as Status;
+use App\Enums\SubmissionStream;
 use App\Models\Concerns\BelongsToReportingPeriod;
 use App\Services\JobRequirementHints;
+use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\Traits\BelongsToOrganization;
 use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -39,7 +41,7 @@ class RecruitmentDemand extends Model
 
     protected $attributes = [
         'status' => Status::Planned->value, 'entered_by' => null, 'salary_min' => null, 'salary_max' => null,
-        'min_qualification_level' => null, 'required_skills' => null, 'needed_by' => null,
+        'min_qualification_level' => null, 'required_skills' => null, 'needed_by' => null, 'ownership_type_code' => null, 'ownership_group' => null,
     ];
 
     protected function casts(): array
@@ -52,7 +54,17 @@ class RecruitmentDemand extends Model
 
     protected static function booted(): void
     {
+        static::deleting(fn (self $demand) => $demand->assertUnitOpen());
         static::saving(function (self $demand) {
+            // Nộp rồi thì chỉ còn việc xác nhận hoặc bỏ xác nhận của người thẩm định.
+            $cancels = $demand->isDirty('status') && in_array(Status::Cancelled->value, [$demand->status->value, $demand->getRawOriginal('status')], true);
+            if ($cancels || array_diff(array_keys($demand->getDirty()), ['status', 'confirmed_by', 'confirmed_at']) !== []) {
+                $demand->assertUnitOpen();
+            }
+            if ($demand->isDirty('organization_id')) {
+                $type = OwnershipType::whereIn('id', Organization::whereKey($demand->organization_id)->select('ownership_type_id'))->first();
+                $demand->forceFill(['ownership_type_code' => $type?->code, 'ownership_group' => $type?->parent_group]);
+            }
             if ($demand->quantity < 1) {
                 throw new DomainException('Số lượng tuyển phải lớn hơn 0.');
             }
@@ -83,6 +95,11 @@ class RecruitmentDemand extends Model
                 throw new DomainException('Nhu cầu đã xác nhận, phải đưa về dự kiến trước khi sửa.');
             }
         });
+    }
+
+    private function assertUnitOpen(): void
+    {
+        PeriodSubmission::assertOpen($this->period_id, SubmissionStream::Demands, $this->getRawOriginal('organization_id'), $this->organization_id);
     }
 
     public function confirm(User $user): void
@@ -158,6 +175,7 @@ class RecruitmentDemand extends Model
         if ($this->status !== Status::Planned) {
             throw new DomainException('Nhu cầu đã xác nhận, phải đưa về dự kiến trước khi sửa.');
         }
+        $this->assertUnitOpen();
 
         // Năng lực đã gắn từ trước (kể cả bản nháp của dữ liệu mẫu) thì được giữ, cùng mức tối thiểu đang có.
         $current = $this->competencies()->get()->mapWithKeys(fn ($c) => [$c->id => $c->pivot->min_level])->all();

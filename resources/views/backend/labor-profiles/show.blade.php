@@ -7,14 +7,19 @@
 @include('backend.partials.data-process')
 <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 mb-4">
     <div class="flex-1 basis-80 max-w-3xl">
-        <h1 class="text-2xl font-bold flex flex-wrap items-center gap-2">{{ $profile->person->full_name }} @if ($profile->is_synthetic)<span class="badge badge-sm badge-ghost">Dữ liệu giả lập</span>@endif</h1>
+        <h1 class="text-2xl font-bold flex flex-wrap items-center gap-2">{{ $profile->person->full_name }} <span class="badge badge-sm {{ $profile->status->badgeClass() }}">{{ $profile->status->label() }}</span> @if ($profile->is_synthetic)<span class="badge badge-sm badge-ghost">Dữ liệu giả lập</span>@endif</h1>
         <p class="mt-1">{{ $overview->sentence() ?: 'Hồ sơ chưa có thông tin nào.' }}</p>
     </div>
     @if ($mayManage)
     <div class="flex flex-wrap gap-2">
+        @if ($mayConfirm && ! $blockers)
+        <form method="POST" action="{{ route('backend.labor-profiles.confirm', $profile) }}">@csrf<button class="btn btn-primary btn-sm">Xác nhận hồ sơ</button></form>
+        @endif
         <a href="{{ route('backend.labor-profiles.edit', $profile) }}" class="btn btn-outline btn-sm">Sửa hồ sơ</a>
         <a href="{{ \App\Support\Navigation::link('backend.paper-consents.index', auth()->user(), ['period' => $profile->period_id, 'state' => 'waiting']) ?? route('backend.labor-profiles.create', ['period' => $profile->period_id]) }}" class="btn btn-primary btn-sm">Nhập người tiếp theo</a>
     </div>
+    @elseif ($mayConfirm && ! $blockers)
+    <form method="POST" action="{{ route('backend.labor-profiles.confirm', $profile) }}">@csrf<button class="btn btn-primary btn-sm">Xác nhận hồ sơ</button></form>
     @endif
 </div>
 
@@ -23,6 +28,15 @@
 @endif
 
 @include('backend.labor-profiles._missing')
+
+@if ($profile->status === \App\Enums\LaborProfileStatus::Pending && ($blockers || $warnings || $ownEntry || $overview->toReview()))
+<div class="alert alert-warning items-start py-3 px-4 mb-4 text-sm"><div class="grid gap-1">
+    @if ($blockers)<p><b>Chưa xác nhận được, còn thiếu:</b> {{ mb_strtolower(implode(', ', $blockers)) }}.</p>@endif
+    @foreach ($warnings as $warning)<p><b>Cần xem lại:</b> {{ $warning }}</p>@endforeach
+    @if ($overview->toReview())<p><b>Chép từ kỳ trước.</b> Hỏi lại những mục có nhãn "Cần rà lại" trước khi xác nhận.</p>@endif
+    @if ($ownEntry)<p>Bạn là người nhập hồ sơ này nên người khác phải xác nhận.</p>@endif
+</div></div>
+@endif
 
 @php
     $groups = $overview->groups();
@@ -41,6 +55,7 @@
                 <dt class="text-base-content/70">{{ $row['label'] }}</dt>
                 <dd>
                     @if ($row['value'] === null)<span class="whitespace-nowrap text-warning-content bg-warning/20 rounded px-1.5 py-0.5">Chưa có thông tin</span>@else<span class="font-medium">{{ $row['value'] }}</span>@endif
+                    @if ($row['review'])<span class="badge badge-sm badge-warning whitespace-nowrap">Cần rà lại</span>@endif
                     @foreach ($row['notes'] as $note)<p class="text-xs text-base-content/70 mt-0.5">{{ $note }}</p>@endforeach
                     @if ($row['before'])<p class="text-xs text-primary mt-0.5">Kỳ trước: {{ $row['before'] }}</p>@endif
                 </dd>
@@ -82,6 +97,7 @@
                 <dt class="text-base-content/70">Nguồn số liệu</dt><dd>{{ $profile->source?->name ?? 'Nhập trực tiếp trên hệ thống' }}</dd>
                 <dt class="text-base-content/70">Nhập vào hệ thống</dt><dd>{{ $profile->created_at->format('H:i d/m/Y') }}{{ $created?->causer ? ', ' . $created->causer->name : '' }}</dd>
                 @if ($updated)<dt class="text-base-content/70">Sửa gần nhất</dt><dd>{{ $updated->created_at->format('H:i d/m/Y') }}{{ $updated->causer ? ', ' . $updated->causer->name : '' }}</dd>@endif
+                @if ($profile->confirmed_at)<dt class="text-base-content/70">Xác nhận</dt><dd>{{ $profile->confirmed_at->format('H:i d/m/Y') }}{{ $profile->confirmer ? ', ' . $profile->confirmer->name : '' }}</dd>@endif
                 <dt class="text-base-content/70">Hồ sơ kỳ khác</dt>
                 <dd>@forelse ($overview->others as $other)<p><a href="{{ route('backend.labor-profiles.show', $other) }}" class="link">{{ $other->period->name }}</a></p>@empty Chưa có @endforelse</dd>
             </dl>

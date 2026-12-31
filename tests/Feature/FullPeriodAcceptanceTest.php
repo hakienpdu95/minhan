@@ -164,6 +164,7 @@ class FullPeriodAcceptanceTest extends TestCase
         $this->ok($this->send('so', 'training-data.confirm', 'offerings', ['ids' => [$offering->id]]));
         $this->ok($this->send('so', 'training-data.confirm', 'equipment', ['ids' => [$machine->id]]));
         $this->refused($this->send('truong', 'training-data.update', ['offerings', $offering->id], ['enrollment_quota' => 999], 'put')); // đã xác nhận thì không tự sửa
+        $this->confirmAll($this->period->id);
     }
 
     private function lock(): void

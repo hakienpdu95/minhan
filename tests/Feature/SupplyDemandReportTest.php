@@ -54,7 +54,7 @@ class SupplyDemandReportTest extends TestCase
             $person = Person::create(['full_name' => 'T']);
             Consent::grant($person, $org ?? $this->org, Purpose::LaborStatistics, [Category::NationalId, Category::LaborProfile], 'v1', 'P');
             PersonIdentifier::register($person, sprintf('99994444%04d', ++$this->next));
-            LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id, 'employment_status' => $status, 'job_category_id' => $job, 'ward_code' => $this->wards[0]]);
+            $this->confirmed(LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id, 'employment_status' => $status, 'job_category_id' => $job, 'ward_code' => $this->wards[0]]));
 
             return $person;
         }, range(1, $count));
@@ -265,7 +265,8 @@ class SupplyDemandReportTest extends TestCase
     private function details(int $count, array $attributes): void
     {
         foreach ($this->people($count, 'inactive', null) as $person) {
-            LaborProfile::where('person_id', $person->id)->sole()->update($attributes);
+            tap(LaborProfile::where('person_id', $person->id)->sole())->update($attributes);
+            $this->confirmAll($this->period->id);
         }
     }
 

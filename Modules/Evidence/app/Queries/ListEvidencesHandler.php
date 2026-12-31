@@ -2,6 +2,7 @@
 
 namespace Modules\Evidence\Queries;
 
+use App\Models\Person;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -20,7 +21,7 @@ class ListEvidencesHandler implements QueryHandlerInterface
 
         $q = Evidence::query()
             ->with(['files', 'source', 'verification'])
-            ->where('person_id', $query->personId);
+            ->whereIn('person_id', Person::groupOf($query->personId));
 
         if ($query->search !== null && $query->search !== '') {
             $q->where('title', 'like', '%' . $query->search . '%');

@@ -164,7 +164,7 @@ class NotificationController extends Controller
     {
         return $request->user()
             ->notifications()
-            ->where('uuid', $uuid)
+            ->whereKey($uuid)
             ->firstOrFail();
     }
 

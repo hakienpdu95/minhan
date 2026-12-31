@@ -3,6 +3,8 @@
 namespace Modules\Evidence\Actions;
 
 use App\Models\Person;
+use App\Models\User;
+use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -13,16 +15,22 @@ use Modules\Evidence\Enums\EvidenceSourceCategory;
 use Modules\Evidence\Enums\EvidenceVerificationStatus;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceSource;
+use Modules\Evidence\Support\EvidenceSubmissionPolicy;
 
 class UploadEvidenceFileAction
 {
     use AsAction;
 
-    public function handle(Person $person, UploadEvidenceFileData $data): Evidence
+    /** $person là chủ minh chứng, $submitter là người nộp; ai được nộp thay do từng tổ chức đặt, xem EvidenceSubmissionPolicy. */
+    public function handle(Person $person, UploadEvidenceFileData $data, ?User $submitter = null): Evidence
     {
+        $submitter ??= $person->user;
+        if (! EvidenceSubmissionPolicy::allows($submitter, $person)) {
+            throw new DomainException('Tổ chức chỉ cho chính chủ nộp minh chứng của mình.');
+        }
         $resubmittedFromId = $this->resolveResubmittedFrom($person, $data->resubmitted_from_evidence_id);
 
-        return DB::transaction(function () use ($person, $data, $resubmittedFromId) {
+        return DB::transaction(function () use ($person, $data, $resubmittedFromId, $submitter) {
             $source = EvidenceSource::create([
                 'source_category'    => $data->source_category,
                 'provider_person_id' => $data->source_category === EvidenceSourceCategory::SelfDeclared->value
@@ -34,6 +42,7 @@ class UploadEvidenceFileAction
                 'person_id'                     => $person->id,
                 'evidence_source_id'             => $source->id,
                 'title'                           => $data->title,
+                'submitted_by'                    => $submitter?->id,
                 'evidence_category'               => $data->evidence_category,
                 'intake_status'                   => EvidenceIntakeStatus::Unchecked->value,
                 'received_at'                     => now(),
@@ -58,7 +67,7 @@ class UploadEvidenceFileAction
 
         $original = Evidence::with('verification')
             ->where('id', $evidenceId)
-            ->where('person_id', $person->id)
+            ->whereIn('person_id', $person->groupIds())
             ->first();
 
         $rejectable = [EvidenceVerificationStatus::Rejected->value, EvidenceVerificationStatus::Revoked->value];

@@ -74,8 +74,21 @@ class Consent extends Model
         });
     }
 
-    /** Rút lại toàn bộ, hoặc chỉ một số nhóm dữ liệu. Có hiệu lực ngay với việc ghi và xem. */
+    /**
+     * Rút lại toàn bộ, hoặc chỉ một số nhóm dữ liệu. Có hiệu lực ngay với việc ghi và xem. Người có nhiều dòng đã gộp thì rút ở mọi
+     * dòng, cùng tổ chức và mục đích: họ chỉ thấy mình là một người.
+     */
     public function withdraw(?User $actor = null, array $categories = [], ?string $reference = null): void
+    {
+        DB::transaction(function () use ($actor, $categories, $reference) {
+            $this->withdrawOne($actor, $categories, $reference);
+            self::active()->whereIn('person_id', Person::groupOf($this->person_id))->whereKeyNot($this->id)->where('organization_id', $this->organization_id)
+                ->where('purpose', $this->purpose)->where('legal_basis', '!=', LegalBasis::Statutory)->get()
+                ->each(fn (self $other) => $other->withdrawOne($actor, $categories, $reference));
+        });
+    }
+
+    private function withdrawOne(?User $actor, array $categories, ?string $reference): void
     {
         if ($this->legal_basis === LegalBasis::Statutory) {
             throw new DomainException('Dữ liệu được thu thập theo quy định pháp luật, không rút lại bằng cách này.');
@@ -108,14 +121,14 @@ class Consent extends Model
             ->whereHas('scopes', fn ($q) => $q->where('data_category', $category)->where('is_allowed', true));
     }
 
-    /** Phiếu giấy của người không có tài khoản, trong tổ chức và địa bàn của cán bộ này. */
+    /** Phiếu giấy cho mục đích thống kê lao động, trong tổ chức và địa bàn của cán bộ này. */
     public function scopeOnPaperFor(Builder $query, User $staff): Builder
     {
         $all = AreaScope::allOrganizations($staff);
         abort_unless($all || TenantContext::isSet(), 403, 'Tài khoản chưa thuộc tổ chức nào.');
 
         return AreaScope::for($staff)->limitConsents($query->when(! $all, fn ($q) => $q->where('organization_id', TenantContext::getOrganizationId()))
-            ->whereHas('person', fn ($q) => $q->whereNull('user_id')));
+            ->where('purpose', ConsentPurpose::LaborStatistics));
     }
 
     public function isActive(): bool

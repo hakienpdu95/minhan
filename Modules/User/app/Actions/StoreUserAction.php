@@ -5,6 +5,7 @@ namespace Modules\User\Actions;
 use App\Enums\AccountLifecycleStatus;
 use App\Enums\RoleEnum;
 use App\Models\User;
+use App\Services\AccountLinker;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -22,15 +23,18 @@ class StoreUserAction
 {
     use AsAction;
 
-    public function __construct(private readonly MembershipSyncService $membershipSyncService)
+    public function __construct(private readonly MembershipSyncService $membershipSyncService, private readonly AccountLinker $linker)
     {
     }
 
-    public function handle(StoreUserData $data): User
+    /** $nationalId: số định danh cán bộ đã đối chiếu giấy tờ, chỉ để tìm người đã có hồ sơ. Đi riêng, không nằm trong $data, để không lọt vào nhật ký hay thông báo lỗi. */
+    public function handle(StoreUserData $data, #[\SensitiveParameter] ?string $nationalId = null, ?User $actor = null): User
     {
         $this->guardAgainstConflict($data);
 
-        return DB::transaction(function () use ($data): User {
+        $person = $nationalId === null || $actor === null ? null : $this->linker->find($nationalId, $data->organization_id, $data->name, $actor);
+
+        return DB::transaction(function () use ($data, $person, $actor): User {
             $user = User::create([
                 'name'            => $data->name,
                 'email'           => $data->email,
@@ -40,6 +44,9 @@ class StoreUserAction
                     ? AccountLifecycleStatus::Active->value
                     : AccountLifecycleStatus::Suspended->value,
             ]);
+
+            // Gắn trước khi tạo tư cách thành viên, nếu không ensurePerson sẽ tạo thêm một dòng người mới.
+            $person && $this->linker->attach($person, $user, $actor);
 
             if ($data->organization_id !== null) {
                 $organization = Organization::findOrFail($data->organization_id);

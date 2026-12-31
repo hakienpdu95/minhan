@@ -48,7 +48,7 @@ class PeriodReportExportTest extends TestCase
                 $person = Person::create(['full_name' => 'Người bí mật']);
                 Consent::grant($person, $org, ConsentPurpose::LaborStatistics, [DataCategory::NationalId, DataCategory::LaborProfile], 'v1', 'P');
                 PersonIdentifier::register($person, sprintf('99995555%04d', ++$this->next));
-                LaborProfile::create(['person_id' => $person->id, 'period_id' => $period->id, 'employment_status' => 'unemployed', 'job_category_id' => JobCategory::where('code', $job)->value('id')]);
+                $this->confirmed(LaborProfile::create(['person_id' => $person->id, 'period_id' => $period->id, 'employment_status' => 'unemployed', 'job_category_id' => JobCategory::where('code', $job)->value('id')]));
             }
             RecruitmentDemand::create(['organization_id' => $org->id, 'period_id' => $period->id, 'job_category_id' => JobCategory::where('code', $job)->value('id'), 'quantity' => 1200,
                 'ward_code' => Ward::where('province_code', '25')->where('is_active', true)->value('ward_code'), 'data_source_id' => DataSource::where('code', 'KHAO-SAT')->value('id')]);
@@ -96,7 +96,7 @@ class PeriodReportExportTest extends TestCase
 
         $this->assertSame('Báo cáo =1+1 (TEST-XK2081)', $before['Tổng hợp'][0][0]);
         $this->assertStringContainsString('Số liệu thử nghiệm', $before['Tổng hợp'][1][0]);
-        $this->assertContains(['Hồ sơ lao động', 11], $before['Tổng hợp']);
+        $this->assertContains(['Hồ sơ lao động đã xác nhận', 11], $before['Tổng hợp']);
         $this->assertContains(['Cần tuyển', 2400], $before['Tổng hợp']);
         $this->assertStringContainsString($period->locked_at->format('d/m/Y H:i'), $before['Tổng hợp'][2][0]);
         $jobs = collect($before['Theo nghề'])->filter(fn ($row) => ($row[2] ?? null) === 1200)->values();

@@ -2,6 +2,7 @@
 
 namespace Modules\Appraisal\Actions;
 
+use App\Models\Person;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\ActivityLog\Core\ActivityLogger;
@@ -53,8 +54,9 @@ class StoreAppraisalCriterionResultAction
                 throw new \DomainException('Chỉ được viện dẫn ánh xạ minh chứng đã được xác nhận.');
             }
 
+            $subject = Person::groupOf($form->assignment->subject_person_id)->pluck('id')->all();
             foreach ($mappings as $mapping) {
-                if ($mapping->evidence->person_id !== $form->assignment->subject_person_id
+                if (! in_array($mapping->evidence->person_id, $subject, true)
                     || $mapping->criterion->proficiencyLevel->competencyVersion->competency_id !== $competencyId) {
                     throw new \DomainException('Chỉ được viện dẫn minh chứng của chính người được đánh giá, cho đúng năng lực đang chấm.');
                 }

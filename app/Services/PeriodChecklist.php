@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\LaborProfileStatus;
 use App\Enums\RecruitmentDemandStatus as DemandStatus;
 use App\Enums\TrainingDataStatus;
 use App\Models\AcademicMajor;
@@ -10,6 +11,7 @@ use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingEquipment;
 use App\Models\TrainingOffering;
+use App\Support\ConfirmationTally;
 
 /**
  * Kiểm tra số liệu toàn tỉnh của một kỳ trước khi gửi duyệt và chốt. Chỉ cảnh báo, không chặn: có bắt buộc đủ ba luồng
@@ -29,9 +31,12 @@ class PeriodChecklist
         $counted = LaborProfile::visibleTo(null)->where('period_id', $period->id)->exists();
         $stored  = $counted || LaborProfile::where('period_id', $period->id)->exists();
 
+        $tally   = ConfirmationTally::of(LaborProfile::visibleTo(null), $period);
+
         return $this->item('Cung', 'backend.labor-profiles.index', 'Đã có hồ sơ lao động', array_filter([
+            $tally->pending() > 0 ? "Hồ sơ chờ xác nhận không được tính vào số tổng hợp. {$tally->sentence(mask: true)}" : null,
             $counted ? null : ($stored ? 'Có hồ sơ nhưng không ai còn đồng ý, nên không có số để tổng hợp' : 'Chưa có hồ sơ lao động nào'),
-        ]));
+        ]), $tally->pending() > 0 ? ['confirmation' => LaborProfileStatus::Pending->value] : []);
     }
 
     private function demand(ReportingPeriod $period): array

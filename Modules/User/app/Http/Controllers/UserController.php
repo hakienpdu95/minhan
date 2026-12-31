@@ -6,6 +6,7 @@ use App\Enums\PermissionEnum as P;
 use App\Enums\RoleEnum;
 use App\Http\Controllers\Controller;
 use App\Models\IndustrialZone;
+use App\Exceptions\IdentityLookupException;
 use App\Models\User;
 use App\Models\Province;
 use App\Models\Ward;
@@ -81,12 +82,15 @@ class UserController extends Controller
 
         $this->guardRoleEscalation($request->user(), $request->input('system_role'));
         $this->guardOrganization($request->user(), $request->input('organization_id'));
+        $nationalId = $this->takeNationalId($request);
 
         try {
             $data = StoreUserData::validateAndCreate($request->all());
-            $user = $action->handle($data);
+            $user = $action->handle($data, $nationalId, $request->user());
+        } catch (IdentityLookupException $e) {
+            return back()->withInput($request->except(['password', 'password_confirmation']))->withErrors(['national_id' => $e->getMessage()]);
         } catch (\DomainException $e) {
-            return back()->withInput()->withErrors(['email' => $e->getMessage()]);
+            return back()->withInput($request->except(['password', 'password_confirmation']))->withErrors(['email' => $e->getMessage()]);
         }
 
         return redirect()->route('backend.users.index')
@@ -237,6 +241,24 @@ class UserController extends Controller
             ->get(['id', 'organization_id', 'name'])
             ->map(fn ($p) => ['id' => $p->id, 'organization_id' => $p->organization_id, 'name' => $p->name])
             ->all();
+    }
+
+    /** Lấy số định danh ra khỏi request ngay từ đầu: từ đây về sau không chỗ nào (session, dữ liệu cũ của form, nhật ký, lỗi) còn thấy nó. */
+    private function takeNationalId(Request $request): ?string
+    {
+        $value = $request->input('national_id');
+        foreach ([$request->request, $request->query, $request->json()] as $bag) {
+            $bag->remove('national_id');
+        }
+        if ($value === null || $value === '') {
+            return null;
+        }
+        abort_unless($request->user()->can(P::PERSON_LINK->value), 403, 'Bạn không được tra số định danh.');
+        if (! is_string($value) || ! preg_match('/^\d{12}$/D', $value)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['national_id' => 'Số định danh cá nhân phải gồm đúng 12 chữ số.']);
+        }
+
+        return $value;
     }
 
     private function permissionMatrix(): array

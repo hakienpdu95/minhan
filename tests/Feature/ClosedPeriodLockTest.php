@@ -48,7 +48,7 @@ class ClosedPeriodLockTest extends TestCase
         $person = Person::create(['full_name' => 'T']);
         Consent::grant($person, $org, \App\Enums\ConsentPurpose::LaborStatistics, [\App\Enums\DataCategory::NationalId, \App\Enums\DataCategory::LaborProfile], 'v1', 'P');
         PersonIdentifier::register($person, '999966660001');
-        LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id, 'employment_status' => 'employed']);
+        $this->confirmed(LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id, 'employment_status' => 'employed']));
         $this->demand = RecruitmentDemand::create([...$base, 'organization_id' => $org->id, 'job_category_id' => $job, 'quantity' => 20, 'ward_code' => Ward::where('province_code', '25')->where('is_active', true)->value('ward_code')]);
         $this->demand->competencies()->attach(Competency::where('code', 'like', 'PT-%')->value('id'), ['min_level' => 2]);
         $this->demand->confirm($this->user('regulator'));

@@ -2,6 +2,7 @@
 
 namespace Modules\Twin\Queries;
 
+use App\Models\Person;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Modules\Twin\Models\TwinStateNode;
@@ -12,7 +13,7 @@ class GetTwinHistoryMatrixHandler implements QueryHandlerInterface
     {
         /** @var GetTwinHistoryMatrixQuery $query */
         $nodes = TwinStateNode::query()
-            ->where('person_id', $query->personId)
+            ->whereIn('person_id', Person::groupOf($query->personId)) // gồm cả dòng đã gộp: lịch sử không được mất
             ->with([
                 'competency',
                 'snapshots' => fn ($q) => $q->orderBy('version_number')->with(['proficiencyLevel', 'snapshotContext.membership.organization']),

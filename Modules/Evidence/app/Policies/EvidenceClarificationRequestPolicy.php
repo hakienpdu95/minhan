@@ -25,6 +25,6 @@ class EvidenceClarificationRequestPolicy
 
     private function isOwner(User $user, EvidenceClarificationRequest $request): bool
     {
-        return $user->person?->id === $request->evidence->person_id;
+        return (bool) $user->person?->owns($request->evidence->person_id);
     }
 }

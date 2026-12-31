@@ -35,6 +35,7 @@
 <form method="POST" autocomplete="off" class="card bg-base-100 border border-base-200 max-w-4xl divide-y divide-base-200"
       action="{{ $profile->exists ? route('backend.labor-profiles.update', $profile) : route('backend.labor-profiles.store') }}"
       x-data="{ status: @js(old('employment_status', $profile->exists ? $profile->employment_status?->value : '') ?? ''), level: @js($value('qualification_level')), wants: @js($value('wants_training')),
+                get unCertified() { return @js(['untrained', 'trained_uncertified']).includes(this.level) },
                 get hasDegree() { return @js($certified).includes(this.level) },
                 changeLevel() { const major = document.getElementById('academic_major_id').tomselect; major?.clear(true); major?.clearOptions(); },
                 get hasJob() { return ['employed', 'unemployed'].includes(this.status) } }">
@@ -91,6 +92,12 @@
                     <option value="">Gõ mã hoặc tên ngành</option>
                     @if ($major = $majors[$value('academic_major_id')] ?? null)<option value="{{ $major->id }}" selected>{{ $major->optionLabel() }}</option>@endif
                 </select>@if ($was = $overview?->before('academic_major_id'))<span class="text-xs text-primary mt-1">Kỳ trước: {{ $was }}</span>@endif</div>
+            <div class="flex flex-col" x-show="unCertified"><label for="is_skilled_uncertified" class="text-xs font-medium mb-1">Có tay nghề dù không có bằng cấp</label>
+                <select id="is_skilled_uncertified" name="is_skilled_uncertified" :disabled="!unCertified" class="select select-bordered select-sm w-full ts-init">
+                    <option value="">Chưa có thông tin</option>@foreach (['1' => 'Có', '0' => 'Không'] as $key => $label)<option value="{{ $key }}" @selected($value('is_skilled_uncertified') === (string) $key)>{{ $label }}</option>@endforeach
+                </select>@if ($was = $overview?->before('is_skilled_uncertified'))<span class="text-xs text-primary mt-1">Kỳ trước: {{ $was }}</span>@endif</div>
+            <label class="flex flex-col"><span class="text-xs font-medium mb-1">Số năm làm nghề, tính tới cuối kỳ</span>
+                <input type="number" name="trade_experience_years" value="{{ $value('trade_experience_years') }}" min="0" max="70" class="input input-bordered input-sm w-full">@if (($was = $overview?->before('trade_experience_years')) !== null)<span class="text-xs text-primary mt-1">Kỳ trước: {{ $was }}</span>@endif</label>
             <div class="flex flex-col"><label for="digital_skill_level" class="text-xs font-medium mb-1">Kỹ năng số (tự khai)</label>
                 <select id="digital_skill_level" name="digital_skill_level" class="select select-bordered select-sm w-full ts-init">
                     <option value="">Chưa có thông tin</option>
@@ -113,6 +120,12 @@
         <div class="grid gap-4 grid-cols-1 md:grid-cols-2">
             <label class="flex flex-col"><span class="text-xs font-medium mb-1">Năm sinh</span>
                 <input type="number" name="birth_year" value="{{ old('birth_year', $profile->exists ? $profile->birth_year : '') }}" min="1900" max="{{ now()->year }}" class="input input-bordered input-sm w-full">@if ($was = $overview?->before('birth_year'))<span class="text-xs text-primary mt-1">Kỳ trước: {{ $was }}</span>@endif</label>
+            <div class="flex flex-col"><label for="gender" class="text-xs font-medium mb-1">Giới tính</label>
+                <select id="gender" name="gender" class="select select-bordered select-sm w-full ts-init">
+                    <option value="">Chưa có thông tin</option>
+                    @php($gender = (string) old('gender', ($profile->exists ? $profile->person->gender : $consent?->person->gender)?->value))
+                    @foreach (\App\Enums\Gender::cases() as $item)<option value="{{ $item->value }}" @selected($gender === $item->value)>{{ $item->label() }}</option>@endforeach
+                </select>@if ($was = $overview?->before('gender'))<span class="text-xs text-primary mt-1">Kỳ trước: {{ $was }}</span>@endif</div>
             <div class="flex flex-col"><label for="is_grassroots_official" class="text-xs font-medium mb-1">Cán bộ cơ sở</label>
                 <select id="is_grassroots_official" name="is_grassroots_official" class="select select-bordered select-sm w-full ts-init">
                     @foreach (['' => 'Chưa có thông tin', '1' => 'Có', '0' => 'Không'] as $key => $label)<option value="{{ $key }}" @selected($official === (string) $key)>{{ $label }}</option>@endforeach

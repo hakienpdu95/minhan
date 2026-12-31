@@ -2,7 +2,6 @@
 
 namespace Modules\Evidence\Models;
 
-use App\Models\Membership;
 use App\Models\Person;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -32,6 +31,7 @@ class Evidence extends Model
         'person_id',
         'evidence_source_id',
         'title',
+        'submitted_by',
         'evidence_category',
         'intake_status',
         'received_at',
@@ -80,7 +80,7 @@ class Evidence extends Model
     /** Chính chủ đã thu hồi thì là quyết định cuối: không ai xác minh lại được, muốn dùng tiếp phải nộp bản mới. Đọc từ lịch sử trạng thái, không cần cột riêng. */
     public function isWithdrawnByOwner(): bool
     {
-        $owner = $this->person?->user_id;
+        $owner = $this->person?->canonical()->user_id;
 
         return $owner !== null && $this->stateTransitions()->where('to_status', EvidenceVerificationStatus::Revoked->value)->where('transitioned_by', $owner)->exists();
     }
@@ -95,8 +95,8 @@ class Evidence extends Model
             return;
         }
         $query->where(fn (Builder $q) => $q
-            ->whereIn('person_id', Membership::query()->activeNow()->where('organization_id', $user->current_organization_id)->select('person_id'))
-            ->orWhereIn('person_id', AppraisalAssignment::query()->where('assessor_person_id', $user->person?->id)->whereHas('cycle')
+            ->whereIn('person_id', Person::activeIn($user->current_organization_id)->select('persons.id'))
+            ->orWhereIn('person_id', AppraisalAssignment::query()->whereIn('assessor_person_id', Person::groupOf($user->person?->id))->whereHas('cycle')
                 ->whereHas('form', fn (Builder $form) => $form->where('status', '!=', AppraisalFormStatus::Voided))->select('subject_person_id')));
     }
 

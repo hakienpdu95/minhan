@@ -52,7 +52,7 @@ class ExecutiveDashboardTest extends TestCase
                 $person = Person::create(['full_name' => 'T']);
                 Consent::grant($person, $org, ConsentPurpose::LaborStatistics, [DataCategory::NationalId, DataCategory::LaborProfile], 'v1', 'P');
                 PersonIdentifier::register($person, sprintf('99994444%04d', ++$this->next));
-                LaborProfile::create(['person_id' => $person->id, 'period_id' => $period->id, 'employment_status' => 'unemployed', 'job_category_id' => JobCategory::where('code', $job)->value('id')]);
+                $this->confirmed(LaborProfile::create(['person_id' => $person->id, 'period_id' => $period->id, 'employment_status' => 'unemployed', 'job_category_id' => JobCategory::where('code', $job)->value('id')]));
             }
         }
         foreach ($needs as $job => $quantity) {

@@ -29,7 +29,9 @@ class RefreshTestDatabase extends Command
         $login = '-h ' . escapeshellarg($config['host']) . ' -P ' . escapeshellarg((string) $config['port']) . ' -u ' . escapeshellarg($config['username']);
         Process::env(['MYSQL_PWD' => (string) $config['password']])->timeout(300)
             ->run(['bash', '-o', 'pipefail', '-c', "mysqldump {$login} --single-transaction " . escapeshellarg($source) . " | mysql {$login} " . escapeshellarg($target)])->throw();
-        $this->info("Đã chép {$source} sang {$target}.");
+        // CSDL gốc có thể chưa chạy migration của nhánh đang làm; chỉ chạy tiếp trên bản _test.
+        Process::path(base_path())->env(['DB_DATABASE' => $target])->timeout(600)->run([PHP_BINARY, 'artisan', 'migrate', '--force'])->throw();
+        $this->info("Đã chép {$source} sang {$target} và chạy migration còn thiếu trên {$target}.");
 
         return self::SUCCESS;
     }

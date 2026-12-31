@@ -44,12 +44,18 @@ class LaborProfileWriter
                 }
             }
 
+            if (array_key_exists('gender', $attributes) && $person->gender !== $profile->gender) {
+                // Giới tính là của người, không phải của kỳ; hồ sơ chỉ giữ bản chụp. Mọi dòng đã gộp phải giống nhau.
+                Person::whereIn('id', $person->groupIds())->get()->each->update(['gender' => $profile->gender]);
+            }
+
             $isNew = ! $profile->exists;
             $dirty = array_keys($profile->getDirty());
             if (! $isNew && $dirty === []) {
                 return $profile;
             }
 
+            $profile->entered_by = $actor?->id;
             try {
                 $profile->save();
             } catch (UniqueConstraintViolationException) {

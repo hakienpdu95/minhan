@@ -2,6 +2,7 @@
 
 namespace Modules\GapAnalysis\Queries;
 
+use App\Models\Person;
 use App\Models\Membership;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
@@ -15,7 +16,7 @@ class ResolvePersonRoleProfileHandler implements QueryHandlerInterface
     {
         /** @var ResolvePersonRoleProfileQuery $query */
         $roleProfileId = AppraisalAssignment::query()
-            ->where('subject_person_id', $query->personId)
+            ->whereIn('subject_person_id', Person::groupOf($query->personId))
             ->latest('created_at')
             ->value('role_profile_id');
 
@@ -32,7 +33,7 @@ class ResolvePersonRoleProfileHandler implements QueryHandlerInterface
         }
 
         $membership = Membership::query()
-            ->where('person_id', $query->personId)
+            ->whereIn('person_id', Person::groupOf($query->personId))
             ->activeNow()
             ->whereNotNull('position_id')
             ->first(['position_id', 'organization_id']);

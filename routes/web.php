@@ -9,6 +9,8 @@ use App\Http\Controllers\Backend\ExecutiveDashboardController;
 use App\Http\Controllers\Backend\LaborProfileController;
 use App\Http\Controllers\Backend\MyConsentController;
 use App\Http\Controllers\Backend\PaperConsentController;
+use App\Http\Controllers\Backend\PeriodCorrectionController;
+use App\Http\Controllers\Backend\PeriodSubmissionController;
 use App\Http\Controllers\Backend\PeriodReportExportController;
 use App\Http\Controllers\Backend\RecruitmentDemandController;
 use App\Http\Controllers\Backend\ReportingPeriodController;
@@ -103,12 +105,38 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         Route::middleware('can:reporting_period.submit')->group(function () {
             Route::post('/', 'store')->name('store');
             Route::post('{period}/submit', 'submit')->name('submit');
+            Route::put('{period}/due', 'due')->name('due');
         });
         Route::middleware('can:reporting_period.approve')->group(function () {
             Route::post('{period}/approve', 'approve')->name('approve');
             Route::post('{period}/return', 'returnToDraft')->name('return');
         });
     });
+    Route::controller(PeriodSubmissionController::class)->prefix('period-submissions')->name('period-submissions.')
+        ->middleware('permission:labor.manage|demand.manage|training_data.manage|reporting_period.submit|demand.confirm|training_data.confirm')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('{submission}/reopen', 'reopen')->name('reopen');
+            Route::post('{submission}/return', 'return')->name('return');
+            Route::post('{submission}/accept', 'accept')->name('accept');
+        });
+    Route::controller(PeriodCorrectionController::class)->prefix('period-corrections')->name('period-corrections.')
+        ->middleware('permission:reporting_period.submit|reporting_period.approve|labor.statistics')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::middleware('can:reporting_period.submit')->group(function () {
+                Route::get('create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('{correction}/edit', 'edit')->name('edit')->whereUuid('correction');
+                Route::put('{correction}', 'update')->name('update');
+                Route::delete('{correction}', 'destroy')->name('destroy');
+                Route::post('{correction}/submit', 'submit')->name('submit');
+            });
+            Route::middleware('can:reporting_period.approve')->group(function () {
+                Route::post('{correction}/approve', 'approve')->name('approve');
+                Route::post('{correction}/return', 'return')->name('return');
+            });
+            Route::get('{correction}', 'show')->name('show')->whereUuid('correction');
+        });
     Route::controller(RecruitmentDemandController::class)->prefix('recruitment-demands')->name('recruitment-demands.')->group(function () {
         Route::get('/', 'index')->name('index')->middleware('permission:demand.manage|demand.confirm');
         Route::get('{demand}', 'show')->name('show')->whereUuid('demand')->middleware('permission:demand.manage|demand.confirm');
@@ -198,6 +226,11 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
                 Route::post('/', 'store')->name('store');
                 Route::get('{profile}/edit', 'edit')->name('edit');
                 Route::put('{profile}', 'update')->name('update');
+                Route::post('carry', 'carry')->name('carry');
+            });
+            Route::middleware('can:labor.confirm')->group(function () {
+                Route::post('confirm', 'confirmMany')->name('confirm-many');
+                Route::post('{profile}/confirm', 'confirm')->name('confirm')->whereUuid('profile');
             });
             Route::get('{profile}', 'show')->name('show');
             Route::post('{profile}/sensitive', 'reveal')->name('reveal');

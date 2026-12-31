@@ -105,6 +105,8 @@ enum ImportType: string
                 'qualification_level' => $values(QualificationLevel::class), 'major_code' => $major . ', theo qualification_level',
                 'digital_skill_level' => $values(DigitalSkillLevel::class), 'social_insurance' => $values(SocialInsurance::class), 'wants_training' => $flag,
                 'training_level' => 'Bắt buộc khi có training_major_code. ' . $values(EducationLevel::class), 'training_major_code' => $major . ' muốn học',
+                'gender' => $values(Gender::class), 'trade_experience_years' => 'Số năm làm nghề, tính tới ngày cuối kỳ, từ 0 đến 70',
+                'is_skilled_uncertified' => 'Có tay nghề dù không có bằng cấp, chỉ ghi khi trình độ là untrained hoặc trained_uncertified. ' . $flag,
             ],
         };
 

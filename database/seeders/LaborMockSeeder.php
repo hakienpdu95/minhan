@@ -8,6 +8,8 @@ use App\Enums\DigitalSkillLevel;
 use App\Enums\EducationLevel;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
+use App\Enums\Gender;
+use App\Enums\LaborProfileStatus;
 use App\Enums\DataSourceType;
 use App\Enums\QualificationLevel;
 use App\Enums\RecruitmentDemandStatus;
@@ -59,6 +61,7 @@ class LaborMockSeeder extends Seeder
             }
             [$jobs, $wards] = [$this->jobs(), $this->wards()];
             $levels = QualificationLevel::cases();
+            $confirmer = User::where('email', 'regulator@demo.test')->first();
             $majors = AcademicMajor::where('major_level', AcademicMajor::ASSIGNABLE_LEVEL)->where('is_active', true)->orderByDesc('code')->pluck('id', 'education_level');
 
             foreach (range(1, self::PEOPLE) as $i) {
@@ -73,6 +76,8 @@ class LaborMockSeeder extends Seeder
                     $this->consent($person);
                 }
 
+                // Trùng luật với hồ sơ đã có: 1 trong 12 người chưa hỏi giới tính, để còn hồ sơ thiếu thông tin mà thử.
+                $person->update(['gender' => $i % 12 === 0 ? null : ($i % 2 ? Gender::Male : Gender::Female)]);
                 $employment = match (true) {
                     $i % 5 === 0 => EmploymentStatus::Unemployed,
                     $i % 7 === 0 => EmploymentStatus::Inactive,
@@ -81,7 +86,7 @@ class LaborMockSeeder extends Seeder
 
                 $level = $levels[$i % count($levels)];
                 $wants = $i % 4 === 0;
-                LaborProfile::updateOrCreate(['person_id' => $person->id, 'period_id' => $period->id], [
+                $profile = LaborProfile::updateOrCreate(['person_id' => $person->id, 'period_id' => $period->id], [
                     'birth_year'             => 1965 + $i % 40,
                     'is_disabled'            => $i % 15 === 0,
                     'ethnicity_code'         => $i % 3 === 0 ? 'MOCK-B' : 'MOCK-A',
@@ -102,7 +107,11 @@ class LaborMockSeeder extends Seeder
                     },
                     'wants_training'         => $wants,
                     'training_major_id'      => $wants ? $majors[EducationLevel::vocational()[$i / 4 % 4]->value] : null,
+                    'trade_experience_years' => $i % 8,
+                    'is_skilled_uncertified' => $level->educationLevel() ? null : $i % 2 === 0,
                 ]);
+                // 9 trong 10 hồ sơ đã được xác nhận, phần còn lại để thử màn hình xác nhận.
+                $confirmer && $i % 10 !== 0 && $profile->status === LaborProfileStatus::Pending && $profile->confirm($confirmer);
             }
 
             $this->demands($organization, $period, $source);

@@ -39,6 +39,6 @@ class AppraisalFormPolicy
     private function isOwnAssessor(User $user, AppraisalForm $form): bool
     {
         return $user->person !== null
-            && $user->person->id === $form->assignment->assessor_person_id;
+            && $user->person->owns($form->assignment->assessor_person_id);
     }
 }

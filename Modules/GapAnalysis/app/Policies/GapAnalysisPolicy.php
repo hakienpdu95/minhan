@@ -28,7 +28,7 @@ class GapAnalysisPolicy
 
         return $user->can(P::GAP_DEV_VIEW_OWN->value)
             && $user->person !== null
-            && $user->person->id === $analysis->person_id;
+            && $user->person->owns($analysis->person_id);
     }
 
     public function create(User $user): bool

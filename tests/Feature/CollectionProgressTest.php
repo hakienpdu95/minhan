@@ -90,7 +90,7 @@ class CollectionProgressTest extends TestCase
         $person  = Person::create(['full_name' => 'T']);
         $consent = Consent::grant($person, $this->org, ConsentPurpose::LaborStatistics, [DataCategory::NationalId, DataCategory::LaborProfile], 'v1', 'P');
         PersonIdentifier::register($person, '999933330001');
-        LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id, 'ward_code' => $ward->ward_code]);
+        $this->confirmed(LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id, 'ward_code' => $ward->ward_code]));
         $this->assertSame('done', $this->row('wards', $ward->name)['state']);
         $this->assertSame('missing', $this->row('wards', $other->name)['state']);
         $this->assertSame([], $this->todos($officer));

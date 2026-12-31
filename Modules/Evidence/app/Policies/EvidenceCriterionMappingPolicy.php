@@ -10,7 +10,7 @@ class EvidenceCriterionMappingPolicy
 {
     public function updateStatus(User $user, EvidenceCriterionMapping $mapping): bool
     {
-        if ($user->person !== null && $user->person->id === $mapping->evidence->person_id) {
+        if ($user->person?->owns($mapping->evidence->person_id) || $mapping->evidence->submitted_by === $user->id) {
             return false;
         }
 
@@ -19,7 +19,7 @@ class EvidenceCriterionMappingPolicy
 
     public function delete(User $user, EvidenceCriterionMapping $mapping): bool
     {
-        if ($user->can(P::EVIDENCE_CRUD->value) && $user->person?->id === $mapping->evidence->person_id) {
+        if ($user->can(P::EVIDENCE_CRUD->value) && $user->person?->owns($mapping->evidence->person_id)) {
             return true;
         }
 

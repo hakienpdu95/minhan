@@ -20,8 +20,8 @@ class VerifyEvidenceAction
 
     public function handle(Evidence $evidence, Person $verifier, User $actor, VerifyEvidenceData $data): EvidenceVerification
     {
-        if ($verifier->id === $evidence->person_id) {
-            throw new \DomainException('Người cung cấp minh chứng không được tự xác minh minh chứng của chính mình.');
+        if ($verifier->owns($evidence->person_id) || $evidence->submitted_by === $actor->id) {
+            throw new \DomainException('Người cung cấp hoặc nộp minh chứng không được tự xác minh minh chứng đó.');
         }
 
         return DB::transaction(function () use ($evidence, $verifier, $actor, $data) {

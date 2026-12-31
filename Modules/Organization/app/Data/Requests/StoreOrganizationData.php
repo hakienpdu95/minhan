@@ -51,6 +51,8 @@ class StoreOrganizationData extends Data
 
         public readonly ?string $industrial_zone_id,
 
+        public readonly ?string $ownership_type_id,
+
         #[Nullable, StringType]
         public readonly ?string $description,
 

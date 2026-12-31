@@ -19,13 +19,11 @@ class ListTwinNodesHandler implements QueryHandlerInterface
         $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
 
         $q = TwinStateNode::query()
-            ->select('twin_state_nodes.*')
+            ->select('twin_state_nodes.*')->official()
             ->with(['person', 'competency', 'currentSnapshot.proficiencyLevel']);
 
         if ($query->organizationId !== null) {
-            $q->whereHas('person.memberships', function ($q2) use ($query) {
-                $q2->where('organization_id', $query->organizationId)->activeNow();
-            });
+            $q->whereHas('person', fn ($p) => $p->activeIn($query->organizationId));
         }
 
         if ($query->search !== null && $query->search !== '') {

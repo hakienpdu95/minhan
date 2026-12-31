@@ -64,9 +64,10 @@ class PersonIdentifier extends Model
         }
     }
 
+    /** Luôn trả về dòng chính, kể cả khi số định danh nằm ở dòng đã gộp. */
     public static function findPersonByValue(string $value): ?Person
     {
-        return self::where('value_hash', self::hash($value))->first()?->person;
+        return self::where('value_hash', self::hash($value))->first()?->person->canonical();
     }
 
     public static function hash(string $value, string $type = self::TYPE_NATIONAL_ID): string

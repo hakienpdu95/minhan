@@ -47,6 +47,11 @@ Schedule::command('identity:erase-withdrawn')
     ->dailyAt('02:30')
     ->onOneServer();
 
+Schedule::command('periods:remind-deadlines')
+    ->name('periods:remind-deadlines')
+    ->dailyAt('07:30')
+    ->onOneServer();
+
 // File CSV tải lên rồi bỏ dở ở bước xem trước
 Schedule::call(fn () => app(WebImport::class)->purge())->hourly()->name('imports:purge-staged');
 

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\EmploymentStatus;
+use App\Enums\LaborProfileStatus;
 use App\Enums\PermissionEnum;
 use App\Enums\QualificationLevel;
 use App\Enums\RecruitmentDemandStatus;
@@ -23,8 +24,8 @@ class LaborProfileOverview
 {
     public const GROUPS = [
         'Việc làm'                => ['employment_status', 'job_category_id', 'formality', 'social_insurance'],
-        'Trình độ và nhu cầu học' => ['qualification_level', 'academic_major_id', 'digital_skill_level', 'wants_training', 'training_major_id'],
-        'Cá nhân'                 => ['birth_year', 'ward_code', 'is_grassroots_official'],
+        'Trình độ và nhu cầu học' => ['qualification_level', 'academic_major_id', 'is_skilled_uncertified', 'trade_experience_years', 'digital_skill_level', 'wants_training', 'training_major_id'],
+        'Cá nhân'                 => ['birth_year', 'gender', 'ward_code', 'area_type', 'is_grassroots_official'],
     ];
 
     /** @var Collection<int, LaborProfile> hồ sơ ở các kỳ khác mà người xem được xem, kỳ mới trước */
@@ -55,6 +56,10 @@ class LaborProfileOverview
             'birth_year'             => 'Năm sinh',
             'ward_code'              => 'Nơi ở',
             'is_grassroots_official' => 'Cán bộ cơ sở',
+            'gender'                 => 'Giới tính',
+            'area_type'              => 'Địa bàn',
+            'is_skilled_uncertified' => 'Có tay nghề dù không có bằng cấp',
+            'trade_experience_years' => 'Số năm làm nghề (tính tới cuối kỳ)',
         };
     }
 
@@ -86,7 +91,7 @@ class LaborProfileOverview
         return implode(' ', array_map(fn (array $parts) => mb_ucfirst(implode(', ', $parts)) . '.', array_filter([$first, $study])));
     }
 
-    /** @return array<string, list<array{field: string, label: string, value: ?string, before: ?string, notes: list<string>}>> */
+    /** @return array<string, list<array{field: string, label: string, value: ?string, before: ?string, notes: list<string>, review: bool}>> */
     public function groups(): array
     {
         return array_map(fn (array $fields) => array_map(fn (string $field) => [
@@ -95,6 +100,7 @@ class LaborProfileOverview
             'value'  => self::value($this->profile, $field),
             'before' => $this->before($field),
             'notes'  => $this->notes($field),
+            'review' => in_array($field, $this->toReview(), true),
         ], array_values(array_filter($fields, $this->applies(...)))), self::GROUPS);
     }
 
@@ -108,6 +114,16 @@ class LaborProfileOverview
     public function changed(): array
     {
         return $this->labels(fn (string $field) => $this->before($field) !== null);
+    }
+
+    /** @return list<string> thông tin chép từ kỳ trước mà phải hỏi lại; rỗng khi hồ sơ không phải bản chép hoặc đã xác nhận */
+    public function toReview(): array
+    {
+        if ($this->profile->carried_from_id === null || $this->profile->status === LaborProfileStatus::Confirmed) {
+            return [];
+        }
+
+        return array_values(array_filter(['trade_experience_years', 'is_skilled_uncertified', 'employment_status', 'job_category_id'], $this->applies(...)));
     }
 
     public function total(): int
@@ -151,6 +167,8 @@ class LaborProfileOverview
             'job_category_id'   => in_array($this->profile->employment_status, [EmploymentStatus::Employed, EmploymentStatus::Unemployed], true),
             'academic_major_id' => $this->profile->qualification_level?->educationLevel() !== null,
             'training_major_id' => $this->profile->wants_training === true,
+            'is_skilled_uncertified' => $this->profile->isUncertified(),
+            'area_type'         => $this->profile->ward_code !== null,
             default             => true,
         };
     }

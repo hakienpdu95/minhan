@@ -82,7 +82,7 @@ class GapAnalysisController extends Controller
         ]);
 
         $isSubjectViewer = $request->user()->person !== null
-            && $request->user()->person->id === $gap_analysis->person_id;
+            && $request->user()->person->owns($gap_analysis->person_id);
 
         return view('gapanalysis::reports.show', ['analysis' => $gap_analysis, 'isSubjectViewer' => $isSubjectViewer]);
     }

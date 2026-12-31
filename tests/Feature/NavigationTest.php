@@ -27,7 +27,7 @@ class NavigationTest extends TestCase
             foreach ($group['items'] as $item) {
                 $routes[] = $item['route'];
                 $this->assertNotEmpty($item['icon']);
-                $this->assertSame($key === 'data' && ! in_array($item['route'], ['backend.data-imports.index', 'backend.collection-progress.index'], true), isset($item['step']), $item['label']);
+                $this->assertSame($key === 'data' && ! in_array($item['route'], ['backend.data-imports.index', 'backend.collection-progress.index', 'backend.period-submissions.index', 'backend.period-corrections.index'], true), isset($item['step']), $item['label']);
                 foreach ([$item, ...$item['children'] ?? []] as $link) {
                     $this->assertTrue(Route::has($link['route']), $link['route']);
                 }

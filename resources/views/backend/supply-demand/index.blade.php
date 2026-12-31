@@ -23,12 +23,25 @@
 @php
     [$status, $formality] = [$report['status'], $report['formality']];
     $tiles = [
-        ['Người lao động có hồ sơ', $report['total'], $report['frozen'] ? 'Đã đồng ý, tính tại lúc chốt kỳ' : 'Đang đồng ý cho xử lý dữ liệu'],
+        ['Người lao động có hồ sơ', $report['total'], $report['frozen'] ? 'Đã xác nhận, tính tại lúc chốt kỳ' : 'Đã xác nhận, đang đồng ý cho xử lý dữ liệu'],
         ['Đang làm việc', $status['employed'], null],
         ['Đang tìm việc', $status['unemployed'], $report['rate'] === null ? null : 'Chiếm ' . number_format($report['rate'], 1, ',', '.') . '% số người làm việc và tìm việc'],
         ['Cần tuyển', $report['demand'], 'Đã xác nhận ' . number_format($report['confirmed'], 0, ',', '.')],
     ];
 @endphp
+@if ($tally)<p class="text-sm mb-3"><b>Hồ sơ lao động.</b> {{ $tally }}. Số tổng hợp chỉ gồm hồ sơ đã xác nhận.</p>@endif
+@if ($report['corrections'])
+<section class="card bg-base-100 border border-base-200 p-5 mb-5" aria-label="Đính chính">
+    <h2 class="font-semibold">Số đã đính chính sau khi chốt</h2>
+    <p class="text-sm text-base-content/70 mb-3">Các bảng bên dưới dùng số sau đính chính.</p>
+    <div class="overflow-x-auto"><table class="table table-sm"><thead><tr><th>Con số</th><th class="text-right">Số gốc</th><th class="text-right">Sau đính chính</th></tr></thead><tbody>
+        @foreach ($report['corrections'] as $cell)
+        <tr><td>{{ \App\Services\PublishedFigures::label($cell->dimension, $cell->item_key, $cell->metric, $cell->item_name) }}</td>
+            <td class="text-right">@include('backend.supply-demand._number', ['n' => $cell->original])</td><td class="text-right font-medium">@include('backend.supply-demand._number', ['n' => $cell->value])</td></tr>
+        @endforeach
+    </tbody></table></div>
+</section>
+@endif
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5">
     @foreach ($tiles as [$label, $value, $hint])
     <div class="card bg-base-100 shadow-sm border border-base-200 p-4">
@@ -52,6 +65,10 @@
     @include('backend.supply-demand._distribution', ['title' => 'Trình độ chuyên môn', 'counts' => $report['profile']['qualification'], 'names' => $names(\App\Enums\QualificationLevel::cases()),
         'note' => 'Qua đào tạo ' . $percent($report['trained_rate']) . ' · Có bằng cấp, chứng chỉ ' . $percent($report['certified_rate']) . ' (trong số người đã khai trình độ)'])
     <div class="grid gap-5">
+        @foreach (['gender' => ['Giới tính', $names(\App\Enums\Gender::cases()), null], 'area' => ['Địa bàn nơi ở', $names(\App\Enums\AreaType::cases()), 'Theo phân loại thành thị, nông thôn của xã, phường lúc gửi duyệt kỳ.'],
+            'skilled' => ['Có tay nghề nhưng không có văn bằng', ['yes' => 'Có tay nghề, không văn bằng', 'no' => 'Còn lại'], 'Tính riêng, không cộng vào số người có bằng cấp. Từ ' . config('reporting.skilled_min_years') . ' năm làm nghề.']] as $key => [$title, $labels, $about])
+        @if ($report['profile'][$key] !== null)@include('backend.supply-demand._distribution', ['title' => $title, 'counts' => $report['profile'][$key], 'names' => $labels, 'note' => $about])@endif
+        @endforeach
         @include('backend.supply-demand._distribution', ['title' => 'Kỹ năng số', 'counts' => $report['profile']['digital'], 'names' => $names(\App\Enums\DigitalSkillLevel::cases()), 'note' => 'Người lao động tự khai.'])
         @include('backend.supply-demand._distribution', ['title' => 'Bảo hiểm xã hội', 'counts' => $report['profile']['insurance'], 'names' => $names(\App\Enums\SocialInsurance::cases()), 'note' => null])
         @include('backend.supply-demand._distribution', ['title' => 'Nhu cầu học nghề', 'counts' => $report['profile']['wants'], 'names' => ['yes' => 'Có nhu cầu', 'no' => 'Không có nhu cầu'], 'note' => null])

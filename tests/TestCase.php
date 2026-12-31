@@ -2,6 +2,9 @@
 
 namespace Tests;
 
+use App\Enums\LaborProfileStatus;
+use App\Models\LaborProfile;
+use App\Models\User;
 use Closure;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +27,20 @@ abstract class TestCase extends BaseTestCase
         $this->mock(WriteActivityLogAction::class)->shouldReceive('handle')->atLeast()->once()->andThrow(new RuntimeException('Hỏng nhật ký'));
         $action()->assertStatus(500);
         $this->app->forgetInstance(WriteActivityLogAction::class);
+    }
+
+    /** Hồ sơ đã được xác nhận, để vào số tổng hợp. Luật xác nhận có test riêng (LaborProfileConfirmationTest). */
+    protected function confirmed(LaborProfile $profile): LaborProfile
+    {
+        $this->confirmAll($profile->period_id, $profile->id);
+
+        return $profile->refresh();
+    }
+
+    protected function confirmAll(string $periodId, ?string $profileId = null): void
+    {
+        DB::table('labor_profiles')->where('period_id', $periodId)->when($profileId, fn ($q) => $q->where('id', $profileId))
+            ->update(['status' => LaborProfileStatus::Confirmed->value, 'confirmed_at' => now(), 'confirmed_by' => User::where('email', 'regulator@demo.test')->value('id')]);
     }
 
     /** Test không bao giờ chạm CSDL đang dùng. Tạo CSDL test: php artisan test:database */

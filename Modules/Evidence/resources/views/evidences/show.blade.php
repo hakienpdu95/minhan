@@ -67,7 +67,7 @@
                     @endif
                     @can('create', \Modules\Evidence\Models\Evidence::class)
                     @if(in_array($evidence->verification->verification_status->value, ['rejected', 'revoked'], true)
-                        && $evidence->person_id === auth()->user()->person?->id
+                        && auth()->user()->person?->owns($evidence->person_id)
                         && $evidence->resubmissions->isEmpty())
                     <a href="{{ route('backend.evidences.create', ['resubmit_of' => $evidence->id]) }}" class="btn btn-warning btn-xs gap-1">
                         🔁 Nộp lại minh chứng

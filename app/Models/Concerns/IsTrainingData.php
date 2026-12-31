@@ -2,10 +2,12 @@
 
 namespace App\Models\Concerns;
 
+use App\Enums\SubmissionStream;
 use App\Enums\TrainingDataStatus as Status;
 use App\Models\AcademicMajor;
 use App\Models\DataSource;
 use App\Models\ImportBatch;
+use App\Models\PeriodSubmission;
 use App\Models\User;
 use App\Shared\Tenancy\Traits\BelongsToOrganization;
 use DomainException;
@@ -23,6 +25,10 @@ trait IsTrainingData
     protected static function bootIsTrainingData(): void
     {
         static::saving(function (self $record) {
+            // Nộp rồi thì chỉ còn việc xác nhận hoặc mở lại của Sở.
+            if (array_diff(array_keys($record->getDirty()), ['status', 'confirmed_by', 'confirmed_at']) !== []) {
+                $record->assertUnitOpen();
+            }
             if ($record->status !== Status::Confirmed) {
                 return;
             }
@@ -34,6 +40,7 @@ trait IsTrainingData
             }
         });
         static::deleting(function (self $record) {
+            $record->assertUnitOpen();
             if ($record->status === Status::Confirmed) {
                 throw new DomainException('Số liệu đã xác nhận, Sở Nội vụ phải mở lại trước khi xóa.');
             }
@@ -44,6 +51,11 @@ trait IsTrainingData
     {
         $this->attributes += ['status' => Status::Pending->value, 'confirmed_by' => null, 'confirmed_at' => null];
         $this->mergeCasts(['status' => Status::class, 'confirmed_at' => 'datetime']);
+    }
+
+    private function assertUnitOpen(): void
+    {
+        PeriodSubmission::assertOpen($this->period_id, SubmissionStream::Training, $this->getRawOriginal('organization_id'), $this->organization_id);
     }
 
     public function confirm(User $user): void

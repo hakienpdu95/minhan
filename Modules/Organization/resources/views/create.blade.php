@@ -254,6 +254,17 @@
                         :required="true"
                     />
 
+                    <div class="form-control">
+                        <label class="label py-0 pb-1.5" for="ts-ownership_type_id"><span class="label-text font-medium">Loại hình sở hữu</span></label>
+                        <select id="ts-ownership_type_id" name="ownership_type_id" class="select select-bordered select-sm w-full ts-init">
+                            <option value="">Chưa khai</option>
+                            @foreach (\App\Models\OwnershipType::where('is_active', true)->orWhere('id', old('ownership_type_id'))->orderBy('order_column')->get() as $type)
+                            <option value="{{ $type->id }}" @selected(old('ownership_type_id') === $type->id)>{{ $type->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('ownership_type_id')<p class="mt-1 text-xs text-error form-val-msg">{{ $message }}</p>@enderror
+                    </div>
+
                     {{-- Ẩn khi chưa nạp danh mục khu công nghiệp (import:regional-catalogs) --}}
                     @if ($industrialZones->isNotEmpty())
                     <div class="form-control">

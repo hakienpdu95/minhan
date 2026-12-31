@@ -4,9 +4,12 @@ namespace App\Services;
 
 use App\Enums\AccountLifecycleStatus;
 use App\Enums\RecruitmentDemandStatus as DemandStatus;
+use App\Enums\LaborProfileStatus;
 use App\Enums\RoleEnum;
+use App\Enums\SubmissionStream;
 use App\Enums\TrainingDataStatus;
 use App\Models\LaborProfile;
+use App\Models\PeriodSubmission;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingEquipment;
@@ -33,13 +36,15 @@ class CollectionProgress
     public const DONE = 'done';
 
     /**
-     * Chỉ cho biết xã đã có hay chưa có hồ sơ, không trả về số người: xã ít hồ sơ sẽ lộ nhóm nhỏ.
+     * Chỉ cho biết xã đã có hồ sơ, còn hồ sơ chờ xác nhận hay chưa có gì, không trả về số người: xã ít hồ sơ sẽ lộ nhóm nhỏ.
      *
      * @return Collection<int, array{name: string, detail: string, state: string}>
      */
     public function wards(ReportingPeriod $period): Collection
     {
-        $covered  = LaborProfile::visibleTo(null)->where('period_id', $period->id)->whereNotNull('ward_code')->distinct()->pluck('ward_code')->flip();
+        $covered  = LaborProfile::visibleTo(null)->where('period_id', $period->id)->whereNotNull('ward_code')->toBase()
+            ->groupBy('ward_code')->selectRaw('ward_code, SUM(labor_profiles.status = ?) pending', [LaborProfileStatus::Pending->value])->pluck('pending', 'ward_code');
+        $handed   = $this->submissions($period, SubmissionStream::Labor);
         $officers = DB::table('user_wards')->join('users', 'users.id', '=', 'user_wards.user_id')
             ->whereIn('users.id', $this->accounts(RoleEnum::WardOfficer)->select('users.id'))
             ->orderBy('users.name')->get(['user_wards.ward_code', 'users.name'])->groupBy('ward_code');
@@ -47,8 +52,8 @@ class CollectionProgress
         return Ward::where('province_code', config('reporting.province_code'))->where('is_active', true)->orderBy('name')->get(['ward_code', 'name'])
             ->toBase()->map(fn (Ward $ward) => [
                 'name'   => $ward->name,
-                'detail' => $officers->get($ward->ward_code)?->pluck('name')->join(', ') ?? 'Chưa gán cán bộ',
-                'state'  => $covered->has($ward->ward_code) ? self::DONE : self::MISSING,
+                'detail' => ($officers->get($ward->ward_code)?->pluck('name')->join(', ') ?? 'Chưa gán cán bộ') . $this->handed($handed, $ward->ward_code),
+                'state'  => match (true) { ! $covered->has($ward->ward_code) => self::MISSING, $covered[$ward->ward_code] > 0 => self::PENDING, default => self::DONE },
             ]);
     }
 
@@ -59,10 +64,12 @@ class CollectionProgress
             ->groupBy('organization_id')->selectRaw('organization_id, COUNT(*) total, SUM(status = ?) pending', [DemandStatus::Planned->value])
             ->get()->keyBy('organization_id');
 
-        return $this->organizations(RoleEnum::OrgManager, $counts->keys())->map(function (Organization $organization) use ($counts) {
+        $handed = $this->submissions($period, SubmissionStream::Demands);
+
+        return $this->organizations(RoleEnum::OrgManager, $counts->keys()->merge($handed->keys()))->map(function (Organization $organization) use ($counts, $handed) {
             $count = $counts->get($organization->id);
 
-            return $this->row($organization->name, (int) $count?->total, (int) $count?->pending, 'nhu cầu');
+            return $this->withHanded($handed, $organization->id, $this->row($organization->name, (int) $count?->total, (int) $count?->pending, 'nhu cầu'));
         });
     }
 
@@ -78,13 +85,37 @@ class CollectionProgress
             ->get()->keyBy('organization_id');
         [$offerings, $equipment] = [$counts(TrainingOffering::class), $counts(TrainingEquipment::class)];
 
-        return $this->organizations(RoleEnum::TrainingCenter, $offerings->keys()->merge($equipment->keys()))->map(function (Organization $organization) use ($offerings, $equipment) {
+        $handed = $this->submissions($period, SubmissionStream::Training);
+
+        return $this->organizations(RoleEnum::TrainingCenter, $offerings->keys()->merge($equipment->keys())->merge($handed->keys()))->map(function (Organization $organization) use ($offerings, $equipment, $handed) {
             [$majors, $tools] = [$offerings->get($organization->id), $equipment->get($organization->id)];
             $row  = $this->row($organization->name, (int) $majors?->total, (int) $majors?->pending, 'ngành');
             $tool = $this->row('', (int) $tools?->total, (int) $tools?->pending, 'dòng thiết bị');
 
-            return ['detail' => "{$row['detail']} · {$tool['detail']}", 'state' => $row['state'] === self::DONE && $tool['state'] === self::PENDING ? self::PENDING : $row['state']] + $row;
+            return $this->withHanded($handed, $organization->id,
+                array_replace($row, ['detail' => "{$row['detail']} · {$tool['detail']}", 'state' => $row['state'] === self::DONE && $tool['state'] === self::PENDING ? self::PENDING : $row['state']]));
         });
+    }
+
+    /** @return Collection<string, PeriodSubmission> */
+    private function submissions(ReportingPeriod $period, SubmissionStream $stream): Collection
+    {
+        return PeriodSubmission::where('period_id', $period->id)->where('stream', $stream)->get()->toBase()->keyBy('scope_key');
+    }
+
+    private function handed(Collection $submissions, string $key): string
+    {
+        $submission = $submissions->get($key);
+
+        return $submission ? " · {$submission->status->label()}" . ($submission->is_late ? ', trễ hạn' : '') : '';
+    }
+
+    /** Tổ chức nộp mà không có số liệu là báo "không phát sinh", không phải chưa nộp. */
+    private function withHanded(Collection $submissions, string $key, array $row): array
+    {
+        $empty = $row['state'] === self::MISSING && $submissions->get($key)?->locksUnit();
+
+        return array_replace($row, ['detail' => ($empty ? 'Không phát sinh' : $row['detail']) . $this->handed($submissions, $key), 'state' => $empty ? self::DONE : $row['state']]);
     }
 
     private function row(string $name, int $total, int $pending, string $unit): array

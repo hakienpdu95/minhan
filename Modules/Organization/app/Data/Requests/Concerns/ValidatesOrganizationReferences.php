@@ -28,6 +28,7 @@ trait ValidatesOrganizationReferences
                     ->where('province_code', $payload['province_code'] ?? null)
                     ->where('is_active', true),
             ],
+            'ownership_type_id' => ['nullable', 'uuid', Rule::exists('ownership_types', 'id')],
             'industry_sector_id' => [
                 'nullable', 'uuid',
                 Rule::exists('industry_sectors', 'id')

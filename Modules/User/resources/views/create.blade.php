@@ -135,6 +135,16 @@
                             @error('email')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                         </div>
 
+                        @can('person.link')
+                        {{-- Không dùng old(): số định danh không được quay lại trang hay nằm trong session. --}}
+                        <div class="form-control">
+                            <label class="label py-0 pb-1.5" for="national_id"><span class="label-text font-medium">Số định danh cá nhân (không bắt buộc)</span></label>
+                            <input id="national_id" name="national_id" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" title="12 chữ số" autocomplete="off" class="input input-bordered input-sm w-full">
+                            <p class="mt-1 text-xs text-base-content/60">Chỉ nhập khi bạn đã đối chiếu giấy tờ của người này, để gắn tài khoản với hồ sơ đã có. Mỗi lần tra đều được ghi nhật ký; số này không được lưu lại.</p>
+                            @error('national_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                        </div>
+                        @endcan
+
                     </div>
                 </div>
             </div>

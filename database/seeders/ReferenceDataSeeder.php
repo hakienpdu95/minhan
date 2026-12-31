@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\DataSource;
+use App\Models\OwnershipType;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
 use Modules\RoleProfile\Database\Seeders\JobCategorySeeder;
@@ -40,6 +41,9 @@ class ReferenceDataSeeder extends Seeder
     {
         foreach (json_decode(file_get_contents(base_path('datafiles/data_sources.json')), true, flags: JSON_THROW_ON_ERROR) as $row) {
             DataSource::updateOrCreate(['code' => $row['code']], $row);
+        }
+        foreach (json_decode(file_get_contents(base_path('datafiles/ownership_types.json')), true, flags: JSON_THROW_ON_ERROR) as $row) {
+            OwnershipType::updateOrCreate(['code' => $row['code']], $row);
         }
     }
 

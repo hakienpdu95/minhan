@@ -1,0 +1,20 @@
+[
+  {
+    "code": "NHA-NUOC",
+    "name": "Doanh nghiệp nhà nước",
+    "parent_group": "nha_nuoc",
+    "order_column": 1
+  },
+  {
+    "code": "NGOAI-NHA-NUOC",
+    "name": "Doanh nghiệp ngoài nhà nước",
+    "parent_group": "ngoai_nha_nuoc",
+    "order_column": 2
+  },
+  {
+    "code": "VON-NUOC-NGOAI",
+    "name": "Doanh nghiệp có vốn đầu tư nước ngoài",
+    "parent_group": "von_nuoc_ngoai",
+    "order_column": 3
+  }
+]

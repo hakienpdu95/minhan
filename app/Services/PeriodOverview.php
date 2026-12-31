@@ -11,13 +11,14 @@ use App\Models\ReportingPeriod;
 use App\Models\ReportingPeriodSnapshot;
 use App\Models\TrainingOffering;
 use App\Models\User;
+use App\Support\ConfirmationTally;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /** Số liệu của trang Kỳ báo cáo, tính trên toàn tỉnh: kỳ đang mở đã thu được gì và còn thiếu gì, kỳ đã chốt có những số nào. */
 class PeriodOverview
 {
-    public function __construct(private readonly CollectionProgress $progress, private readonly PeriodChecklist $checklist) {}
+    public function __construct(private readonly CollectionProgress $progress, private readonly PeriodChecklist $checklist, private readonly PublishedFigures $published) {}
 
     /**
      * @return list<array{name: string, about: string, collected: string, submitted: int, expected: int, unit: string, stream: string, todo: list<string>, route: string, query: array<string, string>}>
@@ -44,7 +45,7 @@ class PeriodOverview
         $periods = ReportingPeriod::with(['submitter:id,name', 'approver:id,name'])->orderByDesc('starts_on')->orderByDesc('ends_on')->get();
         $locked  = $this->locked($periods->where('status', Status::Locked)->pluck('id'));
         $open    = $periods->where('status', '!=', Status::Locked)->pluck('id');
-        $labor   = LaborProfile::visibleTo(null)->toBase()->whereIn('period_id', $open)->groupBy('period_id')->selectRaw('period_id, COUNT(*) n')->pluck('n', 'period_id');
+        $labor   = LaborProfile::counted(null)->toBase()->whereIn('period_id', $open)->groupBy('period_id')->selectRaw('period_id, COUNT(*) n')->pluck('n', 'period_id');
         $demand  = RecruitmentDemand::withoutTenant()->toBase()->whereIn('period_id', $open)->where('status', '!=', DemandStatus::Cancelled)
             ->groupBy('period_id')->selectRaw('period_id, SUM(quantity) n')->pluck('n', 'period_id');
         $majors  = TrainingOffering::withoutTenant()->toBase()->whereIn('period_id', $open)->where('status', TrainingDataStatus::Confirmed)
@@ -99,15 +100,14 @@ class PeriodOverview
     }
 
     /**
-     * Số toàn tỉnh đã lưu cố định lúc chốt; null là kỳ chốt trước khi hệ thống lưu số đó.
+     * Số toàn tỉnh đã công bố của kỳ đã chốt, gồm đính chính đã duyệt; null là kỳ chốt trước khi hệ thống lưu số đó.
      *
      * @param  Collection<int, string>  $periodIds
      * @return Collection<string, array<string, int|null>> id kỳ => [total, demand, offerings_confirmed]
      */
     public function locked(Collection $periodIds): Collection
     {
-        return ReportingPeriodSnapshot::with(['values' => fn ($q) => $q->where('dimension', 'summary')])->where('scope_key', ReportingPeriodSnapshot::PROVINCE)
-            ->whereIn('period_id', $periodIds)->get()->mapWithKeys(fn ($snapshot) => [$snapshot->period_id => $snapshot->values->pluck('value', 'item_key')->all()]);
+        return $this->published->many($periodIds, ReportingPeriodSnapshot::PROVINCE, 'summary')->map(fn ($cells) => $cells->pluck('value', 'item_key')->all());
     }
 
     /**
@@ -148,12 +148,10 @@ class PeriodOverview
         ];
     }
 
-    /** Chỉ đếm người còn đồng ý, đúng như bảng tổng hợp; ít người quá thì không nêu số. */
+    /** Chỉ đếm người còn đồng ý, đúng như bảng tổng hợp; luôn nêu cả số chờ xác nhận. Ít người quá thì không nêu số. */
     private function people(ReportingPeriod $period): string
     {
-        $n = LaborProfile::visibleTo(null)->where('period_id', $period->id)->count();
-
-        return $this->tooFew($n) ? "Dưới {$this->minimum()} người lao động" : "{$this->number($n)} người lao động";
+        return ConfirmationTally::of(LaborProfile::visibleTo(null), $period)->sentence(mask: true);
     }
 
     private function tooFew(int $n): bool

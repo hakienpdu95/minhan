@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Services\SupplyDemandReport;
 use App\Shared\Tenancy\TenantContext;
 use App\Support\AreaScope;
+use App\Support\ConfirmationTally;
 use App\Support\CurrentPeriod;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -25,10 +26,14 @@ class SupplyDemandController extends Controller
         abort_if(! $province && AreaScope::for($user)->wardCodes !== null, 403, 'Bảng cung – cầu chưa có số riêng theo xã.');
         abort_unless($province || TenantContext::isSet(), 403, 'Tài khoản chưa thuộc tổ chức nào.');
 
+        $organizationId = $province ? null : TenantContext::getOrganizationId();
+        $figures        = $period ? $report->forPeriod($period, $organizationId) : null;
+
         return view('backend.supply-demand.index', [
             'period'   => $period,
             'province' => $province,
-            'report'   => $period ? $report->forPeriod($period, $province ? null : TenantContext::getOrganizationId()) : null,
+            'report'   => $figures,
+            'tally'    => $figures ? ConfirmationTally::published($period, $figures, $organizationId) : null,
         ]);
     }
 }

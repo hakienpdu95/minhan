@@ -2,6 +2,7 @@
 
 namespace Modules\Twin\Queries;
 
+use App\Models\Person;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -19,7 +20,7 @@ class ListMyTwinNodesHandler implements QueryHandlerInterface
         $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
 
         $q = TwinStateNode::query()
-            ->where('person_id', $query->personId)
+            ->whereIn('person_id', Person::groupOf($query->personId))->official()
             ->with(['competency', 'currentSnapshot.proficiencyLevel']);
 
         if ($query->search !== null && $query->search !== '') {

@@ -26,7 +26,7 @@ class TrainingOrderWriter
     /** Đơn đã hoàn thành chỉ chiếm số người thực sự đã đào tạo; phần chưa dạy được đặt lại được. */
     private const TAKEN = 'SUM(COALESCE(trained_quantity, quantity))';
 
-    public function __construct(private readonly SupplyDemandReport $report) {}
+    public function __construct(private readonly SupplyDemandReport $report, private readonly PeriodNotifier $notifier) {}
 
     /**
      * Phần còn thiếu của từng nghề cấp 4 trên toàn tỉnh sau khi trừ các đơn đã đặt. null = không công bố vì ít người.
@@ -59,7 +59,7 @@ class TrainingOrderWriter
 
     public function place(RecruitmentDemand $demand, string $offeringId, int $quantity, ?string $neededBy, ?string $note, User $actor): TrainingOrder
     {
-        return $this->locked($demand->period_id, function (ReportingPeriod $period) use ($demand, $offeringId, $quantity, $neededBy, $note, $actor) {
+        $order = $this->locked($demand->period_id, function (ReportingPeriod $period) use ($demand, $offeringId, $quantity, $neededBy, $note, $actor) {
             $demand   = $this->confirmedDemand($demand->id);
             $offering = $this->offeringsFor($demand)->find($offeringId) ?? throw new DomainException('Cơ sở này không có ngành đã xác nhận cho nghề cần tuyển.');
             $code     = substr($demand->jobCategory->code, 0, 4);
@@ -78,6 +78,9 @@ class TrainingOrderWriter
                 'quantity' => $quantity, 'needed_by' => $neededBy, 'note' => $note, 'sent_by' => $actor->id,
             ]), $actor);
         });
+        $this->notifier->orderPlaced($order);
+
+        return $order;
     }
 
     public function accept(TrainingOrder $order, ?string $note, User $actor): void
@@ -128,6 +131,7 @@ class TrainingOrderWriter
             $apply($fresh);
             $this->log($action, $fresh, $actor);
         });
+        in_array($action, ['accepted', 'rejected'], true) && $this->notifier->orderAnswered($order->refresh());
     }
 
     private function locked(string $periodId, Closure $action): mixed

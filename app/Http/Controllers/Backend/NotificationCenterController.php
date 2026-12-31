@@ -40,7 +40,7 @@ class NotificationCenterController extends Controller
 
     public function markRead(Request $request, string $uuid): RedirectResponse
     {
-        $request->user()->notifications()->where('uuid', $uuid)->firstOrFail()->markAsRead();
+        $request->user()->notifications()->whereKey($uuid)->firstOrFail()->markAsRead();
 
         return back()->with('success', 'Đã đánh dấu đã đọc.');
     }
@@ -62,7 +62,7 @@ class NotificationCenterController extends Controller
 
     public function destroy(Request $request, string $uuid): RedirectResponse
     {
-        $request->user()->notifications()->where('uuid', $uuid)->firstOrFail()->delete();
+        $request->user()->notifications()->whereKey($uuid)->firstOrFail()->delete();
 
         return back()->with('success', 'Đã xoá thông báo.');
     }

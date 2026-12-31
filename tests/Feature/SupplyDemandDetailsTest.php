@@ -215,7 +215,7 @@ class SupplyDemandDetailsTest extends TestCase
         foreach ([1, 2, 3, 4, 5] as $i) {
             $this->person("99994444000{$i}");
         }
-        $head  = implode(',', array_diff([...LaborProfileImporter::COLUMNS, ...LaborProfileImporter::OPTIONAL], ['province_code'])) . "\n"; // file cũ chưa có cột tỉnh vẫn nạp được
+        $head  = implode(',', array_diff([...LaborProfileImporter::COLUMNS, ...LaborProfileImporter::OPTIONAL], ['province_code', 'gender', 'trade_experience_years', 'is_skilled_uncertified'])) . "\n"; // file cũ chưa có cột tỉnh, giới tính, tay nghề vẫn nạp được
         $major = $this->major('college')->code;
         $this->assertSame([1, 0, 0, 4], $this->import($head . implode("\n", [
             "999944440001,,employed,,,,,,college,{$major},basic,compulsory,1,college,{$major}",

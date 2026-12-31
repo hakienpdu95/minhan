@@ -1,6 +1,6 @@
 # Nối Bản sao số với hồ sơ lao động (B8)
 
-Trạng thái 31/12/2026: đã chốt hướng, chờ duyệt danh sách cột (`docs/thiet-ke-buoc-2.md`), chưa code. Menu Giai đoạn 2 vẫn ẩn.
+Trạng thái 31/12/2026: đã làm phần gộp, hoàn tác, gắn tài khoản và đọc theo nhóm dòng (`PersonMerger`, `AccountLinker`, `Person::groupOf`). Chưa có màn hình gộp tay. Menu Giai đoạn 2 vẫn ẩn.
 
 ## Hiện trạng
 
@@ -38,12 +38,12 @@ Ba lý do chưa nối được trong thực tế:
 
 ## Luật gộp
 
-- Dòng chính là dòng giữ số định danh. Hai dòng có hai số khác nhau thì từ chối: đó là hai người.
+- Dòng chính là dòng giữ số định danh. Hai dòng có hai số khác nhau thì từ chối: đó là hai người. Hai dòng đều không có số thì người gộp tự chọn.
 - Khóa cả hai dòng, theo thứ tự `id`, trong một giao dịch. Con của dòng phụ được trỏ thẳng về dòng chính (`A→B→C` thành `A→C`).
 - `user_id`: đặt trống ở dòng phụ **trước**, rồi mới ghi vào dòng chính, nên không đụng khóa duy nhất. Cả hai cùng có tài khoản thì từ chối.
 - Tư cách thành viên đang hiệu lực đi theo tài khoản. Cả hai cùng đang thuộc một tổ chức thì từ chối.
 - Dòng phụ còn phiếu đánh giá chưa xong hoặc minh chứng chờ xác minh thì từ chối, xử lý xong rồi gộp.
-- Hoàn tác: trả `user_id`, tư cách thành viên và các dòng con theo sổ cái, ghi `unmerged_at`. Sổ cái không xóa.
+- Hoàn tác: trả `user_id`, tư cách thành viên và các dòng con theo `moved_refs`, ghi `unmerged_at`. Từ chối và nêu lý do nếu dòng chính đã bị gộp tiếp, tài khoản đã đổi, hoặc tư cách thành viên đã thay đổi. Sổ cái không xóa.
 
 | Xung đột | Xử lý |
 |---|---|
@@ -65,14 +65,14 @@ Ba lý do chưa nối được trong thực tế:
 - Mục đích tách riêng: `labor_statistics`, `competency_twin`, `recruitment_matching`. Cột `consents.purpose` đã có, chỉ thêm giá trị.
 - Gộp **không đụng** vào bảng đồng ý. Dữ liệu ở dòng nào xét đồng ý của chính dòng đó, đúng mục đích đó. Không có đường nào từ thống kê sang Bản sao số.
 - Rút đồng ý thì rút trên cả nhóm dòng đã gộp, cùng tổ chức, cùng mục đích. Trang "Đồng ý của tôi" hiện đủ các phiếu của nhóm.
-- Người được gắn tài khoản vẫn ghi được phiếu giấy. Hiện code từ chối và ẩn phiếu khi người đó có tài khoản, phải sửa cùng đợt.
+- Người được gắn tài khoản vẫn ghi được phiếu giấy. 
 - Xóa danh tính chỉ chạy khi cả nhóm đã rút hết.
 
 ## Người không có tài khoản
 
 - Chính sách thí điểm: chưa nhận minh chứng của người không có tài khoản, chưa làm giấy ủy quyền.
 - Lõi không khóa cứng: `evidences`, `appraisal_assignments`, `twin_state_nodes` đều neo vào `person_id` và CSDL không đòi `user_id`. Thêm `evidences.submitted_by` để tách người nộp khỏi
-  chủ minh chứng (`evidences.person_id`). Cho phép ai nộp là thiết lập theo tổ chức, mặc định chỉ chính chủ. Người nộp không được tự xác minh.
+  chủ minh chứng (`evidences.person_id`). Cho phép ai nộp là thiết lập theo tổ chức (`organization_settings`, khóa `evidence.submission_policy`: `owner` hoặc `staff`), mặc định chỉ chính chủ. Người nộp không được tự xác minh.
 
 ## Không chọn
 

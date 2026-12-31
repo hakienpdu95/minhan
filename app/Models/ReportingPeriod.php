@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\AreaClassificationType;
 use App\Enums\ReportingPeriodStatus as Status;
+use App\Services\PeriodNotifier;
 use App\Services\SupplyDemandReport;
 use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -21,9 +23,9 @@ class ReportingPeriod extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['code', 'name', 'starts_on', 'ends_on'];
+    protected $fillable = ['code', 'name', 'starts_on', 'ends_on', 'due_on'];
 
-    protected $attributes = ['status' => Status::Draft->value, 'returned_reason' => null, 'returned_at' => null];
+    protected $attributes = ['due_on' => null, 'status' => Status::Draft->value, 'returned_reason' => null, 'returned_at' => null];
 
     protected function casts(): array
     {
@@ -31,6 +33,7 @@ class ReportingPeriod extends Model
             'status'       => Status::class,
             'starts_on'    => 'date:Y-m-d',
             'ends_on'      => 'date:Y-m-d',
+            'due_on'       => 'date:Y-m-d',
             'submitted_at' => 'datetime',
             'locked_at'    => 'datetime',
             'returned_at'  => 'datetime',
@@ -42,6 +45,9 @@ class ReportingPeriod extends Model
         static::saving(function (self $period) {
             if ($period->ends_on->lt($period->starts_on)) {
                 throw new DomainException('Ngày cuối kỳ phải sau hoặc bằng ngày đầu kỳ.');
+            }
+            if ($period->due_on?->lt($period->starts_on)) {
+                throw new DomainException('Hạn nộp không được trước ngày đầu kỳ.');
             }
         });
         static::creating(function (self $period) {
@@ -70,12 +76,28 @@ class ReportingPeriod extends Model
 
     public function submit(User $user): void
     {
-        $this->transition(Status::Pending, $user, ['submitted_by' => $user->id, 'submitted_at' => now(), 'returned_reason' => null, 'returned_at' => null]);
+        DB::transaction(function () use ($user) {
+            self::whereKey($this->getKey())->lockForUpdate()->firstOrFail()->status === Status::Draft && $this->refreshSnapshots();
+            $this->transition(Status::Pending, $user, ['submitted_by' => $user->id, 'submitted_at' => now(), 'returned_reason' => null, 'returned_at' => null]);
+        });
+        app(PeriodNotifier::class)->periodSubmitted($this);
+    }
+
+    /** Chụp lại lần cuối giới tính, địa bàn, loại hình sở hữu, để người duyệt thấy đúng số sẽ chốt. Ghi thẳng nên không làm mất xác nhận. */
+    private function refreshSnapshots(): void
+    {
+        $date = $this->ends_on->toDateString();
+        DB::update('UPDATE labor_profiles l JOIN persons p ON p.id = l.person_id
+            LEFT JOIN area_classifications a ON a.ward_code = l.ward_code AND a.type = ? AND a.effective_from <= ? AND (a.effective_to IS NULL OR a.effective_to >= ?)
+            SET l.gender = p.gender, l.area_type = a.value WHERE l.period_id = ?', [AreaClassificationType::UrbanRural->value, $date, $date, $this->id]);
+        DB::update('UPDATE recruitment_demands d JOIN organizations o ON o.id = d.organization_id LEFT JOIN ownership_types t ON t.id = o.ownership_type_id
+            SET d.ownership_type_code = t.code, d.ownership_group = t.parent_group WHERE d.period_id = ?', [$this->id]);
     }
 
     public function returnToDraft(User $user, string $reason): void
     {
         $this->transition(Status::Draft, $user, ['submitted_by' => null, 'submitted_at' => null, 'returned_reason' => $reason, 'returned_at' => now()], $reason);
+        app(PeriodNotifier::class)->periodReturned($this);
     }
 
     /** Chốt kỳ và đóng băng số tổng hợp trong cùng một giao dịch: không lưu được số thì không chốt. */
@@ -88,6 +110,7 @@ class ReportingPeriod extends Model
             }
             $this->transition(Status::Locked, $user, ['approved_by' => $user->id, 'locked_at' => now()]);
         });
+        app(PeriodNotifier::class)->periodLocked($this);
     }
 
     public function assertEditable(): void
@@ -131,7 +154,7 @@ class ReportingPeriod extends Model
         if (! $from->canTransitionTo($this->status)) {
             throw new DomainException("Không thể chuyển kỳ báo cáo từ \"{$from->label()}\" sang \"{$this->status->label()}\".");
         }
-        if ($this->isDirty(['code', 'name', 'starts_on', 'ends_on'])) {
+        if ($this->isDirty(['code', 'name', 'starts_on', 'ends_on', 'due_on'])) {
             throw new DomainException('Không được vừa đổi thông tin kỳ vừa chuyển trạng thái.');
         }
         if ($this->status === Status::Pending && ! $this->submitted_by) {

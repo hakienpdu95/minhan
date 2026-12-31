@@ -7,6 +7,8 @@ use App\Enums\DataCategory;
 use App\Enums\DigitalSkillLevel;
 use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
+use App\Enums\Gender;
+use App\Enums\LaborProfileStatus;
 use App\Enums\PermissionEnum;
 use App\Enums\QualificationLevel;
 use App\Enums\ReportingPeriodStatus;
@@ -17,13 +19,18 @@ use App\Models\AcademicMajor;
 use App\Models\Consent;
 use App\Models\LaborProfile;
 use App\Models\Person;
+use App\Models\ReportingPeriod;
 use App\Models\Ward;
 use App\Rules\ProvinceOfWard;
+use App\Services\LaborProfileCarrier;
+use App\Services\LaborProfileCheck;
+use App\Services\LaborProfileConfirmer;
 use App\Services\LaborProfileOverview;
 use App\Services\LaborProfileWriter;
 use App\Services\SensitiveLaborDataReader;
 use App\Shared\Tenancy\TenantContext;
 use App\Support\AreaScope;
+use App\Support\ConfirmationTally;
 use App\Support\CurrentPeriod;
 use Closure;
 use DomainException;
@@ -45,17 +52,23 @@ class LaborProfileController extends Controller
 
     private const WARD_MESSAGES = ['ward_code.required' => 'Chọn xã thuộc địa bàn của bạn.', 'ward_code.in' => 'Xã này không thuộc địa bàn của bạn.'];
 
-    public function index(Request $request): View
+    public function index(Request $request, LaborProfileCarrier $carrier): View
     {
         $filters = $request->validate([
             'period' => ['nullable', 'uuid'],
             'status' => ['nullable', Rule::enum(EmploymentStatus::class)],
+            'confirmation' => ['nullable', Rule::enum(LaborProfileStatus::class)],
         ]);
         $period = CurrentPeriod::get();
         $org    = $this->consentOrganizationId();
         $query = $this->area()->limitLaborProfiles(LaborProfile::query())
             ->where('period_id', $period?->id)
-            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('employment_status', $status));
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('employment_status', $status))
+            ->when($filters['confirmation'] ?? null, fn ($q, $status) => $q->where('labor_profiles.status', $status));
+        $mine      = fn () => $this->area()->limitLaborProfiles(LaborProfile::visibleTo($org))->where('period_id', $period?->id);
+        $open      = $period?->status === ReportingPeriodStatus::Draft;
+        $mayManage = $open && $this->holds($request, PermissionEnum::LABOR_MANAGE);
+        $from      = $mayManage ? $carrier->sourceOf($period, $request->user(), $org) : null;
 
         $profiles = $this->sorted((clone $query)->visibleTo($org)->with('person')
             ->when($this->term(), fn ($q, $term) => $q->whereHas('person', fn ($p) => $p->where('full_name', 'like', $term))),
@@ -67,8 +80,61 @@ class LaborProfileController extends Controller
             'hiddenCount' => (clone $query)->whereHas('person.consents', fn ($q) => $q->when($org, fn ($c) => $c->where('organization_id', $org)))->count() - (clone $query)->visibleTo($org)->count(),
             'period'      => $period,
             'filters'     => $filters,
-            'mayManage'   => $period?->status === ReportingPeriodStatus::Draft && $this->holds($request, PermissionEnum::LABOR_MANAGE),
+            'mayManage'   => $mayManage,
+            'tally'       => $period ? ConfirmationTally::of($mine(), $period) : null,
+            'carry'       => $from ? ['from' => $from->name, 'count' => $carrier->countFor($period, $from, $request->user(), $org)] : null,
+            // Đơn vị còn hồ sơ chờ xác nhận mà không phải do chính người này nhập.
+            'units'       => $open && $this->holds($request, PermissionEnum::LABOR_CONFIRM)
+                ? Ward::whereIn('ward_code', $mine()->where('labor_profiles.status', LaborProfileStatus::Pending)
+                    ->where(fn ($q) => $q->whereNull('entered_by')->orWhere('entered_by', '!=', $request->user()->id))->select('ward_code'))->orderBy('name')->get(['ward_code', 'name']) : collect(),
         ]);
+    }
+
+    public function confirm(Request $request, string $profile, LaborProfileConfirmer $confirmer): RedirectResponse
+    {
+        $profile = $this->find($profile);
+
+        try {
+            $confirmer->confirm($profile, $request->user());
+        } catch (DomainException $e) {
+            return back()->withErrors($e->getMessage());
+        }
+
+        return redirect()->route('backend.labor-profiles.show', $profile)->with('success', 'Đã xác nhận hồ sơ.');
+    }
+
+    /** Xác nhận cả đơn vị: chỉ hồ sơ đủ thông tin và không có gì bất thường. */
+    public function confirmMany(Request $request, LaborProfileConfirmer $confirmer): RedirectResponse
+    {
+        $data   = $request->validate(['period_id' => ['required', 'uuid'], 'unit' => ['required', 'digits:5']], ['unit.*' => 'Chọn đơn vị cần xác nhận.']);
+        $period = ReportingPeriod::findOrFail($data['period_id']);
+
+        try {
+            $done = $confirmer->confirmMany($period, $this->area()->limitLaborProfiles(LaborProfile::visibleTo($this->consentOrganizationId()))->where('ward_code', $data['unit']), $request->user());
+        } catch (DomainException $e) {
+            return back()->withErrors($e->getMessage());
+        }
+        $skipped = array_filter([
+            $done['incomplete'] ? "{$done['incomplete']} hồ sơ thiếu thông tin" : null, $done['unusual'] ? "{$done['unusual']} hồ sơ có điểm bất thường" : null,
+            $done['own'] ? "{$done['own']} hồ sơ do chính bạn nhập" : null, $done['left'] ? "{$done['left']} hồ sơ chờ lượt sau" : null,
+        ]);
+
+        return redirect()->route('backend.labor-profiles.index', ['period' => $period->id] + ($skipped ? ['confirmation' => LaborProfileStatus::Pending->value] : []))
+            ->with('success', "Đã xác nhận {$done['confirmed']} hồ sơ." . ($skipped ? ' Chưa xác nhận: ' . implode(', ', $skipped) . '.' : ''));
+    }
+
+    public function carry(Request $request, LaborProfileCarrier $carrier): RedirectResponse
+    {
+        $period = ReportingPeriod::findOrFail($request->validate(['period_id' => ['required', 'uuid']])['period_id']);
+
+        try {
+            $done = $carrier->carry($period, $request->user(), $this->consentOrganizationId());
+        } catch (DomainException $e) {
+            return back()->withErrors($e->getMessage());
+        }
+
+        return redirect()->route('backend.labor-profiles.index', ['period' => $period->id])->with('success', $done['carried'] + $done['failed'] === 0 ? 'Không còn hồ sơ nào để chép: ai có hồ sơ kỳ trước đều đã có trong kỳ này.'
+            : "Đã chép {$done['carried']} hồ sơ từ {$done['from']}, tất cả chờ xác nhận. Phải hỏi lại số năm làm nghề." . ($done['failed'] ? " {$done['failed']} hồ sơ không chép được, cần nhập tay." : '') . ($done['left'] ? " Còn {$done['left']} hồ sơ, bấm chép lần nữa." : ''));
     }
 
     public function show(Request $request, string $profile): Response
@@ -195,6 +261,9 @@ class LaborProfileController extends Controller
             'social_insurance'       => ['nullable', Rule::enum(SocialInsurance::class)],
             'wants_training'         => ['nullable', 'boolean'],
             'training_major_id'      => ['nullable', 'uuid'],
+            'gender'                 => ['nullable', Rule::enum(Gender::class)],
+            'trade_experience_years' => ['nullable', 'integer', 'min:0', 'max:70'],
+            'is_skilled_uncertified' => ['nullable', 'boolean'],
         ];
     }
 
@@ -203,7 +272,8 @@ class LaborProfileController extends Controller
     {
         $attributes = [];
         foreach (['birth_year', 'employment_status', 'formality', 'job_category_id', 'ward_code', 'is_grassroots_official',
-            'qualification_level', 'academic_major_id', 'digital_skill_level', 'social_insurance', 'wants_training', 'training_major_id'] as $field) {
+            'qualification_level', 'academic_major_id', 'digital_skill_level', 'social_insurance', 'wants_training', 'training_major_id',
+            'gender', 'trade_experience_years', 'is_skilled_uncertified'] as $field) {
             $attributes[$field] = $data[$field] ?? null;
         }
 
@@ -225,13 +295,19 @@ class LaborProfileController extends Controller
     {
         CurrentPeriod::remember($profile->period_id);
         [$org, $allows] = [$this->consentOrganizationId(), fn (DataCategory $category) => $profile->person->allows($category, ConsentPurpose::LaborStatistics, $this->consentOrganizationId())];
+        $check   = app(LaborProfileCheck::class);
+        $pending = $profile->status === LaborProfileStatus::Pending && $profile->period->status === ReportingPeriodStatus::Draft;
         $logs = ActivityLog::forSubject($profile)->whereIn('action', ['labor_profile.created', 'labor_profile.updated'])->with('causer')->latest('id')->get();
 
         return response()->view('backend.labor-profiles.show', [
             'profile'   => $profile,
             'overview'  => new LaborProfileOverview($profile, $request->user(), $org),
             'consent'   => $profile->person->consents()->covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics, $org)->latest('granted_at')->first(),
-            'mayOpenConsent'   => $profile->person->user_id === null && $request->user()->can('consent.record'),
+            'mayOpenConsent'   => $request->user()->can('consent.record'),
+            'blockers'  => array_map(fn (string $field) => LaborProfileOverview::label($field, $profile), $check->missing($profile)),
+            'warnings'  => $check->warnings($profile, $profile->period),
+            'mayConfirm' => $pending && $this->holds($request, PermissionEnum::LABOR_CONFIRM) && $profile->entered_by !== $request->user()->id,
+            'ownEntry'  => $pending && $this->holds($request, PermissionEnum::LABOR_CONFIRM) && $profile->entered_by === $request->user()->id,
             'created'   => $logs->firstWhere('action', 'labor_profile.created'),
             'updated'   => $logs->firstWhere('action', 'labor_profile.updated'),
             'showsId'   => $allows(DataCategory::NationalId),
@@ -244,7 +320,7 @@ class LaborProfileController extends Controller
 
     private function find(string $id): LaborProfile
     {
-        return $this->area()->limitLaborProfiles(LaborProfile::visibleTo($this->consentOrganizationId()))->with(['person.identifiers', 'period', 'jobCategory', 'ward.province', 'academicMajor', 'trainingMajor', 'source'])->findOrFail($id);
+        return $this->area()->limitLaborProfiles(LaborProfile::visibleTo($this->consentOrganizationId()))->with(['person.identifiers', 'period', 'jobCategory', 'ward.province', 'academicMajor', 'trainingMajor', 'source', 'confirmer:id,name'])->findOrFail($id);
     }
 
     private function area(): AreaScope

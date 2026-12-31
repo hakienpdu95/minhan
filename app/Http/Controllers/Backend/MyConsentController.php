@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backend;
 use App\Enums\DataCategory;
 use App\Http\Controllers\Controller;
 use App\Models\Consent;
+use App\Models\Person;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,15 +17,15 @@ class MyConsentController extends Controller
 {
     public function index(Request $request): View
     {
-        $consents = $request->user()->person?->consents()->with(['scopes', 'organization:id,name'])->latest('granted_at')->get();
+        $consents = Consent::whereIn('person_id', Person::groupOf($request->user()->person?->id))->with(['scopes', 'organization:id,name'])->latest('granted_at')->get();
 
-        return view('backend.my-consents.index', ['consents' => $consents ?? collect()]);
+        return view('backend.my-consents.index', ['consents' => $consents]);
     }
 
     public function withdraw(Request $request, string $consent): RedirectResponse
     {
         // Tra qua chính người đang đăng nhập: đồng ý của người khác trả 404.
-        $consent = Consent::whereKey($consent)->where('person_id', $request->user()->person?->id)->firstOrFail();
+        $consent = Consent::whereKey($consent)->whereIn('person_id', Person::groupOf($request->user()->person?->id))->firstOrFail();
 
         $category = $request->validate(['category' => ['nullable', Rule::enum(DataCategory::class)]])['category'] ?? null;
 

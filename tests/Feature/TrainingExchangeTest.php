@@ -109,7 +109,7 @@ class TrainingExchangeTest extends TestCase
             $person = Person::create(['full_name' => 'T']);
             Consent::grant($person, $this->company, \App\Enums\ConsentPurpose::LaborStatistics, [\App\Enums\DataCategory::NationalId, \App\Enums\DataCategory::LaborProfile], 'v1', 'P');
             PersonIdentifier::register($person, sprintf('99995555%04d', $i));
-            LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id, 'employment_status' => 'unemployed', 'job_category_id' => JobCategory::where('code', $job)->value('id')]);
+            $this->confirmed(LaborProfile::create(['person_id' => $person->id, 'period_id' => $this->period->id, 'employment_status' => 'unemployed', 'job_category_id' => JobCategory::where('code', $job)->value('id')]));
         }
     }
 
