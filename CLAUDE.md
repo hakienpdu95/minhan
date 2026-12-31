@@ -41,6 +41,7 @@ php artisan import:core-framework                 # khung lõi KNL-LOI, gợi ý
 php artisan sample:core-twin                      # 17 người giả lập ở 2 đơn vị cho Bản sao số; --remove để gỡ (gỡ trước pilot-positions)
 php artisan import:job-descriptions                # vị trí, bản mô tả công việc và khung từ spec/normalized, dạng nháp; xem docs/chuan-hoa-vtvl-qd1089.md
 php artisan periods:remind-deadlines               # nhắc đơn vị sắp tới hạn nộp, chạy tự động 07:30 hằng ngày
+php artisan accounts:lock-demo                    # khóa 10 tài khoản mẫu @demo.test (--all gồm cả mau-*); --unlock để mở lại
 php artisan sample:previous-period                # kỳ giả lập 2026 đã chốt, để so sánh giữa các kỳ; --remove để gỡ
 ```
 
@@ -77,6 +78,11 @@ Bốn bảng này cùng trả lời các câu hỏi khác nhau về "một ngư�
 
 `persons.is_independent` do `MembershipSyncService` tự đồng bộ (true khi không có membership active) — đúng
 tinh thần "cá nhân độc lập không cần thuộc tổ chức nào".
+
+### Phạm vi quản lý
+
+Quyền quản lý (`cfm.full`, `twin.manage`, `appraisal.manage`, `gap_dev.manage`…) chỉ có tác dụng trong đơn vị của tài khoản: policy gọi `$user->managesOrganization($id)`,
+không so `current_organization_id`. Danh sách và API xem hết đơn vị chỉ khi `AreaScope::allOrganizations($user)` (super-admin). Đừng dùng `can('cfm.full')` để suy ra "xem mọi đơn vị".
 
 ### Multi-Tenancy
 

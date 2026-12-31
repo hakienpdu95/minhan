@@ -4,6 +4,7 @@ namespace Modules\RoleProfile\Http\Controllers\Api;
 
 use App\Enums\OrganizationType;
 use App\Http\Controllers\Controller;
+use App\Support\AreaScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\RoleProfile\Enums\JobPositionSectorType;
@@ -22,7 +23,7 @@ class JobPositionApiController extends Controller
         $this->authorize('viewAny', JobPosition::class);
 
         $user            = $request->user();
-        $isGlobalManager = $user->can('cfm.full');
+        $isGlobalManager = AreaScope::allOrganizations($user);
         $orgType         = $user->organization?->org_type;
 
         $allowedSectors = match (true) {
@@ -72,7 +73,7 @@ class JobPositionApiController extends Controller
         $sortField = is_array($sortRaw) ? (string) ($sortRaw['field'] ?? 'created_at') : 'created_at';
         $sortDir   = is_array($sortRaw) && ($sortRaw['dir'] ?? '') === 'asc' ? 'asc' : 'desc';
 
-        $isGlobalManager = $request->user()->can('cfm.full');
+        $isGlobalManager = AreaScope::allOrganizations($request->user());
 
         $query = new ListJobPositionsQuery(
             page:           max(1, (int) ($validated['page'] ?? 1)),

@@ -26,6 +26,7 @@ Phần B của lộ trình. Khung dùng lại được cho tỉnh, ngành khác:
 - Gửi duyệt cần căn cứ ban hành, ngày hiệu lực, ít nhất một Bộ chuẩn, đủ L1–L5. Quyền gửi: `cfm.full`.
 - Duyệt cần quyền `cfm.approve`, và **người duyệt khác người gửi** (kiểm tra ở model và `CHECK`), kể cả super-admin. Quyền này tạm giao `business_admin`;
   Sở chốt vai trò nào thì chuyển quyền, không sửa code.
+- Khung dùng chung (không thuộc tổ chức nào) chỉ super-admin soạn, gửi và duyệt, nên cần hai tài khoản super-admin. `business_admin` chỉ làm khung riêng của tổ chức mình, vẫn đọc được khung dùng chung.
 - Chỉ duyệt được từ ngày hiệu lực trở đi. Duyệt xong, phiên bản cũ cùng mã hết hiệu lực từ hôm trước và ghi `replaced_by_code`.
 - Không còn là nháp thì khóa ở model và bằng trigger: khung, danh sách Bộ chuẩn, cấp độ, kỹ năng, tiêu chí, quy tắc chấm điểm (tự gắn quy tắc mặc định lúc gửi duyệt). Muốn sửa thì tạo phiên bản mới.
 - Phiên bản mới dùng chung Bộ chuẩn với bản cũ; sửa Bộ chuẩn nào thì Bộ chuẩn đó được nhân bản, bản cũ không đổi.

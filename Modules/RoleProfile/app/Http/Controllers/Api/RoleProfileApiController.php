@@ -3,6 +3,7 @@
 namespace Modules\RoleProfile\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\AreaScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\CompetencyFramework\Enums\ProficiencyScale;
@@ -30,7 +31,7 @@ class RoleProfileApiController extends Controller
         $sortField = is_array($sortRaw) ? (string) ($sortRaw['field'] ?? 'created_at') : 'created_at';
         $sortDir   = is_array($sortRaw) && ($sortRaw['dir'] ?? '') === 'asc' ? 'asc' : 'desc';
 
-        $isGlobalManager = $request->user()->can('cfm.full');
+        $isGlobalManager = AreaScope::allOrganizations($request->user());
 
         $query = new ListRoleProfilesQuery(
             page:           max(1, (int) ($validated['page'] ?? 1)),
@@ -56,7 +57,7 @@ class RoleProfileApiController extends Controller
     {
         $this->authorize('create', RoleProfile::class);
         $request->validate(['organization_id' => ['nullable', 'uuid']]);
-        $organizationId = $request->user()->can('cfm.full') ? $request->input('organization_id') : $request->user()->organization_id;
+        $organizationId = AreaScope::allOrganizations($request->user()) ? $request->input('organization_id') : $request->user()->organization_id;
         if ($organizationId === null) {
             return response()->json(['framework' => null, 'own' => false, 'frameworks' => [], 'profiles' => []]);
         }

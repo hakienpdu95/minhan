@@ -30,7 +30,7 @@ class LoginUserAction
             return null;
         }
 
-        if (! $user->status->canLogin()) {
+        if (! $user->canLogin()) {
             throw ValidationException::withMessages([
                 'email' => 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
             ]);

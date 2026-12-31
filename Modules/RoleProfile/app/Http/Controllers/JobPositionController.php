@@ -4,6 +4,7 @@ namespace Modules\RoleProfile\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\AreaScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\RoleProfile\Actions\DestroyJobPositionAction;
@@ -25,7 +26,7 @@ class JobPositionController extends Controller
 
     public function index(Request $request)
     {
-        $isGlobalManager = $request->user()->can('cfm.full');
+        $isGlobalManager = AreaScope::allOrganizations($request->user());
         $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
         $statuses        = collect(JobPositionStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
 
@@ -34,7 +35,7 @@ class JobPositionController extends Controller
 
     public function create(Request $request)
     {
-        $isGlobalManager = $request->user()->can('cfm.full');
+        $isGlobalManager = AreaScope::allOrganizations($request->user());
         $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
         $statuses        = collect(JobPositionStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
         $jobCategories   = JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['code', 'name', 'administrative_skill_level']);
@@ -64,7 +65,7 @@ class JobPositionController extends Controller
         // Bản đang hiệu lực trước, rồi bản nháp, cuối cùng là bản đã thu hồi; cùng loại thì bản mới nhất.
         $order    = [RoleProfileStatus::Active, RoleProfileStatus::Draft, RoleProfileStatus::Retired];
         $profiles = $jobPosition->roleProfiles()->with('organization:id,name')
-            ->when(! $request->user()->can('cfm.full'), fn ($q) => $q->where('organization_id', $request->user()->organization_id))
+            ->when(! AreaScope::allOrganizations($request->user()), fn ($q) => $q->where('organization_id', $request->user()->organization_id))
             ->latest()->latest('id')->get()->sortBy(fn ($profile) => array_search($profile->status, $order, true))->values();
         $profile  = $profiles->first();
 

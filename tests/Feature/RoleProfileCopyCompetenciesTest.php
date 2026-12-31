@@ -25,7 +25,7 @@ class RoleProfileCopyCompetenciesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->login('business_admin@demo.test');
+        $this->login('admin@system.local');
         $this->organization = Organization::create(['name' => 'Tổ chức A', 'status' => 'active']);
         $this->source       = $this->profile($this->organization, 'Vị trí nguồn');
         $standards          = CompetencyFramework::where('code', 'PT-KNL')->firstOrFail()->competencyVersions()->with('competency')->limit(2)->get()->pluck('competency');

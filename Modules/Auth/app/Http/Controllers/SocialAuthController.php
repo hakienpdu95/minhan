@@ -59,7 +59,7 @@ class SocialAuthController extends Controller
 
         $user = $result->user;
 
-        if (! $user->status->canLogin()) {
+        if (! $user->canLogin()) {
             if ($wasLoggedIn) {
                 Auth::logout();
                 request()->session()->invalidate();

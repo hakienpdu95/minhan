@@ -7,11 +7,13 @@ use App\Models\Consent;
 use App\Models\LaborProfile;
 use App\Models\Person;
 use App\Models\PersonIdentifier;
+use Modules\Appraisal\Models\AppraisalForm;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceClarificationRequest;
 use Modules\Evidence\Models\EvidenceCriterionMapping;
 use Modules\Evidence\Models\EvidenceFile;
 use Modules\Evidence\Models\EvidenceVerification;
+use Modules\GapAnalysis\Models\GapAnalysis;
 use Modules\Twin\Models\TwinStateNode;
 
 final class SensitiveDataAccess
@@ -68,6 +70,8 @@ final class SensitiveDataAccess
         EvidenceClarificationRequest::class,
         EvidenceCriterionMapping::class,
         TwinStateNode::class,
+        AppraisalForm::class,
+        GapAnalysis::class,
     ];
 
     public static function sensitivePermissionNames(): array

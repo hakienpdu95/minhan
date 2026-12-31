@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\DemoData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -12,6 +13,8 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        DemoData::refuseInProduction();
+
         $org = Organization::where('slug', 'demo')->firstOrFail();
 
         $definitions = [

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Candidate;
 use App\Models\ForeignLanguageCertificate;
 use App\Services\CandidateMatcher;
+use App\Support\AreaScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -148,7 +149,7 @@ class CandidateController extends Controller
     private function profiles(Request $request): Builder
     {
         return RoleProfile::query()->whereHas('requirements', fn ($q) => $q->confirmed())->whereHas('jobPosition')
-            ->when(! $request->user()->can('cfm.full'), fn ($q) => $q->where('organization_id', $request->user()->current_organization_id));
+            ->when(! AreaScope::allOrganizations($request->user()), fn ($q) => $q->where('organization_id', (string) $request->user()->organization_id));
     }
 
     /** @return array<string, int> số điều kiện theo kết quả */

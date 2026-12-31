@@ -3,6 +3,7 @@
 namespace Modules\CompetencyFramework\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Support\AreaScope;
 use Closure;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -66,7 +67,7 @@ class FrameworkImportController extends Controller
         $staged = $this->stage->find($token, $request->user());
 
         return $staged === null ? $this->gone() : $this->attempt(fn () => view('competencyframework::competency-frameworks.import-preview', [
-            'token' => $token, 'fileName' => $staged['name'], 'report' => $this->run(fn () => $this->importer->preview($staged['document'], $staged['owner'] ?? null), $staged['document']),
+            'token' => $token, 'fileName' => $staged['name'], 'report' => $this->run(fn () => $this->importer->preview($staged['document'], $staged['owner'] ?? null), $staged['document'], $staged['owner'] ?? null),
         ]));
     }
 
@@ -76,7 +77,7 @@ class FrameworkImportController extends Controller
         $staged = $this->stage->find($token, $request->user());
 
         return $staged === null ? $this->gone() : $this->attempt(function () use ($staged, $token, $request) {
-            $report = $this->run(fn () => $this->importer->import($staged['document'], $request->user()->id, $staged['owner'] ?? null), $staged['document']);
+            $report = $this->run(fn () => $this->importer->import($staged['document'], $request->user()->id, $staged['owner'] ?? null), $staged['document'], $staged['owner'] ?? null);
             $this->stage->discard($token);
 
             return redirect()->route('backend.competency-frameworks.edit', $report->frameworkId)
@@ -122,11 +123,18 @@ class FrameworkImportController extends Controller
     }
 
     /** Tiền tố khung mẫu được miễn khóa ở CSDL, nên không nhận từ file người dùng. */
-    private function run(Closure $action, array $document): mixed
+    private function run(Closure $action, array $document, ?string $owner = null): mixed
     {
         $code = $document['framework']['code'] ?? '';
         if (is_string($code) && stripos(trim($code), FrameworkImporter::SAMPLE_PREFIX) === 0) {
             throw new DomainException('Tiền tố ' . FrameworkImporter::SAMPLE_PREFIX . ' dành cho dữ liệu mẫu. Hãy đặt mã khung khác.');
+        }
+
+        // Mã đã có thì khung giữ chủ cũ, nên phải kiểm theo chủ thật chứ không theo ô chọn.
+        $existing = is_string($code) ? CompetencyFramework::withTrashed()->where('code', trim($code))->first() : null;
+        $ownerId  = $existing ? $existing->organization_id : CompetencyFramework::ownerId($owner);
+        if (! AreaScope::allOrganizations(request()->user()) && ! request()->user()->managesOrganization($ownerId)) {
+            throw new DomainException('Bạn chỉ nạp được khung riêng của tổ chức mình. Khung dùng chung do quản trị cấp hệ thống nạp.');
         }
 
         return $action();

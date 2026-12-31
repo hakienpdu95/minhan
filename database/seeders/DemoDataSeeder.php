@@ -2,20 +2,18 @@
 
 namespace Database\Seeders;
 
+use App\Support\DemoData;
 use Illuminate\Database\Seeder;
 use Modules\CompetencyFramework\Database\Seeders\CompetencyFrameworkDemoSeeder;
 use Modules\Evidence\Database\Seeders\EVMWorkflowDemoSeeder;
 use Modules\Twin\Database\Seeders\DigitalTwinAgricultureSeeder;
-use RuntimeException;
 
 /** Dữ liệu mẫu cho mọi luồng nghiệp vụ, dựng trên danh mục của SystemDataSeeder. Chỉ dev/test. */
 class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        if (app()->isProduction()) {
-            throw new RuntimeException('Không nạp dữ liệu mẫu vào môi trường production.');
-        }
+        DemoData::refuseInProduction();
 
         $this->call([
             // Phải đứng đầu: seeder này bỏ qua nếu đã có khung năng lực nào khác.

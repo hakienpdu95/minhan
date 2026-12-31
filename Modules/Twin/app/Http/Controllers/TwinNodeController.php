@@ -4,6 +4,7 @@ namespace Modules\Twin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\AreaScope;
 use App\Support\TwinConsent;
 use Illuminate\Http\Request;
 use Modules\Twin\Actions\VerifySnapshotHashAction;
@@ -46,7 +47,7 @@ class TwinNodeController extends Controller
     {
         $this->authorize('viewAny', TwinStateNode::class);
 
-        $canViewAll = $request->user()->can('twin.manage');
+        $canViewAll = AreaScope::allOrganizations($request->user()) && $request->user()->can('twin.manage'); // can(): super-admin phải nêu lý do trước
 
         $organizations = $canViewAll ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
 

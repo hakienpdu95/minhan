@@ -3,6 +3,7 @@
 namespace Modules\RoleProfile\Support;
 
 use App\Models\User;
+use App\Support\AreaScope;
 use Modules\RoleProfile\Enums\JobPositionStatus;
 use Modules\RoleProfile\Models\JobCategory;
 use Modules\RoleProfile\Models\JobPosition;
@@ -52,7 +53,7 @@ final class PositionCatalog
      */
     public static function positions(User $user): array
     {
-        $all        = $user->can('cfm.full');
+        $all        = AreaScope::allOrganizations($user);
         $positions  = JobPosition::assignable()->where('status', JobPositionStatus::Active)
             ->when(! $all, fn ($q) => $q->where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $user->organization_id)))
             ->with('organization:id,name')->orderBy('name')->get(['id', 'organization_id', 'job_category_id', 'code', 'name']);

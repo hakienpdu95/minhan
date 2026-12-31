@@ -2,8 +2,8 @@
 
 namespace Modules\Appraisal\Actions;
 
-use App\Enums\PermissionEnum as P;
 use App\Models\User;
+use App\Support\AreaScope;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\ActivityLog\Core\ActivityLogger;
@@ -17,7 +17,7 @@ class StoreAppraisalCycleAction
 
     public function handle(User $actor, StoreAppraisalCycleData $data): AppraisalCycle
     {
-        $organizationId = $actor->can(P::APPRAISAL_MANAGE->value)
+        $organizationId = AreaScope::allOrganizations($actor)
             ? $data->organization_id
             : $actor->organization_id;
 

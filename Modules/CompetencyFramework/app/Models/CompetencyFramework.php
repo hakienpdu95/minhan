@@ -4,6 +4,7 @@ namespace Modules\CompetencyFramework\Models;
 
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\AreaScope;
 use Closure;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -97,9 +98,20 @@ class CompetencyFramework extends Model
         return $this->organization_id === null || $this->organization_id === $organizationId;
     }
 
+    /** Khung dùng chung là của cấp hệ thống: chỉ super-admin soạn, duyệt. Quản trị của một đơn vị chỉ làm khung của đơn vị mình. */
     public static function ownerRule(): object
     {
-        return Rule::in([self::SHARED, ...Organization::pluck('id')]);
+        $user = auth()->user();
+
+        return Rule::in([...($user && AreaScope::allOrganizations($user) ? [self::SHARED] : []), ...self::owners()->pluck('id')]);
+    }
+
+    /** @return Collection<int, Organization> tổ chức mà người đang đăng nhập được soạn khung riêng */
+    public static function owners(): Collection
+    {
+        $user = auth()->user();
+
+        return $user === null ? new Collection : Organization::when(! AreaScope::allOrganizations($user), fn ($q) => $q->whereKey($user->organization_id))->orderBy('name')->get(['id', 'name']);
     }
 
     public static function ownerId(?string $owner): ?string

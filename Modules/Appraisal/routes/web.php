@@ -13,6 +13,7 @@ Route::middleware(['auth'])->prefix('backend/api')->name('backend.api.')->group(
 });
 
 Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
+    // breakglass: super-admin phải nêu lý do trước khi mở điểm, phiếu của một người.
     Route::resource('appraisal-cycles', AppraisalCycleController::class)->except(['show', 'update']);
 
 
@@ -20,10 +21,10 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         ->name('appraisal-cycles.resolve-subject');
 
     Route::get('appraisal-cycles/{appraisal_cycle}/subjects/{person}', [AppraisalCycleController::class, 'subjectDashboard'])
-        ->name('appraisal-cycles.subjects.show');
+        ->name('appraisal-cycles.subjects.show')->middleware('breakglass');
 
     Route::get('appraisal-cycles/{appraisal_cycle}/dashboard', [AppraisalCycleController::class, 'dashboard'])
-        ->name('appraisal-cycles.dashboard');
+        ->name('appraisal-cycles.dashboard')->middleware('breakglass');
 
     Route::post('appraisal-cycles/{cycle}/assignments', [AppraisalAssignmentController::class, 'store'])
         ->name('appraisal-cycles.assignments.store');
@@ -31,10 +32,10 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         ->name('appraisal-cycles.assignments.destroy');
 
     Route::get('appraisal-forms', [AppraisalFormController::class, 'index'])->name('appraisal-forms.index');
-    Route::get('appraisal-forms/{form}', [AppraisalFormController::class, 'show'])->name('appraisal-forms.show');
+    Route::get('appraisal-forms/{form}', [AppraisalFormController::class, 'show'])->name('appraisal-forms.show')->middleware('breakglass');
     Route::post('appraisal-forms/{form}/criterion-results', [AppraisalFormController::class, 'storeCriterionResult'])
         ->name('appraisal-forms.criterion-results.store');
     Route::post('appraisal-forms/{form}/submit', [AppraisalFormController::class, 'submit'])->name('appraisal-forms.submit');
-    Route::post('appraisal-forms/{form}/complete', [AppraisalFormController::class, 'complete'])->name('appraisal-forms.complete');
-    Route::post('appraisal-forms/{form}/void', [AppraisalFormController::class, 'void'])->name('appraisal-forms.void');
+    Route::post('appraisal-forms/{form}/complete', [AppraisalFormController::class, 'complete'])->name('appraisal-forms.complete')->middleware('breakglass');
+    Route::post('appraisal-forms/{form}/void', [AppraisalFormController::class, 'void'])->name('appraisal-forms.void')->middleware('breakglass');
 });

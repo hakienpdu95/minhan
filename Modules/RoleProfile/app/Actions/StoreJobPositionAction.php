@@ -2,9 +2,9 @@
 
 namespace Modules\RoleProfile\Actions;
 
-use App\Enums\PermissionEnum as P;
 use App\Enums\OrganizationType;
 use App\Models\User;
+use App\Support\AreaScope;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\RoleProfile\Data\StoreJobPositionData;
 use Modules\RoleProfile\Enums\JobPositionSectorType;
@@ -17,7 +17,7 @@ class StoreJobPositionAction
 
     public function handle(User $actor, StoreJobPositionData $data): JobPosition
     {
-        $isGlobalManager = $actor->can(P::CFM_FULL->value);
+        $isGlobalManager = AreaScope::allOrganizations($actor);
         $organizationId  = $isGlobalManager ? $data->organization_id : $actor->organization_id;
 
         JobPosition::assertCodeFree($organizationId, $data->code);

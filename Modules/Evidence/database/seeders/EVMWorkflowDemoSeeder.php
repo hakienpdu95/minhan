@@ -7,6 +7,7 @@ use App\Enums\RoleEnum;
 use App\Models\User;
 use App\Shared\Tenancy\Enums\OrganizationStatus;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\DemoData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Modules\Organization\Services\MembershipSyncService;
@@ -27,6 +28,8 @@ class EVMWorkflowDemoSeeder extends Seeder
 
     public function run(): void
     {
+        DemoData::refuseInProduction();
+
         if (User::where('email', self::USER_EMAIL)->exists()) {
             $this->command?->warn('Đã có dữ liệu EVMWorkflowDemoSeeder. Bỏ qua.');
             return;

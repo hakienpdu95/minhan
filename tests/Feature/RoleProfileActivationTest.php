@@ -32,7 +32,7 @@ class RoleProfileActivationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::where('email', 'business_admin@demo.test')->firstOrFail();
+        $this->admin = User::where('email', 'admin@system.local')->firstOrFail();
         $this->admin->forceFill(['two_factor_confirmed_at' => now()])->save();
         $this->actingAs($this->admin);
         $this->organization = Organization::create(['name' => 'Tổ chức A', 'status' => 'active']);
@@ -154,6 +154,12 @@ class RoleProfileActivationTest extends TestCase
     {
         $url  = fn (RoleProfile $profile) => route('backend.role-profiles.destroy', $profile);
         $rows = fn () => collect($this->getJson(route('backend.api.role-profiles', ['search' => 'T-CHUNG']))->assertOk()->json('data'))->pluck('can_delete', 'id');
+        // Người của chính đơn vị đó: policy báo rõ lý do.
+        $manager = User::where('email', 'business_admin@demo.test')->firstOrFail();
+        $manager->forceFill(['two_factor_confirmed_at' => now(), 'organization_id' => $this->organization->id])->save();
+        setPermissionsTeamId($this->organization->id);
+        $manager->assignRole('business_admin');
+        $this->actingAs($manager);
         foreach ([Status::Active, Status::Retired] as $status) {
             $this->old->update(['status' => $status]);
             $this->delete($url($this->old))->assertForbidden();

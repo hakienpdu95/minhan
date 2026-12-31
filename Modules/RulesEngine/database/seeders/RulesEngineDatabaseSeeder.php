@@ -37,11 +37,15 @@ class RulesEngineDatabaseSeeder extends Seeder
             'name' => 'Quản lý và chuyên gia ngang nhau', 'description' => 'Tự đánh giá trọng số 0, quản lý 1, chuyên gia 1. Thiếu một nguồn thì chia cho các nguồn thực có.',
         ]);
         $version = $family->versions()->firstOrCreate(['version_number' => 'v1.0'], [
-            'rule_template_code' => RuleTemplateCode::WeightedAverage->value, 'status' => ScoringRuleVersionStatus::Active->value, 'effective_from' => today(),
+            'rule_template_code' => RuleTemplateCode::WeightedAverage->value, 'status' => ScoringRuleVersionStatus::Draft->value,
         ]);
+        if ($version->status !== ScoringRuleVersionStatus::Draft) {
+            return $version->id; // đã kích hoạt là khóa ở CSDL; đổi trọng số thì thêm phiên bản mới
+        }
         foreach (['self' => ['Tự đánh giá', 0], 'manager' => ['Quản lý', 1], 'expert' => ['Chuyên gia', 1]] as $source => [$name, $weight]) {
             $version->definitions()->firstOrCreate(['variable_code' => RuleTemplateCode::WEIGHT_PREFIX . $source], ['variable_name' => $name, 'data_type' => 'decimal', 'is_required' => true, 'value' => $weight]);
         }
+        $version->update(['status' => ScoringRuleVersionStatus::Active, 'effective_from' => today()]);
 
         return $version->id;
     }
