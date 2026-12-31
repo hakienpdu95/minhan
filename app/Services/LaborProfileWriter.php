@@ -7,8 +7,8 @@ use App\Enums\DataCategory;
 use App\Models\LaborProfile;
 use App\Models\Person;
 use App\Models\PersonIdentifier;
-use App\Models\ReportingPeriod;
 use App\Models\User;
+use App\Support\PeriodLock;
 use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +33,7 @@ class LaborProfileWriter
     {
         return DB::transaction(function () use ($profile, $attributes, $organizationId, $actor) {
             // Khóa kỳ để không ghi lọt sau khi người khác vừa gửi duyệt.
-            ReportingPeriod::whereKey($profile->period_id)->lockForUpdate()->firstOrFail()->assertEditable();
+            PeriodLock::forWriting($profile->period_id);
 
             $profile->fill($attributes);
             $person = Person::findOrFail($profile->person_id);

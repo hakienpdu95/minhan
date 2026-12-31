@@ -48,11 +48,11 @@
             <div class="card-body">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-medium text-base-content/50">Trạng thái hệ thống (Intake):</span>
-                    <span class="badge badge-sm gap-1 {{ $evidence->intake_status->badgeClass() }}">
+                    <span class="badge badge-sm gap-1 {{ $evidence->intakeBadge() }}">
                         @if($evidence->intake_status->isProcessing())
                         <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
                         @endif
-                        {{ $evidence->intake_status->label() }}
+                        {{ $evidence->intakeLabel() }}
                     </span>
                 </div>
 
@@ -137,12 +137,12 @@
                                 @if(!$file->isChecked())
                                 <span class="badge badge-xs badge-warning gap-1">
                                     <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-                                    Đang kiểm tra
+                                    Chờ quét
                                 </span>
                                 @elseif($file->isValid())
-                                <span class="badge badge-xs badge-success">Hợp lệ</span>
+                                <span class="badge badge-xs {{ $file->latestScan->scan_result === \Modules\Evidence\Enums\EvidenceScanResult::Clean ? 'badge-success' : 'badge-warning' }}">{{ $file->latestScan->scan_result->label() }}</span>
                                 @else
-                                <span class="badge badge-xs badge-error">Bị từ chối</span>
+                                <span class="badge badge-xs badge-error">{{ \Modules\Evidence\Support\AllowedMimeTypes::isAllowed($file->mime_type) ? ($file->latestScan?->scan_result->label() ?? 'Chưa quét mã độc') : 'Sai định dạng' }}</span>
                                 @endif
                             </td>
                             <td class="font-mono text-xs" title="{{ $file->checksum }}">

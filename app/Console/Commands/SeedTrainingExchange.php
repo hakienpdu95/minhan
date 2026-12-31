@@ -15,6 +15,7 @@ use App\Models\TrainingOrder;
 use App\Models\User;
 use App\Services\TrainingOrderWriter;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\SamplePeriods;
 use DomainException;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
@@ -56,7 +57,7 @@ class SeedTrainingExchange extends Command
         }
 
         try {
-            DB::transaction(fn () => $this->option('remove') ? $this->remove() : $this->seed($orders));
+            $this->option('remove') ? SamplePeriods::unlocked(fn () => DB::transaction(fn () => $this->remove())) : DB::transaction(fn () => $this->seed($orders));
         } catch (DomainException $e) {
             $this->error($e->getMessage());
 

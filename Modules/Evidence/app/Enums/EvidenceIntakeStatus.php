@@ -14,10 +14,10 @@ enum EvidenceIntakeStatus: string
     {
         return match ($this) {
             self::Received => 'Đã tiếp nhận',
-            self::Unchecked => 'Đang kiểm tra an toàn',
-            self::FormatChecked => 'Đã xác thực an toàn',
+            self::Unchecked => 'Chờ quét',
+            self::FormatChecked => 'Đúng định dạng',
             self::Quarantined => 'Đang cách ly',
-            self::RejectedMalware => 'Từ chối / Lỗi định dạng',
+            self::RejectedMalware => 'Từ chối: sai định dạng hoặc có mã độc',
         };
     }
 

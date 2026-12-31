@@ -205,6 +205,28 @@ class CompetencyIndicatorTest extends TestCase
         $this->assertStringNotContainsString('người đúng hạn', implode(' ', $all['notes']));
     }
 
+    public function test_orders_not_due_yet_are_not_shown_as_zero_percent(): void
+    {
+        $order  = $this->running();
+        $order->forceFill(['needed_by' => today()->addDays(20)])->saveQuietly();
+        $period = $this->period(-10, 40);
+        $mine   = fn () => $this->item(app(IndicatorBoard::class)->organization($period, $this->unit()->id), 'Hoàn thành đơn đào tạo nâng cao');
+        $page   = fn () => $this->as('quan-ly-1')->get(route('backend.indicators.index', ['period' => $period->id]))->assertOk();
+
+        $this->assertSame(['not_due', null, null], [$mine()['state'], $mine()['value'], $mine()['denominator']]);
+        $this->assertSame(['Chưa có đơn tới hạn (1 đơn hạn trong kỳ).'], $mine()['notes']);
+        $page()->assertSee('Chưa có đơn tới hạn (1 đơn hạn trong kỳ)');
+
+        // Tới đúng ngày cần mà chưa xong thì vào mẫu số, và 0% lúc này là số thật.
+        $order->fresh()->forceFill(['needed_by' => today()])->saveQuietly();
+        $this->assertSame([0, 5, 0.0], [$mine()['numerator'], $mine()['denominator'], $mine()['value']]);
+
+        // Còn đơn khác chưa tới hạn thì tính trên đơn đã tới hạn và nói rõ đơn còn lại.
+        $row = (array) DB::table('training_orders')->where('id', $order->id)->first();
+        DB::table('training_orders')->insert([...$row, 'id' => (string) \Illuminate\Support\Str::uuid7(), 'needed_by' => today()->addDays(5)]);
+        $this->assertSame([5, true], [$mine()['denominator'], in_array('1 đơn chưa tới hạn, chưa tính vào đây.', $mine()['notes'], true)]);
+    }
+
     public function test_closed_period_reads_what_was_stored(): void
     {
         $period = $this->period();

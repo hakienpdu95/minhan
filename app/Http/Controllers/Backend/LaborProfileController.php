@@ -110,7 +110,8 @@ class LaborProfileController extends Controller
         $period = ReportingPeriod::findOrFail($data['period_id']);
 
         try {
-            $done = $confirmer->confirmMany($period, $this->area()->limitLaborProfiles(LaborProfile::visibleTo($this->consentOrganizationId()))->where('ward_code', $data['unit']), $request->user());
+            $done = $confirmer->confirmMany($period, $this->area()->limitLaborProfiles(LaborProfile::visibleTo($this->consentOrganizationId()))->where('ward_code', $data['unit']), $request->user(),
+                ($this->consentOrganizationId() ?? 'moi-don-vi') . ":{$data['unit']}");
         } catch (DomainException $e) {
             return back()->withErrors($e->getMessage());
         }

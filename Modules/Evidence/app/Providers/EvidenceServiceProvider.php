@@ -3,6 +3,7 @@
 namespace Modules\Evidence\Providers;
 
 use Illuminate\Support\Facades\Gate;
+use InvalidArgumentException;
 use Modules\Evidence\Console\Commands\ExpireEvidenceVerificationsCommand;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceClarificationRequest;
@@ -10,6 +11,8 @@ use Modules\Evidence\Models\EvidenceCriterionMapping;
 use Modules\Evidence\Policies\EvidenceClarificationRequestPolicy;
 use Modules\Evidence\Policies\EvidenceCriterionMappingPolicy;
 use Modules\Evidence\Policies\EvidencePolicy;
+use Modules\Evidence\Contracts\FileScannerInterface;
+use Modules\Evidence\Scanning\NoScanner;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class EvidenceServiceProvider extends ModuleServiceProvider
@@ -22,6 +25,16 @@ class EvidenceServiceProvider extends ModuleServiceProvider
         EventServiceProvider::class,
         RouteServiceProvider::class,
     ];
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->bind(FileScannerInterface::class, fn () => match ($name = config('evidence.scanner')) {
+            'none'  => new NoScanner(),
+            default => throw new InvalidArgumentException("Không có máy quét mã độc tên \"{$name}\"."),
+        });
+    }
 
     public function boot(): void
     {

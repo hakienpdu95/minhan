@@ -17,9 +17,8 @@
 - User registration, login, logout
 - Role & Permission assignment (RBAC)
 - Fortify customization
-- Tạo sẵn **2 tài khoản Administrator full quyền**:
-  - `super-admin@system.local` (quyền tối cao)
-  - `admin@system.local` (quyền quản trị đầy đủ)
+- Tài khoản quản trị:
+  - Tài khoản super-admin đầu tiên: `php artisan user:create-admin <email>`, không có mật khẩu mặc định
 
 **Lưu ý**: Bỏ hoàn toàn phần Sanctum Personal Access Token (create/revoke/list). Hiện tại chỉ tập trung web authentication.
 

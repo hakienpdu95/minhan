@@ -7,14 +7,15 @@ use App\Models\LaborProfile;
 use App\Models\ReportingPeriod;
 use App\Models\User;
 use App\Support\AreaScope;
+use App\Support\PeriodLock;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Modules\ActivityLog\Core\ActivityLogger;
 
 /**
  * Chép hồ sơ từ kỳ gần nhất sang kỳ đang nhập, để chỉ phải hỏi lại phần thay đổi. Dòng chép luôn chờ xác nhận. Bấm nhiều lần không sinh
- * trùng: người đã có hồ sơ trong kỳ (kể cả ở dòng đã gộp) thì bỏ qua, và cả lượt chạy nằm dưới khóa của kỳ.
+ * trùng: người đã có hồ sơ trong kỳ (kể cả ở dòng đã gộp) thì bỏ qua, và mỗi đơn vị chỉ chạy một lượt mỗi lúc.
  */
 class LaborProfileCarrier
 {
@@ -43,21 +44,26 @@ class LaborProfileCarrier
     /** @return array{carried: int, failed: int, left: int, from: string} */
     public function carry(ReportingPeriod $period, User $actor, ?string $organizationId): array
     {
-        return DB::transaction(function () use ($period, $actor, $organizationId) {
-            ReportingPeriod::whereKey($period->id)->lockForUpdate()->firstOrFail()->assertEditable();
+        // Cán bộ xã cùng một đơn vị mà khác xã thì không phải chờ nhau.
+        $wards = AreaScope::for($actor)->wardCodes;
+        $unit  = ($organizationId ?? 'moi-don-vi') . ($wards === null ? '' : ':' . collect($wards)->sort()->join(','));
+
+        return PeriodLock::forUnit($period->id, $unit, function () use ($period, $actor, $organizationId) {
             $source = $this->sourceOf($period, $actor, $organizationId) ?? throw new DomainException('Chưa có kỳ trước nào để chép.');
             $total  = $this->candidates($period, $source, $actor, $organizationId)->count();
             $rows   = $this->candidates($period, $source, $actor, $organizationId)->with('person')->orderBy('labor_profiles.id')->limit(self::LIMIT)->get();
-            $failed = 0;
+            $failed = $taken = 0;
             foreach ($rows as $old) {
                 try {
                     $this->copy($old, $period, $actor, $organizationId);
+                } catch (UniqueConstraintViolationException) {
+                    $taken++; // đơn vị khác cùng được đồng ý vừa nhập hồ sơ của người này
                 } catch (DomainException) {
                     $failed++; // xã đã nộp, mã xã hoặc ngành không còn dùng: phải nhập tay
                 }
             }
 
-            return ['carried' => $rows->count() - $failed, 'failed' => $failed, 'left' => $total - $rows->count(), 'from' => $source->name];
+            return ['carried' => $rows->count() - $failed - $taken, 'failed' => $failed, 'left' => $total - $rows->count(), 'from' => $source->name];
         });
     }
 

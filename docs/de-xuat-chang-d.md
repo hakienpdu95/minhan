@@ -1,20 +1,48 @@
-# Chặng D: sẵn sàng vận hành, C7 và C8 (đề xuất, chưa code)
+# Chặng D: sẵn sàng vận hành, C7 và C8 (D0 đã code, D1 và D2 chưa)
 
 Lập ngày 31/12/2026, sau khi đóng Đợt C (`9c08666`). Số đo dưới đây lấy trên bản sao tạm của `minhan`, MariaDB 10.6.23, máy phát triển, một người dùng.
 
-## 0. Vá trước khi thử tải (D0)
+## 0. Nhịp D0: vá trước khi thử tải (đã xong)
 
-Tìm thấy khi kiểm Đợt C bằng request thật.
-
-| # | Vấn đề | Đề xuất |
+| Việc | Cách làm | Kiểm ở |
 |---|---|---|
-| V1 | `admin@system.local`, `super-admin@system.local` (super-admin) còn dùng mật khẩu ghi trong seeder, không bị chặn ở production, được miễn MFA | Production từ chối đăng nhập khi còn mật khẩu mặc định; tạo super-admin bằng lệnh nhập mật khẩu riêng; bắt buộc MFA, kèm mã khôi phục cho tình huống khẩn cấp |
-| V2 | 3 tài khoản `@agroviet.test` và 1 tài khoản `nhanvien_test@…` có mật khẩu phổ biến, nằm ngoài `accounts:lock-demo --all` và ngoài lớp chặn production | Nhận diện tài khoản mẫu bằng danh sách đuôi email cộng danh sách tài khoản, dùng chung cho cả hai lớp |
-| V3 | `regulator` phê duyệt công thức và chốt kỳ nhưng không thuộc nhóm bắt buộc MFA | Thêm vào `SENSITIVE_ROLES` |
-| V4 | Trang Chỉ số không ghi số hồ sơ chờ xác nhận | Dùng lại câu của trang Cung – cầu (`ConfirmationTally::published`) |
-| V5 | Đơn chưa tới ngày cần vẫn hiện 0% | Ghi thêm "N đơn chưa tới hạn"; khi mọi đơn chưa tới hạn thì hiện "Chưa tới hạn" thay cho 0% |
+| Mật khẩu super-admin ghi trong seeder | Seeder chỉ tạo tài khoản đầu tiên từ `SYSTEM_ADMIN_EMAIL`, `SYSTEM_ADMIN_PASSWORD`; hoặc chạy `user:create-admin`. Production từ chối đăng nhập bằng mật khẩu mặc định (`DefaultPassword`, lưu dạng băm) | `SystemAdminAccountTest` |
+| 4 tài khoản thử ngoài `@demo.test` | `DemoData::isSample()` dùng chung cho lớp chặn production và `accounts:lock-demo --all` | `SystemAdminAccountTest` |
+| Kỳ `MOCK-*` đã chốt vẫn sửa được | Migration `2027_01_02_040100`: trigger khóa cả kỳ `MOCK-*`, chỉ mở trong lệnh gỡ dữ liệu mẫu (`SamplePeriods::unlocked`), từ chối trên production; production không tạo được kỳ `MOCK-*` | `SamplePeriodLockTest` |
+| Nhãn "Đã xác thực an toàn" khi chưa quét | `FileScannerInterface`, hiện dùng `NoScanner`; nhãn "Đúng định dạng, chưa quét mã độc". Quét hỏng thì tệp nằm lại khu cách ly | `EvidenceScanTest` |
+| Trang Chỉ số thiếu số chờ xác nhận | Dùng cùng câu với trang Cung – cầu | `OpenPeriodEstimateTest` |
+| Đơn chưa tới hạn hiện 0% | Đơn chưa tới ngày cần và chưa xong thì chưa vào mẫu số; chỉ có đơn như vậy thì ghi "Chưa có đơn tới hạn (N đơn hạn trong kỳ)" | `CompetencyIndicatorTest` |
+| Dò người qua chênh lệch ở kỳ chưa chốt | Làm tròn đến 5, xem 0.1 | `OpenPeriodEstimateTest` |
+| Chép kỳ, xác nhận hàng loạt chờ nhau | `PeriodLock`, xem 0.2 | `PeriodConcurrencyTest` |
 
-**Đạt khi:** mỗi dòng có test; trên `APP_ENV=production` không tài khoản mẫu hay mật khẩu mặc định nào đăng nhập được.
+MFA đã gỡ hẳn theo quyết định của chủ dự án. Hệ quả: super-admin và các vai trò nhạy cảm chỉ còn mật khẩu và giới hạn số lần thử bảo vệ. Các cột `two_factor_*` trong `users` giữ nguyên, không dùng.
+
+### 0.1 Làm tròn ở kỳ chưa chốt
+
+Người xem ngoài đơn vị thấy số **người** làm tròn tới bội gần nhất của 5, kèm nhãn "≈ Ước tính, làm tròn đến 5"; tỷ lệ và phần còn thiếu tính từ số đã làm tròn. Nhóm dưới 5 vẫn ẩn trước khi làm tròn. Số cần tuyển, chỉ tiêu, số người trong đơn tuyển dụng do tổ chức khai nên giữ nguyên. Đơn vị xem số của mình và kỳ đã chốt vẫn là số đúng. Hạn mức đặt đơn cũng theo số đã làm tròn, để thông báo lỗi không làm lộ số thật.
+
+Giới hạn phải chấp nhận:
+
+- Ranh giới làm tròn cố định (7 thành 5, 8 thành 10). Ai xem liên tục và thấy số nhảy thì biết số thật vừa qua ranh giới, tức có thể suy ra một thay đổi 1 người đúng lúc đó.
+- Số công bố lúc chốt là số đúng, nên so với lần xem cuối trước khi chốt vẫn biết phần lệch.
+- Các ô làm tròn riêng nên cộng lại có thể lệch tổng vài đơn vị.
+
+### 0.2 Khóa khi nhập liệu
+
+Người nhập giữ khóa chia sẻ trên dòng kỳ. Chép kỳ và xác nhận hàng loạt giữ thêm khóa theo cặp kỳ và đơn vị (kèm xã, nếu người làm chỉ phụ trách một số xã), chờ tối đa 10 giây. Gửi duyệt, chốt kỳ, nộp phần của đơn vị và đặt đơn đào tạo vẫn khóa độc quyền dòng kỳ.
+
+### 0.3 Đo chốt kỳ với 150 đơn vị
+
+CSDL tạm trên máy phát triển, MariaDB 10.6.23, 150 đơn vị thêm, 15.717 hồ sơ, 6.664 nhu cầu tuyển.
+
+| | Trước | Sau khi sửa |
+|---|---|---|
+| Dựng số của 1 đơn vị | 1,3 s | 0,05 s |
+| Chốt kỳ | **202 s** (27.271 truy vấn) | **14,7 s** |
+
+Ngưỡng: nginx trong `deploy.md` cắt ở 120 s, `max_execution_time` 30 s không tính thời gian chờ CSDL (PHP dùng 4 đến 6 s CPU), CSDL chờ khóa 50 s. Vậy bản cũ sẽ bị cắt ở quy mô này, và ai nhập liệu trong lúc đó bị lỗi chờ khóa.
+
+Nguyên nhân: trước đây mỗi đơn vị đọc lại toàn bộ hồ sơ của kỳ hơn mười lần để lọc theo phiếu đồng ý. Nay `SupplyDemandReport::build` lấy danh sách người đã đồng ý cho đơn vị một lần rồi chỉ đếm trên đó; đơn vị quá 10.000 người vẫn lọc trong câu truy vấn như cũ. Đo lại với 75.000 hồ sơ ở D1; chỉ chuyển sang hàng đợi kèm trạng thái "đang chốt" nếu vẫn quá 30 giây.
 
 ## 1. D1: Vận hành và chịu tải
 
@@ -38,9 +66,9 @@ Nút thắt dự kiến (suy từ số nền, chưa đo ở quy mô lớn):
 
 | # | Nút thắt | Vì sao | Hướng xử lý nếu đo đúng như vậy |
 |---|---|---|---|
-| T1 | Chép kỳ và xác nhận xếp hàng | Cả hai khóa **dòng kỳ** suốt giao dịch. 500 hồ sơ ước 2,8 s, 150 đơn vị cùng bấm ước 7 phút, trong khi CSDL chỉ chờ khóa 50 s, nên một số lượt sẽ lỗi | Đổi khóa kỳ sang khóa chia sẻ (chỉ chốt kỳ mới khóa độc quyền), thêm khóa theo đơn vị; chép theo lô 100 |
+| T1 | ~~Chép kỳ và xác nhận xếp hàng~~ | Đã xử lý ở D0 (0.2) | Đo lại ở K2, K3 |
 | T2 | Chép kỳ tốn khoảng 19 truy vấn mỗi hồ sơ | Kiểm đồng ý và ghi nhật ký từng dòng | Nạp trước đồng ý theo lô, nhật ký vẫn mỗi hồ sơ một dòng nhưng ghi gộp |
-| T3 | Chốt kỳ trong một request | Lập bản chụp cho từng đơn vị: 150 × 0,27 s ước 41 s | Chạy bằng hàng đợi, có trạng thái "đang chốt", giữ nguyên một giao dịch |
+| T3 | Chốt kỳ trong một request | Đã sửa ở D0: 202 s còn 14,7 s với 150 đơn vị (0.3) | Đo lại ở K5; còn chậm mới dùng hàng đợi |
 | T4 | Lập `gap_summaries` tốn khoảng 42 truy vấn mỗi người | Phân tích từng người | Nạp trước theo lô, hoặc hàng đợi khi quá 100 người |
 | T5 | Bộ đệm InnoDB 128 MB, tối đa 151 kết nối | Cấu hình mặc định của máy này | Chỉnh theo RAM máy chủ thật, số tiến trình php-fpm phải nhỏ hơn số kết nối |
 
@@ -57,29 +85,28 @@ Nút thắt dự kiến (suy từ số nền, chưa đo ở quy mô lớn):
 
 ### 1.2 Kiểm thử bảo mật bằng request thật
 
-Chạy trên máy chủ thử, đăng nhập thật (có CSRF, phiên, MFA), 2 đơn vị A và B. Kết quả là một bảng vai trò × đường dẫn, kiểm mã trả về **và** nội dung.
+Chạy trên máy chủ thử, đăng nhập thật (có CSRF, phiên), 2 đơn vị A và B. Kết quả là một bảng vai trò × đường dẫn, kiểm mã trả về **và** nội dung.
 
 | Nhóm | Kiểm gì | Đạt khi |
 |---|---|---|
 | Quyền chéo đơn vị | `regulator`, `business_admin`, `org_manager`, `training_center` của A mở mọi trang và API có mã của B; đổi mã trên URL, trong thân request và `X-Organization-ID` | 403 hoặc 404, không lộ tên trong lỗi |
 | Super-admin | Xem được mọi đơn vị, nhưng vẫn không qua được luật người gửi khác người duyệt, kỳ đã chốt, đồng ý | Bị từ chối ở tầng nghiệp vụ |
-| MFA | Mọi route web và API với tài khoản nhạy cảm chưa bật MFA, gồm phiên cũ và token Sanctum | 403, trừ các trang dùng để bật MFA |
 | Khóa tài khoản | Khóa giữa phiên, rồi dùng lại phiên, "ghi nhớ đăng nhập", token | Mất quyền ngay ở request kế tiếp |
 | `SmallCellGuard` | Trang, API, Excel, PDF: thử trừ tổng cho từng ô, giữa các trang, giữa toàn hệ thống và từng dòng | Không suy ra nhóm 1–4 người |
 | Cơ sở đào tạo | Đơn, thông báo, nhật ký, nội dung xuất file | Không có danh tính học viên |
 | Tải file | Đường dẫn trực tiếp, mã file của minh chứng khác | 403 hoặc 404 |
 
-**Chênh lệch dưới 5 người giữa hai lần xem.** Rủi ro lớn nhất là kỳ chưa chốt: xem trước và sau khi một người được xác nhận là biết người đó thuộc nhóm nào. Đề xuất, chỉ cho người xem ngoài đơn vị:
+**Chênh lệch dưới 5 người giữa hai lần xem.** Rủi ro lớn nhất là kỳ chưa chốt: xem trước và sau khi một người được xác nhận là biết người đó thuộc nhóm nào. Chỉ cho người xem ngoài đơn vị:
 
-1. Kỳ chưa chốt: số người làm tròn đến 5, tỷ lệ tính từ số đã làm tròn. Số đúng chỉ hiện sau khi chốt.
+1. (Đã làm ở D0) Kỳ chưa chốt: số người làm tròn đến 5, tỷ lệ tính từ số đã làm tròn. Số đúng chỉ hiện sau khi chốt.
 2. Hai kỳ đã chốt: giữ số đúng của từng kỳ; trang so sánh không in mức thay đổi 1–4 người mà ghi "thay đổi dưới 5".
 3. Phần còn lại phải chấp nhận: người có cả hai báo cáo vẫn tự trừ được. Muốn chặn hẳn thì phải làm tròn cả số đã chốt, khi đó số công bố không khớp từng người.
 
 ### 1.3 Quét mã độc cho minh chứng
 
-Hiện trạng: `ScanEvidenceFileJob` chỉ kiểm MIME từ nội dung, ghi kết quả "bỏ qua", nhưng giao diện hiện **"Đã xác thực an toàn"**. File đã nằm ngoài webroot (`storage/app/private`) và chỉ tải được qua kiểm quyền. Chưa giới hạn đuôi file lúc tải lên. Máy này chưa cài ClamAV.
+Hiện trạng: `ScanEvidenceFileJob` chỉ kiểm MIME từ nội dung, ghi kết quả "chưa quét" và giao diện nói đúng như vậy (từ D0). File đã nằm ngoài webroot (`storage/app/private`) và chỉ tải được qua kiểm quyền. Chưa giới hạn đuôi file lúc tải lên. Máy này chưa cài ClamAV.
 
-Đề xuất: một giao diện quét với hai cách chạy, chọn bằng `EVIDENCE_SCANNER`.
+Đề xuất: thêm `ClamAvScanner` cài `FileScannerInterface` đã có, khai ở `EvidenceServiceProvider`, chọn bằng `EVIDENCE_SCANNER`. Khi bật, bỏ `SkippedInPhase0` khỏi `EvidenceScanResult::allowsAccess()` trên production để tệp cũ chưa quét cũng bị giữ lại.
 
 | | `clamav` (production) | `none` (phát triển) |
 |---|---|---|
@@ -98,7 +125,7 @@ Lớp bổ sung cho cả hai cách: MIME và đuôi phải khớp nhau; chỉ PD
 - [ ] So checksum từng bảng, đủ 82 trigger, mã băm Bản sao số 112/112
 - [ ] Bật binlog rồi chạy lại cài mới và migration. Hiện binlog tắt; khi bật mà `log_bin_trust_function_creators` tắt, tài khoản thường không tạo được trigger, nên migration có thể dừng giữa chừng
 - [ ] Khôi phục tới một thời điểm bằng binlog
-- [ ] Thử sửa và xóa số của một kỳ đã chốt có mã thật: CSDL phải chặn (mã `MOCK-*` được miễn để gỡ mẫu, nên production không được có kỳ `MOCK-*`)
+- [ ] Thử sửa và xóa số của một kỳ đã chốt có mã thật: CSDL phải chặn, kể cả kỳ mã `MOCK-*`
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, HTTPS, cookie an toàn; mọi lệnh `sample:*` và seeder mẫu từ chối chạy
 - [ ] Không còn tài khoản mẫu, mật khẩu mặc định, dữ liệu mẫu; tạo CSDL mới thay vì chép `minhan`
 - [ ] `RealDataGate` vẫn đóng: nhập một số định danh thật dạng thử và bị từ chối, giá trị không xuất hiện trong log
@@ -108,7 +135,7 @@ Lớp bổ sung cho cả hai cách: MIME và đuôi phải khớp nhau; chỉ PD
 
 ## 2. D2: C7 và C8
 
-### 2.1 C7: theo dõi sau đào tạo
+### 2.1 C7: "Giữ việc & áp dụng kỹ năng sau đào tạo nâng cao"
 
 Một bảng mới `training_followups`, mỗi học viên một dòng cho mỗi mốc:
 
@@ -134,9 +161,9 @@ Một bảng mới `training_followups`, mỗi học viên một dòng cho mỗi
 
 Không thêm bảng, thêm 4 cột vào `training_orders`: `satisfaction_score` (1–5), `satisfaction_note` (tối đa 500 ký tự, không bắt buộc), `rated_by`, `rated_at`.
 
-- Chỉ chấm khi đơn `completed`, một lần, sửa được tới khi kỳ chốt. Dùng cho cả hai loại đơn.
+- Chỉ chấm khi đơn `completed`, mỗi đơn một điểm; sửa được và mỗi lần sửa ghi nhật ký. Dùng cho cả hai loại đơn.
 - Người chấm thuộc đơn vị đặt hàng. Cơ sở đào tạo thấy điểm trung bình khi có từ 5 đơn đã chấm; **không** thấy ghi chú vì có thể chứa tên học viên.
-- Số tổng hợp: điểm trung bình, tỷ lệ 4–5 điểm, độ phủ đã chấm / đã hoàn thành. Xếp kỳ theo ngày cần như chỉ số hoàn thành đơn.
+- Số tổng hợp: điểm trung bình, tỷ lệ 4–5 điểm, số mẫu `n` (đơn đã chấm) và độ phủ đã chấm / đã hoàn thành. Xếp kỳ theo ngày cần như chỉ số hoàn thành đơn.
 - Chấm theo đơn, không thêm phiếu theo kỳ: theo đơn đã đủ để cộng lên kỳ.
 - Danh mục chỉ số hiện không có mã nào về hài lòng, nên C8 dùng mã tự đặt như `DON-DT`, ở trạng thái `tracking`.
 
@@ -144,18 +171,18 @@ Không thêm bảng, thêm 4 cột vào `training_orders`: `satisfaction_score` 
 
 ## 3. Thứ tự
 
-1. D0 vá năm điểm.
+1. D0 (mục 0), đã xong.
 2. D1.3 quét file và D1.2 kiểm bảo mật.
 3. D1.1 đo tải, rồi sửa nút thắt không đạt.
 4. D2 C7 và C8, sau đó chạy lại phần đo tải và quyền bị ảnh hưởng.
 5. D1.4 diễn tập khôi phục, làm cuối trên đúng bản sẽ triển khai.
 
-## 4. Cần quyết
+## 4. Đã chốt (31/12/2026)
 
-| # | Câu hỏi | Đề xuất |
-|---|---|---|
-| Q1 | Làm tròn đến 5 với người xem ngoài đơn vị khi kỳ chưa chốt? | Có |
-| Q2 | Super-admin bắt buộc MFA? | Có, kèm mã khôi phục |
-| Q3 | ClamAV trên máy chủ, và cài k6 trên máy thử? | Có cả hai |
-| Q4 | C7 chỉ cho đơn nâng cao ở v1? | Có; đơn tuyển dụng cần danh sách học viên và mục đích đồng ý riêng, để sau |
-| Q5 | C8 chấm theo đơn, không theo kỳ? | Có |
+| # | Quyết định |
+|---|---|
+| Q1 | Làm tròn đến 5 cho người xem ngoài đơn vị khi kỳ chưa chốt, có nhãn, vẫn ẩn nhóm dưới 5 |
+| Q2 | **Không làm MFA**, gỡ phần đang có |
+| Q3 | ClamAV trên máy chủ, quét hỏng thì không cho qua; k6 chỉ trên máy thử; thu hẹp khóa trước khi đo |
+| Q4 | C7 bản đầu chỉ cho đơn nâng cao |
+| Q5 | C8 chấm 1–5 theo từng đơn `completed`, chỉ đơn vị đặt hàng chấm; cộng lên kỳ và cơ sở kèm số mẫu `n` |

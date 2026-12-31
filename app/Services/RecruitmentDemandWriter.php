@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\DataSource;
 use App\Models\RecruitmentDemand;
-use App\Models\ReportingPeriod;
 use App\Models\User;
+use App\Support\PeriodLock;
 use Closure;
 use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -82,7 +82,7 @@ class RecruitmentDemandWriter
 
     private function lockPeriod(string $periodId): void
     {
-        ReportingPeriod::whereKey($periodId)->lockForUpdate()->firstOrFail()->assertEditable();
+        PeriodLock::forWriting($periodId);
     }
 
     private function manualSource(): string

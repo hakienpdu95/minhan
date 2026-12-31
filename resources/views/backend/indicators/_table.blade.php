@@ -1,15 +1,16 @@
-{{-- Bảng chỉ số từ IndicatorBoard. Tham số: title, note, items. Ô không có giá trị đã là null từ máy chủ. --}}
+{{-- Bảng chỉ số từ IndicatorBoard. Tham số: title, note, tally, items. Ô không có giá trị đã là null từ máy chủ. --}}
 @php
     use App\Services\IndicatorBoard as Board;
 
     $n     = fn (int|float $value, int $decimals = 0) => number_format($value, $decimals, ',', '.');
     $value = fn (array $row, array $formula) => $formula['multiplier'] === 100 ? $n($row['value'], 1) . '%' : $n($row['value'], 2);
-    $state = [Board::HIDDEN => 'Ẩn vì có nhóm ít người', Board::EMPTY => 'N/A, chưa có số để chia', Board::MISSING => 'Chưa lưu đủ chi tiết để tính'];
+    $state = [Board::HIDDEN => 'Ẩn vì có nhóm ít người', Board::EMPTY => 'N/A, chưa có số để chia', Board::MISSING => 'Chưa lưu đủ chi tiết để tính', Board::NOT_DUE => 'Chưa có đơn tới hạn'];
 @endphp
 <section class="card bg-base-100 shadow-sm border border-base-200 mb-5 overflow-x-auto">
     <div class="px-4 pt-4">
         <h2 class="font-semibold">{{ $title }}</h2>
         <p class="text-xs text-base-content/70">{{ $note }}</p>
+        @if ($tally)<p class="text-sm mt-1"><b>Hồ sơ lao động.</b> {{ $tally }}. Chỉ số về lao động chỉ tính trên hồ sơ đã xác nhận.</p>@endif
     </div>
     <table class="table table-sm">
         <thead><tr><th>Chỉ số</th><th class="text-right">Giá trị</th><th>Độ phủ</th><th>Mục tiêu</th><th>Trạng thái</th></tr></thead>
@@ -32,9 +33,9 @@
                 </td>
                 <td class="text-right tabular-nums">
                     @if ($item['value'] === null)<span class="text-base-content/70">{{ $state[$item['state']] }}</span>
-                    @else<p class="text-xl font-semibold whitespace-nowrap">{{ $value($item, $item['formula']) }}</p>
+                    @else<p class="text-xl font-semibold whitespace-nowrap">{{ $item['estimate'] ? '≈ ' : '' }}{{ $value($item, $item['formula']) }}</p>
                     @if ($item['formula']['multiplier'] === 1)<p class="text-xs text-base-content/70">{{ $item['unit'] }}</p>@endif
-                    <p class="text-xs text-base-content/70 whitespace-nowrap">{{ $n($item['numerator']) }}/{{ $n($item['denominator']) }}</p>@endif
+                    <p class="text-xs text-base-content/70 whitespace-nowrap">{{ $item['estimate'] ? '≈ ' : '' }}{{ $n($item['numerator']) }}/{{ $n($item['denominator']) }}</p>@endif
                 </td>
                 <td class="text-xs">@if ($item['coverage'] === null)<span class="text-base-content/70">–</span>
                     @else<p class="text-sm tabular-nums">{{ $n($item['coverage'], 1) }}%</p>

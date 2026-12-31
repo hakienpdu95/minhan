@@ -8,6 +8,9 @@ return [
     /* Nhóm có số người từ 1 tới dưới ngưỡng này bị ẩn khỏi bảng tổng hợp để không lộ danh tính. */
     'min_cell_size' => 5,
 
+    /* Kỳ chưa chốt: số người đưa cho người ngoài đơn vị được làm tròn tới bội của số này; 1 = không làm tròn. */
+    'open_period_rounding' => 5,
+
     /* Số năm làm nghề tối thiểu để người có tay nghề nhưng không có văn bằng được tính là lao động lành nghề. */
     'skilled_min_years' => 3,
 

@@ -133,11 +133,13 @@ class IndicatorCalculator
         $done   = $dated->where('status', ExchangeStatus::Completed->value);
         $onTime = (int) $done->filter(fn ($order) => $order->done_on <= $order->needed_by)->sum('trained');
         $late   = (int) $done->filter(fn ($order) => $order->done_on > $order->needed_by)->sum('trained');
-        $size   = (int) $dated->sum('quantity');
+        // Đơn chưa tới hạn mà chưa xong thì chưa biết đúng hạn hay trễ: không tính là 0%, chỉ đếm riêng.
+        [$counted, $waiting] = $dated->partition(fn ($order) => $order->status === ExchangeStatus::Completed->value || $order->needed_by <= today()->toDateString());
+        $size   = (int) $counted->sum('quantity');
 
         return $this->row('DON-DT', $dimension, $key, $onTime + $late, $size, $dated->count(), $taken->count(), $orders->contains(fn ($order) => (bool) $order->sample), [...$details,
             'cells'     => ['on_time' => $onTime, 'late' => $late, 'remaining' => $size - $onTime - $late],
-            'orders'    => $dated->count(), 'done' => $done->count(), 'cancelled' => $orders->count() - $taken->count(),
+            'orders'    => $dated->count(), 'not_due' => $waiting->count(), 'done' => $done->count(), 'cancelled' => $orders->count() - $taken->count(),
             'overdue'   => $dated->where('status', '!=', ExchangeStatus::Completed->value)->filter(fn ($order) => $order->needed_by < today()->toDateString())->count()]);
     }
 }

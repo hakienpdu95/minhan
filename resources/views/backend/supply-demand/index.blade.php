@@ -30,6 +30,7 @@
     ];
 @endphp
 @if ($tally)<p class="text-sm mb-3"><b>Hồ sơ lao động.</b> {{ $tally }}. Số tổng hợp chỉ gồm hồ sơ đã xác nhận.</p>@endif
+@if ($report['estimate'])<p class="text-sm mb-3"><b>{{ \App\Support\OpenPeriodEstimate::label() }}.</b> Kỳ chưa chốt nên mọi số người lao động trên trang này đều làm tròn, tỷ lệ và chênh lệch tính từ số đã làm tròn. Số cần tuyển và chỉ tiêu do tổ chức khai giữ nguyên.</p>@endif
 @if ($report['corrections'])
 <section class="card bg-base-100 border border-base-200 p-5 mb-5" aria-label="Đính chính">
     <h2 class="font-semibold">Số đã đính chính sau khi chốt</h2>

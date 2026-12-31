@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Evidence\Support\AllowedMimeTypes;
 
@@ -41,6 +42,11 @@ class EvidenceFile extends Model
         return $this->hasMany(EvidenceSecurityScan::class);
     }
 
+    public function latestScan(): HasOne
+    {
+        return $this->hasOne(EvidenceSecurityScan::class)->latestOfMany();
+    }
+
     public function isChecked(): bool
     {
         return $this->mime_type !== null;
@@ -48,6 +54,6 @@ class EvidenceFile extends Model
 
     public function isValid(): bool
     {
-        return $this->isChecked() && AllowedMimeTypes::isAllowed($this->mime_type);
+        return $this->isChecked() && AllowedMimeTypes::isAllowed($this->mime_type) && ($this->latestScan?->scan_result->allowsAccess() ?? false);
     }
 }

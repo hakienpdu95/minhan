@@ -34,7 +34,7 @@ class PeriodChecklist
         $tally   = ConfirmationTally::of(LaborProfile::visibleTo(null), $period);
 
         return $this->item('Cung', 'backend.labor-profiles.index', 'Đã có hồ sơ lao động', array_filter([
-            $tally->pending() > 0 ? "Hồ sơ chờ xác nhận không được tính vào số tổng hợp. {$tally->sentence(mask: true)}" : null,
+            $tally->pending() > 0 ? "Hồ sơ chờ xác nhận không được tính vào số tổng hợp. {$tally->outside($period)}" : null,
             $counted ? null : ($stored ? 'Có hồ sơ nhưng không ai còn đồng ý, nên không có số để tổng hợp' : 'Chưa có hồ sơ lao động nào'),
         ]), $tally->pending() > 0 ? ['confirmation' => LaborProfileStatus::Pending->value] : []);
     }

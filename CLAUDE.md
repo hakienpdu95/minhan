@@ -42,7 +42,8 @@ php artisan sample:core-twin                      # 17 người giả lập ở 
 php artisan sample:upskilling                     # 12 người kho, 3 cơ sở bồi dưỡng, khóa K1–K8, đơn đào tạo nâng cao; chạy sau và gỡ trước sample:core-twin
 php artisan import:job-descriptions                # vị trí, bản mô tả công việc và khung từ spec/normalized, dạng nháp; xem docs/chuan-hoa-vtvl-qd1089.md
 php artisan periods:remind-deadlines               # nhắc đơn vị sắp tới hạn nộp, chạy tự động 07:30 hằng ngày
-php artisan accounts:lock-demo                    # khóa 10 tài khoản mẫu @demo.test (--all gồm cả mau-*); --unlock để mở lại
+php artisan accounts:lock-demo                    # khóa 10 tài khoản mẫu @demo.test (--all gồm mọi tài khoản mẫu, xem DemoData); --unlock để mở lại
+php artisan user:create-admin <email>              # tạo super-admin hoặc đặt lại mật khẩu; seeder không có mật khẩu mặc định
 php artisan sample:previous-period                # kỳ giả lập 2026 đã chốt, để so sánh giữa các kỳ; --remove để gỡ
 ```
 
@@ -72,7 +73,7 @@ Bốn bảng này cùng trả lời các câu hỏi khác nhau về "một ngư�
 
 | Bảng | Vai trò | Ghi chú |
 |---|---|---|
-| `users` (`App\Models\User`) | Xác thực (auth-only): email, password, MFA, `status` (`AccountLifecycleStatus`) | PK `bigint`, giữ nguyên (không đổi UUID) |
+| `users` (`App\Models\User`) | Xác thực (auth-only): email, password, `status` (`AccountLifecycleStatus`) | PK `bigint`, giữ nguyên (không đổi UUID) |
 | `persons` (`App\Models\Person`) | Nhận diện/chủ thể năng lực, tách khỏi tài khoản đăng nhập để phục vụ pseudonymization | PK ULID/UUID; `user_id` **nullable**: người lao động được điều tra có thể không có tài khoản, nên luôn dùng `$person->user?->…` (chưa hỗ trợ multi-account/person) |
 | `memberships` (`App\Models\Membership`) | **Nguồn sự thật duy nhất cho access-control**: person–organization–role–position có `effective_from/to` | `role_id` trỏ vào vocabulary cấp bậc nội bộ tổ chức (`owner/admin/manager/member`), KHÔNG phải 8 role hệ thống bên dưới |
 | `organization_members` (`Modules\Organization\Models\OrganizationMember`) | Vòng đời vận hành/HR (join → active → offboard, auto-suspend theo `contract_end_date`) | **Read-only ngoài `MembershipSyncService`** — model tự chặn `save()/delete()` trực tiếp để tránh split-brain với `memberships`. Hợp nhất 2 bảng là kế hoạch Phase 2 đã chốt hướng nhưng **chưa lên lịch** (xem `docs/phan-he-tai-khoan-v2.md` §2.4) |
@@ -174,6 +175,12 @@ trạng thái `tracking`/`approved`; báo cáo tải về chỉ lấy `approved`
 
 Thao tác đổi dữ liệu, xem hoặc tải dữ liệu nhạy cảm ghi bằng `ActivityLogger::record()` trong cùng `DB::transaction`: không ghi được thì hoàn tác. Gọi ngoài giao dịch bị ném lỗi,
 cả khi chạy test. `ActivityLogger::log()` nuốt lỗi, chỉ dùng cho đăng nhập, bị từ chối quyền, xem trước file.
+
+### Khóa kỳ khi ghi, kỳ mẫu, làm tròn
+
+Ghi số liệu của kỳ: `PeriodLock::forWriting()` (khóa chia sẻ), thao tác hàng loạt dùng `PeriodLock::forUnit()`; chỉ gửi duyệt, chốt, nộp và đặt đơn mới `lockForUpdate` dòng kỳ.
+Kỳ `MOCK-*` đã chốt cũng bị trigger khóa; lệnh gỡ mẫu bọc trong `SamplePeriods::unlocked()`. Số người của kỳ chưa chốt đưa cho người ngoài đơn vị phải qua `OpenPeriodEstimate`
+(làm tròn 5, có nhãn). `TestCase` tắt làm tròn; test cần thì tự bật. Không làm MFA (đã quyết). Luật: `docs/de-xuat-chang-d.md` mục 0.
 
 ### Menu và quy trình
 

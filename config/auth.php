@@ -122,4 +122,10 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /* Tài khoản super-admin tạo lúc cài mới (AuthDatabaseSeeder). Bỏ trống thì dùng lệnh user:create-admin. */
+    'first_admin' => [
+        'email'    => env('SYSTEM_ADMIN_EMAIL'),
+        'password' => env('SYSTEM_ADMIN_PASSWORD'),
+    ],
+
 ];

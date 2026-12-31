@@ -9,6 +9,7 @@ use App\Models\IndicatorValue;
 use App\Models\ReportingPeriod;
 use App\Services\IndicatorCalculator as Calc;
 use App\Support\IndicatorFormulas;
+use App\Support\OpenPeriodEstimate;
 use App\Support\SmallCellGuard;
 use Illuminate\Support\Collection;
 use Modules\RoleProfile\Models\JobPosition;
@@ -28,8 +29,14 @@ class IndicatorBoard
 
     public const MISSING = 'missing';
 
+    /** Có đơn hạn trong kỳ nhưng chưa đơn nào tới hạn. */
+    public const NOT_DUE = 'not_due';
+
     /** Các chỉ số lấy số từ bảng Cung – cầu: mã => tên tỷ lệ trong SupplyDemandReport. */
     private const SHARES = ['HPI06' => 'trained', 'HPI07' => 'certified', 'HPI09' => 'digital'];
+
+    /** Đang dựng số của kỳ chưa chốt cho người ngoài đơn vị: số người phải làm tròn. */
+    private bool $estimate = false;
 
     public function __construct(private readonly IndicatorCalculator $calculator, private readonly SupplyDemandReport $report) {}
 
@@ -40,6 +47,7 @@ class IndicatorBoard
         $report = $this->report->forPeriod($period, null);
         $min    = (int) config('reporting.min_cell_size');
         $items  = [];
+        $this->estimate = OpenPeriodEstimate::applies($period);
         foreach (IndicatorFormulas::codes() as $code) {
             $own   = $rows->where('code', $code);
             $total = $own->firstWhere('dimension_type', Calc::TOTAL);
@@ -57,6 +65,7 @@ class IndicatorBoard
     /** Số thật của một đơn vị: đạt chuẩn, khoảng cách và đơn do đơn vị đặt. */
     public function organization(ReportingPeriod $period, string $organizationId): array
     {
+        $this->estimate = false;
         $rows  = $this->rows($period);
         $items = [];
         foreach (['HPI14', 'HPI31'] as $code) {
@@ -112,12 +121,12 @@ class IndicatorBoard
     private function positions(string $code, ?object $total, Collection $rows, ?int $min): array
     {
         $groups = $rows->groupBy('details.position_id');
-        $sum    = fn (Collection $set) => ['numerator' => (int) $set->sum('numerator'), 'denominator' => (int) $set->sum('denominator') ?: null, 'covered' => (int) $set->sum('covered_count'), 'population' => (int) $set->sum('population_count')];
+        $sum    = fn (Collection $set) => $this->people(['numerator' => (int) $set->sum('numerator'), 'denominator' => (int) $set->sum('denominator') ?: null, 'covered' => (int) $set->sum('covered_count'), 'population' => (int) $set->sum('population_count')]);
         $cells  = fn (Collection $set) => collect($set->first()->details['cells'])->map(fn ($n, $key) => (int) $set->sum(fn ($row) => $row->details['cells'][$key]))->all();
         $shown  = $min === null ? ['total' => true, 'rows' => $groups->keys()->all()] : SmallCellGuard::protectRows($groups->map($cells)->all(), $min);
         $meta   = $total ?? ($rows->isEmpty() ? null : (object) [...(array) $rows->first(), 'is_synthetic' => $rows->contains('is_synthetic', true), 'details' => ['reverify' => $rows->sum('details.reverify'), 'before_period' => $rows->sum('details.before_period')]]);
         $more   = $meta?->details ?? [];
-        $small  = fn (int $n) => $min !== null && $n > 0 && $n < $min ? "dưới {$min}" : $this->number($n);
+        $small  = fn (int $n) => $min !== null && $n > 0 && $n < $min ? "dưới {$min}" : $this->number($this->people([$n])[0]);
         $names  = JobPosition::withoutGlobalScopes()->whereIn('id', $groups->keys())->pluck('name', 'id');
         $list   = $groups->map(fn (Collection $set, string $id) => ['name' => $names[$id] ?? 'Vị trí đã xóa', ...in_array($id, $shown['rows'], true) ? $this->figure($code, $sum($set)) : ['state' => self::HIDDEN, 'value' => null]])
             ->sortBy([['name', 'asc']])->values()->all();
@@ -140,15 +149,27 @@ class IndicatorBoard
         $cells  = $min === null ? $d['cells'] : SmallCellGuard::protect($d['cells'], $min);
         $hidden = in_array(null, $cells, true);
 
-        return $this->item('DON-DT', $row, ['name' => $this->orderName($type)] + match (true) {
-            $row->denominator === null => ['state' => self::EMPTY],
+        // Số người trong đơn tuyển dụng do doanh nghiệp khai; chỉ đơn nâng cao mới là người đang làm ở một đơn vị.
+        $people = $min === null ? fn (array $n) => $n : $this->people(...);
+        $cells  = $people($cells);
+        $wait   = $d['not_due'] ?? 0;
+
+        return $this->item('DON-DT', $row, ['name' => $this->orderName($type), 'estimate' => $this->estimate && $min !== null] + match (true) {
+            $row->denominator === null => ['state' => $wait > 0 ? self::NOT_DUE : self::EMPTY],
             $hidden                    => ['state' => self::HIDDEN],
-            default                    => ['numerator' => $row->numerator, 'denominator' => $row->denominator, 'covered' => $row->covered_count, 'population' => $row->population_count],
+            default                    => [...$people(['numerator' => $row->numerator, 'denominator' => $row->denominator]), 'covered' => $row->covered_count, 'population' => $row->population_count],
         }, array_filter([
-            $row->denominator === null ? null : "{$d['done']}/{$d['orders']} đơn đã hoàn thành" . ($hidden ? '.' : ": {$this->number($cells['on_time'])} người đúng hạn, {$this->number($cells['late'])} người sau hạn."),
+            $wait > 0 ? ($row->denominator === null ? "Chưa có đơn tới hạn ({$wait} đơn hạn trong kỳ)." : "{$wait} đơn chưa tới hạn, chưa tính vào đây.") : null,
+            $row->denominator === null ? null : "{$d['done']}/" . ($d['orders'] - $wait) . ' đơn tới hạn hoặc xong sớm đã hoàn thành' . ($hidden ? '.' : ": {$this->number($cells['on_time'])} người đúng hạn, {$this->number($cells['late'])} người sau hạn."),
             $d['overdue'] > 0 ? "{$d['overdue']} đơn quá ngày cần mà chưa xong, vẫn nằm trong mẫu số." : null,
             $d['cancelled'] > 0 ? "{$d['cancelled']} đơn hủy sau khi gửi, không tính." : null,
         ]));
+    }
+
+    /** Số người đưa cho người ngoài đơn vị ở kỳ chưa chốt thì làm tròn; còn lại giữ nguyên. */
+    private function people(array $counts): array
+    {
+        return $this->estimate ? OpenPeriodEstimate::all($counts) : $counts;
     }
 
     private function orderName(string $type): string
@@ -168,6 +189,7 @@ class IndicatorBoard
 
         return ['code' => $code, 'name' => $indicator?->name ?? $code, 'unit' => $formula['unit'], 'target' => $indicator?->target_text, 'formula' => $formula, ...$figure,
             // Kỳ đã chốt giữ trạng thái công thức lúc chốt; kỳ chưa chốt theo trạng thái hiện nay.
+            'estimate'     => $figure['estimate'] ?? $this->estimate,
             'status'       => $row->formula_status ?? ($indicator?->isApproved() ? IndicatorValue::APPROVED : IndicatorValue::TRACKING),
             'approval_ref' => $row?->approval_ref ?? null, 'sample' => (bool) ($row->is_synthetic ?? false), 'notes' => array_values($notes), 'breakdown' => $breakdown];
     }

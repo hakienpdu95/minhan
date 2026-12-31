@@ -73,7 +73,7 @@ class EvidenceController extends Controller
         $this->recordAccess($evidence, 'viewed');
 
         $evidence->load([
-            'files',
+            'files.latestScan',
             'source',
             'person',
             'organization',
@@ -185,7 +185,7 @@ class EvidenceController extends Controller
         $this->authorize('view', $evidence);
 
         $evidence->assertReadableBy(auth()->user());
-        $files = $evidence->files()->get()->filter(fn (EvidenceFile $f) => $f->isValid());
+        $files = $evidence->files()->with('latestScan')->get()->filter(fn (EvidenceFile $f) => $f->isValid());
 
         abort_if($files->isEmpty(), 404);
 

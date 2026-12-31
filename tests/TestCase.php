@@ -18,6 +18,8 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Phần lớn test kiểm công thức bằng số đúng. Làm tròn ở kỳ mở có test riêng (OpenPeriodEstimateTest).
+        config(['reporting.open_period_rounding' => 1]);
         ActivityLogger::$outerLevel = DB::transactionLevel();
     }
 

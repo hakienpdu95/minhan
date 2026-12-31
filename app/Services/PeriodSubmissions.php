@@ -156,7 +156,7 @@ class PeriodSubmissions
         return $fresh;
     }
 
-    /** Khóa kỳ như mọi lối ghi số liệu khác, nên không có dòng nào lọt vào giữa lúc đếm và lúc nộp. */
+    /** Khóa độc quyền dòng kỳ, còn người nhập giữ khóa chia sẻ (PeriodLock), nên không có dòng nào lọt vào giữa lúc đếm và lúc nộp. */
     private function locked(ReportingPeriod $period, Closure $action): mixed
     {
         return DB::transaction(function () use ($period, $action) {

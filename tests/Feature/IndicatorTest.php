@@ -20,6 +20,7 @@ use App\Services\PeriodReport;
 use App\Services\SupplyDemandReport;
 use App\Shared\Tenancy\Models\Organization;
 use App\Support\IndicatorFormulas;
+use App\Support\SamplePeriods;
 use App\Support\SmallCellGuard;
 use DomainException;
 use Illuminate\Database\QueryException;
@@ -210,7 +211,7 @@ class IndicatorTest extends TestCase
         $row = DB::table('indicator_values')->where('period_id', $this->period->id)->where('dimension_type', 'total');
         foreach ([['formula_status' => 'approved'], ['approval_ref' => 'QĐ'], ['formula_status' => 'khac'], ['covered_count' => null], ['covered_count' => 999999]] as $change) {
             try {
-                DB::transaction(fn () => (clone $row)->limit(1)->update($change));
+                SamplePeriods::unlocked(fn () => DB::transaction(fn () => (clone $row)->limit(1)->update($change)));
                 $this->fail('Không bị chặn: ' . json_encode($change));
             } catch (QueryException $e) {
                 $this->assertStringContainsString('indicator_values_', $e->getMessage());
@@ -224,10 +225,12 @@ class IndicatorTest extends TestCase
     {
         $this->sample();
         $this->lock();
-        DB::table('indicator_values')->where('period_id', $this->period->id)->delete();
-        foreach (['qualification', 'digital'] as $name) { // kỳ cũ lưu hai bảng này trên mọi hồ sơ, dưới tên không có lf_
-            DB::table('reporting_period_snapshot_values')->where('dimension', "lf_{$name}")->whereIn('snapshot_id', DB::table('reporting_period_snapshots')->where('period_id', $this->period->id)->select('id'))->update(['dimension' => $name]);
-        }
+        SamplePeriods::unlocked(function () {
+            DB::table('indicator_values')->where('period_id', $this->period->id)->delete();
+            foreach (['qualification', 'digital'] as $name) { // kỳ cũ lưu hai bảng này trên mọi hồ sơ, dưới tên không có lf_
+                DB::table('reporting_period_snapshot_values')->where('dimension', "lf_{$name}")->whereIn('snapshot_id', DB::table('reporting_period_snapshots')->where('period_id', $this->period->id)->select('id'))->update(['dimension' => $name]);
+            }
+        });
         $this->assertSame(['missing'], array_values(array_unique(array_column($this->board(), 'state'))));
         $this->assertNull(app(SupplyDemandReport::class)->forPeriod($this->period, null)['trained_rate']);
         $this->actingAs($this->user('regulator'))->get(route('backend.indicators.index', ['period' => $this->period->id]))->assertOk()->assertSee('Chưa lưu đủ chi tiết để tính');

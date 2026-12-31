@@ -16,6 +16,7 @@
         <p class="text-xs text-base-content/60">
             {{ $progress['known'] ? '"Còn thiếu" là số cần tuyển (cả dự kiến và đã xác nhận) trừ số người đang tìm việc.' : 'Kỳ này chốt trước khi hệ thống so khớp theo từng nghề nên không có số còn thiếu.' }}
             Không tính đơn bị từ chối hoặc đã hủy.
+            @if ($progress['known'] && \App\Support\OpenPeriodEstimate::applies($period))<b>Còn thiếu: {{ \App\Support\OpenPeriodEstimate::label() }}.</b>@endif
         </p>
     </div>
     <table class="table table-sm">

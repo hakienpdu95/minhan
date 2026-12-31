@@ -12,6 +12,7 @@ use App\Models\ReportingPeriodSnapshot;
 use App\Models\TrainingOffering;
 use App\Models\User;
 use App\Support\ConfirmationTally;
+use App\Support\OpenPeriodEstimate;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -55,7 +56,9 @@ class PeriodOverview
         return $periods->toBase()->map(function (ReportingPeriod $period) use ($locked, $labor, $demand, $majors, $submits, $approves, $user) {
             $closed = $period->status === Status::Locked;
             $sums   = $closed ? $locked->get($period->id, []) : ['total' => (int) ($labor[$period->id] ?? 0), 'demand' => (int) ($demand[$period->id] ?? 0), 'offerings_confirmed' => (int) ($majors[$period->id] ?? 0)];
-            $few    = ! $closed && $this->tooFew($sums['total']);
+            $few     = ! $closed && $this->tooFew($sums['total']);
+            $rounded = OpenPeriodEstimate::applies($period) && $sums['total'] > 0;
+            $rounded && $sums['total'] = OpenPeriodEstimate::round($sums['total']);
             $task   = match ($period->status) {
                 Status::Pending => $approves && $period->submitted_by !== $user->id ? 'Xét duyệt' : null,
                 Status::Draft   => $submits ? 'Kiểm tra' : null,
@@ -73,7 +76,7 @@ class PeriodOverview
                 'badge'     => $period->status->badgeClass(),
                 'rank'      => match (true) { $task === 'Xét duyệt' => 0, $task !== null => 1, ! $closed => 2, default => 3 },
                 'labor'     => $few ? null : ($sums['total'] ?? null),
-                'few'       => $few ? "Dưới {$this->minimum()}" : null,
+                'few'       => $few ? "Dưới {$this->minimum()}" : ($rounded ? '≈ ' . $this->number($sums['total']) : null),
                 'demand'    => $sums['demand'] ?? null,
                 'majors'    => $sums['offerings_confirmed'] ?? null,
                 'note'      => $closed ? "Duyệt ngày {$period->locked_at?->format('d/m/Y')}" : $this->note($period),
@@ -151,7 +154,7 @@ class PeriodOverview
     /** Chỉ đếm người còn đồng ý, đúng như bảng tổng hợp; luôn nêu cả số chờ xác nhận. Ít người quá thì không nêu số. */
     private function people(ReportingPeriod $period): string
     {
-        return ConfirmationTally::of(LaborProfile::visibleTo(null), $period)->sentence(mask: true);
+        return ConfirmationTally::of(LaborProfile::visibleTo(null), $period)->outside($period);
     }
 
     private function tooFew(int $n): bool

@@ -14,6 +14,7 @@ use App\Models\TrainingOrder;
 use App\Models\User;
 use App\Services\IndicatorRecorder;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\SamplePeriods;
 use DomainException;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,7 @@ class SeedPreviousPeriod extends Command
         }
 
         try {
-            DB::transaction(fn () => $this->option('remove') ? $this->remove() : $this->seed());
+            $this->option('remove') ? SamplePeriods::unlocked(fn () => DB::transaction(fn () => $this->remove())) : DB::transaction(fn () => $this->seed());
         } catch (DomainException $e) {
             $this->error($e->getMessage());
 

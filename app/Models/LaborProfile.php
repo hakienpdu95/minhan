@@ -174,7 +174,12 @@ class LaborProfile extends Model
         PeriodSubmission::assertOpen($this->period_id, SubmissionStream::Labor, $this->getRawOriginal('ward_code'), $this->ward_code);
         if ($this->isDirty(['person_id', 'period_id'])) {
             $others = array_diff(Person::findOrFail($this->person_id)->groupIds(), [$this->person_id]);
-            if ($others !== [] && self::where('period_id', $this->period_id)->whereIn('person_id', $others)->whereKeyNot($this->getKey())->exists()) {
+            if ($others === []) {
+                return; // khóa duy nhất (người, kỳ) đã đủ chặn trùng
+            }
+            // Hai đơn vị có thể cùng lúc nhập hai dòng của một người: khóa dòng chính rồi đọc bản mới nhất.
+            Person::whereKey(Person::findOrFail($this->person_id)->canonical()->id)->lockForUpdate()->value('id');
+            if (self::where('period_id', $this->period_id)->whereIn('person_id', $others)->whereKeyNot($this->getKey())->sharedLock()->exists()) {
                 throw new DomainException('Người này đã có hồ sơ trong kỳ, ở dòng đã gộp.');
             }
         }

@@ -24,6 +24,7 @@ use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
 use App\Support\RealDataGate;
 use App\Support\SampleFramework;
+use App\Support\SamplePeriods;
 use DomainException;
 use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
@@ -138,7 +139,7 @@ class SeedCoreTwin extends Command
 
         $team = getPermissionsTeamId();
         try {
-            return DB::transaction(fn () => $this->option('remove') ? $this->remove() : $this->seed($importer, $suggestions));
+            return $this->option('remove') ? SamplePeriods::unlocked(fn () => DB::transaction(fn () => $this->remove())) : DB::transaction(fn () => $this->seed($importer, $suggestions));
         } catch (DomainException $e) {
             $this->error($e->getMessage());
 

@@ -19,6 +19,7 @@ use App\Services\ExecutiveOverview;
 use App\Services\TrainingOrderWriter;
 use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
+use App\Support\SamplePeriods;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Modules\RoleProfile\Models\JobCategory;
@@ -150,10 +151,10 @@ class ExecutiveDashboardTest extends TestCase
 
         $demand = DB::table('recruitment_demands')->where('period_id', $period->id);
         $mock   = $demand->value('data_source_id');
-        (clone $demand)->limit(1)->update(['data_source_id' => DataSource::where('code', 'KHAO-SAT')->value('id')]);
+        SamplePeriods::unlocked(fn () => (clone $demand)->limit(1)->update(['data_source_id' => DataSource::where('code', 'KHAO-SAT')->value('id')]));
         $this->artisan('sample:previous-period --remove')->assertFailed();
         $this->assertSame($loaded, $count());
-        (clone $demand)->update(['data_source_id' => $mock]);
+        SamplePeriods::unlocked(fn () => (clone $demand)->update(['data_source_id' => $mock]));
         $this->artisan('sample:previous-period --remove')->assertSuccessful();
         $this->assertSame($before, $count());
     }
