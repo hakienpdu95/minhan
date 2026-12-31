@@ -58,6 +58,7 @@ return [
         'recruitment-demands' => 'Nhu cầu tuyển dụng',
         'training-data'       => 'Dữ liệu đào tạo',
         'executive-dashboard' => 'Trang điều hành',
+        'indicators'          => 'Chỉ số',
         'competency-frameworks' => 'Khung năng lực',
         'training-orders'     => 'Đặt hàng đào tạo',
         'upskilling'          => 'Đơn nâng cao',

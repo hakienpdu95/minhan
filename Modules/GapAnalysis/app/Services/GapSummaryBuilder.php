@@ -105,13 +105,21 @@ class GapSummaryBuilder
 
         $empty = ['columns' => array_fill_keys(array_values(GapSummaryItem::COLUMNS), 0), 'levels' => array_fill_keys([0, ...array_map(fn ($level) => $level->value, ProficiencyScale::cases())], 0)];
         $tally = $needed->mapWithKeys(fn ($row) => [$row->id => $empty])->all();
+        [$assessed, $meeting] = [0, 0];
         foreach ($people as $person) {
+            $seen = [];
             foreach (app(RunGapAnalysisAction::class)->handle($person, $profile)->items()->with('currentSnapshot.proficiencyLevel')->get() as $item) {
                 $column = GapSummaryItem::COLUMNS[$item->gap_category->value];
                 $tally[$item->role_profile_competency_id]['columns'][$column]++;
+                $seen[] = $column;
                 if (! in_array($column, ['insufficient_data', 'needs_reverification'], true)) {
                     $tally[$item->role_profile_competency_id]['levels'][$item->currentSnapshot->levelValue()]++;
                 }
+            }
+            // HPI14: chỉ xét người có kết quả dùng được ở mọi năng lực bắt buộc.
+            if (array_intersect($seen, ['insufficient_data', 'needs_reverification']) === []) {
+                $assessed++;
+                $meeting += in_array('below_min', $seen, true) ? 0 : 1;
             }
         }
 
@@ -125,7 +133,7 @@ class GapSummaryBuilder
                 $item->levels()->create(['level_value' => $level, 'people_count' => $count]);
             }
         }
-        $summary->update(['people_count' => $people->count()]);
+        $summary->update(['people_count' => $people->count(), 'people_assessed' => $assessed, 'people_meeting_min' => $meeting]);
     }
 
     /** Người đang giữ vị trí ở đơn vị, mỗi người một lần, đã đồng ý cho đơn vị này. @return Collection<int, Person> */

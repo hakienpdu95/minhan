@@ -58,6 +58,7 @@ final class SensitiveDataAccess
         P::TRAINING_DATA_CONFIRM->value,
         P::REPORTING_PERIOD_SUBMIT->value,
         P::REPORTING_PERIOD_APPROVE->value,
+        P::INDICATOR_APPROVE->value,
     ];
 
     private const SENSITIVE_MODELS = [

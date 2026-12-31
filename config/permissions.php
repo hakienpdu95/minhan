@@ -76,6 +76,7 @@ return [
         P::REPORTS_VIEW->value,
         P::FORECAST_VIEW->value,
         P::REPORTING_PERIOD_APPROVE->value,
+        P::INDICATOR_APPROVE->value,
         P::LABOR_STATISTICS->value,
     ],
 

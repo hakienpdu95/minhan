@@ -78,6 +78,7 @@ class ExecutiveOverview
             'demand'      => $report['demand'],
             'confirmed'   => $report['confirmed'],
             'trained_rate' => $report['trained_rate'],
+            'labor_missing' => ! $report['labor_force'],
             'quota'       => $report['training_jobs'] === null ? null : array_sum(array_column($report['training_jobs'], 'quota')),
             // Cộng các nghề đang thiếu và được công bố; không bù nghề thừa cho nghề thiếu.
             'shortage'    => $report['matches'] === null ? null : array_sum(array_filter($gaps, fn ($gap) => $gap > 0)),

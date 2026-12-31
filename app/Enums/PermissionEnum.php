@@ -58,6 +58,7 @@ enum PermissionEnum: string
     case TRAINING_ORDER_APPROVE = 'training_order.approve';
     case TRAINING_ORDER_OVERSEE = 'training_order.oversee';
     case LABOR_STATISTICS = 'labor.statistics';
+    case INDICATOR_APPROVE = 'indicator.approve';
     case LABOR_SENSITIVE_VIEW = 'labor.sensitive_view';
 
     case AI_LIMITED_READ = 'ai.limited_read';
@@ -113,6 +114,7 @@ enum PermissionEnum: string
             self::TRAINING_ORDER_APPROVE => 'Duyệt nội bộ đơn đào tạo trước khi gửi',
             self::TRAINING_ORDER_OVERSEE => 'Xem tổng hợp đơn đào tạo nâng cao của mọi đơn vị',
             self::LABOR_STATISTICS => 'Xem số liệu lao động tổng hợp toàn tỉnh',
+            self::INDICATOR_APPROVE => 'Ghi nhận phê duyệt công thức chỉ số',
             self::LABOR_SENSITIVE_VIEW => 'Xem dân tộc, khuyết tật của người lao động',
             self::AI_LIMITED_READ => 'Đọc dữ liệu hạn chế cho tác vụ AI',
             self::AI_DRAFT_WRITE => 'Ghi gợi ý nháp (AI draft)',
@@ -132,7 +134,7 @@ enum PermissionEnum: string
             self::TRAINING_ORDER_PLACE, self::TRAINING_ORDER_RESPOND, self::TRAINING_ORDER_APPROVE, self::TRAINING_ORDER_OVERSEE => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
             self::CONSENT_RECORD, self::CONSENT_STATUS_VIEW, self::LABOR_VIEW, self::LABOR_MANAGE, self::LABOR_CONFIRM, self::LABOR_SENSITIVE_VIEW, self::PERSON_LINK => 'Quyền riêng tư (PRV)',
-            self::REPORTING_PERIOD_SUBMIT, self::REPORTING_PERIOD_APPROVE, self::LABOR_STATISTICS,
+            self::REPORTING_PERIOD_SUBMIT, self::REPORTING_PERIOD_APPROVE, self::LABOR_STATISTICS, self::INDICATOR_APPROVE,
             self::DEMAND_MANAGE, self::DEMAND_CONFIRM, self::TRAINING_DATA_MANAGE, self::TRAINING_DATA_VIEW, self::TRAINING_DATA_CONFIRM,
             self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',
             self::APPRAISAL_MANAGE, self::APPRAISAL_MANAGE_OWN, self::APPRAISAL_SCORE => 'Đánh giá năng lực (TWE)',

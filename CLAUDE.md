@@ -165,6 +165,11 @@ Người đã gộp: mỗi dòng cần đồng ý của chính dòng đó. Cờ 
 Số của bản tổng hợp chỉ đưa ra qua `GapSummaryTable`, ô ẩn là `null` (trong Blade đừng viết `?? 0`). Hạn mức đặt đơn chỉ tính ở `UpskillingOrders::quotas()`.
 Danh tính học viên không được tới cơ sở đào tạo, kể cả qua thông báo hay nhật ký. Luật: `docs/dac-ta-dot-b.md`.
 
+### Chỉ số
+
+Công thức chỉ ở `IndicatorFormulas`; số thật ở `IndicatorCalculator` và `indicator_values`, chỉ đưa ra ngoài qua `IndicatorBoard`. Lưu lúc chốt kỳ kèm độ phủ và
+trạng thái `tracking`/`approved`; báo cáo tải về chỉ lấy `approved`. HPI06, 07, 09 tính trên lực lượng lao động. Luật: `docs/de-xuat-dot-c.md` mục 6, 7.
+
 ### Nhật ký
 
 Thao tác đổi dữ liệu, xem hoặc tải dữ liệu nhạy cảm ghi bằng `ActivityLogger::record()` trong cùng `DB::transaction`: không ghi được thì hoàn tác. Gọi ngoài giao dịch bị ném lỗi,

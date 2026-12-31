@@ -52,5 +52,11 @@
     "name": "Đề án phát triển nguồn nhân lực kèm Quyết định 2973/QĐ-UBND ngày 29/8/2026",
     "source_type": "document",
     "provider": "UBND tỉnh Phú Thọ"
+  },
+  {
+    "code": "HE-THONG",
+    "name": "Hệ thống tính từ số liệu của kỳ lúc chốt",
+    "source_type": "statistics",
+    "provider": null
   }
 ]

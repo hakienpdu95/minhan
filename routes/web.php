@@ -7,6 +7,7 @@ use App\Http\Controllers\Backend\CollectionProgressController;
 use App\Http\Controllers\Backend\ConsentStatusController;
 use App\Http\Controllers\Backend\DataImportController;
 use App\Http\Controllers\Backend\ExecutiveDashboardController;
+use App\Http\Controllers\Backend\IndicatorController;
 use App\Http\Controllers\Backend\LaborProfileController;
 use App\Http\Controllers\Backend\MyConsentController;
 use App\Http\Controllers\Backend\PaperConsentController;
@@ -229,6 +230,8 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             });
     }
     Route::get('executive-dashboard', ExecutiveDashboardController::class)->name('executive-dashboard.index')->middleware('permission:labor.statistics');
+    Route::get('indicators', [IndicatorController::class, 'index'])->name('indicators.index'); // ai xem số nào: AreaScope::seesIndicators
+    Route::post('indicators/{indicator}/approve', [IndicatorController::class, 'approve'])->name('indicators.approve')->whereUuid('indicator')->middleware('permission:indicator.approve');
     Route::get('executive-dashboard/{period}/export/{format}', PeriodReportExportController::class)->name('executive-dashboard.export')
         ->whereIn('format', ['xlsx', 'pdf'])->middleware(['permission:labor.statistics', 'throttle:20,1']);
     Route::get('collection-progress', CollectionProgressController::class)->name('collection-progress.index')->middleware('permission:labor.statistics|reporting_period.submit');

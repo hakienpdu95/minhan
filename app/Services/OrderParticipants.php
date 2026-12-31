@@ -88,6 +88,9 @@ class OrderParticipants
                 throw new DomainException('Học viên này đã thôi học, không đổi kết quả nữa.');
             }
             $dropping = $status === ParticipantStatus::DroppedOut;
+            if ($dropping && $participant->status !== ParticipantStatus::Enrolled) {
+                throw new DomainException('Học viên này đã học xong nên không ghi thôi học được.');
+            }
             if ($dropping && trim((string) $reason) === '') {
                 throw new DomainException('Nêu lý do thôi học.');
             }

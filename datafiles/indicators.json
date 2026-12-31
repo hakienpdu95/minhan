@@ -308,5 +308,15 @@
     "target_text": "Theo dõi thường xuyên",
     "target_year": 2030,
     "legal_basis": "Đề án kèm QĐ 2973/QĐ-UBND ngày 29/8/2026, bảng HPI mục 2.4; bảng không ghi căn cứ"
+  },
+  {
+    "code": "DON-DT",
+    "name": "Tỷ lệ hoàn thành đơn đào tạo",
+    "group_name": "Chỉ số vận hành của hệ thống",
+    "unit": "%",
+    "baseline_text": null,
+    "target_text": null,
+    "target_year": null,
+    "legal_basis": "Chỉ số vận hành của hệ thống, không nằm trong bảng HPI của Đề án"
   }
 ]

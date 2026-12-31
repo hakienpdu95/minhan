@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AreaClassificationType;
 use App\Enums\ReportingPeriodStatus as Status;
+use App\Services\IndicatorRecorder;
 use App\Services\PeriodNotifier;
 use App\Services\SupplyDemandReport;
 use DomainException;
@@ -107,6 +108,7 @@ class ReportingPeriod extends Model
             // Lưu số trước khi chuyển trạng thái: chốt rồi thì CSDL chặn cả việc thêm số vào kỳ.
             if (self::whereKey($this->getKey())->lockForUpdate()->firstOrFail()->status === Status::Pending) {
                 app(SupplyDemandReport::class)->freeze($this);
+                app(IndicatorRecorder::class)->record($this);
             }
             $this->transition(Status::Locked, $user, ['approved_by' => $user->id, 'locked_at' => now()]);
         });

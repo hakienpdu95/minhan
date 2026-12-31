@@ -58,6 +58,12 @@ class SupplyDemandReport
     private const SKILLED = "CASE WHEN qualification_level IS NULL THEN '?' WHEN qualification_level NOT IN ('untrained', 'trained_uncertified') OR is_skilled_uncertified = 0 THEN 'no'
         WHEN is_skilled_uncertified IS NULL OR trade_experience_years IS NULL THEN '?' WHEN trade_experience_years >= :years THEN 'yes' ELSE 'no' END";
 
+    /**
+     * Hai cách chia chỉ tính lực lượng lao động (đang làm việc hoặc đang tìm việc), là mẫu số của HPI06, 07, 09; lưu dưới tên riêng vì kỳ chốt
+     * trước đây chia trên mọi hồ sơ. Không công bố cùng lúc cả hai kiểu: trừ nhau là ra nhóm nhỏ ngoài lực lượng lao động.
+     */
+    private const LABOR_FORCE = ['qualification' => 'lf_qualification', 'digital' => 'lf_digital'];
+
     /** Bảng so với đào tạo: tên => các cột số; cột đầu dùng để sắp xếp. */
     private const TRAINING = ['training_jobs' => ['confirmed', 'quota', 'graduates'], 'training_fields' => ['wants', 'quota']];
 
@@ -130,7 +136,7 @@ class SupplyDemandReport
 
         foreach (array_keys(self::PROFILE) as $dimension) {
             foreach ($report['profile'][$dimension] as $key => $value) {
-                $add($dimension, $key, 'count', $value);
+                $add(self::LABOR_FORCE[$dimension] ?? $dimension, $key, 'count', $value);
             }
         }
         foreach (self::TRAINING as $dimension => $metrics) {
@@ -149,7 +155,10 @@ class SupplyDemandReport
         $cells  = $this->published->of($period, $organizationId ?? ReportingPeriodSnapshot::PROVINCE);
         $values = $cells->groupBy('dimension');
         // Kỳ chốt trước khi có phần trình độ và đào tạo: không có số để hiện, khác với bằng 0.
-        $legacy = $values->isNotEmpty() && ! $values->has('qualification');
+        $legacy = $values->isNotEmpty() && ! $values->has('qualification') && ! $values->has('lf_qualification');
+        // Kỳ chốt trước khi chia theo lực lượng lao động: vẫn hiện bảng cũ, nhưng không đủ chi tiết để tính tỷ lệ.
+        $force  = $values->isEmpty() || $values->has('lf_qualification');
+        $stored = fn (string $dimension) => $force ? self::LABOR_FORCE[$dimension] ?? $dimension : $dimension;
         $counts = fn (string $dimension) => ($values[$dimension] ?? collect())->pluck('value', 'item_key')->all();
         $rows   = fn (string $dimension) => $this->sort(($values[$dimension] ?? collect())->groupBy('item_key')->map(function ($group) {
             $metric = $group->pluck('value', 'metric');
@@ -180,9 +189,11 @@ class SupplyDemandReport
             'orders'    => $values->isNotEmpty() && ! $values->has('orders') ? null : $counts('orders') + array_fill_keys(self::ORDERS, 0),
             'frozen'    => true,
             'corrections' => $cells->filter(fn ($cell) => $cell->value !== $cell->original)->values()->all(),
-            ...$this->withRates($summary['total'], $legacy ? null : array_combine(array_keys(self::PROFILE), array_map(
+            'profile'     => $profile = $legacy ? null : array_combine(array_keys(self::PROFILE), array_map(
                 // Cách chia chưa có lúc chốt kỳ: null, khác với không có ai.
-                fn ($dimension) => $values->isNotEmpty() && ! $values->has($dimension) ? null : $counts($dimension) + $this->profileKeys($dimension), array_keys(self::PROFILE)))),
+                fn ($dimension) => $values->isNotEmpty() && ! $values->has($stored($dimension)) ? null : $counts($stored($dimension)) + $this->profileKeys($dimension), array_keys(self::PROFILE))),
+            'labor_force' => $force,
+            ...$this->rates($status, $force ? $profile : null),
             ...array_map(fn ($dimension) => $legacy ? null : $listed($dimension, self::TRAINING[$dimension][0]),
                 array_combine(array_keys(self::TRAINING), array_keys(self::TRAINING))),
         ];
@@ -224,7 +235,8 @@ class SupplyDemandReport
         $profile = [];
         foreach (self::PROFILE as $dimension => $expression) {
             $expression = str_replace(':years', (string) (int) config('reporting.skilled_min_years'), $expression);
-            $profile[$dimension] = SmallCellGuard::protect(array_map(intval(...), $supply()->groupBy('k')
+            $people = fn () => isset(self::LABOR_FORCE[$dimension]) ? $supply()->whereIn('employment_status', [EmploymentStatus::Employed, EmploymentStatus::Unemployed]) : $supply();
+            $profile[$dimension] = SmallCellGuard::protect(array_map(intval(...), $people()->groupBy('k')
                 ->selectRaw("{$expression} k, COUNT(*) n")->pluck('n', 'k')->all()) + $this->profileKeys($dimension), $min);
         }
 
@@ -242,7 +254,9 @@ class SupplyDemandReport
             'matches'     => $this->matches($jobs, $supply, $demand, $min),
             'orders'      => $this->orders($period, $organizationId),
             ...$this->skills($demand),
-            ...$this->withRates($total > 0 && $total < $min ? null : $total, $profile),
+            'profile'     => $profile,
+            'labor_force' => true,
+            ...$this->rates($shown, $profile),
             ...$this->training($period, $organizationId, $byJob, $demand, $supply, $profile['wants']['yes'], $min),
         ];
     }
@@ -351,20 +365,28 @@ class SupplyDemandReport
     }
 
     /**
-     * Tỷ lệ tính trên người đã khai trình độ và chỉ từ các ô đang hiện, nên không làm lộ ô bị ẩn.
-     * Số để theo dõi, chưa phải công thức chỉ tiêu HPI.
+     * HPI06, 07, 09: tính trên lực lượng lao động đã khai, và chỉ từ các ô đang hiện nên không làm lộ ô bị ẩn. null = không tính được.
+     *
+     * @param  array<string, ?int>  $status
+     * @param  array<string, ?array<string, ?int>>|null  $profile  null = kỳ chốt trước khi chia theo lực lượng lao động
      */
-    private function withRates(?int $total, ?array $profile): array
+    private function rates(array $status, ?array $profile): array
     {
-        $cells     = $profile['qualification'] ?? [];
-        $untrained = $cells[QualificationLevel::Untrained->value] ?? null;
-        $noDegree  = $cells[QualificationLevel::TrainedUncertified->value] ?? null;
-        $unknown   = $cells[self::UNKNOWN] ?? null;
-        $known     = $total === null || $unknown === null ? 0 : $total - $unknown;
-        $percent   = fn (?int $out) => $known > 0 && $out !== null ? round(($known - $out) / $known * 100, 1) : null;
+        [$employed, $unemployed] = [$status[EmploymentStatus::Employed->value], $status[EmploymentStatus::Unemployed->value]];
+        $total = $employed === null || $unemployed === null ? null : $employed + $unemployed;
+        $share = function (string $dimension, array $out) use ($profile, $total): ?array {
+            $drop = array_map(fn ($key) => $profile[$dimension][$key] ?? null, [self::UNKNOWN, ...$out]);
+            if ($total === null || in_array(null, $drop, true)) {
+                return null;
+            }
 
-        return ['profile' => $profile, 'trained_rate' => $percent($untrained),
-            'certified_rate' => $percent($untrained === null || $noDegree === null ? null : $untrained + $noDegree)];
+            return ['numerator' => $total - array_sum($drop), 'denominator' => $total - $drop[0], 'population' => $total];
+        };
+        [$untrained, $noDegree] = [QualificationLevel::Untrained->value, QualificationLevel::TrainedUncertified->value];
+        $shares  = ['trained' => $share('qualification', [$untrained]), 'certified' => $share('qualification', [$untrained, $noDegree]), 'digital' => $share('digital', [DigitalSkillLevel::None->value])];
+        $percent = fn (?array $row) => $row === null || $row['denominator'] <= 0 ? null : round($row['numerator'] / $row['denominator'] * 100, 1);
+
+        return ['shares' => $shares, 'trained_rate' => $percent($shares['trained']), 'certified_rate' => $percent($shares['certified']), 'digital_rate' => $percent($shares['digital'])];
     }
 
     /** @param  list<\BackedEnum>  $cases */

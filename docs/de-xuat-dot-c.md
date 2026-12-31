@@ -1,6 +1,6 @@
-# Đề xuất Đợt C: 8 chỉ số ưu tiên
+# Đợt C: 8 chỉ số ưu tiên
 
-Trạng thái: chờ duyệt, chưa viết code. Bổ sung cho `docs/dac-ta-dot-a.md` mục 8 theo cấu trúc bảng và mã trạng thái sau Đợt B.
+Trạng thái: đã chốt quyết định ngày 31/12/2026 (mục 6) và đã làm trên nhánh `feature/dot-c-chi-so` (mục 7); mục 1–5 là bản đề xuất ban đầu. Bổ sung cho `docs/dac-ta-dot-a.md` mục 8 theo cấu trúc bảng và mã trạng thái sau Đợt B.
 
 ## 1. Công thức
 
@@ -75,10 +75,39 @@ Thử trên bản sao tạm của CSDL, toàn dữ liệu giả lập, chỉ đ�
 
 Một trang "Chỉ số" cạnh Trang điều hành, mỗi chỉ số một dòng: số, độ phủ, mục tiêu Đề án, công thức. Cấp trên (`labor.statistics`) xem toàn bộ; đơn vị xem HPI14, HPI31 và hoàn thành đơn của chính mình bằng số thật.
 
-## 6. Cần quyết
+## 6. Quyết định đã chốt (31/12/2026)
 
-1. **Mẫu số HPI06, 07, 09:** đề xuất LLLĐ. Trang cung – cầu đang tính trên mọi hồ sơ đã khai, nên hai nơi sẽ lệch nhau; đề xuất đổi trang đó theo.
-2. **HPI25:** đề xuất chỉ tính nhu cầu đã xác nhận.
-3. **HPI14 toàn tỉnh:** đề xuất cộng tử và mẫu của mọi vị trí, không lấy trung bình các tỷ lệ.
-4. **Hoàn thành đơn:** đề xuất xếp kỳ theo ngày cần, không theo ngày hoàn thành, để đơn trễ hạn không biến mất khỏi mẫu số.
-5. **Công thức chính thức:** ai ký văn bản duyệt để mở `approveFormula`.
+Chỗ nào ở các mục trên khác với mục này thì theo mục này.
+
+1. **HPI06, 07, 09:** mẫu số là lực lượng lao động; trang cung – cầu đổi theo cùng mẫu số. Chỉ hồ sơ đã xác nhận, người đã gộp tính một lần. Hiện độ phủ: số chưa khai trên tổng lực lượng lao động.
+2. **HPI25:** chỉ nhu cầu đã xác nhận. Nhu cầu dự kiến là dòng tham khảo riêng. Không có người tìm việc thì ghi `N/A`. Giao diện ghi cách đọc: 4,07 là khoảng 4 chỗ cần tuyển cho mỗi người đang tìm việc.
+3. **HPI14, HPI31 toàn hệ thống:** cộng tử và cộng mẫu, từ bản tổng hợp chốt mới nhất của mỗi đơn vị và vị trí. Người "cần xác minh lại" không vào mẫu số, chỉ vào độ phủ. Ghi nhãn "tính theo lượt đánh giá vị trí". Ẩn sao cho không lấy tổng trừ các dòng đang hiện ra được nhóm dưới 5.
+4. **Hoàn thành đơn:** xếp kỳ theo ngày cần. Loại đơn chờ duyệt, từ chối, hủy; số hủy ghi riêng. Tách hoàn thành đúng hạn và sau hạn. Kiểm trường hợp học viên `dropped_out` trên đơn đã hoàn thành.
+5. **Lưu khi chốt kỳ:** luôn lưu giá trị và hai cột độ phủ vào `indicator_values`, kèm trạng thái công thức: `tracking` ("Số theo dõi, công thức chưa phê duyệt chính thức") hoặc `approved` (có người duyệt và `approval_ref`). Vai trò duyệt cấu hình được. Báo cáo chính thức mặc định chỉ lấy `approved`; màn hình điều hành xem được `tracking` kèm nhãn. Thay cho việc chặn lưu ở mục 4. Kỳ chốt trước Đợt C không điền bù, ghi "Chưa lưu đủ chi tiết để tính".
+6. **Nhãn:** dùng "Toàn hệ thống", "Toàn đơn vị", "Toàn tỉnh" theo ngữ cảnh; tách số đã kiểm chứng và số mẫu.
+
+## 7. Đã làm
+
+| Việc | Ở đâu |
+|---|---|
+| Câu chữ công thức, cách đọc, tên độ phủ | `App\Support\IndicatorFormulas`, nguồn duy nhất |
+| Tính số thật | `App\Services\IndicatorCalculator` |
+| Lưu lúc chốt kỳ, ghi nhận phê duyệt | `App\Services\IndicatorRecorder`, gọi trong `ReportingPeriod::approve()` trước khi đổi trạng thái |
+| Ẩn nhóm ít người, đưa ra trang và file | `App\Services\IndicatorBoard`, nơi duy nhất |
+| Trang **Chỉ số**, nhóm Tổng quan | `backend.indicators.index` |
+
+**Schema**
+
+- `gap_summaries`: `people_assessed`, `people_meeting_min` (HPI14). `CHECK` bắt hai cột cùng có hoặc cùng trống, và đạt ≤ đủ kết quả ≤ số người. Bản chốt trước đó để trống, trang ghi rõ số bản chưa tính.
+- `indicator_values`: `covered_count`, `population_count`, `formula_status`, `approval_ref`, `approved_by`, `is_synthetic`, `details` (số thành phần). `indicators`: `formula_approved_by`, `formula_approved_at`. `CHECK` bắt `approved` phải có đủ văn bản và người duyệt.
+- Danh mục thêm chỉ tiêu `DON-DT` và nguồn `HE-THONG`. Quyền mới `indicator.approve`, mặc định cho `regulator` vì vai trò này đang duyệt chốt kỳ; đổi vai trò trong `config/permissions.php`.
+- `down()` từ chối lùi khi đã có giá trị kèm độ phủ, vì bỏ cột là mất số không dựng lại được.
+
+**Luật cần nhớ**
+
+- Trang Cung – cầu: hai bảng Trình độ và Kỹ năng số chuyển hẳn sang lực lượng lao động, lưu dưới tên `lf_qualification`, `lf_digital`. Không công bố cùng lúc cả hai kiểu chia, vì trừ nhau là ra nhóm nhỏ ngoài lực lượng lao động. Năm chỉ số HPI06, 07, 09, 23, 25 lấy từ đúng các ô trang này đang hiện (gồm cả đính chính), nên hai trang không lệch.
+- HPI14, HPI31: mỗi vị trí hiện hoặc ẩn cả dòng (`SmallCellGuard::protectRows`): tổng trừ các dòng đang hiện luôn là số gộp của ít nhất hai dòng và không có ô 1–4 người. HPI31 chỉ biết số người theo từng năng lực, nên xét năng lực có nhiều người thiếu nhất.
+- Chưa chặn việc so hai lần xem hay hai kỳ để thấy chênh lệch dưới 5 người ở số tổng, giống các bảng thống kê lao động khác.
+- Phê duyệt áp dụng cho kỳ chốt từ sau lúc ghi nhận. Kỳ đã chốt giữ trạng thái cũ vì CSDL khóa. Sửa câu chữ công thức trong mã nguồn thì phê duyệt cũ hết hiệu lực.
+- Đơn đào tạo lấy `trained_quantity` do cơ sở khai, không đếm học viên, nên người thôi học không gây tính trùng. Học viên đã có kết quả học thì không ghi thôi học được nữa.
+- Báo cáo Excel/PDF chỉ lấy chỉ số `approved` lúc chốt kỳ.

@@ -1,4 +1,6 @@
+{{-- $of = tổng số người của cách chia này; bỏ trống thì là mọi hồ sơ đã xác nhận. --}}
 @php
+    $whole   = isset($of) ? $of() : $report['total'];
     $ordered = array_replace(array_intersect_key($names, $counts), array_key_exists('?', $counts) && $counts['?'] !== 0 ? ['?' => 'Chưa có thông tin'] : []);
     $max     = max(1, ...array_values(array_map(intval(...), $counts)));
 @endphp
@@ -9,7 +11,7 @@
         <thead class="sr-only"><tr><th>{{ $title }}</th><th>Biểu đồ</th><th>Số người</th><th>Tỷ lệ</th></tr></thead>
         <tbody>
             @foreach ($ordered as $key => $name)
-            @php($share = $counts[$key] === null || ! $report['total'] ? null : number_format($counts[$key] / $report['total'] * 100, 1, ',', '.') . '%')
+            @php($share = $counts[$key] === null || ! $whole ? null : number_format($counts[$key] / $whole * 100, 1, ',', '.') . '%')
             <tr title="{{ $name }}: {{ $counts[$key] === null ? 'đã ẩn' : $counts[$key] . ' người' . ($share ? ", {$share}" : '') }}">
                 <td class="py-1 pr-3 w-2/5">{{ $name }}</td>
                 <td class="py-1"><div class="sd-bar" style="width:{{ round(($counts[$key] ?? 0) / $max * 100, 1) }}%;background:var(--sd-supply)"></div></td>
