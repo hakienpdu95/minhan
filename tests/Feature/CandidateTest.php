@@ -8,6 +8,7 @@ use App\Models\Candidate;
 use App\Models\ForeignLanguageCertificate;
 use App\Models\User;
 use App\Services\CandidateMatcher;
+use App\Support\CandidateStanding;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -192,10 +193,67 @@ class CandidateTest extends TestCase
         $this->post($claim, ['type' => 'experience'])->assertSessionHasErrors('starts_on');
         $this->post($claim, ['type' => 'certificate', 'name' => 'x', 'starts_on' => '2025-02-01', 'ends_on' => '2025-01-01'])->assertSessionHasErrors('ends_on');
         $this->post($claim, ['type' => 'education', 'education_level' => 'master', 'starts_on' => '2020-01-01'])->assertSessionHasNoErrors();
-        $this->get(route('backend.candidates.show', $candidate))->assertOk()->assertSee('Thạc sĩ')->assertSee('Đạt: 1')->assertSee('Tên lúc ban hành');
+        $this->get(route('backend.candidates.show', $candidate))->assertOk()->assertSee('Thạc sĩ')->assertSee('Đạt điều kiện bắt buộc duy nhất')->assertSee('Tên lúc ban hành');
         $this->get(route('backend.candidates.index', ['profile' => $this->profile->id]))->assertOk()->assertSee($candidate->code);
         $this->delete(route('backend.candidates.qualifications.destroy', [$candidate, $candidate->qualifications()->sole()]))->assertSessionHasNoErrors();
         $this->assertSame(['missing'], $this->outcomes($candidate));
+    }
+
+    private function standing(Candidate $candidate): CandidateStanding
+    {
+        $fresh = Candidate::with(CandidateMatcher::RELATIONS)->findOrFail($candidate->id);
+
+        return new CandidateStanding($fresh, app(CandidateMatcher::class)->compare($fresh));
+    }
+
+    public function test_standing_names_what_blocks_and_never_overstates(): void
+    {
+        $degree = $this->need(['type' => 'education', 'education_level' => 'bachelor']);
+        $this->need(['type' => 'other', 'name' => 'Làm ca', 'level' => 'preferred']);
+        $claim = ['type' => 'education', 'education_level' => 'bachelor'];
+
+        $this->assertSame('undeclared', $this->standing($this->candidate())->group);
+        $short = $this->standing($this->candidate(['education_level' => 'college'] + $claim));
+        $this->assertSame(['missing', 1, 0], [$short->group, $short->missing, $short->met]);
+        $this->assertStringStartsWith('Thiếu: Đại học', $short->obstacles()->sole());
+        $this->assertSame('met', $this->standing($full = $this->candidate($claim))->group); // điều kiện ưu tiên chờ xem không chặn
+
+        // Còn điều kiện bắt buộc chưa xác nhận thì không được nói là đủ.
+        $open = $this->need(['type' => 'education', 'education_level' => 'doctorate', 'confirmed_by' => null, 'confirmed_at' => null]);
+        $this->assertSame('review', $this->standing($full)->group);
+        $this->assertStringContainsString('chưa xác nhận', $this->standing($full)->headline());
+        $open->delete();
+
+        // Đạt nhờ điều kiện tương đương thì điều kiện gốc không còn là việc phải làm.
+        $this->need(['type' => 'certificate', 'name' => 'Nghề bậc 5', 'level' => 'equivalent', 'alternative_of_id' => $degree->id]);
+        $equal = $this->candidate(['type' => 'certificate', 'name' => 'Nghề bậc 5']);
+        $this->assertSame(['met', 1], [$this->standing($equal)->group, $this->standing($equal)->required]);
+        $this->actingAs($this->user('business_admin'))->get(route('backend.candidates.show', $equal))->assertOk()->assertSee('đã đạt điều kiện tương đương');
+
+        $this->profile->requirements()->update(['confirmed_by' => null, 'confirmed_at' => null]);
+        $this->get(route('backend.candidates.show', $equal))->assertOk()->assertSee('chưa đối chiếu được');
+    }
+
+    public function test_list_groups_filters_and_position_summary(): void
+    {
+        $this->artisan('sample:candidates')->assertSuccessful();
+        $this->actingAs($this->user('business_admin'));
+        $list = fn (array $query = []) => $this->get(route('backend.candidates.index', $query))->assertOk();
+        $rows = fn (array $query) => $list(['profile' => $this->profile->id] + $query)->viewData('candidates');
+
+        $page = $list(['profile' => $this->profile->id]);
+        $this->assertEquals(['met' => 2, 'missing' => 2, 'undeclared' => 1], $page->viewData('counts')->all());
+        $this->assertSame(['undeclared', 'missing', 'missing', 'met', 'met'], $page->viewData('candidates')->pluck('group')->all());
+        foreach ($page->viewData('counts') as $group => $count) {
+            $this->assertSame($count, $rows(['group' => $group])->total());
+        }
+        $this->assertSame([3, 5], [$page->viewData('needs')[0]['counts']['met'], $page->viewData('needs')[0]['total']]); // gồm người đạt nhờ ngành tương đương
+        $codes = $rows(['sort' => 'code'])->pluck('candidate.code');
+        $this->assertSame($codes->sort()->values()->all(), $codes->all());
+        $this->assertSame(1, $rows(['q' => mb_strtolower($codes[0])])->total());
+        $list(['q' => 'không có ai'])->assertSee('Không có ứng viên nào khớp');
+        $list(['profile' => 'la', 'group' => 'la', 'page' => '-2']);
+        $this->get('/dashboard/candidates?q[]=x&profile[]=y')->assertOk();
     }
 
     public function test_only_own_organization_and_permitted_roles(): void

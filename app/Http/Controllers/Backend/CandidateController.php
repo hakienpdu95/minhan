@@ -3,19 +3,23 @@
 namespace App\Http\Controllers\Backend;
 
 use App\Enums\RequirementOutcome as Outcome;
+use App\Http\Controllers\Backend\Concerns\ListsRecords;
 use App\Http\Controllers\Controller;
 use App\Models\Candidate;
 use App\Models\ForeignLanguageCertificate;
 use App\Services\CandidateMatcher;
 use App\Support\AreaScope;
+use App\Support\CandidateStanding;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\ActivityLog\Core\ActivityLogger;
-use Modules\RoleProfile\Enums\RequirementLevel;
 use Modules\RoleProfile\Enums\RequirementType;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\JobCategory;
@@ -25,19 +29,53 @@ use Modules\RoleProfile\Support\QualificationRules;
 /** Ứng viên giả lập của từng vị trí và kết quả đối chiếu điều kiện đầu vào. Không nhận họ tên hay thông tin liên hệ. */
 class CandidateController extends Controller
 {
+    use ListsRecords;
+
     public function index(Request $request, CandidateMatcher $matcher): View
     {
-        $filters  = $request->validate(['profile' => ['nullable', 'uuid']]);
-        $profiles = $this->profiles($request)->with('jobPosition:id,name,code')->get()->sortBy('jobPosition.name');
+        $filter   = fn (string $key) => is_string($request->query($key)) ? trim($request->query($key)) : '';
+        $profiles = $this->profiles($request)->with(['jobPosition:id,name,code', 'organization:id,name'])->withCount(['requirements as confirmed_count' => fn ($q) => $q->confirmed()])
+            ->where(fn ($q) => $q->where('status', RoleProfileStatus::Active)->orWhereIn('id', Candidate::select('role_profile_id'))->orWhere('status', RoleProfileStatus::Draft))->get()->sortBy(fn (RoleProfile $p) => $p->positionName())->values();
+        $profile  = $profiles->firstWhere('id', $filter('profile'));
+
+        // Kết luận tính lúc mở trang nên phải đối chiếu hết mới đếm và lọc được theo nhóm.
+        $all = Candidate::visibleTo($request->user())->when($filter('profile') !== '', fn ($q) => $q->where('role_profile_id', $filter('profile')))
+            ->with([...CandidateMatcher::RELATIONS, 'roleProfile.jobPosition' => fn ($q) => $q->withTrashed(), 'roleProfile.organization:id,name'])->orderByDesc('applied_on')->orderByDesc('code')->get()
+            ->map(fn (Candidate $candidate) => new CandidateStanding($candidate, $matcher->compare($candidate)));
+
+        $search = Str::lower(Str::ascii($filter('q')));
+        $found  = $search === '' ? $all : $all->filter(fn (CandidateStanding $s) => str_contains(Str::lower(Str::ascii("{$s->candidate->code} {$s->candidate->roleProfile->positionName()}")), $search));
+        $group  = array_key_exists($filter('group'), CandidateStanding::GROUPS) ? $filter('group') : null;
+        $sort   = [
+            'code'    => fn (CandidateStanding $s) => $s->candidate->code,
+            'applied' => fn (CandidateStanding $s) => $s->candidate->applied_on->toDateString(),
+        ][$filter('sort')] ?? null;
+        $shown  = ($group ? $found->where('group', $group) : $found)->pipe(fn ($rows) => $sort
+            ? $rows->sortBy($sort, SORT_REGULAR, $filter('dir') === 'desc') : $rows->sortBy(fn (CandidateStanding $s) => array_search($s->group, array_keys(CandidateStanding::GROUPS), true)));
+        $size   = $this->perPage();
+        $page   = max(1, $request->integer('page', 1));
 
         return view('backend.candidates.index', [
-            'profiles'   => $profiles, // để lọc, gồm cả bản nháp đang có ứng viên mẫu và bản đã thu hồi
+            'candidates' => new LengthAwarePaginator($shown->forPage($page, $size)->values(), $shown->count(), $size, $page, ['path' => $request->url(), 'query' => $request->except('page')]),
+            'counts'     => $found->countBy('group'),
+            'group'      => $group,
+            'profiles'   => $profiles->whereIn('id', Candidate::visibleTo($request->user())->distinct()->pluck('role_profile_id')),
+            'profile'    => $profile,
+            'needs'      => $profile ? $this->needs($all) : collect(),
             'selectable' => $profiles->where('status', RoleProfileStatus::Active),
-            'profile'    => $filters['profile'] ?? null,
-            'candidates' => Candidate::visibleTo($request->user())->when($filters['profile'] ?? null, fn ($q, $id) => $q->where('role_profile_id', $id))
-                ->with([...CandidateMatcher::RELATIONS, 'roleProfile.jobPosition' => fn ($q) => $q->withTrashed()])->latest('applied_on')->orderByDesc('code')->paginate(25)->withQueryString()
-                ->through(fn (Candidate $candidate) => ['candidate' => $candidate, 'counts' => $this->counts($matcher->compare($candidate)->where('requirement.level', RequirementLevel::Mandatory))]),
+            'drafts'     => $profiles->where('status', RoleProfileStatus::Draft),
+            'allUnits'   => AreaScope::allOrganizations($request->user()),
         ]);
+    }
+
+    /** Từng điều kiện của một vị trí và bao nhiêu ứng viên đạt, để thấy điều kiện nào đang vướng nhiều. @param  Collection<int, CandidateStanding>  $standings */
+    private function needs(Collection $standings): Collection
+    {
+        return $standings->flatMap(fn (CandidateStanding $s) => $s->conditions)->groupBy('requirement.id')->map(fn (Collection $same) => [
+            'requirement' => $same[0]['requirement'],
+            'alternatives' => collect($same[0]['rows'])->skip(1)->pluck('requirement'),
+            'total' => $same->count(), 'counts' => $same->countBy(fn (array $c) => $c['outcome']->value),
+        ])->values();
     }
 
     public function store(Request $request): RedirectResponse
@@ -56,13 +94,10 @@ class CandidateController extends Controller
     public function show(Request $request, string $candidate, CandidateMatcher $matcher): View
     {
         $found  = $this->find($request, $candidate)->load([...CandidateMatcher::RELATIONS, 'roleProfile.jobPosition' => fn ($q) => $q->withTrashed(), 'roleProfile.organization:id,name']);
-        $groups = $matcher->compare($found);
 
         return view('backend.candidates.show', [
             'candidate'    => $found,
-            'groups'       => $groups,
-            'counts'       => $this->counts($groups->where('requirement.level', RequirementLevel::Mandatory)),
-            'unconfirmed'  => $found->roleProfile->requirements->whereNull('confirmed_at')->count(),
+            'standing'     => new CandidateStanding($found, $matcher->compare($found, withFingerprints: true)),
             'certificates' => ForeignLanguageCertificate::where('is_active', true)->orderBy('language')->orderBy('certificate_name')->get(),
             'jobs'         => JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']),
         ]);
@@ -150,12 +185,6 @@ class CandidateController extends Controller
     {
         return RoleProfile::query()->whereHas('requirements', fn ($q) => $q->confirmed())->whereHas('jobPosition')
             ->when(! AreaScope::allOrganizations($request->user()), fn ($q) => $q->where('organization_id', (string) $request->user()->organization_id));
-    }
-
-    /** @return array<string, int> số điều kiện theo kết quả */
-    private function counts($groups): array
-    {
-        return array_map(fn (Outcome $outcome) => $groups->where('outcome', $outcome)->count(), array_combine(array_column(Outcome::cases(), 'value'), Outcome::cases()));
     }
 
     private function back(Candidate $candidate, ?string $message = null): RedirectResponse
