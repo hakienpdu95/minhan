@@ -6,6 +6,7 @@ use App\Enums\RoleEnum;
 use App\Models\User;
 use App\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Collection;
+use App\Enums\AuditResult;
 use Modules\ActivityLog\Models\ActivityLog;
 
 /**
@@ -35,7 +36,8 @@ class DashboardService
 
     private function recentActivity(?string $orgId): Collection
     {
-        return ActivityLog::where(function ($q) use ($orgId) {
+        // Lần bị từ chối quyền chỉ là mã quyền, để ở trang nhật ký; bảng này chỉ kể việc đã làm.
+        return ActivityLog::result(AuditResult::Allowed)->where(function ($q) use ($orgId) {
                 $q->where('organization_id', $orgId)
                   ->orWhereNull('organization_id');
             })

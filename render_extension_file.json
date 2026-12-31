@@ -63,15 +63,6 @@
         "__index///index///__///__///__///result///__"
     ],
     [
-        "media///add///__///",
-        "organization_id///uuid///__///_NULL///NULL///__///__",
-        "uploaded_at///timestamp///__///_NULL///NULL///__///Timestamp user thực sự upload — bảo toàn khi migrate từ bảng cũ",
-        "last_touched_at///timestamp///__///_NULL///NULL///__///Jodit orphan TTL: update mỗi khi session active; NULL = không phải jodit orphan",
-        "__index///index///__///__///__///model_type,model_id,collection_name|idx_media_polymorphic///__",
-        "__index///index///__///__///__///disk,created_at|idx_media_disk///__",
-        "__index///index///__///__///__///collection_name,model_type,last_touched_at|idx_media_orphan///__"
-    ],
-    [
         "notifications///add///__///",
         "organization_id///uuid///__///_NULL///NULL///->index()///__"
     ],

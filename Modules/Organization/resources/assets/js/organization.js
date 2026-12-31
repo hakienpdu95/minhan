@@ -11,7 +11,6 @@
  * Globals từ core bundle (không cần import):
  *   window.Alpine, window.$, window.initFormValidation
  *   window.TomSelect, window.initTomSelect, window.initOrgAddress
- *   window.initJoditAll (khi jodit.js đã load)
  *   window.initDateRangePicker (khi flatpickr.js đã load)
  *   window.Tabulator (khi tabulator.js đã load)
  */

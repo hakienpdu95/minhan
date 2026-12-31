@@ -5,6 +5,7 @@ namespace Modules\Evidence\Http\Controllers;
 use App\Models\Person;
 use App\Http\Controllers\Controller;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\TwinConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,7 @@ use Modules\Evidence\Enums\EvidenceVerificationStatus;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceFile;
 use Modules\Evidence\Support\EvidenceSubmissionPolicy;
+use Modules\Evidence\Support\SubmissionGuide;
 use Modules\Organization\Services\MembershipSyncService;
 
 class EvidenceController extends Controller
@@ -92,14 +94,6 @@ class EvidenceController extends Controller
 
     public function create(Request $request)
     {
-        $sourceCategories = collect(EvidenceSourceCategory::cases())
-            ->map(fn ($c) => ['value' => $c->value, 'text' => $c->label()])
-            ->all();
-
-        $evidenceCategories = collect(EvidenceCategory::cases())
-            ->map(fn ($c) => ['value' => $c->value, 'text' => $c->label()])
-            ->all();
-
         $resubmitOf = null;
         if ($request->filled('resubmit_of')) {
             $resubmitOf = Evidence::with('verification')
@@ -116,12 +110,31 @@ class EvidenceController extends Controller
         $user          = $request->user();
         $person        = $this->membershipSyncService->ensurePerson($user);
         $organizations = $resubmitOf ? Organization::whereKey($resubmitOf->organization_id)->get() : $person->currentOrganizations();
+        // Thiếu đồng ý thì không nộp được: báo ngay lúc mở trang, không để người nộp điền xong, chọn tệp xong mới biết.
+        $consented = $organizations->filter(fn (Organization $o) => TwinConsent::allows($person->id, $o->id))->values();
         // Nộp thay: đơn vị phải cho phép; chỉ hiện người đang thuộc đơn vị và chưa bị gộp vào dòng khác.
         $onBehalfOf = ! $resubmitOf && EvidenceSubmissionPolicy::staffMaySubmit($user)
             ? Person::activeIn($user->current_organization_id)->whereNull('merged_into_person_id')->whereKeyNot($person->id)->orderBy('full_name')->get(['id', 'full_name'])
             : null;
+        $ownersWithConsent = $onBehalfOf === null ? [] : TwinConsent::peopleIn($user->current_organization_id, $onBehalfOf->modelKeys());
 
-        return view('evidence::evidences.create', compact('sourceCategories', 'evidenceCategories', 'resubmitOf', 'organizations', 'onBehalfOf'));
+        return view('evidence::evidences.create', compact('resubmitOf', 'organizations', 'consented', 'onBehalfOf', 'ownersWithConsent') + [
+            'categories' => EvidenceCategory::cases(),
+            'sources'    => EvidenceSourceCategory::forSubmitter(),
+            'guide'      => $this->guideFor($person, $consented->modelKeys(), $ownersWithConsent, $user->current_organization_id),
+        ]);
+    }
+
+    /** Khóa của targets là "người|đơn vị"; phần người để trống nghĩa là chính người đang nộp. */
+    private function guideFor(Person $person, array $ownOrganizations, array $others, ?string $organizationId): array
+    {
+        $own   = SubmissionGuide::for($person->groupIds(), $ownOrganizations);
+        $staff = $others === [] ? ['targets' => [], 'profiles' => []] : SubmissionGuide::for($others, [$organizationId]);
+
+        return [
+            'targets'  => collect($own['targets'])->mapWithKeys(fn (string $id, string $key) => ['|' . Str::after($key, '|') => $id])->all() + $staff['targets'],
+            'profiles' => $own['profiles'] + $staff['profiles'],
+        ];
     }
 
     public function store(Request $request, UploadEvidenceFileAction $action): RedirectResponse
@@ -151,7 +164,7 @@ class EvidenceController extends Controller
         $fileCount = $evidence->files()->count();
 
         return redirect()->route('backend.evidences.index')
-            ->with('success', 'Đã tải lên minh chứng "' . $evidence->title . '" (' . $fileCount . ' tệp), đang chờ kiểm tra định dạng.');
+            ->with('success', 'Đã nộp minh chứng "' . $evidence->title . '" (' . $fileCount . ' tệp). Hệ thống đang kiểm tra tệp, sau đó người xác minh của đơn vị sẽ duyệt.');
     }
 
     public function download(Evidence $evidence, EvidenceFile $file)
@@ -165,19 +178,6 @@ class EvidenceController extends Controller
         $this->recordAccess($evidence, 'downloaded', ['file_id' => $file->id]);
 
         return Storage::disk($file->storage_disk)->download($file->file_path, $file->original_file_name);
-    }
-
-    public function preview(Evidence $evidence, EvidenceFile $file)
-    {
-        $this->authorize('view', $evidence);
-
-        abort_unless($file->evidence_id === $evidence->id, 404);
-        abort_unless($file->isValid(), 404);
-        $evidence->assertReadableBy(auth()->user());
-
-        return Storage::disk($file->storage_disk)->response($file->file_path, $file->original_file_name, [
-            'Content-Type' => $file->mime_type,
-        ]);
     }
 
     public function downloadAll(Evidence $evidence)

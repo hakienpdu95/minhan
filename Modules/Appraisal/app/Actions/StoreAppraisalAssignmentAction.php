@@ -87,6 +87,7 @@ class StoreAppraisalAssignmentAction
                 'status'               => AppraisalFormStatus::Draft->value,
             ]);
 
+            $cycle->refreshStatus();
             ActivityLogger::record('appraisal', 'assignment.created', $assignment, ['cycle_id' => $cycle->id] + $data->toArray());
 
             return $assignment;

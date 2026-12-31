@@ -4,7 +4,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Modules\Auth\Http\Controllers\EmailVerificationController;
-use Modules\Auth\Http\Controllers\MeController;
 use Modules\Auth\Http\Controllers\SessionController;
 use Modules\Auth\Http\Controllers\SocialAuthController;
 
@@ -16,7 +15,7 @@ use Modules\Auth\Http\Controllers\SocialAuthController;
 | GET/POST /register, GET/POST /forgot-password, POST /reset-password.
 | Fortify cũng đăng ký: PUT /user/profile-information, PUT /user/password.
 |
-| File này bổ sung: /home redirect, /auth/me debug, /auth/profile.
+| File này bổ sung: /home redirect, /auth/profile.
 | Email verification (verification.notice/verify/send) được đăng ký thủ công
 | ở đây thay cho Fortify (đã tắt Features::emailVerification() trong
 | config/fortify.php) — verify KHÔNG yêu cầu auth, chỉ cần signed link hợp lệ.
@@ -58,10 +57,6 @@ Route::middleware(['auth'])->prefix('auth')->name('auth.')->group(function () {
             'currentSessionId' => $request->session()->getId(),
         ]);
     })->name('profile');
-
-    // Context endpoint: trả về user/org/roles của chính mình.
-    // permissions chỉ hiện với System_Admin.
-    Route::get('/me', MeController::class)->name('me');
 
     // Session/device tracking (SRS01-FR-AUTH-005 — GAP_ANALYSIS_v1.0.md §3.3 AUTH-03)
     Route::delete('/sessions/{sessionId}', [SessionController::class, 'destroy'])->name('sessions.destroy');

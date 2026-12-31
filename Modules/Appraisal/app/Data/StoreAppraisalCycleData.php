@@ -2,6 +2,7 @@
 
 namespace Modules\Appraisal\Data;
 
+use Spatie\LaravelData\Attributes\Validation\AfterOrEqual;
 use Spatie\LaravelData\Attributes\Validation\Date;
 use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -20,7 +21,7 @@ class StoreAppraisalCycleData extends Data
         #[Required, Date]
         public readonly string $start_date,
 
-        #[Nullable, Date]
+        #[Nullable, Date, AfterOrEqual('start_date')]
         public readonly ?string $end_date = null,
 
         #[Nullable, Uuid, Exists('organizations', 'id')]
@@ -32,6 +33,7 @@ class StoreAppraisalCycleData extends Data
         return [
             'name.required'       => 'Vui lòng nhập tên đợt đánh giá.',
             'start_date.required' => 'Vui lòng chọn ngày bắt đầu.',
+            'end_date.after_or_equal' => 'Ngày kết thúc phải từ ngày bắt đầu trở đi.',
         ];
     }
 }

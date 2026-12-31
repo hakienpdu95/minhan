@@ -46,8 +46,6 @@
     ];
     $defaultActivityIcon = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>';
 
-    $showHeadcount = in_array($roleName, ['business_admin','system_admin','org_manager']);
-
     // Shortcuts
     $shortcutIconPaths = [
         'task'     => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>',
@@ -106,37 +104,6 @@
     </a>
     @endforeach
 </div>
-
-{{-- ════════════════════════════════════════════════════════════════════════
-     PHASE 2 — Charts
-════════════════════════════════════════════════════════════════════════ --}}
-
-{{-- Task Throughput/Lead Funnel/Workflow Health đã bị gỡ cùng module Task/Lead/
-     WorkflowAutomation (cleanup/remove-non-competency-modules) — chỉ còn Headcount
-     (dựa trên Employee, giữ lại). --}}
-@if($showHeadcount)
-<div x-data="dashboardCharts()" x-init="init()" class="space-y-5 mb-6">
-
-    {{-- Cơ cấu nhân sự — Donut --}}
-    <div class="grid grid-cols-1 gap-5">
-        <div class="card bg-base-100 border border-base-200 shadow-sm">
-            <div class="card-body p-4">
-                <div class="mb-3">
-                    <h3 class="font-semibold text-sm text-base-content">Cơ cấu nhân sự</h3>
-                    <p class="text-xs text-base-content/40 mt-0.5">Nhân viên hoạt động theo phòng ban</p>
-                </div>
-                <div id="chart-headcount"
-                     class="w-full"
-                     style="height: 220px;"
-                     data-chart="headcount">
-                    <div class="skeleton w-full h-full rounded-xl" id="skel-headcount"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-</div>{{-- end x-data dashboardCharts --}}
-@endif
 
 {{-- ════════════════════════════════════════════════════════════════════════
      Phase 1 — Action Feed + Activity
@@ -274,143 +241,6 @@
 
 @endsection
 
-@push('scripts')
-@vite(['resources/js/modules/echarts.js'], 'build/backend')
-
-<script>
-// ── Dashboard charts Alpine component ──────────────────────────────────────
-document.addEventListener('alpine:init', () => {
-    Alpine.data('dashboardCharts', () => ({
-        // Chart instances for resize + theme re-init
-        _charts: {},
-
-        init() {
-            // Wait for ECharts module to load, then render
-            if (window.ECharts) {
-                this._renderAll();
-            } else {
-                document.addEventListener('echarts:ready', () => this._renderAll(), { once: true });
-            }
-
-            // Re-render charts when theme changes
-            const observer = new MutationObserver(() => this._reTheme());
-            observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        },
-
-        _isDark() {
-            return document.documentElement.getAttribute('data-theme') === 'dark';
-        },
-
-        _renderAll() {
-            this._renderChart('headcount', this._headcountOptions.bind(this));
-        },
-
-        _reTheme() {
-            for (const [id, inst] of Object.entries(this._charts)) {
-                inst.dispose();
-            }
-            this._charts = {};
-            this._renderAll();
-        },
-
-        async _renderChart(id, buildFn) {
-            const el   = document.getElementById('chart-' + id);
-            if (!el) return;
-            const skel = document.getElementById('skel-' + id);
-
-            const baseUrls = {
-                'headcount': '{{ route("backend.dashboard.charts.headcount") }}',
-            };
-            const url = baseUrls[id] ?? '';
-
-            try {
-                const r = await fetch(url, {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    credentials: 'same-origin',
-                });
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                const data = await r.json();
-
-                skel?.remove();
-                el.style.display = '';
-
-                // Dispose existing instance before re-init
-                if (this._charts[id]) {
-                    this._charts[id].dispose();
-                    delete this._charts[id];
-                }
-
-                const chart = window.ECharts.init(el, this._isDark() ? 'dark' : null, { renderer: 'canvas' });
-                chart.setOption(buildFn(data));
-                this._charts[id] = chart;
-
-                // Responsive
-                new ResizeObserver(() => chart.resize()).observe(el);
-
-            } catch (e) {
-                skel?.remove();
-                el.style.display = '';
-                el.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-error/60">
-                    <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    Không thể tải dữ liệu
-                </div>`;
-            }
-        },
-
-        // ── Chart option builders ─────────────────────────────────────────
-
-        _headcountOptions(d) {
-            const isDark    = this._isDark();
-            const textColor = isDark ? '#94a3b8' : '#64748b';
-            const palette   = ['#6366f1','#22c55e','#f59e0b','#ef4444','#3b82f6','#8b5cf6','#06b6d4','#ec4899','#10b981','#f97316'];
-            const items     = d.departments ?? [];
-            const total     = items.reduce((s, i) => s + i.value, 0);
-
-            return {
-                backgroundColor: 'transparent',
-                tooltip: {
-                    trigger: 'item',
-                    backgroundColor: isDark ? '#1e293b' : '#fff',
-                    borderColor:     isDark ? '#334155' : '#e2e8f0',
-                    textStyle:       { color: isDark ? '#e2e8f0' : '#1e293b', fontSize: 12 },
-                    formatter: ({ name, value, percent }) =>
-                        `<div class="text-xs"><b>${name}</b><br/>${value} người · ${percent}%</div>`,
-                },
-                legend: {
-                    orient: 'vertical', right: 4, top: 'center',
-                    icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 6,
-                    textStyle: { color: textColor, fontSize: 11 },
-                    formatter: (name) => {
-                        const item = items.find(i => i.name === name);
-                        return item ? `${name.length > 14 ? name.slice(0, 14) + '…' : name} (${item.value})` : name;
-                    },
-                },
-                graphic: [{
-                    type: 'text', left: '30%', top: 'middle', z: 100,
-                    style: {
-                        text: `${total}\nngười`,
-                        textAlign: 'center', fill: isDark ? '#e2e8f0' : '#1e293b',
-                        fontSize: 14, fontWeight: 'bold', lineHeight: 20,
-                    },
-                }],
-                series: [{
-                    type: 'pie', radius: ['52%', '75%'],
-                    center: ['32%', '50%'],
-                    data: items.map((item, i) => ({
-                        ...item, itemStyle: { color: palette[i % palette.length] },
-                    })),
-                    label: { show: false },
-                    emphasis: { scale: true, scaleSize: 4 },
-                }],
-            };
-        },
-
-    }));
-});
-</script>
-
 @push('styles')
 <style>
     .wave-emoji { display: inline-block; animation: wave 1.5s ease-in-out 1; }
@@ -422,6 +252,4 @@ document.addEventListener('alpine:init', () => {
         80%      { transform: rotate(-5deg); }
     }
 </style>
-@endpush
-
 @endpush

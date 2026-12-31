@@ -9,16 +9,12 @@ use App\Models\Province;
 use App\Models\User;
 use App\Models\Ward;
 use App\Shared\Tenancy\Models\Organization as BaseOrganization;
-use App\Traits\HasTenantMedia;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Spatie\MediaLibrary\HasMedia;
 
-class Organization extends BaseOrganization implements HasMedia
+class Organization extends BaseOrganization
 {
-    use HasTenantMedia;
-
     protected $fillable = [
         'name',
         'slug',

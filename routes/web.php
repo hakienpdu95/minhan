@@ -1,8 +1,6 @@
 <?php
 
 use App\Enums\ImportType;
-use App\Http\Controllers\Api\MediaJoditUploadController;
-use App\Http\Controllers\Api\MediaUploadController;
 use App\Http\Controllers\Backend\CollectionProgressController;
 use App\Http\Controllers\Backend\ConsentStatusController;
 use App\Http\Controllers\Backend\DataImportController;
@@ -22,7 +20,6 @@ use App\Http\Controllers\Backend\CandidateController;
 use App\Http\Controllers\Backend\TrainingOrderController;
 use App\Http\Controllers\Backend\UpskillingOrderController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
-use App\Http\Controllers\Backend\Api\DashboardChartController;
 use App\Http\Controllers\Backend\Api\ForeignLanguageCertificateApiController;
 use App\Http\Controllers\Backend\Api\IndustrySectorApiController;
 use App\Http\Controllers\Backend\Api\UniversityApiController;
@@ -51,27 +48,6 @@ Route::middleware(['auth'])->prefix('break-glass')->name('break-glass.')->group(
 
 /*
 |--------------------------------------------------------------------------
-| Media API Routes — prefix: api/v1/media
-|--------------------------------------------------------------------------
-*/
-Route::middleware(['auth', 'tenant'])
-    ->prefix('api/v1/media')
-    ->name('api.media.')
-    ->group(function () {
-            // Jodit inline-image upload (orphan + uuid tracking)
-        Route::post('jodit-upload',         [MediaJoditUploadController::class, 'store'])->name('jodit.upload');
-        Route::delete('jodit-upload/{uuid}',[MediaJoditUploadController::class, 'destroy'])->name('jodit.destroy');
-        Route::post('jodit-discard',        [MediaJoditUploadController::class, 'discard'])->name('jodit.discard');
-        Route::patch('jodit-touch',         [MediaJoditUploadController::class, 'touch'])->name('jodit.touch');
-        Route::get('{uuid}/url',            [MediaJoditUploadController::class, 'refreshUrl'])->name('url.refresh');
-
-        // FilePond form-field upload (avatar, logo, thumbnail, cover, attachments)
-        Route::post('upload',         [MediaUploadController::class, 'store'])->name('upload');
-        Route::delete('upload/{uuid}',[MediaUploadController::class, 'destroy'])->name('upload.destroy');
-    });
-
-/*
-|--------------------------------------------------------------------------
 | Backend Routes — prefix: backend.*
 |--------------------------------------------------------------------------
 | Organization CRUD  → Modules/Organization/routes/web.php
@@ -80,13 +56,6 @@ Route::middleware(['auth', 'tenant'])
 Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(function () {
 
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-
-    // ── Dashboard chart API ───────────────────────────────────────────────
-    // task-throughput/lead-funnel/workflow-health đã bị gỡ cùng module Task/Lead/
-    // WorkflowAutomation (cleanup/remove-non-competency-modules).
-    Route::prefix('api/dashboard/charts')->name('dashboard.charts.')->middleware('tenant')->group(function () {
-        Route::get('headcount', [DashboardChartController::class, 'headcount'])->name('headcount');
-    });
 
     // ── Placeholder routes (modules chưa triển khai) ──────────────────
 

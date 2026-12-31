@@ -161,6 +161,12 @@ Minh chứng, phiếu đánh giá, Bản sao số, khoảng cách đều thuộc
 Ghi thì gọi `TwinConsent::assert()`, danh sách dùng `TwinConsent::limit()` hoặc scope `consented()`, trang xem kiểm ở controller (không ở policy, vì `Gate::before` bỏ qua policy).
 Người đã gộp: mỗi dòng cần đồng ý của chính dòng đó. Cờ `is_synthetic` do model tự suy từ người và đơn vị, không gán từ request; tạo người hoặc đơn vị mẫu thì gọi `markSynthetic()`.
 
+### Minh chứng và đợt đánh giá
+
+Năng lực mà người nộp chọn (`SubmissionGuide`, theo hồ sơ vị trí đang giữ) chỉ là ánh xạ nháp, người xác minh đồng ý mới dùng để chấm.
+Trạng thái đợt đánh giá suy từ các phiếu bằng `AppraisalCycle::refreshStatus()`, gọi sau khi giao, xóa phân công, chốt hoặc hủy phiếu.
+Không còn cụm tải ảnh dùng chung (Media Library, Jodit); tệp duy nhất người dùng nộp là tệp minh chứng.
+
 ### Tổng hợp khoảng cách và đơn nâng cao
 
 Số của bản tổng hợp chỉ đưa ra qua `GapSummaryTable`, ô ẩn là `null` (trong Blade đừng viết `?? 0`). Hạn mức đặt đơn chỉ tính ở `UpskillingOrders::quotas()`.

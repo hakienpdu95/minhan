@@ -166,8 +166,7 @@
                             <span class="label-text-alt text-xs text-base-content/40">Không bắt buộc</span>
                         </label>
                         <textarea name="description"
-                                  class="jodit-editor textarea textarea-bordered textarea-sm w-full"
-                                  data-jodit-preset="standard"
+                                  rows="4" class="textarea textarea-bordered textarea-sm w-full"
                                   placeholder="Mô tả lĩnh vực hoạt động, quy mô, đặc điểm nổi bật...">{{ old('description') }}</textarea>
                     </div>
 
@@ -370,7 +369,6 @@
     @vite([
         'resources/js/modules/toastify.js',
         'resources/js/modules/tom-select.js',
-        'resources/js/modules/jodit.js',
         'Modules/Organization/resources/assets/js/organization.js',
     ], 'build/backend')
 @endpush

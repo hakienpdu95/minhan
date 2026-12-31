@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Appraisal\Enums\AppraisalCycleStatus;
+use Modules\Appraisal\Enums\AppraisalFormStatus;
 
 class AppraisalCycle extends Model
 {
@@ -47,5 +48,23 @@ class AppraisalCycle extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(AppraisalAssignment::class, 'cycle_id');
+    }
+
+    /**
+     * Trạng thái theo đúng việc đã làm: chưa giao ai là đang lên kế hoạch, còn phiếu chưa chốt là đang chạy, chốt hết là hoàn thành.
+     * Phiếu đã hủy không tính là còn việc. Gọi sau mỗi lần giao, xóa phân công, chốt hoặc hủy phiếu.
+     */
+    public function refreshStatus(): void
+    {
+        if ($this->status === AppraisalCycleStatus::Cancelled) {
+            return;
+        }
+        $forms = $this->assignments()->with('form')->get()->map(fn (AppraisalAssignment $a) => $a->form?->status);
+        $open  = $forms->reject(fn (?AppraisalFormStatus $s) => $s === AppraisalFormStatus::Completed || $s === AppraisalFormStatus::Voided);
+        $this->update(['status' => match (true) {
+            $forms->isEmpty()                                                  => AppraisalCycleStatus::Planning,
+            $open->isEmpty() && $forms->contains(AppraisalFormStatus::Completed) => AppraisalCycleStatus::Completed,
+            default                                                            => AppraisalCycleStatus::Active,
+        }]);
     }
 }

@@ -15,10 +15,7 @@
  * │  · tabulator   Tabulator v6        (bảng nâng cao)                 │
  * │  · filepond    FilePond + plugins  (trang upload)                  │
  * │  · flatpickr   date/time picker    (form có date)                  │
- * │  · jodit       rich-text editor    (~500 KB, lazy)                 │
  * │  · tom-select  select/autocomplete (form có select nâng cao)       │
- * │  · swiper      carousel/slider                                     │
- * │  · qrcode      QR code generator                                   │
  * ├────────────────────────────────────────────────────────────────────┤
  * │ MODULE ASSETS  — SCSS + JS riêng mỗi module, tải per-page          │
  * │                                                                    │
@@ -30,7 +27,6 @@
  * │                                                                    │
  * │  JS — import shared utils từ resources/js/shared/:                 │
  * │    import { makeFormController }   from '@shared/form-controller'  │
- * │    import { makeWizardController } from '@shared/wizard-controller'│
  * │    import { createTs }             from '@shared/tom-select-factory'│
  * └────────────────────────────────────────────────────────────────────┘
  *
@@ -57,15 +53,11 @@ const JS_OUTPUT = {
   // Core
   'app':        'assets/app.[hash].js',
   // Widget libs
-  'echarts':    'assets/echarts.[hash].js',
   'toastify':   'assets/toastify.[hash].js',
   'tabulator':  'assets/tabulator.[hash].js',
   'filepond':   'assets/filepond.[hash].js',
   'flatpickr':  'assets/flatpickr.[hash].js',
-  'jodit':      'assets/jodit.[hash].js',
   'tom-select': 'assets/tom-select.[hash].js',
-  'swiper':     'assets/swiper.[hash].js',
-  'qrcode':     'assets/qrcode.[hash].js',
   // Module JS — named [module] to avoid chunk name collision
   'user':                 'assets/modules/user.[hash].js',
   'organization':         'assets/modules/organization.[hash].js',
@@ -87,9 +79,7 @@ const CSS_OUTPUT = {
   // Widget libs CSS
   'filepond.css':                  'assets/filepond.[hash].css',
   'flatpickr.css':                 'assets/flatpickr.[hash].css',
-  'jodit.min.css':                 'assets/jodit.[hash].css',
   'tom-select.css':                'assets/tom-select.[hash].css',
-  'swiper.css':                    'assets/swiper.[hash].css',
   // Module SCSS → CSS
   // asset.name là tên sau khi compile: 'user.css', không phải 'user.scss'
   'user.css':                 'assets/modules/user.[hash].css',
@@ -156,16 +146,12 @@ export default defineConfig(({ mode }) => {
           'resources/js/app.js',
 
           /* ── WIDGET LIBS (lazy per-page) ──────────────────────── */
-          'resources/js/modules/echarts.js',
           'resources/js/modules/toastify.js',
           'resources/js/modules/tabulator.js',
           'resources/js/modules/filepond.js',
           'resources/js/modules/flatpickr.js',
-          'resources/js/modules/jodit.js',
           'resources/js/modules/tom-select.js',
           'resources/js/modules/form-selects.js',
-          'resources/js/modules/swiper.js',
-          'resources/js/modules/qrcode.js',
 
           /* ── TRANG THUỘC app/ (lazy per-page) ─────────────────── */
           'resources/scss/pages/reporting-periods.scss',
@@ -195,15 +181,6 @@ export default defineConfig(({ mode }) => {
         modulePreload:  { polyfill: true },
       }),
 
-      // Jodit side-effects — tắt tree-shaking
-      {
-        name: 'no-treeshake-jodit',
-        transform(_code, id) {
-          if (id.includes('node_modules/jodit')) {
-            return { moduleSideEffects: 'no-treeshake' };
-          }
-        },
-      },
     ],
 
     /* ── Resolve aliases ─────────────────────────────────────────── */
@@ -276,14 +253,11 @@ export default defineConfig(({ mode }) => {
               'vendor-alpine':     'assets/vendor-alpine.[hash].js',
               'vendor-daisyui':    'assets/vendor-daisyui.[hash].js',
               'vendor-iconify':    'assets/vendor-iconify.[hash].js',
-              'vendor-jodit':      'assets/vendor-jodit.[hash].js',
-              'vendor-swiper':     'assets/vendor-swiper.[hash].js',
               'vendor-tabulator':  'assets/vendor-tabulator.[hash].js',
               'vendor-filepond':   'assets/vendor-filepond.[hash].js',
               'vendor-tom-select': 'assets/vendor-tom-select.[hash].js',
               'vendor-flatpickr':  'assets/vendor-flatpickr.[hash].js',
               'vendor-toastify':   'assets/vendor-toastify.[hash].js',
-              'vendor-qrcode':     'assets/vendor-qrcode.[hash].js',
             };
             return map[chunk.name] ?? `assets/chunk-${chunk.name}.[hash].js`;
           },
@@ -312,14 +286,11 @@ export default defineConfig(({ mode }) => {
             if (id.includes('node_modules/jquery'))          return 'vendor-jquery';
             if (id.includes('node_modules/daisyui'))         return 'vendor-daisyui';
             if (id.includes('node_modules/iconify-icon'))    return 'vendor-iconify';
-            if (id.includes('node_modules/jodit'))           return 'vendor-jodit';
-            if (id.includes('node_modules/swiper'))          return 'vendor-swiper';
             if (id.includes('node_modules/tabulator-tables'))return 'vendor-tabulator';
             if (id.includes('node_modules/filepond'))        return 'vendor-filepond';
             if (id.includes('node_modules/tom-select'))      return 'vendor-tom-select';
             if (id.includes('node_modules/flatpickr'))       return 'vendor-flatpickr';
             if (id.includes('node_modules/toastify-js'))     return 'vendor-toastify';
-            if (id.includes('node_modules/qrcode-generator'))return 'vendor-qrcode';
           },
         },
       },
@@ -342,8 +313,6 @@ export default defineConfig(({ mode }) => {
         'iconify-icon',
       ],
       exclude: [
-        'jodit',
-        'swiper',
         'tabulator-tables',
         'filepond',
         'filepond-plugin-image-preview',
@@ -352,7 +321,6 @@ export default defineConfig(({ mode }) => {
         'filepond-plugin-image-exif-orientation',
         'flatpickr',
         'tom-select',
-        'qrcode-generator',
       ],
     },
 

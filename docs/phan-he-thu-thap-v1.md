@@ -33,6 +33,8 @@ hai đều **chưa được dùng ở đâu** vì chưa có Policy/Controller n�
 
 ### 1.2 Có hạ tầng upload TỔNG QUÁT sẵn — nhưng khác bản chất, không thể dùng thẳng
 
+> Cụm này đã gỡ ngày 31/12/2026 vì không màn hình nào dùng; minh chứng có đường nộp riêng (`evidence_files`).
+
 Hệ thống đã có pipeline upload file dùng chung: Spatie MediaLibrary + `App\Traits\HasTenantMedia` +
 `FilePondDraft`/`JoditDraft` (holder tạm trước khi gắn vào entity thật) + `MediaUploadController`
 (`api/v1/media/upload`) + `config/media.php` (khai báo `allowed_mime`/`max_size_kb` theo từng "collection"
