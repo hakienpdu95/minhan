@@ -10,7 +10,6 @@ use App\Support\EmailMask;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Testing\TestResponse;
 use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Appraisal\Actions\StoreAppraisalAssignmentAction;
 use Modules\Appraisal\Actions\VoidAppraisalFormAction;
@@ -20,6 +19,8 @@ use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceCriterionMapping;
 use Modules\Evidence\Models\EvidenceVerification;
+use Illuminate\Testing\TestResponse;
+use Modules\GapAnalysis\Actions\RunGapAnalysisAction;
 use Modules\GapAnalysis\Models\GapAnalysis;
 use Modules\Organization\Services\MembershipSyncService;
 use Modules\Twin\Models\TwinStateNode;
@@ -249,7 +250,16 @@ class OrganizationIsolationTest extends TestCase
 
         $this->subject->memberships()->update(['organization_id' => $this->assignment->cycle->organization_id, 'position_id' => $this->assignment->roleProfile->job_position_id]);
         $count = GapAnalysis::count();
-        $this->withBrokenLog(fn () => $this->post(route('backend.gap-analyses.run'), ['person_id' => $this->subject->id]));
+        $this->withBrokenLog(function () {
+            try {
+                app(RunGapAnalysisAction::class)->handle($this->subject->fresh(), $this->assignment->roleProfile);
+            } catch (\Throwable $e) {
+                $this->assertStringContainsString('Hỏng nhật ký', $e->getMessage() . $e->getPrevious()?->getMessage());
+
+                return TestResponse::fromBaseResponse(response('', 500));
+            }
+            $this->fail('Không ghi được nhật ký mà vẫn lưu.');
+        });
         $this->assertSame($count, GapAnalysis::count());
 
         $form = $this->assignment->form;

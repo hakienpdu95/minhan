@@ -1,5 +1,7 @@
 # Đặc tả Phân hệ Phân tích khoảng cách v1 (đề xuất — chưa implement)
 
+> **Đã gỡ trang xem từng người** (`/dashboard/gap-analyses`) ngày 31/12/2026 vì trùng với Bản sao số. Phần tính toán và bảng dữ liệu còn nguyên, dùng cho bản tổng hợp.
+
 > Đối chiếu đoạn *"Phân hệ Gap Analysis"* trong `mvp.md` (dòng 119, mô tả chi tiết ở dòng 1701–1806, phân hệ
 > thứ 1/2 của **Module 5: DEV — Phân tích khoảng cách & Phát triển**) với codebase hiện tại. Cùng khuôn mẫu
 > `docs/phan-he-danh-gia-v1.md`/`docs/phan-he-snapshot-v1.md`/`docs/phan-he-do-thi-phu-thuoc-v1.md`: nêu vấn

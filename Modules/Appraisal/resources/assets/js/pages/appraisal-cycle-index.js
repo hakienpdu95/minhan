@@ -34,7 +34,7 @@ function buildColumns(canDelete, isGlobalManager) {
             },
         },
         {
-            title: 'Trạng thái', field: 'status_value', width: 125, hozAlign: 'center', sorter: 'string',
+            title: 'Trạng thái', field: 'status_value', width: 142, hozAlign: 'center', sorter: 'string',
             formatter(cell) {
                 const d = cell.getRow().getData();
                 return '<span class="badge badge-sm ' + esc(d.status_badge) + '">' + esc(d.status_label) + '</span>';
@@ -54,12 +54,10 @@ function buildColumns(canDelete, isGlobalManager) {
             },
         },
         {
-            title: 'Kết quả', field: 'result_links', minWidth: 188, headerSort: false,
+            title: 'Kết quả', field: 'results_url', minWidth: 145, headerSort: false,
             formatter(cell) {
-                const links = cell.getValue();
-                if (!links) return '<span class="text-xs text-base-content/60">Chưa có phiếu chốt</span>';
-                return [[links.twin, 'Bản sao số'], [links.gap, 'Khoảng cách']].filter(([url]) => url)
-                    .map(([url, label]) => '<a href="' + esc(url) + '" class="link text-xs">' + label + '</a>').join(' · ');
+                const url = cell.getValue();
+                return url ? '<a href="' + esc(url) + '" class="link text-sm">Bản sao số</a>' : '<span class="text-xs text-base-content/60">Chưa có phiếu chốt</span>';
             },
         },
         {

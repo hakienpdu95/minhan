@@ -16,7 +16,7 @@ use Modules\Twin\Models\TwinStateNode;
 
 /**
  * Bản sao số nhìn theo từng người ở từng đơn vị: đang có gì, vị trí cần gì, còn thiếu gì. Yêu cầu lấy theo hồ sơ vị trí của lần phân công
- * đánh giá gần nhất, cùng cách với báo cáo khoảng cách (ResolvePersonRoleProfileHandler). Quyền và đồng ý do truy vấn đưa vào quyết định.
+ * đánh giá gần nhất. Quyền và đồng ý do truy vấn đưa vào quyết định.
  */
 final class TwinOverview
 {
@@ -57,7 +57,7 @@ final class TwinOverview
 
     private static function person(Collection $rows, ?RoleProfile $profile): object
     {
-        // Chỉ so năng lực bắt buộc, như báo cáo khoảng cách.
+        // Chỉ so năng lực bắt buộc, như bản tổng hợp khoảng cách.
         $required = ($profile?->competencies ?? collect())->where('is_mandatory', true)->whereNotNull('competency_id')->toBase()->keyBy('competency_id');
         $items    = $rows->map(fn (object $row) => self::item($row, $required->get($row->competency_id)));
         $missing  = $required->except($rows->pluck('competency_id')->all())->map(fn (RoleProfileCompetency $need) => (object) [

@@ -15,10 +15,7 @@
         </p>
     </div>
     <div class="flex flex-wrap gap-2">
-        @if($results)
-        @if($links['twin'])<a href="{{ $links['twin'] }}" class="btn btn-outline btn-sm">Bản sao số của đợt</a>@endif
-        @if($links['gap'])<a href="{{ $links['gap'] }}" class="btn btn-outline btn-sm">Khoảng cách của đợt</a>@endif
-        @endif
+        @if($results && $resultsUrl)<a href="{{ $resultsUrl }}" class="btn btn-outline btn-sm">Bản sao số của đợt</a>@endif
         <a href="{{ route('backend.appraisal-cycles.edit', $cycle) }}" class="btn btn-ghost btn-sm">Quản lý phân công</a>
         <a href="{{ route('backend.appraisal-cycles.index') }}" class="btn btn-ghost btn-sm">Quay lại</a>
     </div>
@@ -43,7 +40,7 @@
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-6">
     <div class="card-body">
         <h2 class="font-semibold">Tiến độ và kết quả từng người</h2>
-        <p class="text-sm text-base-content/70 mb-3">Phiếu đã chốt cập nhật Bản sao số. Từ đó phân tích khoảng cách so với yêu cầu của vị trí.</p>
+        <p class="text-sm text-base-content/70 mb-3">Phiếu đã chốt cập nhật Bản sao số. Mở Bản sao số để xem còn thiếu gì so với yêu cầu của vị trí.</p>
         <div class="overflow-x-auto">
             <table class="table table-sm">
                 <thead>
@@ -53,7 +50,6 @@
                         <th>{{ $method->label() }}</th>
                         @endforeach
                         <th>Bản sao số</th>
-                        <th>Khoảng cách</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -80,24 +76,17 @@
                         </td>
                         @endforeach
                         @php $result = $results[$row['subject']->id] ?? null; @endphp
-                        <td class="text-sm">{{ $result ? $result['competencies'] . ' năng lực' : 'Chưa có' }}</td>
                         <td class="text-sm">
-                            @if($result)
-                            <div class="flex flex-wrap items-center gap-2">
-                                @if($result['analysis'] && $links['gap'])
-                                <a href="{{ route('backend.gap-analyses.show', $result['analysis']) }}" class="link">Xem báo cáo</a>
-                                @endif
-                                @if($canAnalyze && (! $result['analysis'] || $result['outdated']))
-                                <form method="POST" action="{{ route('backend.gap-analyses.run') }}">@csrf<input type="hidden" name="person_id" value="{{ $row['subject']->id }}"><button type="submit" class="btn btn-ghost btn-xs">{{ $result['analysis'] ? 'Có kết quả mới, phân tích lại' : 'Phân tích' }}</button></form>
-                                @endif
-                            </div>
-                            @else
+                            @if(!$result)
                             Chưa có
+                            @else
+                            {{ $result->required ? "Đạt {$result->met}/{$result->required} năng lực vị trí cần" : 'Có kết quả, chưa có yêu cầu để so' }}
+                            @if($resultsUrl)<a href="{{ route('backend.twin.nodes.show', $result->firstNodeId) }}" class="link" aria-label="Xem Bản sao số của {{ $row['subject']->full_name }}">Xem</a>@endif
                             @endif
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="{{ count($methods) + 3 }}" class="text-center text-base-content/40 py-6">Chưa có phân công nào.</td></tr>
+                    <tr><td colspan="{{ count($methods) + 2 }}" class="text-center text-base-content/40 py-6">Chưa có phân công nào.</td></tr>
                     @endforelse
                 </tbody>
             </table>

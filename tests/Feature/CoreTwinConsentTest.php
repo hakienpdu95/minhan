@@ -43,7 +43,7 @@ class CoreTwinConsentTest extends TestCase
         $roles = DB::table('model_has_roles')->join('roles', 'roles.id', '=', 'model_has_roles.role_id')->join('users', 'users.id', '=', 'model_has_roles.model_id')->where('users.email', 'like', 'mau-p%')->pluck('roles.name');
         $this->assertCount(12, $roles); // 11 người có tài khoản, P12 ở hai đơn vị
         $this->assertSame(['individual'], $roles->unique()->values()->all());
-        $this->as('P01')->get(route('backend.gap-analyses.index'))->assertOk()->assertDontSee('Người mẫu P02');
+        $this->as('P01')->get(route('backend.twin.my'))->assertOk()->assertDontSee('Người mẫu P02');
     }
 
     public function test_consent_belongs_to_one_organization(): void
@@ -52,12 +52,12 @@ class CoreTwinConsentTest extends TestCase
         $this->assertNotNull($node); // dữ liệu còn đó, chỉ không ai ở đơn vị đã rút xem được
         $this->as('quan-ly-1');
         $this->get(route('backend.twin.nodes.show', $node))->assertForbidden();
-        $this->get(route('backend.gap-analyses.index'))->assertOk()->assertDontSee('Người mẫu P12')->assertSee('Người mẫu P11');
+        $this->get(route('backend.twin.nodes.index'))->assertOk()->assertDontSee('Người mẫu P12')->assertSee('Người mẫu P11');
         $this->get(route('backend.twin.nodes.show', $other))->assertForbidden();
 
         $this->as('quan-ly-2');
         $this->get(route('backend.twin.nodes.show', $other))->assertOk();
-        $this->get(route('backend.gap-analyses.index'))->assertOk()->assertSee('Người mẫu P12');
+        $this->get(route('backend.twin.nodes.index'))->assertOk()->assertSee('Người mẫu P12');
         $this->get(route('backend.twin.nodes.show', $node))->assertForbidden();
         $this->assertSame([['4.00', 4]], $this->history('P12', 'LOI-01', SeedCoreTwin::AGENCY)); // không lẫn điểm 3 của đơn vị kia
 
@@ -77,7 +77,7 @@ class CoreTwinConsentTest extends TestCase
         $this->assertCount(1, $this->history('P14', 'LOI-01'));
         $this->as('quan-ly-1');
         $this->get(route('backend.twin.nodes.show', $this->node('P14', 'LOI-01')))->assertForbidden();
-        $this->get(route('backend.gap-analyses.index'))->assertDontSee('Người mẫu P14')->assertDontSee('Người mẫu P13');
+        $this->get(route('backend.twin.nodes.index'))->assertDontSee('Người mẫu P14')->assertDontSee('Người mẫu P13');
 
         // Quản trị hệ thống chỉ thấy trạng thái rút, không có nội dung năng lực.
         TenantContext::flush();

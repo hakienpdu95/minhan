@@ -5,11 +5,10 @@ namespace Tests\Feature;
 use App\Console\Commands\SeedCoreTwin;
 use App\Support\Navigation;
 use Modules\Appraisal\Models\AppraisalCycle;
-use Modules\GapAnalysis\Models\GapAnalysis;
 use Tests\BuildsCoreTwin;
 use Tests\TestCase;
 
-/** Từ đợt đánh giá đi tiếp được sang Bản sao số và khoảng cách của đúng những người trong đợt. */
+/** Từ đợt đánh giá đi tiếp được sang Bản sao số của đúng những người trong đợt. */
 class CycleResultsTest extends TestCase
 {
     use BuildsCoreTwin;
@@ -24,9 +23,10 @@ class CycleResultsTest extends TestCase
         $this->as('quan-ly-1')->get(route('backend.dashboard'));
         config(['navigation.show_phase_two' => true]);
         $items  = collect(Navigation::groups(auth()->user())['assess']['items']);
-        $wanted = ['Minh chứng', 'Hàng chờ xác minh', 'Đợt đánh giá', 'Bản sao số trong đơn vị', 'Phân tích khoảng cách', 'Tổng hợp khoảng cách'];
+        $wanted = ['Minh chứng', 'Hàng chờ xác minh', 'Đợt đánh giá', 'Bản sao số trong đơn vị', 'Tổng hợp khoảng cách'];
         $this->assertSame($items->pluck('label')->all(), array_values(array_intersect($wanted, $items->pluck('label')->all())));
         $this->assertSame([], $items->firstWhere('label', 'Đợt đánh giá')['children']);
+        $this->get('/dashboard/gap-analyses')->assertNotFound();
     }
 
     public function test_lists_only_show_people_of_the_cycle(): void
@@ -41,37 +41,27 @@ class CycleResultsTest extends TestCase
         $this->assertLessThan($people()->total(), $shown->total());
         $this->assertSame([], $shown->pluck('id')->diff($ids)->all());
 
-        $analyses = $this->get(route('backend.gap-analyses.index', ['cycle' => $cycle->id]))->assertOk()->assertSee('Bỏ lọc')->viewData('analyses');
-        $this->assertNotEmpty($analyses);
-        $this->assertSame([], $analyses->pluck('person_id')->diff($ids)->all());
         $this->get(route('backend.twin.nodes.index', ['cycle' => $cycle->id]))->assertOk()->assertSee($cycle->name);
     }
 
-    public function test_monitoring_leads_to_each_report(): void
+    public function test_monitoring_leads_to_each_twin(): void
     {
         $cycle = $this->cycle('T0');
-        $page  = $this->as('quan-ly-1')->get(route('backend.appraisal-cycles.dashboard', $cycle))->assertOk()->assertSee('Bản sao số của đợt')->assertSee('Khoảng cách của đợt');
+        $page  = $this->as('quan-ly-1')->get(route('backend.appraisal-cycles.dashboard', $cycle))->assertOk()->assertSee('Bản sao số của đợt')->assertSee('Đạt 4/4 năng lực vị trí cần');
         $p01   = $page->viewData('results')[$this->person('P01')->id];
-        $this->assertGreaterThan(0, $p01['competencies']);
-        $page->assertSee(route('backend.gap-analyses.show', $p01['analysis']));
+        $page->assertSee(route('backend.twin.nodes.show', $p01->firstNodeId));
         $this->assertArrayNotHasKey($this->person('P14')->id, $page->viewData('results')); // đã rút đồng ý
-
-        // Báo cáo cũ hơn kết quả mới nhất thì mời phân tích lại.
-        GapAnalysis::whereKey($p01['analysis']->id)->update(['analyzed_at' => now()->subYear()]);
-        $page = $this->get(route('backend.appraisal-cycles.dashboard', $cycle))->assertSee('phân tích lại');
-        $this->assertTrue($page->viewData('results')[$this->person('P01')->id]['outdated']);
+        $this->assertArrayHasKey($this->person('P15')->id, $page->viewData('results')); // hồ sơ đã gộp
 
         $row = collect($this->getJson(route('backend.api.appraisal-cycles', ['size' => 100]))->json('data'))->firstWhere('id', $cycle->id);
-        $this->assertSame(route('backend.twin.nodes.index', ['cycle' => $cycle->id]), $row['result_links']['twin']);
+        $this->assertSame(route('backend.twin.nodes.index', ['cycle' => $cycle->id]), $row['results_url']);
     }
 
     public function test_other_units_and_workers_are_refused(): void
     {
         $foreign = ['cycle' => $this->cycle('T0', SeedCoreTwin::AGENCY)->id];
         $this->as('quan-ly-1');
-        foreach (['backend.twin.nodes.index', 'backend.gap-analyses.index'] as $route) {
-            $this->get(route($route, $foreign))->assertForbidden();
-        }
-        $this->as('P01')->get(route('backend.gap-analyses.index', ['cycle' => $this->cycle()->id]))->assertForbidden();
+        $this->get(route('backend.twin.nodes.index', $foreign))->assertForbidden();
+        $this->as('P01')->get(route('backend.twin.nodes.index', ['cycle' => $this->cycle()->id]))->assertForbidden();
     }
 }

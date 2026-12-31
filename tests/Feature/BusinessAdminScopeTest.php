@@ -57,8 +57,6 @@ class BusinessAdminScopeTest extends TestCase
         foreach (['business_admin', 'org_manager'] as $role) {
             $user = $this->login($this->demo($role));
             $this->get(route('backend.twin.nodes.show', $node))->assertForbidden();
-            $this->get(route('backend.gap-analyses.show', $gap))->assertForbidden();
-            $this->post(route('backend.gap-analyses.run'), ['person_id' => $gap->person_id])->assertForbidden();
             $this->get(route('backend.appraisal-cycles.edit', $cycle))->assertForbidden();
             $this->get(route('backend.appraisal-cycles.dashboard', $cycle))->assertForbidden();
             $this->get(route('backend.appraisal-cycles.subjects.show', [$cycle, $task->subject_person_id]))->assertForbidden();
@@ -76,7 +74,7 @@ class BusinessAdminScopeTest extends TestCase
 
             // Danh sách và API: gửi mã đơn vị khác lên cũng chỉ nhận dữ liệu của mình.
             $name = $gap->person->full_name;
-            $this->get(route('backend.gap-analyses.index'))->assertOk()->assertDontSee($gap->id)->assertDontSee($name);
+            $this->get(route('backend.twin.nodes.index'))->assertOk()->assertDontSee($name);
             $this->get(route('backend.candidates.index'))->assertOk()->assertDontSee($applicant->code);
             $this->get(route('backend.twin.nodes.index', ['organization_id' => $other->id]))->assertOk()->assertDontSee($node->id)->assertDontSee($node->person->full_name);
             foreach (['appraisal-cycles', 'job-positions', 'role-profiles'] as $api) {
@@ -163,18 +161,17 @@ class BusinessAdminScopeTest extends TestCase
 
     public function test_super_admin_crosses_units_only_with_a_reason(): void
     {
-        $gap  = GapAnalysis::whereRelation('roleProfile', 'organization_id', $this->unit()->id)->where('person_id', $this->person('P01')->id)->firstOrFail();
-        $form = AppraisalAssignment::where('subject_person_id', $gap->person_id)->has('form')->firstOrFail()->form;
+        $node = $this->node('P01', 'LOI-01');
+        $form = AppraisalAssignment::where('subject_person_id', $node->person_id)->has('form')->firstOrFail()->form;
         $this->super();
-        foreach ([route('backend.gap-analyses.index'), route('backend.gap-analyses.show', $gap), route('backend.appraisal-forms.show', $form)] as $url) {
+        foreach ([route('backend.twin.nodes.index'), route('backend.twin.nodes.show', $node), route('backend.appraisal-forms.show', $form)] as $url) {
             $this->get($url)->assertRedirect(route('break-glass.create'));
         }
-        $this->assertStringNotContainsString($this->person('P01')->full_name, $this->get(route('backend.twin.nodes.index'))->assertOk()->getContent());
         $this->withSession(self::REASON);
-        foreach ([route('backend.gap-analyses.show', $gap), route('backend.appraisal-forms.show', $form)] as $url) {
+        foreach ([route('backend.twin.nodes.index'), route('backend.twin.nodes.show', $node), route('backend.appraisal-forms.show', $form)] as $url) {
             $this->get($url)->assertOk();
         }
-        $this->assertDatabaseHas('activity_log', ['module' => 'security', 'subject_id' => $gap->id, 'purpose' => 'Kiểm tra']);
+        $this->assertDatabaseHas('activity_log', ['module' => 'security', 'subject_id' => $node->id, 'purpose' => 'Kiểm tra']);
     }
 
     public function test_business_admin_still_works_inside_their_unit(): void
@@ -184,7 +181,7 @@ class BusinessAdminScopeTest extends TestCase
         $this->get(route('backend.job-positions.edit', $position))->assertOk();
         $this->getJson(route('backend.api.job-positions', ['search' => 'T-CM']))->assertOk()->assertJsonPath('data.0.id', $position->id);
         $this->get(route('backend.twin.nodes.index'))->assertOk()->assertDontSee('filter-organization');
-        foreach (['job-positions.create', 'role-profiles.create', 'appraisal-cycles.create', 'competency-frameworks.create', 'gap-analyses.index', 'candidates.index'] as $page) {
+        foreach (['job-positions.create', 'role-profiles.create', 'appraisal-cycles.create', 'competency-frameworks.create', 'twin.nodes.index', 'candidates.index'] as $page) {
             $this->get(route("backend.{$page}"))->assertOk()->assertDontSee($this->unit()->name);
         }
     }

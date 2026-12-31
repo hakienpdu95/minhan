@@ -31,7 +31,7 @@ class AppraisalCycleListResource extends JsonResource
             'created_at' => $this->created_at?->format('d/m/Y'),
 
             // Có phiếu đã chốt thì mới có kết quả để xem.
-            'result_links'  => $this->completed_assignments_count > 0 ? CycleResults::links($this->resource, $request->user()) : null,
+            'results_url'   => $this->completed_assignments_count > 0 ? CycleResults::link($this->resource, $request->user()) : null,
             'dashboard_url' => route('backend.appraisal-cycles.dashboard', $this->resource),
             'edit_url'      => route('backend.appraisal-cycles.edit', $this->resource),
             'delete_url'    => route('backend.appraisal-cycles.destroy', $this->resource),

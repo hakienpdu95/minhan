@@ -116,9 +116,7 @@ class AppraisalCycleController extends Controller
             'overdue'            => $data['overdue'],
             'insufficientStats'  => $data['insufficient_stats'],
             'results'            => CycleResults::byPerson($appraisal_cycle),
-            'links'              => CycleResults::links($appraisal_cycle, request()->user()),
-            // Phân tích chạy theo đơn vị của người bấm, nên chỉ mời bấm khi đó đúng là đơn vị của đợt.
-            'canAnalyze'         => request()->user()->can('gap_dev.manage') && request()->user()->organization_id === $appraisal_cycle->organization_id,
+            'resultsUrl'         => CycleResults::link($appraisal_cycle, request()->user()),
         ]);
     }
 

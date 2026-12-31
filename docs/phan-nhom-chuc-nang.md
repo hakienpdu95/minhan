@@ -10,7 +10,7 @@ policy chặn. Đổi nhóm không đổi đường dẫn, tên route, quyền h
 | Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Nạp từ file CSV, Nộp số liệu, Tiến độ thu thập, Đính chính số liệu, Cung – cầu lao động | `app/` |
 | Kết nối đào tạo | Đặt hàng đào tạo (`docs/phan-he-ket-noi-dao-tao-v1.md`) | `app/` |
 | Vị trí & khung năng lực | Vị trí việc làm, Tra cứu khung năng lực (công khai), Khung năng lực (danh sách, tạo khung bằng tay hoặc file, duyệt), Hồ sơ vị trí, Ứng viên (`docs/phan-he-ung-vien-v1.md`) | `RoleProfile`, `CompetencyFramework`, `app/` |
-| Đánh giá & phát triển | (GĐ2) Minh chứng, Hàng chờ xác minh, Đợt đánh giá, Bản sao số trong đơn vị, Phân tích khoảng cách, Tổng hợp khoảng cách (xếp theo quy trình) | `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |
+| Đánh giá & phát triển | (GĐ2) Minh chứng, Hàng chờ xác minh, Đợt đánh giá, Bản sao số trong đơn vị, Tổng hợp khoảng cách (xếp theo quy trình) | `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |
 | Danh mục dùng chung | Nghề nghiệp, Kinh tế ngành, Ngành đào tạo, Trường, Chứng chỉ ngoại ngữ | `RoleProfile`, `app/` |
 | Quản trị hệ thống | Tổ chức & Quan hệ, Tài khoản, Nhật ký hoạt động | `Organization`, `User`, `ActivityLog` |
 
@@ -58,6 +58,7 @@ Bước 2 bắt buộc trước bước 3. Bước 3, 4, 5 làm song song đư�
   lịch sử dùng chung: `partials/record-source`, `partials/record-history`.
 - **Bản sao số** (`Modules\Twin\Support\TwinOverview`) nhìn theo người: danh sách mỗi người một dòng, chia ba nhóm (còn thiếu, chưa kết luận được, đáp ứng
   đủ); trang chi tiết đặt một năng lực cạnh các năng lực khác của người đó. Trang "Lịch sử phiên bản" riêng đã gỡ, lịch sử nằm ở trang chi tiết.
+  Trang "Phân tích khoảng cách" từng người cũng đã gỡ vì trùng; phần tính toán giữ lại cho "Tổng hợp khoảng cách".
 - **Danh sách** dùng Tabulator (`resources/js/pages/list-table.js`): máy chủ dựng từng trang, tìm và sắp xếp trên toàn bộ dữ liệu
   (`Concerns\ListsRecords`), nhớ trang và bộ lọc trên đường dẫn.
 - **Cung – cầu → Đặt hàng đào tạo** giữ nguyên kỳ đang xem.

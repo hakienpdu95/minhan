@@ -37,7 +37,6 @@
         <p class="text-sm text-base-content/70 mt-0.5">{{ $position ?? 'Chưa có hồ sơ vị trí' }} · {{ $node->organization->name }}@if ($person?->required) · Đạt {{ $person->met }}/{{ $person->required }} năng lực vị trí yêu cầu @endif</p>
     </div>
     <div class="flex flex-wrap gap-2">
-        @if ($report)<a href="{{ route('backend.gap-analyses.show', $report) }}" class="btn btn-outline btn-sm">Báo cáo khoảng cách</a>@endif
         <a href="{{ $isSubject ? route('backend.twin.my') : route('backend.twin.nodes.index') }}" class="btn btn-ghost btn-sm">Về danh sách</a>
     </div>
 </div>

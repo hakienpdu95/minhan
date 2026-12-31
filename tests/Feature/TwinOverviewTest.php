@@ -55,7 +55,7 @@ class TwinOverviewTest extends TestCase
     {
         $this->as('quan-ly-1');
         $this->get(route('backend.twin.nodes.show', $this->node('P05', 'LOI-01')))->assertOk()
-            ->assertSee('còn thiếu')->assertSee('Vị trí cần')->assertSee('Tiêu chí cần đạt')->assertSee('Căn cứ của kết quả hiện nay')->assertSee('Báo cáo khoảng cách')
+            ->assertSee('còn thiếu')->assertSee('Vị trí cần')->assertSee('Tiêu chí cần đạt')->assertSee('Căn cứ của kết quả hiện nay')
             ->assertSee(route('backend.twin.nodes.show', $this->node('P05', 'LOI-02')))->assertDontSee('Kiểm tra bản ghi');
         $this->get(route('backend.twin.nodes.show', $this->node('P16', 'LOI-02')))->assertOk()->assertSee('không còn hiệu lực')->assertSee('chấm lại');
         $this->get(route('backend.twin.nodes.show', $this->node('P08', 'LOI-03')))->assertOk()->assertSee('Chưa đủ dữ liệu để xếp cấp');

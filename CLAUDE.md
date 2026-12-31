@@ -170,10 +170,11 @@ Không còn cụm tải ảnh dùng chung (Media Library, Jodit); tệp duy nh�
 ### Màn hình Bản sao số
 
 Danh sách, trang chi tiết và "Bản sao số của tôi" đều lấy từ `TwinOverview` (theo người, chỉ so năng lực bắt buộc). Kết luận đạt hay thiếu chỉ tính ở
-`GapCategory::classify()`, dùng chung với báo cáo khoảng cách; không so cấp độ trực tiếp trong Blade.
+`GapCategory::classify()`, dùng chung với `RunGapAnalysisAction`; không so cấp độ trực tiếp trong Blade.
 
 ### Tổng hợp khoảng cách và đơn nâng cao
 
+Không có trang phân tích khoảng cách từng người: xem ở Bản sao số. `RunGapAnalysisAction` chỉ chạy khi lập bản tổng hợp (và lệnh mẫu); `gap_analyses` là dữ liệu của bản tổng hợp.
 Số của bản tổng hợp chỉ đưa ra qua `GapSummaryTable`, ô ẩn là `null` (trong Blade đừng viết `?? 0`). Hạn mức đặt đơn chỉ tính ở `UpskillingOrders::quotas()`.
 Danh tính học viên không được tới cơ sở đào tạo, kể cả qua thông báo hay nhật ký. Luật: `docs/dac-ta-dot-b.md`.
 
