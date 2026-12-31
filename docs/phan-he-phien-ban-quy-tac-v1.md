@@ -1,5 +1,8 @@
 # Đặc tả Phân hệ Phiên bản & Quy tắc v1 (scoring_rule_families/versions/evidence_mappings/...)
 
+> **Cập nhật 31/12/2026:** đã bỏ màn hình `/dashboard/scoring-rule-families`, các thao tác thêm/sửa/xóa và quyền `rules.manage`. Bảng quy tắc,
+> `RuleExecutor` và việc gắn quy tắc với khung vẫn dùng. Đổi trọng số bằng cách thêm phiên bản mới trong `RulesEngineDatabaseSeeder`.
+
 > Đối chiếu đoạn mở đầu và thiết kế CSDL của **"Phân hệ Phiên bản & Quy tắc (Versioning & Rules)"** trong
 > `mvp.md` (dòng 832–946) với codebase hiện tại. Đây là phân hệ song song còn lại của **Module 2 (CFM)** —
 > permission `rules.manage` đã được provision sẵn cho `BusinessAdmin` từ trước (`config/permissions.php`),

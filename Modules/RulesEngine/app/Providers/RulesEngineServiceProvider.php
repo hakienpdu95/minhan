@@ -2,9 +2,6 @@
 
 namespace Modules\RulesEngine\Providers;
 
-use Illuminate\Support\Facades\Gate;
-use Modules\RulesEngine\Models\ScoringRuleFamily;
-use Modules\RulesEngine\Policies\ScoringRuleFamilyPolicy;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 
@@ -46,11 +43,4 @@ class RulesEngineServiceProvider extends ModuleServiceProvider
     // {
     //     $schedule->command('inspire')->hourly();
     // }
-
-    public function boot(): void
-    {
-        parent::boot();
-
-        Gate::policy(ScoringRuleFamily::class, ScoringRuleFamilyPolicy::class);
-    }
 }

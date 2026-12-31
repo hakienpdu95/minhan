@@ -1,3 +1,3 @@
 <?php
 
-// Quy tắc chấm điểm chỉ quản lý trên web.
+// Quy tắc chấm điểm không có API.

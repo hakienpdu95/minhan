@@ -70,7 +70,6 @@ const JS_OUTPUT = {
   'user':                 'assets/modules/user.[hash].js',
   'organization':         'assets/modules/organization.[hash].js',
   'competencyframework':  'assets/modules/competencyframework.[hash].js',
-  'rulesengine':          'assets/modules/rulesengine.[hash].js',
   'evidence':             'assets/modules/evidence.[hash].js',
   'appraisal':            'assets/modules/appraisal.[hash].js',
   'twin':                 'assets/modules/twin.[hash].js',
@@ -96,7 +95,6 @@ const CSS_OUTPUT = {
   'user.css':                 'assets/modules/user.[hash].css',
   'organization.css':         'assets/modules/organization.[hash].css',
   'competencyframework.css':  'assets/modules/competencyframework.[hash].css',
-  'rulesengine.css':          'assets/modules/rulesengine.[hash].css',
   'evidence.css':              'assets/modules/evidence.[hash].css',
   'appraisal.css':             'assets/modules/appraisal.[hash].css',
   'twin.css':                  'assets/modules/twin.[hash].css',
@@ -119,9 +117,6 @@ const MODULE_ENTRIES = [
   // CompetencyFramework
   'Modules/CompetencyFramework/resources/assets/sass/competencyframework.scss',
   'Modules/CompetencyFramework/resources/assets/js/competencyframework.js',
-  // RulesEngine
-  'Modules/RulesEngine/resources/assets/sass/rulesengine.scss',
-  'Modules/RulesEngine/resources/assets/js/rulesengine.js',
   // Evidence
   'Modules/Evidence/resources/assets/sass/evidence.scss',
   'Modules/Evidence/resources/assets/js/evidence.js',

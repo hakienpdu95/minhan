@@ -492,30 +492,17 @@ class CompetencyScoringTest extends TestCase
         $this->assertSame(0, DB::table('proficiency_levels')->whereNull('deleted_at')->where('level_code', 'like', 'M%')->count());
     }
 
-    public function test_screens_lock_used_rules_and_stay_out_of_the_menu(): void
+    public function test_rules_have_no_screen_and_phase_two_stays_out_of_the_menu(): void
     {
         $this->actingAs($this->superAdmin());
-        $draft   = $this->rule('weighted_average', status: 'draft');
-        $live    = $this->rule('weighted_average', ['self' => 1]);
-        $payload = ['variable_code' => 'w_self', 'variable_name' => 'T', 'data_type' => 'decimal', 'value' => 0.25, 'is_required' => 1];
-        $url     = fn (ScoringRuleVersion $rule, ?ScoringRuleVersion $family = null) => route('backend.scoring-rule-families.versions.definitions.store', [($family ?? $rule)->rule_family_id, $rule]);
-
-        $this->post($url($draft), $payload)->assertSessionHasNoErrors();
-        $this->assertSame('0.2500', $draft->definitions()->value('value'));
-        $this->post($url($draft), ['variable_code' => 'w_expert', 'value' => -1] + $payload)->assertSessionHasErrors('value');
-        $this->post($url($live), ['variable_code' => 'w_expert'] + $payload)->assertSessionHasErrors('variable_code');
-        $this->post($url($draft, $live), $payload)->assertNotFound();
-        $this->delete(route('backend.scoring-rule-families.versions.definitions.destroy', [$live->rule_family_id, $live, $live->definitions()->first()]))->assertSessionHasErrors();
-        $this->delete(route('backend.scoring-rule-families.versions.destroy', [$live->rule_family_id, $live]))->assertSessionHasErrors();
-        $this->get(route('backend.scoring-rule-families.edit', $draft->rule_family_id))->assertOk()->assertSee('0.25');
+        $draft = $this->rule('weighted_average', status: 'draft');
+        $this->get('/dashboard/scoring-rule-families')->assertNotFound(); // quy tắc chỉ đổi bằng mã nguồn
 
         $framework = CompetencyFramework::where('code', 'PT-KNL')->firstOrFail();
         $this->get(route('backend.competency-frameworks.edit', $framework))->assertOk()->assertDontSee('Quy tắc chấm điểm')->assertSee('chờ Sở duyệt');
         // Trang khung không còn cho chọn quy tắc; gửi lên cũng không đổi.
         $this->putJson(route('backend.competency-frameworks.update', $framework), ['name' => $framework->name, 'scoring_rule_version_id' => $draft->id])->assertRedirect();
         $this->assertNull($framework->fresh()->scoring_rule_version_id);
-        $framework->update(['scoring_rule_version_id' => $draft->id]);
-        $this->delete(route('backend.scoring-rule-families.versions.destroy', [$draft->rule_family_id, $draft]))->assertSessionHasErrors(); // đang gắn với khung
 
         $menu = json_encode(array_values(Navigation::groups(auth()->user())), JSON_UNESCAPED_UNICODE);
         foreach (['Bản sao số', 'Phân tích khoảng cách', 'Phiếu đánh giá', 'Quy tắc'] as $label) {

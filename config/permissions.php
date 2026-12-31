@@ -45,7 +45,6 @@ return [
         P::CFM_FULL->value,
         P::CFM_APPROVE->value,
         P::CANDIDATE_MANAGE->value,
-        P::RULES_MANAGE->value,
         P::APPRAISAL_MANAGE->value,
         P::TWIN_MANAGE->value,
         P::GAP_DEV_MANAGE->value,

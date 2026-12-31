@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\RulesEngine\Enums\RuleTemplateCode;
 use Modules\RulesEngine\Enums\ScoringRuleVersionStatus;
-use Modules\RulesEngine\Support\RuleVersionNumber;
 
 class ScoringRuleVersion extends Model
 {
@@ -50,19 +49,6 @@ class ScoringRuleVersion extends Model
         return $this->status === ScoringRuleVersionStatus::Active
             && ! $this->effective_from?->isFuture()
             && ! $this->effective_to?->copy()->endOfDay()->isPast();
-    }
-
-    public function nextMinorVersion(): string
-    {
-        [$major] = RuleVersionNumber::parse($this->version_number);
-
-        $maxMinor = static::withTrashed()->where('rule_family_id', $this->rule_family_id)->get()
-            ->map(fn (self $v) => RuleVersionNumber::parse($v->version_number))
-            ->filter(fn (array $p) => $p[0] === $major)
-            ->map(fn (array $p) => $p[1])
-            ->max();
-
-        return RuleVersionNumber::format($major, ($maxMinor ?? -1) + 1);
     }
 
     /** Quy tắc mặc định đang hiệu lực, null nếu chưa cài. */

@@ -22,7 +22,6 @@ use Modules\Evidence\Models\EvidenceCriterionMapping;
 use Modules\Evidence\Models\EvidenceVerification;
 use Modules\GapAnalysis\Models\GapAnalysis;
 use Modules\Organization\Services\MembershipSyncService;
-use Modules\RulesEngine\Models\ScoringRuleFamily;
 use Modules\Twin\Models\TwinStateNode;
 use Tests\BuildsWorkers;
 use Tests\TestCase;
@@ -247,9 +246,6 @@ class OrganizationIsolationTest extends TestCase
         $this->withBrokenLog(fn () => $this->delete(route('backend.appraisal-cycles.assignments.destroy', [$this->assignment->cycle, $this->assignment])));
         $this->assertNotSoftDeleted($this->assignment);
         $this->assignment->form()->update(['status' => 'completed']);
-
-        $this->withBrokenLog(fn () => $this->post(route('backend.scoring-rule-families.store'), ['code' => 'T-NHATKY', 'name' => 'T']));
-        $this->assertSame(0, ScoringRuleFamily::where('code', 'T-NHATKY')->count());
 
         $this->subject->memberships()->update(['organization_id' => $this->assignment->cycle->organization_id, 'position_id' => $this->assignment->roleProfile->job_position_id]);
         $count = GapAnalysis::count();

@@ -201,7 +201,7 @@ class AreaScopeTest extends TestCase
     {
         $admin = User::where('email', 'business_admin@demo.test')->firstOrFail();
         $admin->forceFill(['two_factor_confirmed_at' => now()])->save();
-        $names = ['scoring-rule-families', 'evidences', 'evidence-verifications', 'appraisal-cycles'];
+        $names = ['evidences', 'evidence-verifications', 'appraisal-cycles'];
         $page  = route('backend.my-consents.index');
 
         foreach ($names as $name) {
