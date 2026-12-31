@@ -2,7 +2,7 @@
 
 Lập ngày 31/12/2026, sau khi đóng Đợt C (`9c08666`). Số đo dưới đây lấy trên bản sao tạm của `minhan`, MariaDB 10.6.23, máy phát triển, một người dùng.
 
-## 0. Nhịp D0: vá trước khi thử tải (đã code trên `feature/chang-d-d0`, chờ duyệt)
+## 0. Nhịp D0: vá trước khi thử tải (đã xong)
 
 | Việc | Cách làm | Kiểm ở |
 |---|---|---|
@@ -35,14 +35,14 @@ Người nhập giữ khóa chia sẻ trên dòng kỳ. Chép kỳ và xác nh�
 
 CSDL tạm trên máy phát triển, MariaDB 10.6.23, 150 đơn vị thêm, 15.717 hồ sơ, 6.664 nhu cầu tuyển.
 
-| | Hiện tại | Bản thử nghiệm |
+| | Trước | Sau khi sửa |
 |---|---|---|
 | Dựng số của 1 đơn vị | 1,3 s | 0,05 s |
 | Chốt kỳ | **202 s** (27.271 truy vấn) | **14,7 s** |
 
-Ngưỡng: nginx trong `deploy.md` cắt ở 120 s, `max_execution_time` 30 s không tính thời gian chờ CSDL (PHP dùng 4 đến 6 s CPU), CSDL chờ khóa 50 s. Vậy **chốt kỳ hiện tại sẽ bị cắt** ở quy mô này, và ai nhập liệu trong lúc đó bị lỗi chờ khóa.
+Ngưỡng: nginx trong `deploy.md` cắt ở 120 s, `max_execution_time` 30 s không tính thời gian chờ CSDL (PHP dùng 4 đến 6 s CPU), CSDL chờ khóa 50 s. Vậy bản cũ sẽ bị cắt ở quy mô này, và ai nhập liệu trong lúc đó bị lỗi chờ khóa.
 
-Nguyên nhân: mỗi đơn vị đọc lại toàn bộ hồ sơ của kỳ hơn mười lần để lọc theo phiếu đồng ý. Bản thử nghiệm lấy danh sách người đã đồng ý cho đơn vị một lần rồi chỉ đếm trên đó; kết quả giống hệt ở 4 phạm vi đã so. Đề xuất: làm cách này trước (vài dòng trong `SupplyDemandReport::build`), đo lại với 75.000 hồ sơ ở D1; chỉ chuyển sang hàng đợi kèm trạng thái "đang chốt" nếu vẫn quá 30 giây.
+Nguyên nhân: trước đây mỗi đơn vị đọc lại toàn bộ hồ sơ của kỳ hơn mười lần để lọc theo phiếu đồng ý. Nay `SupplyDemandReport::build` lấy danh sách người đã đồng ý cho đơn vị một lần rồi chỉ đếm trên đó; đơn vị quá 10.000 người vẫn lọc trong câu truy vấn như cũ. Đo lại với 75.000 hồ sơ ở D1; chỉ chuyển sang hàng đợi kèm trạng thái "đang chốt" nếu vẫn quá 30 giây.
 
 ## 1. D1: Vận hành và chịu tải
 
@@ -68,7 +68,7 @@ Nút thắt dự kiến (suy từ số nền, chưa đo ở quy mô lớn):
 |---|---|---|---|
 | T1 | ~~Chép kỳ và xác nhận xếp hàng~~ | Đã xử lý ở D0 (0.2) | Đo lại ở K2, K3 |
 | T2 | Chép kỳ tốn khoảng 19 truy vấn mỗi hồ sơ | Kiểm đồng ý và ghi nhật ký từng dòng | Nạp trước đồng ý theo lô, nhật ký vẫn mỗi hồ sơ một dòng nhưng ghi gộp |
-| T3 | Chốt kỳ trong một request | Đã đo: 202 s với 150 đơn vị (0.3) | Lấy danh sách người một lần cho mỗi đơn vị; còn chậm mới dùng hàng đợi |
+| T3 | Chốt kỳ trong một request | Đã sửa ở D0: 202 s còn 14,7 s với 150 đơn vị (0.3) | Đo lại ở K5; còn chậm mới dùng hàng đợi |
 | T4 | Lập `gap_summaries` tốn khoảng 42 truy vấn mỗi người | Phân tích từng người | Nạp trước theo lô, hoặc hàng đợi khi quá 100 người |
 | T5 | Bộ đệm InnoDB 128 MB, tối đa 151 kết nối | Cấu hình mặc định của máy này | Chỉnh theo RAM máy chủ thật, số tiến trình php-fpm phải nhỏ hơn số kết nối |
 
@@ -171,7 +171,7 @@ Không thêm bảng, thêm 4 cột vào `training_orders`: `satisfaction_score` 
 
 ## 3. Thứ tự
 
-1. D0 (mục 0), chờ duyệt.
+1. D0 (mục 0), đã xong.
 2. D1.3 quét file và D1.2 kiểm bảo mật.
 3. D1.1 đo tải, rồi sửa nút thắt không đạt.
 4. D2 C7 và C8, sau đó chạy lại phần đo tải và quyền bị ảnh hưởng.
