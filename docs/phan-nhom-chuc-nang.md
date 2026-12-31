@@ -56,6 +56,8 @@ Bước 2 bắt buộc trước bước 3. Bước 3, 4, 5 làm song song đư�
   kiến, lịch sử, sang đặt hàng đào tạo). Danh sách chỉ ghi tóm tắt, yêu cầu đầy đủ nằm ở trang chi tiết.
 - **Dữ liệu đào tạo** (ngành đang dạy, thiết bị) cũng có bốn trang như nhu cầu tuyển dụng; xóa và mở lại chỉ làm ở trang chi tiết. Khối nguồn số liệu và
   lịch sử dùng chung: `partials/record-source`, `partials/record-history`.
+- **Bản sao số** (`Modules\Twin\Support\TwinOverview`) nhìn theo người: danh sách mỗi người một dòng, chia ba nhóm (còn thiếu, chưa kết luận được, đáp ứng
+  đủ); trang chi tiết đặt một năng lực cạnh các năng lực khác của người đó. Trang "Lịch sử phiên bản" riêng đã gỡ, lịch sử nằm ở trang chi tiết.
 - **Danh sách** dùng Tabulator (`resources/js/pages/list-table.js`): máy chủ dựng từng trang, tìm và sắp xếp trên toàn bộ dữ liệu
   (`Concerns\ListsRecords`), nhớ trang và bộ lọc trên đường dẫn.
 - **Cung – cầu → Đặt hàng đào tạo** giữ nguyên kỳ đang xem.

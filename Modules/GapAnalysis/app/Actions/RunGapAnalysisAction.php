@@ -66,13 +66,7 @@ class RunGapAnalysisAction
         $snapshot     = $node?->currentSnapshot;
         $currentLevel = $snapshot?->levelValue(); // 0 = đã chấm, chưa đạt L1
 
-        $category = match (true) {
-            $snapshot?->has_invalidated_inputs === true => GapCategory::Expired,
-            $currentLevel === null                      => GapCategory::InsufficientData,
-            $currentLevel >= $rpc->target_level          => GapCategory::Met,
-            $currentLevel >= $rpc->min_level               => GapCategory::NeedsReinforcement,
-            default                                         => GapCategory::Unmet,
-        };
+        $category = GapCategory::classify($snapshot?->has_invalidated_inputs === true, $currentLevel, $rpc->min_level, $rpc->target_level);
 
         $numericGap = $currentLevel !== null ? $rpc->target_level - $currentLevel : null;
 

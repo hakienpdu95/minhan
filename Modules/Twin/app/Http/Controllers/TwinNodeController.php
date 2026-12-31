@@ -3,44 +3,38 @@
 namespace Modules\Twin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Person;
 use App\Shared\Tenancy\Models\Organization;
 use App\Support\AreaScope;
 use App\Support\TwinConsent;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 use Modules\Appraisal\Models\AppraisalCycle;
+use Modules\GapAnalysis\Queries\ListGapAnalysesHandler;
+use Modules\GapAnalysis\Queries\ListGapAnalysesQuery;
 use Modules\Twin\Actions\VerifySnapshotHashAction;
 use Modules\Twin\Models\TwinSnapshot;
 use Modules\Twin\Models\TwinStateNode;
-use Modules\Twin\Queries\GetTargetLevelHandler;
-use Modules\Twin\Queries\GetTargetLevelQuery;
-use Modules\Twin\Queries\GetTwinHistoryMatrixHandler;
-use Modules\Twin\Queries\GetTwinHistoryMatrixQuery;
 use Modules\Twin\Queries\GetTwinNodeTimelineHandler;
 use Modules\Twin\Queries\GetTwinNodeTimelineQuery;
+use Modules\Twin\Support\TwinOverview;
 
 class TwinNodeController extends Controller
 {
-    public function myTwin()
+    private const PER_PAGE = 20;
+
+    public function myTwin(Request $request)
     {
         $this->authorize('viewSelf', TwinStateNode::class);
 
-        return view('twin::nodes.my');
-    }
+        $mine     = fn () => TwinStateNode::query()->whereIn('twin_state_nodes.person_id', Person::groupOf($request->user()->person?->id));
+        $official = $mine()->official()->pluck('id');
 
-    public function history(Request $request, GetTwinHistoryMatrixHandler $handler)
-    {
-        $this->authorize('viewSelf', TwinStateNode::class);
-
-        $person = $request->user()->person;
-
-        $data = $person
-            ? $handler->handle(new GetTwinHistoryMatrixQuery($person->id))
-            : ['versions' => [], 'rows' => collect()];
-
-        return view('twin::nodes.history', [
-            'person'   => $person,
-            'versions' => $data['versions'],
-            'rows'     => $data['rows'],
+        return view('twin::nodes.my', [
+            'units' => TwinOverview::people($mine()->official()),
+            // Hai dòng hồ sơ đã gộp cùng có một năng lực: chuỗi của dòng phụ không còn là kết quả chính thức nhưng không được mất.
+            'old'   => $mine()->whereNotIn('id', $official)->with(['competency', 'organization', 'currentSnapshot.proficiencyLevel'])->get(),
         ]);
     }
 
@@ -48,29 +42,59 @@ class TwinNodeController extends Controller
     {
         $this->authorize('viewAny', TwinStateNode::class);
 
-        $canViewAll = AreaScope::allOrganizations($request->user()) && $request->user()->can('twin.manage'); // can(): super-admin phải nêu lý do trước
-
-        $cycle = $request->filled('cycle') ? AppraisalCycle::findOrFail((string) $request->query('cycle')) : null;
+        $filter = fn (string $key) => is_string($request->query($key)) ? trim($request->query($key)) : '';
+        $cycle  = $filter('cycle') !== '' ? AppraisalCycle::findOrFail($filter('cycle')) : null;
         $cycle && $this->authorize('view', $cycle);
 
-        $organizations = $canViewAll ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
+        $canViewAll = AreaScope::allOrganizations($request->user()) && $request->user()->can('twin.manage'); // can(): super-admin phải nêu lý do trước
+        // Chuỗi rỗng = không khớp gì: null nghĩa là không giới hạn.
+        $organizationId = $canViewAll ? ($cycle?->organization_id ?? ($filter('organization_id') ?: null)) : (string) $request->user()->organization_id;
 
-        return view('twin::nodes.index', compact('organizations', 'canViewAll', 'cycle'));
+        $people = TwinOverview::people(TwinStateNode::query()->official()->consented()
+            ->when($organizationId !== null, fn ($q) => $q->where('twin_state_nodes.organization_id', $organizationId)->whereHas('person', fn ($p) => $p->activeIn($organizationId)))
+            ->when($cycle, fn ($q) => $q->whereIn('twin_state_nodes.person_id', $cycle->personIds())));
+
+        $search = Str::lower(Str::ascii($filter('q')));
+        $people = $people->when($search !== '', fn ($all) => $all->filter(fn (object $p) => str_contains(Str::lower(Str::ascii("{$p->name} {$p->position}")), $search)));
+        $counts = $people->countBy('group');
+        $group  = array_key_exists($filter('group'), TwinOverview::GROUPS) ? $filter('group') : null;
+        $shown  = $group ? $people->where('group', $group) : $people;
+        $page   = max(1, $request->integer('page', 1));
+
+        return view('twin::nodes.index', [
+            'people'        => new LengthAwarePaginator($shown->forPage($page, self::PER_PAGE)->values(), $shown->count(), self::PER_PAGE, $page, ['path' => $request->url(), 'query' => $request->except('page')]),
+            'counts'        => $counts,
+            'group'         => $group,
+            'cycle'         => $cycle,
+            'canViewAll'    => $canViewAll,
+            'organizations' => $canViewAll && ! $cycle ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect(),
+        ]);
     }
 
-    public function show(Request $request, TwinStateNode $node, GetTwinNodeTimelineHandler $handler, GetTargetLevelHandler $targetHandler)
+    /** Một năng lực của một người, đặt cạnh các năng lực khác của người đó. */
+    public function show(Request $request, TwinStateNode $node, GetTwinNodeTimelineHandler $timeline, ListGapAnalysesHandler $analyses)
     {
         $this->authorize('view', $node);
-        TwinConsent::assertReadable(request()->user(), $node->person_id, $node->organization_id);
+        TwinConsent::assertReadable($request->user(), $node->person_id, $node->organization_id);
 
-        $node->load(['person', 'organization', 'competency', 'currentSnapshot']);
-        $snapshots = $handler->handle(new GetTwinNodeTimelineQuery($node));
-        $targetCompetency = $targetHandler->handle(new GetTargetLevelQuery($node));
+        $node->load(['person.mergedInto', 'organization', 'competency', 'currentSnapshot.proficiencyLevel']);
+        $isSubject = (bool) $request->user()->person?->owns($node->person_id);
+        $group     = Person::groupOf($node->person_id)->pluck('id');
+        $person    = TwinOverview::people(TwinStateNode::query()->official()->when(! $isSubject, fn ($q) => $q->consented())
+            ->where('twin_state_nodes.organization_id', $node->organization_id)->whereIn('twin_state_nodes.person_id', $group))->first();
+        $report    = $analyses->handle(new ListGapAnalysesQuery($node->organization_id, personId: $isSubject ? $node->person_id : null, personIds: $group->all()))->first();
 
-        $isSubjectViewer = $request->user()->person !== null && $request->user()->person->owns($node->person_id);
-        $canVerifyHash = $request->user()->can('system.config');
-
-        return view('twin::nodes.show', compact('node', 'snapshots', 'targetCompetency', 'isSubjectViewer', 'canVerifyHash'));
+        return view('twin::nodes.show', [
+            'node'          => $node,
+            'person'        => $person,
+            // Không có trong danh sách chính thức: đây là chuỗi của dòng hồ sơ đã gộp.
+            'item'          => $person?->items->firstWhere('nodeId', $node->id),
+            'snapshots'     => $timeline->handle(new GetTwinNodeTimelineQuery($node)),
+            'levels'        => $node->currentSnapshot?->competencyLevels() ?? collect(),
+            'report'        => $report && $request->user()->can('view', $report) ? $report : null,
+            'isSubject'     => $isSubject,
+            'canVerifyHash' => $request->user()->can('system.config'),
+        ]);
     }
 
     public function verifyHash(TwinStateNode $node, TwinSnapshot $snapshot, VerifySnapshotHashAction $action)

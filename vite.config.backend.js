@@ -113,9 +113,6 @@ const MODULE_ENTRIES = [
   // Appraisal
   'Modules/Appraisal/resources/assets/sass/appraisal.scss',
   'Modules/Appraisal/resources/assets/js/appraisal.js',
-  // Twin
-  'Modules/Twin/resources/assets/sass/twin.scss',
-  'Modules/Twin/resources/assets/js/twin.js',
   // ActivityLog
   'Modules/ActivityLog/resources/assets/sass/activity-log.scss',
   'Modules/ActivityLog/resources/assets/js/activity-log.js',

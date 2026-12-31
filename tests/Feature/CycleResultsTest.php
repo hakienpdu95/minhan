@@ -6,7 +6,6 @@ use App\Console\Commands\SeedCoreTwin;
 use App\Support\Navigation;
 use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\GapAnalysis\Models\GapAnalysis;
-use Modules\Twin\Models\TwinStateNode;
 use Tests\BuildsCoreTwin;
 use Tests\TestCase;
 
@@ -36,11 +35,11 @@ class CycleResultsTest extends TestCase
         $ids   = $cycle->personIds();
         $this->as('quan-ly-1');
 
-        $all  = $this->getJson(route('backend.api.twin.nodes', ['size' => 100]))->assertOk()->json('total');
-        $rows = $this->getJson(route('backend.api.twin.nodes', ['size' => 100, 'cycle' => $cycle->id]))->assertOk();
-        $this->assertGreaterThan(0, $rows->json('total'));
-        $this->assertLessThan($all, $rows->json('total'));
-        $this->assertSame([], TwinStateNode::whereIn('id', array_column($rows->json('data'), 'id'))->whereNotIn('person_id', $ids)->pluck('id')->all());
+        $people = fn (array $query = []) => $this->get(route('backend.twin.nodes.index', $query))->assertOk()->viewData('people');
+        $shown  = $people(['cycle' => $cycle->id]);
+        $this->assertGreaterThan(0, $shown->total());
+        $this->assertLessThan($people()->total(), $shown->total());
+        $this->assertSame([], $shown->pluck('id')->diff($ids)->all());
 
         $analyses = $this->get(route('backend.gap-analyses.index', ['cycle' => $cycle->id]))->assertOk()->assertSee('Bỏ lọc')->viewData('analyses');
         $this->assertNotEmpty($analyses);
@@ -70,7 +69,7 @@ class CycleResultsTest extends TestCase
     {
         $foreign = ['cycle' => $this->cycle('T0', SeedCoreTwin::AGENCY)->id];
         $this->as('quan-ly-1');
-        foreach (['backend.twin.nodes.index', 'backend.api.twin.nodes', 'backend.gap-analyses.index'] as $route) {
+        foreach (['backend.twin.nodes.index', 'backend.gap-analyses.index'] as $route) {
             $this->get(route($route, $foreign))->assertForbidden();
         }
         $this->as('P01')->get(route('backend.gap-analyses.index', ['cycle' => $this->cycle()->id]))->assertForbidden();
