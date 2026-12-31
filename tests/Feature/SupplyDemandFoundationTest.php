@@ -235,22 +235,24 @@ class SupplyDemandFoundationTest extends TestCase
     public function test_indicator_value_needs_an_approved_formula(): void
     {
         $indicator = Indicator::create(['code' => 'TEST01', 'name' => 'Thử', 'group_name' => 'Thử', 'legal_basis' => 'x']);
+        $user      = User::where('email', 'regulator@demo.test')->firstOrFail();
         $value     = fn (array $o = []) => IndicatorValue::create([
             'indicator_id' => $indicator->id, 'period_id' => $this->period->id, 'province_code' => '25',
             'numerator' => '1', 'denominator' => '3', 'data_source_id' => $this->source->id, ...$o,
         ]);
 
         $this->assertDenied($value);
-        $this->assertDenied(fn () => $indicator->approveFormula(IndicatorCalculation::Ratio, 'VB thử', 'tử'));
-        $indicator->approveFormula(IndicatorCalculation::Ratio, 'VB thử', 'tử', 'mẫu', '100');
+        $this->assertDenied(fn () => $indicator->approveFormula(IndicatorCalculation::Ratio, $user, 'VB thử', 'tử'));
+        $indicator->approveFormula(IndicatorCalculation::Ratio, $user, 'VB thử', 'tử', 'mẫu', '100');
 
         $this->assertDenied(fn () => $value(['denominator' => null]));
         $this->assertDenied(fn () => $value(['denominator' => '0']));
-        $this->assertSame('33.3333', $value()->fresh()->result);
+        $saved = $value()->fresh();
+        $this->assertSame(['33.3333', 'approved', 'VB thử', $user->id], [$saved->result, $saved->formula_status, $saved->approval_ref, $saved->approved_by]);
         $this->assertDenied($value, QueryException::class);
         $value(['dimension_type' => 'industry_sector', 'dimension_key' => 'C']);
 
-        $this->assertDenied(fn () => $indicator->fresh()->approveFormula(IndicatorCalculation::Absolute, 'VB khác', 'tử'));
+        $this->assertDenied(fn () => $indicator->fresh()->approveFormula(IndicatorCalculation::Absolute, $user, 'VB khác', 'tử'));
         $this->artisan('import:indicators')->assertSuccessful()->run();
         $this->assertSame('VB thử', $indicator->fresh()->formula_approved_basis);
     }

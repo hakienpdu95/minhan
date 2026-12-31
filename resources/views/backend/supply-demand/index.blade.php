@@ -9,7 +9,7 @@
     <div>
         <h1 class="text-2xl font-bold text-base-content">Cung – cầu lao động</h1>
         <p class="text-sm text-base-content/70 mt-0.5">
-            {{ $province ? 'Toàn tỉnh' : 'Trong phạm vi tổ chức của bạn' }}@if ($period), {{ $period->name }}@endif
+            {{ $province ? config('reporting.scope_label') : 'Toàn đơn vị' }}@if ($period), {{ $period->name }}@endif
         </p>
     </div>
     @if ($orders = $period ? \App\Support\Navigation::link('backend.training-orders.index', auth()->user(), ['period' => $period->id]) : null)
@@ -59,17 +59,20 @@
 @else
 @php
     $percent = fn (?float $rate) => $rate === null ? 'chưa tính được' : number_format($rate, 1, ',', '.') . '%';
+    $basis   = ! $report['labor_force'] ? '. Kỳ này chốt trước khi lưu riêng số của lực lượng lao động nên chưa lưu đủ chi tiết để tính.' : ' (trong lực lượng lao động đã khai). Chỉ gồm người đang làm việc hoặc đang tìm việc.';
+    // Trình độ và kỹ năng số chia trên lực lượng lao động; ẩn một trong hai nhóm thì không có tổng.
+    $labor   = fn () => ! $report['labor_force'] ? $report['total'] : ($status['employed'] === null || $status['unemployed'] === null ? null : $status['employed'] + $status['unemployed']);
     $names   = fn (array $cases) => array_combine(array_column($cases, 'value'), array_map(fn ($case) => $case->label(), $cases));
 @endphp
 <div class="grid gap-5 lg:grid-cols-2 mb-5">
-    @include('backend.supply-demand._distribution', ['title' => 'Trình độ chuyên môn', 'counts' => $report['profile']['qualification'], 'names' => $names(\App\Enums\QualificationLevel::cases()),
-        'note' => 'Qua đào tạo ' . $percent($report['trained_rate']) . ' · Có bằng cấp, chứng chỉ ' . $percent($report['certified_rate']) . ' (trong số người đã khai trình độ)'])
+    @include('backend.supply-demand._distribution', ['title' => 'Trình độ chuyên môn', 'of' => $labor, 'counts' => $report['profile']['qualification'], 'names' => $names(\App\Enums\QualificationLevel::cases()),
+        'note' => 'Qua đào tạo ' . $percent($report['trained_rate']) . ' · Có bằng cấp, chứng chỉ ' . $percent($report['certified_rate']) . $basis])
     <div class="grid gap-5">
         @foreach (['gender' => ['Giới tính', $names(\App\Enums\Gender::cases()), null], 'area' => ['Địa bàn nơi ở', $names(\App\Enums\AreaType::cases()), 'Theo phân loại thành thị, nông thôn của xã, phường lúc gửi duyệt kỳ.'],
             'skilled' => ['Có tay nghề nhưng không có văn bằng', ['yes' => 'Có tay nghề, không văn bằng', 'no' => 'Còn lại'], 'Tính riêng, không cộng vào số người có bằng cấp. Từ ' . config('reporting.skilled_min_years') . ' năm làm nghề.']] as $key => [$title, $labels, $about])
         @if ($report['profile'][$key] !== null)@include('backend.supply-demand._distribution', ['title' => $title, 'counts' => $report['profile'][$key], 'names' => $labels, 'note' => $about])@endif
         @endforeach
-        @include('backend.supply-demand._distribution', ['title' => 'Kỹ năng số', 'counts' => $report['profile']['digital'], 'names' => $names(\App\Enums\DigitalSkillLevel::cases()), 'note' => 'Người lao động tự khai.'])
+        @include('backend.supply-demand._distribution', ['title' => 'Kỹ năng số', 'of' => $labor, 'counts' => $report['profile']['digital'], 'names' => $names(\App\Enums\DigitalSkillLevel::cases()), 'note' => 'Người lao động tự khai. Từ mức cơ bản ' . $percent($report['digital_rate']) . ($report['labor_force'] ? ' lực lượng lao động đã khai.' : '.')])
         @include('backend.supply-demand._distribution', ['title' => 'Bảo hiểm xã hội', 'counts' => $report['profile']['insurance'], 'names' => $names(\App\Enums\SocialInsurance::cases()), 'note' => null])
         @include('backend.supply-demand._distribution', ['title' => 'Nhu cầu học nghề', 'counts' => $report['profile']['wants'], 'names' => ['yes' => 'Có nhu cầu', 'no' => 'Không có nhu cầu'], 'note' => null])
     </div>
@@ -105,7 +108,7 @@
     {{ $report['frozen']
         ? 'Số đã lưu lúc chốt kỳ ' . $period->locked_at->format('d/m/Y H:i') . ' và không đổi, kể cả khi có người rút đồng ý sau đó.'
         : 'Số người tính tại thời điểm xem, nên giảm khi có người rút đồng ý.' }}
-    Đây là số vận hành, chưa phải chỉ tiêu HPI chính thức.
+    Đây là số vận hành, chưa phải chỉ tiêu HPI chính thức.@if ($url = \App\Support\Navigation::link('backend.indicators.index', auth()->user(), ['period' => $period->id])) <a href="{{ $url }}" class="link">Xem các chỉ số và công thức</a>@endif
 </p>
 @endif
 @endsection

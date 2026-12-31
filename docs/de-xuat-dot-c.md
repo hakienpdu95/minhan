@@ -1,6 +1,6 @@
-# Đề xuất Đợt C: 8 chỉ số ưu tiên
+# Đợt C: 8 chỉ số ưu tiên
 
-Trạng thái: đã chốt 5 quyết định ngày 31/12/2026 (mục 6), chưa viết code. Bổ sung cho `docs/dac-ta-dot-a.md` mục 8 theo cấu trúc bảng và mã trạng thái sau Đợt B.
+Trạng thái: đã chốt quyết định ngày 31/12/2026 (mục 6) và đã làm trên nhánh `feature/dot-c-chi-so` (mục 7); mục 1–5 là bản đề xuất ban đầu. Bổ sung cho `docs/dac-ta-dot-a.md` mục 8 theo cấu trúc bảng và mã trạng thái sau Đợt B.
 
 ## 1. Công thức
 
@@ -86,13 +86,28 @@ Chỗ nào ở các mục trên khác với mục này thì theo mục này.
 5. **Lưu khi chốt kỳ:** luôn lưu giá trị và hai cột độ phủ vào `indicator_values`, kèm trạng thái công thức: `tracking` ("Số theo dõi, công thức chưa phê duyệt chính thức") hoặc `approved` (có người duyệt và `approval_ref`). Vai trò duyệt cấu hình được. Báo cáo chính thức mặc định chỉ lấy `approved`; màn hình điều hành xem được `tracking` kèm nhãn. Thay cho việc chặn lưu ở mục 4. Kỳ chốt trước Đợt C không điền bù, ghi "Chưa lưu đủ chi tiết để tính".
 6. **Nhãn:** dùng "Toàn hệ thống", "Toàn đơn vị", "Toàn tỉnh" theo ngữ cảnh; tách số đã kiểm chứng và số mẫu.
 
-### Lưu ý khi viết code
+## 7. Đã làm
 
-- `IndicatorValue` và `Indicator::approveFormula` đang chặn lưu khi công thức chưa duyệt, và không cho đổi công thức khi đã có giá trị: phải nới cho `tracking`. Test `test_indicator_value_needs_an_approved_formula` đổi theo.
-- Lưu chỉ số trong `ReportingPeriod::approve()`, trước khi chuyển trạng thái: chốt rồi thì trigger chặn ghi `indicator_values`.
-- `sample:previous-period --remove` đang từ chối gỡ khi kỳ có `indicator_values`: phải xóa các dòng do lúc chốt tự lưu.
-- `indicator_values` lưu số thật: nơi đọc phải ẩn nhóm nhỏ trước khi trả ra.
+| Việc | Ở đâu |
+|---|---|
+| Câu chữ công thức, cách đọc, tên độ phủ | `App\Support\IndicatorFormulas`, nguồn duy nhất |
+| Tính số thật | `App\Services\IndicatorCalculator` |
+| Lưu lúc chốt kỳ, ghi nhận phê duyệt | `App\Services\IndicatorRecorder`, gọi trong `ReportingPeriod::approve()` trước khi đổi trạng thái |
+| Ẩn nhóm ít người, đưa ra trang và file | `App\Services\IndicatorBoard`, nơi duy nhất |
+| Trang **Chỉ số**, nhóm Tổng quan | `backend.indicators.index` |
 
-### Test bắt buộc trên MariaDB 10.6.23
+**Schema**
 
-Mẫu số HPI06, 07, 09 khớp trang cung – cầu; HPI25 loại nhu cầu dự kiến và chia 0; HPI14, HPI31 cộng tử mẫu và ẩn nhóm nhỏ; đơn trễ hạn vẫn trong mẫu số; lưu `tracking` và `approved`; migration `up -> down -> up` trên bản sao tạm.
+- `gap_summaries`: `people_assessed`, `people_meeting_min` (HPI14). `CHECK` bắt hai cột cùng có hoặc cùng trống, và đạt ≤ đủ kết quả ≤ số người. Bản chốt trước đó để trống, trang ghi rõ số bản chưa tính.
+- `indicator_values`: `covered_count`, `population_count`, `formula_status`, `approval_ref`, `approved_by`, `is_synthetic`, `details` (số thành phần). `indicators`: `formula_approved_by`, `formula_approved_at`. `CHECK` bắt `approved` phải có đủ văn bản và người duyệt.
+- Danh mục thêm chỉ tiêu `DON-DT` và nguồn `HE-THONG`. Quyền mới `indicator.approve`, mặc định cho `regulator` vì vai trò này đang duyệt chốt kỳ; đổi vai trò trong `config/permissions.php`.
+- `down()` từ chối lùi khi đã có giá trị kèm độ phủ, vì bỏ cột là mất số không dựng lại được.
+
+**Luật cần nhớ**
+
+- Trang Cung – cầu: hai bảng Trình độ và Kỹ năng số chuyển hẳn sang lực lượng lao động, lưu dưới tên `lf_qualification`, `lf_digital`. Không công bố cùng lúc cả hai kiểu chia, vì trừ nhau là ra nhóm nhỏ ngoài lực lượng lao động. Năm chỉ số HPI06, 07, 09, 23, 25 lấy từ đúng các ô trang này đang hiện (gồm cả đính chính), nên hai trang không lệch.
+- HPI14, HPI31: mỗi vị trí hiện hoặc ẩn cả dòng (`SmallCellGuard::protectRows`): tổng trừ các dòng đang hiện luôn là số gộp của ít nhất hai dòng và không có ô 1–4 người. HPI31 chỉ biết số người theo từng năng lực, nên xét năng lực có nhiều người thiếu nhất.
+- Chưa chặn việc so hai lần xem hay hai kỳ để thấy chênh lệch dưới 5 người ở số tổng, giống các bảng thống kê lao động khác.
+- Phê duyệt áp dụng cho kỳ chốt từ sau lúc ghi nhận. Kỳ đã chốt giữ trạng thái cũ vì CSDL khóa. Sửa câu chữ công thức trong mã nguồn thì phê duyệt cũ hết hiệu lực.
+- Đơn đào tạo lấy `trained_quantity` do cơ sở khai, không đếm học viên, nên người thôi học không gây tính trùng. Học viên đã có kết quả học thì không ghi thôi học được nữa.
+- Báo cáo Excel/PDF chỉ lấy chỉ số `approved` lúc chốt kỳ.

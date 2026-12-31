@@ -264,7 +264,7 @@ class SupplyDemandReportTest extends TestCase
 
     private function details(int $count, array $attributes): void
     {
-        foreach ($this->people($count, 'inactive', null) as $person) {
+        foreach ($this->people($count, 'employed', $this->jobs[0]) as $person) {
             tap(LaborProfile::where('person_id', $person->id)->sole())->update($attributes);
             $this->confirmAll($this->period->id);
         }
@@ -292,7 +292,7 @@ class SupplyDemandReportTest extends TestCase
         $this->details(20, ['qualification_level' => 'untrained', 'digital_skill_level' => 'none', 'social_insurance' => 'none', 'wants_training' => true, 'training_major_id' => $it->id]);
         $this->details(10, ['qualification_level' => 'trained_uncertified', 'digital_skill_level' => 'basic', 'wants_training' => false]);
         $this->details(10, ['qualification_level' => 'college', 'digital_skill_level' => 'basic']);
-        $this->people(10, 'inactive', null); // chưa khai gì
+        $this->people(10, 'employed', $this->jobs[0]); // chưa khai gì
         $this->demand(0, 9)->confirm(User::where('email', 'regulator@demo.test')->firstOrFail());
         $this->demand(1, 5);
 
@@ -386,10 +386,10 @@ class SupplyDemandReportTest extends TestCase
         $url = route('backend.supply-demand.index', ['period' => $this->period->id]);
 
         $this->actingAs(User::where('email', 'individual@demo.test')->firstOrFail())->get($url)->assertForbidden();
-        $this->actingAs(User::where('email', 'regulator@demo.test')->firstOrFail())->get($url)->assertOk()->assertSee('Toàn tỉnh');
+        $this->actingAs(User::where('email', 'regulator@demo.test')->firstOrFail())->get($url)->assertOk()->assertSee('Toàn hệ thống');
         $staff = User::where('email', 'business_admin@demo.test')->firstOrFail();
         $staff->forceFill(['two_factor_confirmed_at' => now()])->save();
-        $this->actingAs($staff)->get($url)->assertOk()->assertSee('Trong phạm vi tổ chức');
+        $this->actingAs($staff)->get($url)->assertOk()->assertSee('Toàn đơn vị');
     }
 
     public function test_job_and_ward_rules(): void

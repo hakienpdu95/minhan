@@ -6,7 +6,9 @@ use App\Enums\RoleEnum;
 use App\Models\Consent;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
+use App\Shared\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\GapAnalysis\Services\GapSummaryTable;
 
 /**
  * Địa bàn của một tài khoản. Cán bộ xã chỉ thấy hồ sơ thuộc xã được gán, BQL KCN chỉ thấy nhu cầu của tổ chức
@@ -46,6 +48,18 @@ final class AreaScope
     {
         return self::allOrganizations($user) || $user->checkPermissionTo('labor.statistics')
             || ($user->checkPermissionTo('labor.view') && ! $user->hasRole(RoleEnum::WardOfficer->value));
+    }
+
+    /** Số của mọi đơn vị: người có quyền thống kê và super-admin. */
+    public static function seesSystemIndicators(User $user): bool
+    {
+        return self::allOrganizations($user) || $user->checkPermissionTo('labor.statistics');
+    }
+
+    /** Trang Chỉ số: số của mọi đơn vị, hoặc số của chính đơn vị mình với người quản lý phát triển nhân sự. */
+    public static function seesIndicators(User $user): bool
+    {
+        return self::seesSystemIndicators($user) || (TenantContext::isSet() && GapSummaryTable::seesRealNumbers($user, TenantContext::getOrganizationId()));
     }
 
     /** Người thẩm định thấy nhu cầu của nhiều tổ chức, thay vì chỉ tổ chức của mình. */

@@ -11,6 +11,12 @@ return [
     /* Số năm làm nghề tối thiểu để người có tay nghề nhưng không có văn bằng được tính là lao động lành nghề. */
     'skilled_min_years' => 3,
 
+    /* Tên gọi của số tổng hợp mọi đơn vị trên các trang: "Toàn hệ thống", "Toàn tỉnh", "Toàn doanh nghiệp"... */
+    'scope_label' => env('REPORTING_SCOPE_LABEL', 'Toàn hệ thống'),
+
+    /* Chỉ số có độ phủ dưới bấy nhiêu phần trăm thì ghi là chưa đại diện. */
+    'min_coverage' => 50,
+
     /* Nhắc nộp số liệu trước hạn bấy nhiêu ngày. */
     'remind_days_before' => [7, 1],
 

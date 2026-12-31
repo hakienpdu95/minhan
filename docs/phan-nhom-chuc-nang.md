@@ -5,7 +5,7 @@ policy chặn. Đổi nhóm không đổi đường dẫn, tên route, quyền h
 
 | Nhóm | Mục | Module / code |
 |---|---|---|
-| Tổng quan | Dashboard, Trang điều hành (`docs/phan-he-trang-dieu-hanh-v1.md`), Thông báo | `app/` |
+| Tổng quan | Dashboard, Trang điều hành (`docs/phan-he-trang-dieu-hanh-v1.md`), Chỉ số (`docs/de-xuat-dot-c.md`), Thông báo | `app/` |
 | Của tôi | Đồng ý của tôi; Bản sao số của tôi, Phiếu đánh giá của tôi (GĐ2) | `app/`, `Twin`, `Appraisal` |
 | Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Nạp từ file CSV, Nộp số liệu, Tiến độ thu thập, Đính chính số liệu, Cung – cầu lao động | `app/` |
 | Kết nối đào tạo | Đặt hàng đào tạo (`docs/phan-he-ket-noi-dao-tao-v1.md`) | `app/` |

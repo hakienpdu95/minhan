@@ -63,7 +63,7 @@ tên cột lạ thì từ chối cả file.
 - Danh mục năng lực hiện chỉ có dữ liệu demo; khung kỹ năng chính thức chờ Sở duyệt.
 - Mỗi tổ chức + nghề + xã + kỳ chỉ có một dòng nhu cầu, nên một mức lương và một thời điểm cần người.
 - `/dashboard/supply-demand` hiện trình độ, kỹ năng số, BHXH, nhu cầu học nghề, và so đào tạo với nhu cầu. Lương, năng lực và thời điểm cần người chưa lên bảng.
-- Tỷ lệ qua đào tạo và có bằng cấp tính trên người đã khai trình độ, không phải công thức HPI. Cần ô đang bị ẩn thì không công bố.
+- Tỷ lệ qua đào tạo và có bằng cấp tính trên lực lượng lao động đã khai trình độ, cùng công thức HPI06, HPI07 (`docs/de-xuat-dot-c.md`). Cần ô đang bị ẩn thì không công bố.
 - Các số này được lưu khi chốt kỳ (`dimension`: `qualification`, `digital`, `insurance`, `wants`, `training_jobs`, `training_fields`).
   Ở hai bảng đào tạo, `value` null của `quota`, `graduates` nghĩa là chưa có số liệu, không phải bị ẩn.
 
@@ -90,7 +90,8 @@ php artisan import:training-data equipment docs/mau-nap-csv/thiet-bi-thuc-hanh.c
 
 - Hiện trạng và mục tiêu chép nguyên văn từ Đề án. Đề án không định nghĩa tử số/mẫu số, năm nền hay cơ quan
   chủ trì từng chỉ tiêu nên các cột này để trống.
-- `indicator_values` chỉ ghi được sau `Indicator::approveFormula()` kèm văn bản phê duyệt. Đã có giá trị thì
+- `indicator_values`: tám chỉ số hệ thống tự tính được lưu lúc chốt kỳ, dạng `tracking` khi công thức chưa duyệt (`docs/de-xuat-dot-c.md`).
+  Mã khác chỉ ghi được sau `Indicator::approveFormula()` kèm văn bản phê duyệt. Đã có giá trị theo công thức được duyệt thì
   công thức bị khóa; đổi cách tính phải dùng mã mới. Áp dụng cho mọi mã, gồm HPI31.
 
 ## Lưu ý

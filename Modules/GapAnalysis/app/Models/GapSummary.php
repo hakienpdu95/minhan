@@ -26,13 +26,13 @@ class GapSummary extends Model
 
     public const FINALIZED = 'finalized';
 
-    protected $fillable = ['organization_id', 'job_position_id', 'role_profile_id', 'framework_version_id', 'version_no', 'people_count', 'created_by'];
+    protected $fillable = ['organization_id', 'job_position_id', 'role_profile_id', 'framework_version_id', 'version_no', 'people_count', 'people_assessed', 'people_meeting_min', 'created_by'];
 
     protected $attributes = ['status' => self::DRAFT, 'people_count' => 0];
 
     protected function casts(): array
     {
-        return ['version_no' => 'integer', 'people_count' => 'integer', 'finalized_at' => 'datetime', 'is_synthetic' => 'boolean'];
+        return ['version_no' => 'integer', 'people_count' => 'integer', 'people_assessed' => 'integer', 'people_meeting_min' => 'integer', 'finalized_at' => 'datetime', 'is_synthetic' => 'boolean'];
     }
 
     protected static function booted(): void

@@ -24,7 +24,7 @@ class PublishedFigures
     /** Các ô đếm người lao động, phải qua luật ẩn nhóm nhỏ. Còn lại là số do tổ chức khai. */
     private const PEOPLE = [
         'summary' => ['total', 'entered'], 'status' => true, 'formality' => true, 'qualification' => true, 'digital' => true, 'insurance' => true, 'wants' => true,
-        'gender' => true, 'area' => true, 'skilled' => true,
+        'gender' => true, 'area' => true, 'skilled' => true, 'lf_qualification' => true, 'lf_digital' => true,
     ];
 
     private const PEOPLE_METRICS = ['employed', 'unemployed', 'wants'];
@@ -60,15 +60,15 @@ class PublishedFigures
             'orders'        => ['ordered' => 'đã đặt', 'taken' => 'cơ sở đã nhận', 'trained' => 'đã đào tạo'][$key] ?? null,
             'status'        => $enum(EmploymentStatus::class),
             'formality'     => $enum(EmploymentFormality::class),
-            'qualification' => $enum(QualificationLevel::class),
-            'digital'       => $enum(DigitalSkillLevel::class),
+            'qualification', 'lf_qualification' => $enum(QualificationLevel::class),
+            'digital', 'lf_digital' => $enum(DigitalSkillLevel::class),
             'insurance'     => $enum(SocialInsurance::class),
             'gender'        => $enum(Gender::class),
             'area'          => $enum(AreaType::class),
             default         => ['yes' => 'có', 'no' => 'không'][$key] ?? null,
         } ?? $key);
         $group = ['status' => 'Tình trạng việc làm', 'formality' => 'Tính chất công việc', 'qualification' => 'Trình độ', 'digital' => 'Kỹ năng số', 'insurance' => 'Bảo hiểm xã hội',
-            'wants' => 'Nhu cầu học nghề', 'gender' => 'Giới tính', 'area' => 'Địa bàn', 'skilled' => 'Có tay nghề, không văn bằng', 'orders' => 'Đơn đặt hàng đào tạo', 'jobs' => 'Nhóm nghề', 'wards' => 'Xã, phường',
+            'wants' => 'Nhu cầu học nghề', 'gender' => 'Giới tính', 'area' => 'Địa bàn', 'skilled' => 'Có tay nghề, không văn bằng', 'lf_qualification' => 'Trình độ của lực lượng lao động', 'lf_digital' => 'Kỹ năng số của lực lượng lao động', 'orders' => 'Đơn đặt hàng đào tạo', 'jobs' => 'Nhóm nghề', 'wards' => 'Xã, phường',
             'matches' => 'Nghề', 'skills' => 'Năng lực yêu cầu', 'training_jobs' => 'Đào tạo theo nhóm nghề', 'training_fields' => 'Học nghề theo lĩnh vực'][$dimension] ?? null;
         $what = ['employed' => 'đang làm việc', 'unemployed' => 'đang tìm việc', 'demand' => 'cần tuyển', 'needed' => 'cần tuyển', 'advanced' => 'yêu cầu từ L3', 'confirmed' => 'cần tuyển, đã xác nhận',
             'quota' => 'chỉ tiêu tuyển sinh', 'graduates' => 'tốt nghiệp', 'wants' => 'muốn học'][$metric] ?? null;

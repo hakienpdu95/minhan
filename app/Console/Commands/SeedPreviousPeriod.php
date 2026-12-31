@@ -12,6 +12,7 @@ use App\Models\TrainingEquipment;
 use App\Models\TrainingOffering;
 use App\Models\TrainingOrder;
 use App\Models\User;
+use App\Services\IndicatorRecorder;
 use App\Shared\Tenancy\Models\Organization;
 use DomainException;
 use Illuminate\Console\Command;
@@ -100,13 +101,13 @@ class SeedPreviousPeriod extends Command
             || TrainingOrder::where($id)->exists() || ImportBatch::where($id)->exists() || TrainingEquipment::withoutTenant()->where($id)->exists()
             || RecruitmentDemand::withoutTenant()->where($id)->where('data_source_id', '!=', $source)->exists()
             || TrainingOffering::withoutTenant()->where($id)->where('data_source_id', '!=', $source)->exists()
-            || DB::table('indicator_values')->where($id)->exists();
+            || DB::table('indicator_values')->where($id)->where('data_source_id', '!=', DataSource::where('code', IndicatorRecorder::SOURCE)->value('id'))->exists();
         $foreign && throw new DomainException('Kỳ ' . self::CODE . ' có số liệu hoặc đơn do người dùng thêm, chưa gỡ gì.');
 
         DB::table('period_correction_items')->whereIn('correction_id', DB::table('period_corrections')->where($id)->select('id'))->delete();
         $snapshots = DB::table('reporting_period_snapshots')->where($id)->pluck('id');
         DB::table('reporting_period_snapshot_values')->whereIn('snapshot_id', $snapshots)->delete();
-        foreach (['period_corrections', 'period_submissions', 'reporting_period_snapshots', 'labor_profiles', 'recruitment_demands', 'training_offerings'] as $table) {
+        foreach (['indicator_values', 'period_corrections', 'period_submissions', 'reporting_period_snapshots', 'labor_profiles', 'recruitment_demands', 'training_offerings'] as $table) {
             DB::table($table)->where($id)->delete();
         }
         DB::table('reporting_periods')->where('id', $period->id)->delete();

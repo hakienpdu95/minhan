@@ -13,7 +13,7 @@
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
     <div>
         <h1 class="text-2xl font-bold text-base-content">Trang điều hành</h1>
-        <p class="text-sm text-base-content/60 mt-0.5">Bức tranh nhân lực toàn tỉnh @if ($period)· {{ $period->name }} · <span class="badge badge-sm whitespace-nowrap {{ $period->status->badgeClass() }}">{{ $period->status->label() }}</span>@endif</p>
+        <p class="text-sm text-base-content/60 mt-0.5">{{ config('reporting.scope_label') }} @if ($period)· {{ $period->name }} · <span class="badge badge-sm whitespace-nowrap {{ $period->status->badgeClass() }}">{{ $period->status->label() }}</span>@endif</p>
     </div>
     @if ($period)
     <div class="flex flex-wrap items-end gap-2">
@@ -23,6 +23,7 @@
     @else
     <span class="text-xs text-base-content/70 self-center">Chốt kỳ xong mới tải được báo cáo.</span>
     @endif
+    @if ($url = \App\Support\Navigation::link('backend.indicators.index', auth()->user(), ['period' => $period->id]))<a href="{{ $url }}" class="btn btn-outline btn-sm">Chỉ số</a>@endif
     <form method="GET"><label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Kỳ báo cáo</span>
         <select name="period" class="select select-bordered select-sm" onchange="this.form.submit()">
             @foreach ($periods as $item)<option value="{{ $item->id }}" @selected($item->is($period))>{{ $item->code }} ({{ $item->status->label() }})</option>@endforeach
@@ -51,7 +52,7 @@
         ['Cần tuyển', $number($now['demand']), 'Đã xác nhận ' . $number($now['confirmed']), $trend('demand')],
         ['Đang tìm việc', $number($now['seeking']), 'Trong ' . $number($now['total']) . ' hồ sơ lao động', $trend('seeking')],
         ['Còn thiếu', $now['shortage'] === null ? 'Không có số' : $number($now['shortage']), $now['short_jobs'] === null ? 'Kỳ này không lưu số theo từng nghề' : "Ở {$now['short_jobs']} nghề" . ($now['hidden_jobs'] ? ", chưa kể {$now['hidden_jobs']} nghề bị ẩn số" : ''), $trend('shortage')],
-        ['Lao động qua đào tạo', $rate($now['trained_rate']), 'Trong số người đã khai trình độ', $trend('trained_rate', true)],
+        ['Lao động qua đào tạo', $rate($now['trained_rate']), $now['trained_rate'] === null && $now['labor_missing'] ? 'Kỳ này chưa lưu đủ chi tiết để tính' : 'Trong lực lượng lao động đã khai trình độ', $trend('trained_rate', true)],
     ];
 @endphp
 @if ($data['tally'])<p class="text-sm mb-3"><b>Hồ sơ lao động.</b> {{ $data['tally'] }}. Số tổng hợp chỉ gồm hồ sơ đã xác nhận.</p>@endif

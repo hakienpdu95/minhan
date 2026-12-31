@@ -61,7 +61,7 @@
                     @else{{ $row['status']->label() }}@endif</td>
                 <td class="text-right whitespace-nowrap">
                     @if ($row['person_id'] && ! $row['dropped'] && auth()->user()->can('create', \Modules\Evidence\Models\Evidence::class))<a href="{{ route('backend.evidences.create', ['person_id' => $row['person_id']]) }}" class="btn btn-ghost btn-xs">Nộp chứng nhận</a>@endif
-                    @if ($learners['canGrade'] && ! $row['dropped'])<form method="POST" action="{{ route('backend.training-orders.participants.update', [$order, $row['id']]) }}" class="inline" onsubmit="return askNote(this, 'Lý do thôi học:', true)">@csrf @method('PUT')<input type="hidden" name="status" value="dropped_out"><input type="hidden" name="note"><button class="btn btn-ghost btn-xs text-error">Thôi học</button></form>@endif
+                    @if ($learners['canGrade'] && $row['status'] === \App\Enums\ParticipantStatus::Enrolled)<form method="POST" action="{{ route('backend.training-orders.participants.update', [$order, $row['id']]) }}" class="inline" onsubmit="return askNote(this, 'Lý do thôi học:', true)">@csrf @method('PUT')<input type="hidden" name="status" value="dropped_out"><input type="hidden" name="note"><button class="btn btn-ghost btn-xs text-error">Thôi học</button></form>@endif
                 </td>
             </tr>
             @empty

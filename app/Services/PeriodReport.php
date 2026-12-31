@@ -10,6 +10,7 @@ use App\Enums\Gender;
 use App\Enums\QualificationLevel;
 use App\Enums\ReportingPeriodStatus;
 use App\Enums\SocialInsurance;
+use App\Models\IndicatorValue;
 use App\Models\ReportingPeriod;
 use DomainException;
 use OpenSpout\Common\Entity\Cell;
@@ -29,7 +30,7 @@ class PeriodReport
 
     public const NONE = '–';
 
-    public function __construct(private readonly ExecutiveOverview $overview, private readonly SupplyDemandReport $report) {}
+    public function __construct(private readonly ExecutiveOverview $overview, private readonly SupplyDemandReport $report, private readonly IndicatorBoard $board) {}
 
     public static function available(ReportingPeriod $period): bool
     {
@@ -53,8 +54,8 @@ class PeriodReport
                 ['Đang làm việc', $this->people($report['status'][EmploymentStatus::Employed->value])],
                 ['Đang tìm việc', $this->people($now['seeking'])],
                 ['Tỷ lệ tìm việc trong số người làm việc và tìm việc (%)', $this->known($now['rate'])],
-                ['Lao động qua đào tạo, trong số người đã khai trình độ (%)', $this->known($now['trained_rate'])],
-                ['Có bằng cấp, chứng chỉ, trong số người đã khai trình độ (%)', $this->known($report['certified_rate'])],
+                ['Lao động qua đào tạo, trong lực lượng lao động đã khai trình độ (%)', $this->known($now['trained_rate'])],
+                ['Có bằng cấp, chứng chỉ, trong lực lượng lao động đã khai trình độ (%)', $this->known($report['certified_rate'])],
                 ['Cần tuyển', $now['demand']],
                 ['Cần tuyển, đã xác nhận', $now['confirmed']],
                 ['Còn thiếu, cộng các nghề đang thiếu', $this->known($now['shortage'])],
@@ -69,6 +70,7 @@ class PeriodReport
                 ['Kỳ', 'Hồ sơ', 'Đang tìm việc', 'Cần tuyển', 'Còn thiếu', 'Tỷ lệ tìm việc (%)', 'Qua đào tạo (%)', 'Chỉ tiêu đào tạo', 'Đã đào tạo theo đơn'],
                 array_map(fn ($row) => [$row['period']->code, $this->people($row['total']), $this->people($row['seeking']), $row['demand'], $this->known($row['shortage']),
                     $this->known($row['rate']), $this->known($row['trained_rate']), $this->known($row['quota']), $this->known($row['orders']['trained'] ?? null)], array_values(array_filter($data['history'], fn ($row) => $row['frozen'])))),
+            $this->indicators($period),
             ...$this->laborSections($report),
             $this->supplyDemand('Theo nhóm nghề', 'Cung – cầu theo nhóm nghề', 'Người đang tìm việc tính theo nghề họ muốn làm.', 'Nhóm nghề', $report['jobs'], true),
             ...($report['matches'] === null ? [] : [
@@ -89,7 +91,7 @@ class PeriodReport
             'Số liệu thử nghiệm: hồ sơ lao động trong hệ thống hiện là dữ liệu giả lập, không dùng làm số liệu chính thức.',
             'Số đã lưu lúc chốt kỳ ' . $period->locked_at->format('d/m/Y H:i') . '.',
             '"' . self::HIDDEN . '" là nhóm dưới ' . config('reporting.min_cell_size') . ' người, hoặc nhóm ẩn thêm để không suy ngược ra được. "' . self::NONE . '" là chưa tính được hoặc kỳ đó không lưu số.',
-            'Đây là số vận hành, chưa phải chỉ tiêu HPI chính thức.',
+            'Trừ bảng Chỉ số, đây là số vận hành, chưa phải chỉ tiêu HPI chính thức. Bảng Chỉ số chỉ gồm chỉ số có công thức đã phê duyệt lúc chốt kỳ.',
         ];
     }
 
@@ -123,6 +125,22 @@ class PeriodReport
             : new NumericCell($value, (new Style())->setFormat(is_float($value) ? '0.0' : '#,##0'));
     }
 
+    /** Chỉ lấy chỉ số có công thức đã phê duyệt lúc chốt kỳ; số theo dõi chỉ xem được trên trang Chỉ số. */
+    private function indicators(ReportingPeriod $period): array
+    {
+        $items    = $this->board->system($period);
+        $approved = array_filter($items, fn ($item) => $item['status'] === IndicatorValue::APPROVED && $item['state'] !== IndicatorBoard::MISSING);
+        $note     = match (true) {
+            array_column($items, 'state', 'state') === [IndicatorBoard::MISSING => IndicatorBoard::MISSING] => 'Kỳ này chốt trước khi có phần chỉ số: chưa lưu đủ chi tiết để tính.',
+            $approved === [] => 'Chưa có chỉ số nào được phê duyệt công thức lúc chốt kỳ. Số theo dõi xem ở trang Chỉ số.',
+            default          => 'Chỉ gồm chỉ số có công thức đã phê duyệt lúc chốt kỳ.',
+        };
+
+        return $this->section('Chỉ số', 'Chỉ số có công thức đã phê duyệt', $note, ['Chỉ số', 'Giá trị', 'Đơn vị tính', 'Độ phủ (%)', 'Loại số liệu', 'Văn bản phê duyệt'], array_map(fn ($item) => [
+            "{$item['name']} ({$item['code']})", $item['value'] === null ? ($item['state'] === IndicatorBoard::HIDDEN ? self::HIDDEN : self::NONE) : (float) $item['value'], $item['unit'], $this->known($item['coverage']),
+            $item['sample'] ? 'Số mẫu' : 'Số thật', $item['approval_ref'] ?? self::NONE], array_values($approved)));
+    }
+
     private function laborSections(array $report): array
     {
         $groups = ['Tình trạng việc làm' => [$report['status'], EmploymentStatus::cases()], 'Hình thức việc làm của người đang làm' => [$report['formality'], EmploymentFormality::cases()]];
@@ -150,7 +168,7 @@ class PeriodReport
             }
         }
 
-        return [$this->section('Lao động', 'Cơ cấu lao động', $report['profile'] === null ? 'Kỳ này chốt trước khi hệ thống lưu số về trình độ, kỹ năng số, BHXH.' : 'Theo thông tin người lao động khai.', ['Nhóm', 'Cách chia', 'Số người'], $rows)];
+        return [$this->section('Lao động', 'Cơ cấu lao động', $report['profile'] === null ? 'Kỳ này chốt trước khi hệ thống lưu số về trình độ, kỹ năng số, BHXH.' : 'Theo thông tin người lao động khai.' . ($report['labor_force'] ? ' Trình độ và kỹ năng số chỉ tính người đang làm việc hoặc đang tìm việc.' : ''), ['Nhóm', 'Cách chia', 'Số người'], $rows)];
     }
 
     /** Số gốc luôn đi cùng số sau đính chính, để người đọc bản cũ đối chiếu được. */
