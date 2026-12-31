@@ -9,7 +9,6 @@ return [
         P::EVIDENCE_CRUD->value,
         P::TWIN_VIEW->value,
         P::CONSENT_MANAGE->value,
-        P::GAP_DEV_VIEW_OWN->value,
     ],
 
     R::OrgManager->value => [
