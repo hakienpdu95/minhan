@@ -35,6 +35,13 @@
 </div>
 @endif
 
+    @if ($cycle)
+    <div class="alert py-2 px-4 mb-4 text-sm flex flex-wrap justify-between gap-2">
+        <span>Chỉ hiện người trong đợt <strong>{{ $cycle->name }}</strong>.</span>
+        <span class="flex gap-3"><a href="{{ route('backend.appraisal-cycles.dashboard', $cycle) }}" class="link">Về đợt đánh giá</a><a href="{{ route('backend.gap-analyses.index') }}" class="link">Bỏ lọc</a></span>
+    </div>
+    @endif
+
 <dialog id="run_analysis_modal" class="modal">
     <div class="modal-box max-w-md">
         <h3 class="font-semibold text-lg mb-4">Chạy phân tích khoảng cách</h3>

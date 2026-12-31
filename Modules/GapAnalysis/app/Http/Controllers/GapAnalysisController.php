@@ -7,6 +7,7 @@ use App\Support\AreaScope;
 use App\Support\TwinConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\GapAnalysis\Actions\RunGapAnalysisAction;
 use Modules\GapAnalysis\Models\GapAnalysis;
 use Modules\GapAnalysis\Queries\ListEligiblePersonsHandler;
@@ -22,11 +23,14 @@ class GapAnalysisController extends Controller
     {
         $this->authorize('viewAny', GapAnalysis::class);
 
+        $cycle = $request->filled('cycle') ? AppraisalCycle::findOrFail((string) $request->query('cycle')) : null;
+        $cycle && $this->authorize('view', $cycle);
+
         $canViewAll = AreaScope::allOrganizations($request->user());
         // Chuỗi rỗng = không khớp gì: null ở hai truy vấn dưới nghĩa là không giới hạn.
         if ($canViewAll || $request->user()->can('gap_dev.manage')) {
             $organizationId  = $canViewAll ? null : (string) $request->user()->organization_id;
-            $analyses        = $handler->handle(new ListGapAnalysesQuery($organizationId));
+            $analyses        = $handler->handle(new ListGapAnalysesQuery($cycle && $canViewAll ? $cycle->organization_id : $organizationId, personIds: $cycle?->personIds()));
             $eligiblePersons = $personsHandler->handle(new ListEligiblePersonsQuery($organizationId));
         } else {
             // Người chỉ có quyền xem của mình không được thấy báo cáo hay tên của người khác.
@@ -34,7 +38,7 @@ class GapAnalysisController extends Controller
             $eligiblePersons = collect();
         }
 
-        return view('gapanalysis::reports.index', compact('analyses', 'eligiblePersons'));
+        return view('gapanalysis::reports.index', compact('analyses', 'eligiblePersons', 'cycle'));
     }
 
     public function run(

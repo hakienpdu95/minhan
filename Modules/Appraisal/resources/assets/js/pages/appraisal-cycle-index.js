@@ -8,7 +8,7 @@ function esc(v) {
 function buildColumns(canDelete, isGlobalManager) {
     const columns = [
         {
-            title: 'Tên đợt', field: 'name', minWidth: 220, sorter: 'string', frozen: true,
+            title: 'Tên đợt', field: 'name', minWidth: 170, sorter: 'string', frozen: true,
             formatter(cell) {
                 const d = cell.getRow().getData();
                 return '<a href="' + esc(d.edit_url) + '" class="font-semibold text-sm hover:text-primary transition-colors">' + esc(d.name) + '</a>';
@@ -27,21 +27,21 @@ function buildColumns(canDelete, isGlobalManager) {
 
     columns.push(
         {
-            title: 'Thời gian', field: 'start_date', width: 180, sorter: 'string', headerSort: false,
+            title: 'Thời gian', field: 'start_date', width: 200, sorter: 'string', headerSort: false,
             formatter(cell) {
                 const d = cell.getRow().getData();
                 return esc(d.start_date) + (d.end_date ? ' — ' + esc(d.end_date) : '');
             },
         },
         {
-            title: 'Trạng thái', field: 'status_value', width: 150, hozAlign: 'center', sorter: 'string',
+            title: 'Trạng thái', field: 'status_value', width: 125, hozAlign: 'center', sorter: 'string',
             formatter(cell) {
                 const d = cell.getRow().getData();
                 return '<span class="badge badge-sm ' + esc(d.status_badge) + '">' + esc(d.status_label) + '</span>';
             },
         },
         {
-            title: 'Tiến độ', field: 'progress_percent', minWidth: 180, headerSort: false,
+            title: 'Tiến độ', field: 'progress_percent', minWidth: 185, headerSort: false,
             formatter(cell) {
                 const d = cell.getRow().getData();
                 if (!d.assignments_count) {
@@ -54,7 +54,16 @@ function buildColumns(canDelete, isGlobalManager) {
             },
         },
         {
-            title: 'Thao tác', field: 'id', width: 150, hozAlign: 'center', headerSort: false, frozen: true,
+            title: 'Kết quả', field: 'result_links', minWidth: 175, headerSort: false,
+            formatter(cell) {
+                const links = cell.getValue();
+                if (!links) return '<span class="text-xs text-base-content/60">Chưa có phiếu chốt</span>';
+                return [[links.twin, 'Bản sao số'], [links.gap, 'Khoảng cách']].filter(([url]) => url)
+                    .map(([url, label]) => '<a href="' + esc(url) + '" class="link text-xs">' + label + '</a>').join(' · ');
+            },
+        },
+        {
+            title: 'Thao tác', field: 'id', width: 130, hozAlign: 'center', headerSort: false, frozen: true,
             formatter(cell) {
                 const d = cell.getRow().getData();
                 let html = '<div class="flex items-center justify-center gap-1">';

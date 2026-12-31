@@ -24,6 +24,7 @@ use Modules\Appraisal\Queries\ListEligibleSubjectsQuery;
 use Modules\Appraisal\Queries\ResolveSubjectRoleProfileHandler;
 use Modules\Appraisal\Queries\ResolveSubjectRoleProfileQuery;
 use Modules\Appraisal\Support\AppraisalReadiness;
+use Modules\Appraisal\Support\CycleResults;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\RoleProfile;
@@ -114,6 +115,10 @@ class AppraisalCycleController extends Controller
             'matrix'             => $data['matrix'],
             'overdue'            => $data['overdue'],
             'insufficientStats'  => $data['insufficient_stats'],
+            'results'            => CycleResults::byPerson($appraisal_cycle),
+            'links'              => CycleResults::links($appraisal_cycle, request()->user()),
+            // Phân tích chạy theo đơn vị của người bấm, nên chỉ mời bấm khi đó đúng là đơn vị của đợt.
+            'canAnalyze'         => request()->user()->can('gap_dev.manage') && request()->user()->organization_id === $appraisal_cycle->organization_id,
         ]);
     }
 
