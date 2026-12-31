@@ -4,6 +4,7 @@ namespace Modules\CompetencyFramework\Actions;
 
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 
@@ -34,6 +35,8 @@ class CreateNewFrameworkVersionAction
                     'sort_order'            => $frameworkCompetency->sort_order,
                 ]);
             }
+
+            ActivityLogger::record('competency', 'framework.version_created', $newFramework, ['actor_id' => auth()->id(), 'code' => $framework->code, 'from' => $framework->version, 'version' => $newVersion]);
 
             return $newFramework;
         });

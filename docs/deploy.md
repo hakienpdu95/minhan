@@ -916,6 +916,18 @@ Bản này chuyển hệ thống sang giờ Việt Nam và cộng 7 tiếng cho 
 3. `bash deploy.sh --with-migrations`
 4. Khởi động lại Horizon và queue worker.
 
+### Khóa tài khoản mẫu
+
+Trên production, mọi tài khoản `@demo.test` (cả nhóm `mau-*` của `sample:core-twin`) không đăng nhập được, dù trạng thái đang hoạt động. Nếu chép CSDL có dữ liệu mẫu lên máy thật thì vẫn nên khóa hẳn:
+
+```bash
+php artisan accounts:lock-demo          # 10 tài khoản mẫu theo vai trò; báo còn bao nhiêu tài khoản mẫu khác đăng nhập được
+php artisan accounts:lock-demo --all    # khóa thêm nhóm mau-*, tức mọi tài khoản @demo.test
+php artisan accounts:lock-demo --all --unlock   # mở lại
+```
+
+Lệnh xóa luôn phiên đăng nhập của các tài khoản đó và ghi nhật ký. Thêm `--force` để không hỏi lại.
+
 ### Quyền tạo trigger khi bật binlog
 
 Migration tạo trigger để khóa kỳ đã chốt, khung năng lực đã ban hành và bản chụp hồ sơ vị trí. Từ bước vận hành kỳ (migration `2027_01_01_01…`) có thêm trigger trên `persons` (chặn chuỗi gộp), `period_submissions`, `period_corrections` và `period_correction_items`. Migration `2027_01_02_010700` thêm trigger trên `scoring_rule_versions` và `rule_version_definitions` (khóa trọng số chấm điểm khi phiên bản rời bản nháp). Tài khoản chạy migration cần quyền `TRIGGER` trên CSDL (đã có trong `GRANT ALL PRIVILEGES`).

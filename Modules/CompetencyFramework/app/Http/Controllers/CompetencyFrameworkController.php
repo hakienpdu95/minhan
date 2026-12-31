@@ -8,8 +8,10 @@ use Closure;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\CompetencyFramework\Actions\CreateNewFrameworkVersionAction;
 use Modules\CompetencyFramework\Actions\DestroyCompetencyFrameworkAction;
 use Modules\CompetencyFramework\Actions\StoreCompetencyFrameworkAction;
@@ -176,7 +178,13 @@ class CompetencyFrameworkController extends Controller
                 $data['organization_id'] = CompetencyFramework::ownerId($data['owner']);
                 unset($data['owner']);
             }
-            $competency_framework->update($data);
+            DB::transaction(function () use ($competency_framework, $data) {
+                $competency_framework->fill($data);
+                $to   = $competency_framework->getDirty();
+                $from = array_intersect_key($competency_framework->getRawOriginal(), $to);
+                $competency_framework->save();
+                $to && ActivityLogger::record('competency', 'framework.updated', $competency_framework, ['actor_id' => auth()->id(), 'from' => $from, 'to' => $to]);
+            });
         });
     }
 
