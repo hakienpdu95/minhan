@@ -101,7 +101,7 @@ class BusinessAdminScopeTest extends TestCase
         $manager = $this->user('quan-ly-1');
         $agency  = $this->unit(SeedCoreTwin::AGENCY);
         $manager->person->memberships()->create(['organization_id' => $agency->id, 'role_id' => $manager->person->memberships()->value('role_id'), 'effective_from' => now()->subDay(), 'status' => 'active']);
-        $cycle = AppraisalCycle::where('organization_id', $agency->id)->firstOrFail();
+        $cycle = AppraisalCycle::where('organization_id', $agency->id)->has('assignments')->firstOrFail();
         $node  = TwinStateNode::where('organization_id', $agency->id)->firstOrFail();
         $task  = AppraisalAssignment::where('cycle_id', $cycle->id)->has('form')->firstOrFail();
         $task->forceFill(['assessor_person_id' => $manager->person->id])->saveQuietly();

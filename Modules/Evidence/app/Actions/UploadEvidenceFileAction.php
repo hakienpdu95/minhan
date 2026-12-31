@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\ActivityLog\Core\ActivityLogger;
+use Modules\Evidence\Data\StoreEvidenceCriterionMappingData;
 use Modules\Evidence\Data\UploadEvidenceFileData;
 use Modules\Evidence\Enums\EvidenceIntakeStatus;
 use Modules\Evidence\Enums\EvidenceSourceCategory;
@@ -17,6 +18,7 @@ use Modules\Evidence\Enums\EvidenceVerificationStatus;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceSource;
 use Modules\Evidence\Support\EvidenceSubmissionPolicy;
+use Modules\Evidence\Support\SubmissionGuide;
 
 class UploadEvidenceFileAction
 {
@@ -34,6 +36,9 @@ class UploadEvidenceFileAction
             throw new DomainException('Tổ chức chỉ cho chính chủ nộp minh chứng của mình.');
         }
         TwinConsent::assert($person->id, $organizationId);
+        if ($data->criterion_id !== null && ! SubmissionGuide::covers($person->groupIds(), $organizationId, $data->criterion_id)) {
+            throw new DomainException('Năng lực đã chọn không thuộc yêu cầu của vị trí đang giữ. Hãy chọn lại hoặc để trống.');
+        }
         $resubmittedFromId = $this->resolveResubmittedFrom($person, $organizationId, $data->resubmitted_from_evidence_id);
 
         return DB::transaction(function () use ($person, $organizationId, $data, $resubmittedFromId, $submitter) {
@@ -58,6 +63,11 @@ class UploadEvidenceFileAction
 
             foreach ($data->files as $upload) {
                 AttachEvidenceFileAction::run($evidence, $upload);
+            }
+
+            // Chỉ là đề xuất của người nộp: dùng được để chấm sau khi người xác minh đồng ý.
+            if ($data->criterion_id !== null) {
+                app(StoreEvidenceCriterionMappingAction::class)->handle($evidence, $submitter, new StoreEvidenceCriterionMappingData($data->criterion_id));
             }
 
             ActivityLogger::record('evidence', 'uploaded', $evidence, ['files' => $evidence->files()->count(), 'resubmitted_from' => $resubmittedFromId]);

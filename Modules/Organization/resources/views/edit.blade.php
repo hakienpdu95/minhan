@@ -192,8 +192,7 @@
                             <span class="label-text-alt text-xs text-base-content/40">Không bắt buộc</span>
                         </label>
                         <textarea name="description"
-                                  class="jodit-editor textarea textarea-bordered textarea-sm w-full"
-                                  data-jodit-preset="compact">{{ old('description', $organization->description) }}</textarea>
+                                  rows="4" class="textarea textarea-bordered textarea-sm w-full">{{ old('description', $organization->description) }}</textarea>
                     </div>
 
                     <div class="flex justify-end pt-2">
@@ -416,7 +415,6 @@
     @vite([
         'resources/js/modules/toastify.js',
         'resources/js/modules/tom-select.js',
-        'resources/js/modules/jodit.js',
         'Modules/Organization/resources/assets/js/organization.js',
     ], 'build/backend')
 @endpush

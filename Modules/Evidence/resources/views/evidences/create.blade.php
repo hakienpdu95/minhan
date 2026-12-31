@@ -1,153 +1,189 @@
 @extends('layouts.backend')
-@section('title', 'Tải lên minh chứng')
+@section('title', 'Nộp minh chứng năng lực')
+
+@php
+    $fixedOrganization = $organizations->count() === 1 ? $organizations->first() : null;
+    $maySubmit         = $consented->isNotEmpty() || $ownersWithConsent !== [];
+    $category          = old('evidence_category', $resubmitOf?->evidence_category->value);
+    $source            = old('source_category', $resubmitOf?->source->source_category->value);
+@endphp
 
 @section('content')
+<div class="max-w-3xl">
 
-<div class="flex items-center justify-between mb-6">
+<div class="flex items-start justify-between gap-4 mb-5">
     <div>
-        <h1 class="text-2xl font-bold text-base-content">Tải lên minh chứng mới</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">Một minh chứng có thể gồm nhiều tệp — mỗi tệp được kiểm tra định dạng và sinh checksum riêng</p>
+        <h1 class="text-2xl font-bold text-base-content">Nộp minh chứng năng lực</h1>
+        <p class="text-sm text-base-content/70 mt-1">Minh chứng cho thấy bạn làm được việc ở mức nào, là căn cứ để chấm năng lực theo vị trí đang giữ.</p>
+        <p class="text-sm text-base-content/70 mt-1">Sau khi nộp: hệ thống kiểm tra tệp, người xác minh của đơn vị duyệt, rồi người đánh giá mới dùng để chấm.</p>
     </div>
-    <a href="{{ route('backend.evidences.index') }}" class="btn btn-ghost btn-sm gap-1.5">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-        Quay lại
-    </a>
+    <a href="{{ route('backend.evidences.index') }}" class="btn btn-ghost btn-sm shrink-0">Quay lại</a>
 </div>
 
-@if($errors->any())
-<div class="alert alert-error py-3 px-4 mb-5 flex items-start gap-3 text-sm">
+@if (session('success'))
+<div class="alert alert-success py-2 px-4 mb-4 text-sm">{{ session('success') }}</div>
+@endif
+@if ($errors->any())
+<div class="alert alert-error py-3 px-4 mb-4 text-sm">
     <div>
-        <p class="font-semibold">Có {{ $errors->count() }} lỗi cần kiểm tra:</p>
-        <ul class="mt-1.5 list-disc list-inside space-y-0.5 text-xs opacity-90">
-            @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-        </ul>
+        <ul class="list-disc list-inside">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        <p class="mt-1">Tệp đã chọn không được giữ lại, hãy chọn lại tệp.</p>
     </div>
 </div>
 @endif
 
-@if($resubmitOf)
-<div class="alert bg-warning/10 border border-warning/30 py-3 px-4 mb-5 text-sm">
+@if ($resubmitOf)
+<div class="alert alert-warning py-3 px-4 mb-4 text-sm">
     <div>
-        <p class="font-semibold">🔁 Đang nộp lại cho minh chứng bị từ chối: "{{ $resubmitOf->title }}"</p>
-        @if($resubmitOf->verification->verification_status->value === 'rejected')
-        <p class="mt-1 text-xs opacity-80">Lý do từ chối: "{{ $resubmitOf->stateTransitions()->latest('transitioned_at')->first()?->transition_reason }}"</p>
+        <p class="font-semibold">Nộp lại cho "{{ $resubmitOf->title }}"</p>
+        @if ($reason = $resubmitOf->stateTransitions()->latest('transitioned_at')->first()?->transition_reason)<p class="mt-1">Lý do chưa được chấp nhận: {{ $reason }}</p>@endif
+        <p class="mt-1">Bản cũ vẫn được giữ trong lịch sử.</p>
+    </div>
+</div>
+@endif
+
+@if (! $maySubmit)
+<div class="card bg-base-100 shadow-sm border border-base-200">
+    <div class="card-body">
+        @if ($organizations->isEmpty())
+        <h2 class="font-semibold">Chưa nộp được: bạn chưa thuộc đơn vị nào</h2>
+        <p class="text-sm">Minh chứng luôn nộp cho một đơn vị. Hãy đề nghị đơn vị thêm bạn làm thành viên.</p>
+        @else
+        <h2 class="font-semibold">Chưa nộp được: chưa có đồng ý của bạn</h2>
+        <p class="text-sm">{{ $organizations->pluck('name')->join(', ', ' và ') }} chỉ được dùng thông tin năng lực khi bạn đã đồng ý. Hãy ký phiếu đồng ý với người phụ trách của đơn vị rồi quay lại trang này.</p>
+        <div><a href="{{ route('backend.my-consents.index') }}" class="btn btn-outline btn-sm">Xem đồng ý của tôi</a></div>
         @endif
-        <p class="mt-1 text-xs opacity-80">Bản gốc vẫn được giữ nguyên trong lịch sử — minh chứng bạn nộp ở đây sẽ là một bản ghi mới, liên kết tới bản gốc.</p>
     </div>
 </div>
-@endif
-
-<form method="POST" action="{{ route('backend.evidences.store') }}" enctype="multipart/form-data">
+@else
+<form method="POST" action="{{ route('backend.evidences.store') }}" enctype="multipart/form-data"
+      x-data="evidenceForm({{ Js::from(['guide' => $guide, 'person' => old('person_id', request('person_id')) ?? '', 'organization' => old('organization_id') ?? $consented->first()?->id ?? '', 'staffOrganization' => auth()->user()->current_organization_id, 'criterion' => old('criterion_id') ?? '']) }})">
     @csrf
-    @if($resubmitOf)
-    <input type="hidden" name="resubmitted_from_evidence_id" value="{{ $resubmitOf->id }}">
-    @endif
+    @if ($resubmitOf)<input type="hidden" name="resubmitted_from_evidence_id" value="{{ $resubmitOf->id }}">@endif
 
     <div class="card bg-base-100 shadow-sm border border-base-200">
-        <div class="card-body">
-            <h2 class="card-title text-base mb-3">Thông tin minh chứng</h2>
-            <p class="alert alert-warning py-2 px-3 mb-4 text-sm block"><strong>Chỉ tải tệp giả lập.</strong> Hệ thống chưa nhận dữ liệu thật và không tự nhận ra nội dung thật trong tệp: không tải giấy tờ, ảnh, chữ ký hay số định danh của người có thật.</p>
+        <div class="card-body space-y-5">
+            <p class="alert alert-warning py-2 px-3 text-sm block"><strong>Chỉ nộp tệp giả lập.</strong> Hệ thống chưa nhận dữ liệu thật: không nộp giấy tờ, ảnh, chữ ký hay số định danh của người có thật.</p>
 
-            <div class="space-y-4">
-                @if ($onBehalfOf !== null)
-                <div class="form-control">
-                    <label for="person_id" class="label py-0 pb-1.5"><span class="label-text font-medium">Nộp cho ai</span></label>
-                    <select id="person_id" name="person_id" class="select select-bordered select-sm w-full ts-init">
-                        <option value="">Của tôi</option>
-                        @foreach ($onBehalfOf as $owner)<option value="{{ $owner->id }}" @selected(old('person_id', request('person_id')) === $owner->id)>{{ $owner->full_name }}</option>@endforeach
-                    </select>
-                    @error('person_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                    <p class="mt-1 text-xs text-base-content/70">Đơn vị của bạn cho cán bộ nộp thay. Người nộp thay không được xác minh minh chứng đó.</p>
-                </div>
-                @endif
-                @if ($organizations->count() > 1)
-                <div class="form-control">
-                    <label for="organization_id" class="label py-0 pb-1.5"><span class="label-text font-medium">Nộp cho đơn vị <span class="text-error">*</span></span></label>
-                    <select id="organization_id" name="organization_id" @required($onBehalfOf === null) class="select select-bordered select-sm w-full">
-                        <option value="">Chọn đơn vị</option>
-                        @foreach ($organizations as $item)<option value="{{ $item->id }}" @selected(old('organization_id') === $item->id)>{{ $item->name }}</option>@endforeach
-                    </select>
-                    <p class="mt-1 text-xs text-base-content/70">Đơn vị khác không thấy và không dùng được minh chứng này. Muốn dùng ở cả hai nơi thì nộp hai lần.</p>
-                </div>
+            @if ($onBehalfOf !== null)
+            <div>
+                <label for="person_id" class="block font-medium text-sm mb-1.5">Nộp cho ai</label>
+                <select id="person_id" name="person_id" x-model="person" class="select select-bordered select-sm w-full ts-init" @required($consented->isEmpty())>
+                    <option value="">{{ $consented->isEmpty() ? 'Chọn người' : 'Của tôi' }}</option>
+                    @foreach ($onBehalfOf as $owner)<option value="{{ $owner->id }}" @selected(old('person_id', request('person_id')) === $owner->id) @disabled(! in_array($owner->id, $ownersWithConsent, true))>{{ $owner->full_name }}{{ in_array($owner->id, $ownersWithConsent, true) ? '' : ' (chưa đồng ý)' }}</option>@endforeach
+                </select>
+                <p class="mt-1 text-xs text-base-content/70">Người nộp thay không được xác minh minh chứng đó.</p>
+            </div>
+            @endif
+
+            <div @if ($onBehalfOf !== null) x-show="person === ''" @endif>
+                @if ($fixedOrganization)
+                <p class="text-sm">Đơn vị nhận: <strong>{{ $fixedOrganization->name }}</strong></p>
+                <input type="hidden" name="organization_id" value="{{ $fixedOrganization->id }}">
                 @elseif ($organizations->isNotEmpty())
-                <p class="text-sm">Nộp cho đơn vị: <strong>{{ $organizations->first()->name }}</strong></p>
-                @if ($resubmitOf)<input type="hidden" name="organization_id" value="{{ $organizations->first()->id }}">@endif
-                @elseif ($onBehalfOf === null)
-                <p class="text-sm text-error">Bạn chưa thuộc đơn vị nào nên chưa nộp minh chứng được.</p>
+                <label for="organization_id" class="block font-medium text-sm mb-1.5">Đơn vị nhận</label>
+                <select id="organization_id" name="organization_id" x-model="organization" class="select select-bordered select-sm w-full">
+                    @foreach ($organizations as $item)<option value="{{ $item->id }}" @disabled(! $consented->contains($item))>{{ $item->name }}{{ $consented->contains($item) ? '' : ' (bạn chưa đồng ý)' }}</option>@endforeach
+                </select>
+                <p class="mt-1 text-xs text-base-content/70">Chỉ đơn vị này thấy và dùng được. Muốn dùng ở nơi khác thì nộp thêm một lần.</p>
                 @endif
-                <div class="form-control">
-                    <label class="label py-0 pb-1.5">
-                        <span class="label-text font-medium">Tên minh chứng <span class="text-error">*</span></span>
-                    </label>
-                    <input type="text" name="title" value="{{ old('title') }}"
-                           class="input input-bordered input-sm w-full @error('title') input-error @enderror"
-                           placeholder="VD: Hoàn thành dự án phần mềm A" required>
-                    @error('title')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                </div>
+            </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="form-control">
-                        <label class="label py-0 pb-1.5">
-                            <span class="label-text font-medium">Loại minh chứng <span class="text-error">*</span></span>
-                        </label>
-                        <select name="evidence_category" class="select select-bordered select-sm w-full @error('evidence_category') select-error @enderror" required>
-                            <option value="" disabled selected>— Chọn loại minh chứng —</option>
-                            @foreach($evidenceCategories as $c)
-                            <option value="{{ $c['value'] }}" @selected(old('evidence_category') === $c['value'])>{{ $c['text'] }}</option>
-                            @endforeach
+            <div>
+                <label for="criterion_id" class="block font-medium text-sm mb-1.5">Chứng minh cho năng lực nào</label>
+                <template x-if="profile">
+                    <div>
+                        <select id="criterion_id" name="criterion_id" class="select select-bordered select-sm w-full" @change="criterion = $event.target.value">
+                            <option value="">Chưa rõ, để người xác minh chọn</option>
+                            <template x-for="competency in profile.competencies" :key="competency.name">
+                                <optgroup :label="competency.name">
+                                    <template x-for="item in competency.criteria" :key="item.id">
+                                        <option :value="item.id" :selected="item.id === criterion" x-text="item.label"></option>
+                                    </template>
+                                </optgroup>
+                            </template>
                         </select>
-                        @error('evidence_category')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                        <p class="mt-1 text-xs text-base-content/40">Dùng để đối chiếu với yêu cầu minh chứng của từng tiêu chí năng lực.</p>
+                        <p class="mt-1 text-xs text-base-content/70">Theo yêu cầu của vị trí <span x-text="profile.position"></span><span x-show="chosen">, năng lực <strong x-text="chosen?.name"></strong></span>. Người xác minh sẽ xác nhận lại.</p>
+                        <div x-show="suggestions.length" class="mt-2 rounded-lg bg-base-200 p-3 text-sm">
+                            <p class="font-medium">Nên nộp một trong các loại sau cho năng lực <span x-text="chosen?.name"></span></p>
+                            <ul class="list-disc list-inside mt-1"><template x-for="text in suggestions" :key="text"><li x-text="text"></li></template></ul>
+                        </div>
                     </div>
+                </template>
+                <p x-show="! profile" class="text-sm text-base-content/70">Vị trí này chưa có yêu cầu năng lực đang hiệu lực. Vẫn nộp được, người xác minh sẽ gắn năng lực sau.</p>
+            </div>
 
-                    <div class="form-control">
-                        <label class="label py-0 pb-1.5">
-                            <span class="label-text font-medium">Nguồn gốc <span class="text-error">*</span></span>
-                        </label>
-                        <select name="source_category" class="select select-bordered select-sm w-full @error('source_category') select-error @enderror" required
-                                title="Tự khai báo (tự nộp) hoặc do tổ chức chứng nhận cấp.">
-                            <option value="" disabled selected>— Chọn nguồn gốc —</option>
-                            @foreach($sourceCategories as $c)
-                            <option value="{{ $c['value'] }}" @selected(old('source_category') === $c['value'])>{{ $c['text'] }}</option>
-                            @endforeach
-                        </select>
-                        @error('source_category')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                        <p class="mt-1 text-xs text-base-content/40">Tự khai báo (tự nộp) hoặc do tổ chức chứng nhận cấp.</p>
-                    </div>
-                </div>
+            <div>
+                <label for="title" class="block font-medium text-sm mb-1.5">Tên minh chứng <span class="text-error">*</span></label>
+                <input id="title" type="text" name="title" value="{{ old('title', $resubmitOf?->title) }}" maxlength="255" required
+                       class="input input-bordered input-sm w-full @error('title') input-error @enderror" placeholder="VD: Bảng kiểm kê kho quý 3/2026 do tôi lập">
+            </div>
 
-                <div class="form-control">
-                    <label class="label py-0 pb-1.5">
-                        <span class="label-text font-medium">Tệp minh chứng <span class="text-error">*</span></span>
-                        <span class="label-text-alt text-xs text-base-content/40">Tối đa 50MB/tệp — có thể chọn nhiều tệp cho cùng 1 minh chứng</span>
+            @foreach (['evidence_category' => ['Loại minh chứng', $categories, $category], 'source_category' => ['Ai xác nhận nội dung', $sources, $source]] as $field => [$legend, $options, $chosen])
+            <fieldset>
+                <legend class="font-medium text-sm mb-1.5">{{ $legend }} <span class="text-error">*</span></legend>
+                <div class="grid sm:grid-cols-2 gap-2">
+                    @foreach ($options as $option)
+                    <label class="flex items-start gap-2.5 rounded-lg border border-base-300 p-3 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                        <input type="radio" name="{{ $field }}" value="{{ $option->value }}" class="radio radio-sm radio-primary mt-0.5" required @checked($chosen === $option->value)>
+                        <span class="text-sm"><span class="font-medium">{{ $option->label() }}</span><span class="block text-base-content/70">{{ $option->hint() }}</span></span>
                     </label>
-                    <input type="file" id="evidence-files" name="files[]" multiple>
-                    @error('files')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
-                    @error('files.*')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    @endforeach
                 </div>
+            </fieldset>
+            @endforeach
+
+            <div>
+                <label for="evidence-files" class="block font-medium text-sm mb-1.5">Tệp <span class="text-error">*</span></label>
+                <input type="file" id="evidence-files" name="files[]" multiple accept="{{ \Modules\Evidence\Support\AllowedMimeTypes::EXTENSIONS }}">
+                <p class="mt-1 text-xs text-base-content/70">{{ \Modules\Evidence\Support\AllowedMimeTypes::LABEL }}. Tối đa 10 tệp, mỗi tệp 50 MB.</p>
             </div>
         </div>
     </div>
 
-    <div class="flex justify-end gap-2 mt-5">
+    <div class="flex justify-end gap-2 mt-4">
         <a href="{{ route('backend.evidences.index') }}" class="btn btn-ghost btn-sm">Hủy</a>
-        <button type="submit" class="btn btn-primary btn-sm">Tải lên</button>
+        <button type="submit" class="btn btn-primary btn-sm">Nộp minh chứng</button>
     </div>
 </form>
+@endif
 
+</div>
 @endsection
 
+@if ($maySubmit)
+@push('styles')
+@vite(['Modules/Evidence/resources/assets/sass/evidence.scss'], 'build/backend')
+@endpush
 @push('scripts')
+@if ($onBehalfOf !== null)
+@vite(['resources/js/modules/tom-select.js', 'resources/js/modules/form-selects.js'], 'build/backend')
+@endif
 @vite(['resources/js/modules/filepond.js'], 'build/backend')
 <script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('evidenceForm', ({ guide, person, organization, staffOrganization, criterion }) => ({
+        person, organization, criterion,
+        get profile() {
+            const unit = this.person === '' ? this.organization : staffOrganization;
+            return guide.profiles[guide.targets[`${this.person}|${unit}`]] ?? null;
+        },
+        get chosen() {
+            return this.profile?.competencies.find((c) => c.criteria.some((i) => i.id === this.criterion)) ?? null;
+        },
+        get suggestions() {
+            return this.chosen?.criteria.find((i) => i.id === this.criterion).suggestions ?? [];
+        },
+    }));
+});
 document.addEventListener('DOMContentLoaded', () => {
     window.initFilePond('#evidence-files', {
-        allowMultiple: true,
         maxFiles: 10,
         maxFileSize: '50MB',
         storeAsFile: true,
-        labelIdle: 'Kéo thả tệp minh chứng vào đây hoặc <span class="filepond--label-action">Chọn tệp</span>',
+        labelIdle: 'Kéo thả tệp vào đây hoặc <span class="filepond--label-action">chọn tệp</span>',
     });
 });
 </script>
 @endpush
+@endif

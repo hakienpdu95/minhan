@@ -131,8 +131,6 @@ function initFormValidation(formSelector) {
     });
 
     form.addEventListener('submit', e => {
-        // Sync tất cả Jodit instance (nếu có) trước khi validate
-        window.JoditInstances?.forEach(ed => ed.synchronizeValues?.());
 
         let invalid = 0;
         fields().forEach(f => { if (!_validateField(f)) invalid++; });

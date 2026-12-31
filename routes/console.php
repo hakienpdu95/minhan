@@ -13,12 +13,6 @@ Artisan::command('inspire', function () {
 // Lịch chạy cho WorkflowAutomation/KcItem/Sop/JobPosting/Task/BusinessProject/KpiGoal/Survey đã
 // bị gỡ cùng các module đó (cleanup/remove-non-competency-modules).
 
-// Media: cleanup Jodit orphan images older than 24h — chạy mỗi 4h
-Schedule::command('media:cleanup-orphans')
-    ->name('media:cleanup-orphans')
-    ->everyFourHours()
-    ->onOneServer();
-
 // Passport Phase 0: auto-suspend membership đã quá contract_end_date
 Schedule::command('passport:auto-suspend-expired')
     ->name('passport:auto-suspend-expired')

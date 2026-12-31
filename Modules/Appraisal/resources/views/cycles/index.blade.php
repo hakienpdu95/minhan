@@ -13,7 +13,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
             <h1 class="text-2xl font-bold text-base-content">Đợt đánh giá năng lực</h1>
-            <p class="text-sm text-base-content/50 mt-0.5">Phân công người chấm và theo dõi tiến độ chấm điểm năng lực</p>
+            <p class="text-sm text-base-content/50 mt-0.5">Mỗi đợt gom việc chấm năng lực của nhiều người trong cùng một khoảng thời gian. Phiếu đã chốt cập nhật Bản sao số.</p>
         </div>
         <div class="flex items-center gap-2">
 

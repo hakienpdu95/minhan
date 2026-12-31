@@ -1,3 +1,5 @@
+> **Đã gỡ ngày 31/12/2026.** Không màn hình nào dùng cụm tải ảnh này. Giữ tài liệu để tham khảo; code nằm trong lịch sử git trước ngày đó.
+
 # Đặc Tả: Media Storage System — Multi-Tenant ADR + ERD
 
 > **Phiên bản:** 1.2.0  

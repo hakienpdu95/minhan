@@ -11,7 +11,7 @@
  *   5. Jodit init
  *
  * Requires globals (core bundle): initFormValidation, window.Alpine, window.Toast
- * Requires globals (lazy bundle):  initJoditAll (jodit.js), window.TomSelect (tom-select.js)
+ * Requires globals (lazy bundle):  window.TomSelect (tom-select.js)
  */
 
 import { initAllTomSelects } from '@shared/tom-select-factory.js';
@@ -57,7 +57,6 @@ document.addEventListener('DOMContentLoaded', () => {
     _setupTabGuard(form);
     _setupSlugAutoFill(form);
     initAllTomSelects(form);
-    _initJodit(form);
 });
 
 // ── Tab-aware submit guard ─────────────────────────────────────────────────
@@ -190,12 +189,4 @@ function _toSlug(str) {
         .trim()
         .replace(/\s+/g, '-')
         .replace(/-{2,}/g, '-');
-}
-
-// ── Jodit ──────────────────────────────────────────────────────────────────
-
-function _initJodit(form) {
-    if (form.querySelector('.jodit-editor') && typeof initJoditAll === 'function') {
-        initJoditAll('.jodit-editor');
-    }
 }

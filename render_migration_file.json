@@ -229,28 +229,6 @@
         "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật"
     ],
     [
-        "jodit_drafts///__///__///",
-        "organization_id///foreignUuid///__///_NULL///NULL///->constrained()->onDelete('set null')///__",
-        "user_id///foreignUuid///__///_NULL///NULL///->constrained()->onDelete('set null')///__",
-        "context_type///string///__///_NULL///NULL///__///Loại entity sẽ nhận media sau khi save",
-        "context_id///uuid///__///_NULL///NULL///__///ID entity sẽ nhận media sau khi save",
-        "__index///index///__///__///__///organization_id,user_id///__",
-        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
-        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
-        "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm"
-    ],
-    [
-        "filepond_drafts///__///__///",
-        "organization_id///foreignUuid///__///_NULL///NULL///->constrained()->onDelete('set null')///__",
-        "user_id///foreignUuid///__///_NULL///NULL///->constrained()->onDelete('set null')///__",
-        "context_type///string///__///_NULL///NULL///__///Entity type that will receive the media after form save",
-        "context_id///uuid///__///_NULL///NULL///__///Entity ID that will receive the media after form save",
-        "__index///index///__///__///__///organization_id,user_id///__",
-        "created_at///timestamp///__///_NULL///NULL///__///Thời gian tạo",
-        "updated_at///timestamp///__///_NULL///NULL///__///Thời gian cập nhật",
-        "deleted_at///timestamp///__///_NULL///NULL///__///Thời gian xóa mềm"
-    ],
-    [
         "push_subscriptions///__///__///",
         "user_id///foreignUuid///__///NOT_NULL///__///->constrained()->onDelete('cascade')///__",
         "endpoint///string///500///NOT_NULL///__///__///__",

@@ -4,6 +4,8 @@ namespace Modules\Evidence\Data;
 
 use Modules\Evidence\Enums\EvidenceCategory;
 use Modules\Evidence\Enums\EvidenceSourceCategory;
+use Modules\Evidence\Support\AllowedMimeTypes;
+use Illuminate\Validation\Rule;
 use Spatie\LaravelData\Attributes\Validation\Enum;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
@@ -21,7 +23,7 @@ class UploadEvidenceFileData extends Data
         #[Required, Enum(EvidenceCategory::class)]
         public readonly string $evidence_category,
 
-        #[Required, Enum(EvidenceSourceCategory::class)]
+        #[Required]
         public readonly string $source_category,
 
         public readonly array $files,
@@ -31,13 +33,17 @@ class UploadEvidenceFileData extends Data
 
         #[Nullable, Uuid]
         public readonly ?string $organization_id = null,
+
+        #[Nullable, Uuid]
+        public readonly ?string $criterion_id = null,
     ) {}
 
     public static function rules(): array
     {
         return [
-            'files'   => ['required', 'array', 'min:1'],
-            'files.*' => ['file', 'max:51200'],
+            'source_category' => ['required', Rule::in(array_column(EvidenceSourceCategory::forSubmitter(), 'value'))],
+            'files'           => ['required', 'array', 'min:1', 'max:10'],
+            'files.*'         => ['file', 'max:51200', AllowedMimeTypes::rule()],
         ];
     }
 
@@ -48,6 +54,9 @@ class UploadEvidenceFileData extends Data
             'evidence_category.required' => 'Vui lòng chọn loại minh chứng.',
             'source_category.required'   => 'Vui lòng chọn nguồn gốc minh chứng.',
             'files.required'             => 'Vui lòng chọn ít nhất 1 tệp minh chứng.',
+            'source_category.in'         => 'Nguồn gốc minh chứng không hợp lệ.',
+            'files.max'                  => 'Mỗi minh chứng tối đa 10 tệp.',
+            'files.*.mimetypes'          => 'Chỉ nhận ' . AllowedMimeTypes::LABEL . '.',
             'files.*.max'                => 'Mỗi tệp không được vượt quá 50MB.',
         ];
     }

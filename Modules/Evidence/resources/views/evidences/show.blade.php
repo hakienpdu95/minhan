@@ -97,7 +97,7 @@
 
                 @if($evidence->criterionMappings->isNotEmpty())
                 <div class="mt-3 pt-3 border-t border-base-200">
-                    <p class="text-xs font-medium text-base-content/50 mb-1.5">Ánh xạ vào tiêu chí năng lực</p>
+                    <p class="text-xs font-medium text-base-content/50 mb-1.5">Dùng để chứng minh năng lực</p>
                     <div class="space-y-1">
                         @foreach($evidence->criterionMappings as $mapping)
                         <div class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -107,6 +107,9 @@
                                 ({{ $mapping->criterion->proficiencyLevel->competencyVersion->competency->code }})
                                 — Mức {{ $mapping->criterion->proficiencyLevel->level_code }}
                             </span>
+                            @if($mapping->status === \Modules\Evidence\Enums\EvidenceCriterionMappingStatus::Draft && auth()->user()->can('delete', $mapping))
+                            <form method="POST" action="{{ route('backend.criterion-mappings.destroy', $mapping) }}" class="inline">@csrf @method('DELETE')<button type="submit" class="btn btn-ghost btn-xs text-error">Gỡ</button></form>
+                            @endif
                         </div>
                         @endforeach
                     </div>

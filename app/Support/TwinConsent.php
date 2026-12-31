@@ -45,6 +45,12 @@ final class TwinConsent
         return $query->whereExists(self::consents()->whereColumn('consents.person_id', $personColumn)->whereColumn('consents.organization_id', $organizationColumn));
     }
 
+    /** Những người trong danh sách đã đồng ý tại đơn vị này. @return list<string> */
+    public static function peopleIn(string $organizationId, iterable $personIds): array
+    {
+        return self::consents()->where('organization_id', $organizationId)->whereIn('person_id', $personIds)->distinct()->pluck('person_id')->all();
+    }
+
     /** @return Builder<Consent> */
     private static function consents(): Builder
     {

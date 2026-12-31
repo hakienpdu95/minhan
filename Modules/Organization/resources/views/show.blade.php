@@ -193,9 +193,7 @@
                     Mô tả
                 </h2>
 
-                <div class="text-sm text-base-content/80 rich-content leading-relaxed">
-                    {!! sanitize_rich_text($organization->description) !!}
-                </div>
+                <div class="text-sm text-base-content/80 whitespace-pre-line leading-relaxed">{{ $organization->description }}</div>
 
             </div>
         </div>

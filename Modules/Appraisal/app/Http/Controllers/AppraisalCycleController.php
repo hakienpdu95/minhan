@@ -23,6 +23,7 @@ use Modules\Appraisal\Queries\ListEligibleSubjectsHandler;
 use Modules\Appraisal\Queries\ListEligibleSubjectsQuery;
 use Modules\Appraisal\Queries\ResolveSubjectRoleProfileHandler;
 use Modules\Appraisal\Queries\ResolveSubjectRoleProfileQuery;
+use Modules\Appraisal\Support\AppraisalReadiness;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\RoleProfile;
@@ -67,7 +68,9 @@ class AppraisalCycleController extends Controller
         $isGlobalManager = AreaScope::allOrganizations($request->user());
         $organizations   = $isGlobalManager ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
 
-        return view('appraisal::cycles.create', compact('isGlobalManager', 'organizations'));
+        $readiness       = AppraisalReadiness::byOrganization($isGlobalManager ? null : $request->user()->organization_id);
+
+        return view('appraisal::cycles.create', compact('isGlobalManager', 'organizations', 'readiness') + ['organization' => $request->user()->organization]);
     }
 
     public function store(Request $request, StoreAppraisalCycleAction $action): RedirectResponse
@@ -81,7 +84,7 @@ class AppraisalCycleController extends Controller
         }
 
         return redirect()->route('backend.appraisal-cycles.edit', $cycle)
-            ->with('success', 'Đã tạo đợt đánh giá "' . $cycle->name . '".');
+            ->with('success', 'Đã tạo đợt đánh giá "' . $cycle->name . '". Bước tiếp theo: thêm phân công, mỗi phân công là một người được chấm và một người chấm.');
     }
 
     public function edit(AppraisalCycle $appraisal_cycle, ListEligibleSubjectsHandler $handler)

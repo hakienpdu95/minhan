@@ -24,6 +24,7 @@ class CompleteAppraisalFormAction
             $form->update(['status' => AppraisalFormStatus::Completed->value]);
 
             app(ProcessFormCompletionAction::class)->handle($form);
+            $form->assignment->cycle->refreshStatus();
             ActivityLogger::record('appraisal', 'form.completed', $form, ['assignment_id' => $form->assignment_id]);
         });
 
