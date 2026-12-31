@@ -4,6 +4,7 @@ namespace Modules\Appraisal\Actions;
 
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Appraisal\Data\StoreAppraisalCriterionResultData;
 use Modules\Appraisal\Enums\AppraisalAssignmentStatus;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
@@ -103,6 +104,10 @@ class StoreAppraisalCriterionResultAction
             if ($assignment->status === AppraisalAssignmentStatus::Pending) {
                 $assignment->update(['status' => AppraisalAssignmentStatus::InProgress->value]);
             }
+
+            ActivityLogger::record('appraisal', 'criterion.scored', $form, [
+                'competency_id' => $competencyId, 'criterion_id' => $criterion->id, 'score' => $result->numeric_score, 'confidence' => $result->confidence_level, 'mapping_ids' => $mappingIds,
+            ]);
 
             return $result;
         });

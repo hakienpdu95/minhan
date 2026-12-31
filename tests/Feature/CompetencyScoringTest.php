@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Membership;
 use App\Models\Person;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
 use App\Support\Navigation;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Modules\Appraisal\Actions\CompleteAppraisalFormAction;
@@ -29,6 +31,7 @@ use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceCriterionMapping;
 use Modules\Evidence\Models\EvidenceSource;
 use Modules\GapAnalysis\Actions\RunGapAnalysisAction;
+use Modules\Organization\Services\MembershipSyncService;
 use Modules\RoleProfile\Models\JobCategory;
 use Modules\RoleProfile\Models\JobPosition;
 use Modules\RoleProfile\Models\RoleProfile;
@@ -68,6 +71,9 @@ class CompetencyScoringTest extends TestCase
         $this->org        = Organization::create(['name' => 'Tổ chức thử chấm điểm', 'slug' => 'test-cham-diem']);
         $this->subject    = Person::create(['full_name' => 'Người được chấm']);
         $this->assessors  = array_map(fn ($n) => Person::create(['full_name' => "Người chấm {$n}"]), [1, 2, 3]);
+        foreach ([$this->subject, ...$this->assessors] as $person) {
+            Membership::create(['person_id' => $person->id, 'organization_id' => $this->org->id, 'role_id' => Membership::value('role_id'), 'effective_from' => now()->subDay(), 'status' => 'active']);
+        }
         $this->competency = CompetencyDomain::create(['code' => 'T-D', 'name' => 'T'])->competencies()->create(['code' => 'T-C', 'name' => 'Năng lực thử']);
         [$this->framework, $this->criteria] = $this->framework('T-F', $this->competency, $this->rule('simple_average'));
 
@@ -286,6 +292,88 @@ class CompetencyScoringTest extends TestCase
         app(VoidAppraisalFormAction::class)->handle($clean);
         $this->assertNull($this->snapshot()->numeric_score);
         $this->assertSame('insufficient_data', $this->gap());
+    }
+
+    public function test_hash_covers_the_score_and_chains_to_the_previous_snapshot(): void
+    {
+        $this->complete($this->form('self'), 5);
+        $this->complete($this->form('manager', $this->assessors[0]), 3);
+        $check = fn (TwinSnapshot $snapshot) => app(VerifySnapshotHashAction::class)->handle($snapshot);
+        $this->assertTrue($check($this->snapshot()));
+        foreach (['numeric_score' => '5.00', 'proficiency_level_id' => null, 'confidence_level' => 5, 'has_invalidated_inputs' => true, 'version_number' => 9] as $column => $value) {
+            $this->assertFalse($check($this->snapshot()->forceFill([$column => $value])), $column);
+        }
+        $changed = $this->snapshot()->load('predecessor');
+        $changed->setRelation('predecessor', $changed->predecessor->forceFill(['snapshot_hash' => str_repeat('0', 64)]));
+        $this->assertFalse($check($changed));
+        // Bản chụp có từ trước dùng cách băm cũ, vẫn kiểm tra được.
+        $old = TwinSnapshot::where('hash_version', 1)->get();
+        $this->assertNotEmpty($old);
+        $this->assertTrue($old->every($check));
+    }
+
+    public function test_database_refuses_to_change_or_delete_snapshots(): void
+    {
+        $this->complete($this->form('self'), 3);
+        $snapshot = $this->snapshot();
+        $row      = fn (string $table = 'twin_snapshots', string $key = 'id') => DB::table($table)->where($key, $snapshot->id);
+        foreach ([
+            fn () => $row()->update(['numeric_score' => 5]), fn () => $row()->update(['proficiency_level_id' => null]), fn () => $row()->update(['snapshot_hash' => 'x']),
+            fn () => $row()->update(['hash_version' => 1]), fn () => $row()->update(['deleted_at' => now()]), fn () => $row()->update(['status' => 'draft']), fn () => $row()->delete(),
+            fn () => $row('twin_snapshot_inputs', 'snapshot_id')->update(['contribution_weight' => 0]), fn () => $row('twin_snapshot_inputs', 'snapshot_id')->delete(),
+            fn () => $row('twin_snapshot_contexts', 'snapshot_id')->delete(), fn () => DB::table('twin_state_nodes')->where('id', $snapshot->state_node_id)->delete(),
+        ] as $i => $change) {
+            try {
+                $change();
+                $this->fail("Thao tác {$i} không bị chặn.");
+            } catch (QueryException $e) {
+                $this->assertStringContainsString('bat bien', $e->getMessage());
+            }
+        }
+        $this->assertSame(1, $row()->update(['status' => 'superseded']));
+        $this->expectExceptionMessage('bat bien');
+        $row()->update(['status' => 'active']);
+    }
+
+    public function test_expired_evidence_flags_the_twin_overnight(): void
+    {
+        $due  = $this->mapping('verified');
+        $part = $this->mapping('partially_verified');
+        $live = $this->mapping('verified');
+        $this->complete($this->form('self'), 3, [$due->id, $part->id, $live->id]);
+        foreach ([[$due, today()->subDay()], [$part, today()->subDay()], [$live, today()]] as [$mapping, $date]) {
+            $mapping->evidence->verification()->update(['expiry_date' => $date]);
+        }
+        $this->artisan('evidence:expire-verifications')->assertSuccessful();
+
+        $this->assertSame(['expired', 'expired', 'verified'], array_map(fn ($m) => $m->evidence->verification()->first()->verification_status->value, [$due, $part, $live]));
+        $this->assertSame([true, 2, '3.00'], [$this->snapshot()->has_invalidated_inputs, $this->snapshot()->version_number, $this->snapshot()->numeric_score]);
+        $this->assertTrue(app(VerifySnapshotHashAction::class)->handle($this->snapshot()));
+        $this->assertSame('expired', $this->gap());
+        $this->assertDatabaseHas('activity_log', ['module' => 'evidence', 'action' => 'verification.expired', 'subject_id' => $due->evidence_id]);
+        $this->artisan('evidence:expire-verifications')->assertSuccessful();
+        $this->assertSame(2, $this->snapshot()->version_number);
+    }
+
+    public function test_assignment_stays_inside_the_organization(): void
+    {
+        $outside = Person::whereHas('user', fn ($q) => $q->where('email', 'assessor@demo.test'))->first()
+            ?? app(MembershipSyncService::class)->ensurePerson(User::where('email', 'assessor@demo.test')->firstOrFail());
+        $plain   = Person::create(['full_name' => 'Người ngoài']);
+        $this->refuses('Người chấm không thuộc', fn () => $this->form('manager', $outside));
+        $this->refuses('Người chấm không thuộc', fn () => $this->form('expert', $plain));
+        $this->form('expert', $outside);
+
+        Membership::where('person_id', $this->subject->id)->update(['effective_to' => now()->subHour()]);
+        $this->refuses('Người được đánh giá không thuộc', fn () => $this->form('self'));
+        Membership::where('person_id', $this->subject->id)->update(['effective_to' => null]);
+
+        $own = $this->profile;
+        $this->profile = RoleProfile::where('organization_id', '!=', $this->org->id)->where('status', 'active')->firstOrFail();
+        $this->refuses('thuộc đơn vị khác', fn () => $this->form('self'));
+        $this->profile = $own;
+        DB::table('role_profiles')->where('id', $own->id)->update(['status' => 'draft']);
+        $this->refuses('Bản nháp', fn () => $this->form('self'));
     }
 
     public function test_voiding_an_old_form_does_not_touch_a_newer_cycle(): void

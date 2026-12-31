@@ -5,6 +5,7 @@ namespace Modules\GapAnalysis\Actions;
 use App\Models\Person;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\GapAnalysis\Enums\GapAnalysisStatus;
 use Modules\GapAnalysis\Enums\GapCategory;
 use Modules\GapAnalysis\Enums\MissingRequirementType;
@@ -44,6 +45,8 @@ class RunGapAnalysisAction
             foreach ($competencies as $rpc) {
                 $this->buildItem($analysis, $person, $rpc);
             }
+
+            ActivityLogger::record('gap_analysis', 'created', $analysis, ['person_id' => $person->id, 'role_profile_id' => $roleProfile->id]);
 
             return $analysis;
         });

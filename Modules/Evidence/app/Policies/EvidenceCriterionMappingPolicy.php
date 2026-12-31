@@ -14,7 +14,7 @@ class EvidenceCriterionMappingPolicy
             return false;
         }
 
-        return $user->can(P::EVIDENCE_VERIFY->value);
+        return $user->can(P::EVIDENCE_VERIFY->value) && $mapping->evidence->isReviewableBy($user);
     }
 
     public function delete(User $user, EvidenceCriterionMapping $mapping): bool
@@ -23,6 +23,6 @@ class EvidenceCriterionMappingPolicy
             return true;
         }
 
-        return $user->can(P::EVIDENCE_VERIFY->value);
+        return $user->can(P::EVIDENCE_VERIFY->value) && $mapping->evidence->isReviewableBy($user);
     }
 }

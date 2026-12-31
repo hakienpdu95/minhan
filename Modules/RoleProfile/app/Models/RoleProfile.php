@@ -91,7 +91,7 @@ class RoleProfile extends Model
     /** Tên vị trí của phiên bản này: bản đã ban hành giữ tên lúc ban hành. */
     public function positionName(): string
     {
-        return $this->position_name_snapshot ?? $this->jobPosition->name;
+        return $this->position_name_snapshot ?? $this->jobPosition?->name ?? '—';
     }
 
     /** v1, v2… chỉ để hiển thị; sắp xếp và tính toán dùng version_no. */

@@ -3,6 +3,7 @@
 namespace Modules\Appraisal\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Person;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,17 +12,17 @@ use Modules\Appraisal\Actions\StoreAppraisalCycleAction;
 use Modules\Appraisal\Data\StoreAppraisalCycleData;
 use Modules\Appraisal\Enums\AppraisalCycleStatus;
 use Modules\Appraisal\Models\AppraisalCycle;
-use Modules\Appraisal\Queries\ListCycleDashboardHandler;
-use Modules\Appraisal\Queries\ListCycleDashboardQuery;
 use Modules\Appraisal\Queries\GetSubjectCycleScoreMatrixHandler;
 use Modules\Appraisal\Queries\GetSubjectCycleScoreMatrixQuery;
+use Modules\Appraisal\Queries\ListCycleDashboardHandler;
+use Modules\Appraisal\Queries\ListCycleDashboardQuery;
 use Modules\Appraisal\Queries\ListEligibleSubjectsHandler;
 use Modules\Appraisal\Queries\ListEligibleSubjectsQuery;
 use Modules\Appraisal\Queries\ResolveSubjectRoleProfileHandler;
 use Modules\Appraisal\Queries\ResolveSubjectRoleProfileQuery;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
+use Modules\RoleProfile\Enums\RoleProfileStatus;
 use Modules\RoleProfile\Models\RoleProfile;
-use App\Models\Person;
 
 class AppraisalCycleController extends Controller
 {
@@ -85,7 +86,7 @@ class AppraisalCycleController extends Controller
         $appraisal_cycle->load(['assignments.subject', 'assignments.assessor', 'assignments.roleProfile.jobPosition', 'assignments.form']);
 
         $eligibleSubjects = $handler->handle(new ListEligibleSubjectsQuery($appraisal_cycle));
-        $roleProfiles     = RoleProfile::query()->notRetired()->where('organization_id', $appraisal_cycle->organization_id)->with('jobPosition')->get();
+        $roleProfiles     = RoleProfile::query()->where('status', RoleProfileStatus::Active)->where('organization_id', $appraisal_cycle->organization_id)->with('jobPosition')->get();
         $frameworks       = CompetencyFramework::usableBy($appraisal_cycle->organization_id)->where('status', 'active')->get();
 
         return view('appraisal::cycles.edit', [
@@ -113,6 +114,8 @@ class AppraisalCycleController extends Controller
     public function subjectDashboard(AppraisalCycle $appraisal_cycle, Person $person, GetSubjectCycleScoreMatrixHandler $handler)
     {
         $this->authorize('view', $appraisal_cycle);
+
+        abort_unless($appraisal_cycle->assignments()->where('subject_person_id', $person->id)->exists(), 404);
 
         $data = $handler->handle(new GetSubjectCycleScoreMatrixQuery($appraisal_cycle, $person));
 

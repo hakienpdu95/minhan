@@ -1,8 +1,3 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Modules\RoleProfile\Http\Controllers\RoleProfileController;
-
-Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('roleprofiles', RoleProfileController::class)->names('roleprofile');
-});
+// Hồ sơ vị trí chỉ quản lý trên web. API tra cứu công khai sẽ khai báo ở đây khi có đặc tả liên ngành.

@@ -4,6 +4,7 @@ namespace Modules\RulesEngine\Actions;
 
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\RulesEngine\Enums\ScoringRuleVersionStatus;
 use Modules\RulesEngine\Models\ScoringRuleVersion;
 
@@ -32,6 +33,8 @@ class CreateNewRuleVersionAction
                     'value'         => $definition->value,
                 ]);
             }
+
+            ActivityLogger::record('rules', 'version.copied', $newVersion, ['from' => $ruleVersion->id, 'version' => $newVersion->version_number]);
 
             return $newVersion;
         });

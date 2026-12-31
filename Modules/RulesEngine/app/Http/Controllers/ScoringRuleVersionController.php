@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\RulesEngine\Actions\CreateNewRuleVersionAction;
 use Modules\RulesEngine\Actions\StoreScoringRuleVersionAction;
@@ -31,6 +33,8 @@ class ScoringRuleVersionController extends Controller
     public function newVersion(ScoringRuleFamily $family, ScoringRuleVersion $version, CreateNewRuleVersionAction $action): RedirectResponse
     {
         $this->authorize('update', $family);
+
+        abort_unless($version->rule_family_id === $family->id, 404);
 
         $newVersion = $this->safelyCreate(fn () => $action->handle($version));
 
@@ -62,7 +66,10 @@ class ScoringRuleVersionController extends Controller
             throw ValidationException::withMessages(['version_number' => 'Chỉ xóa được bản nháp chưa gắn với khung năng lực nào.']);
         }
 
-        $version->delete();
+        DB::transaction(function () use ($version) {
+            $version->delete();
+            ActivityLogger::record('rules', 'version.deleted', $version, ['version' => $version->version_number]);
+        });
 
         return redirect()->route('backend.scoring-rule-families.edit', $family)
             ->with('success', 'Đã xóa phiên bản quy tắc.');

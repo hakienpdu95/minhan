@@ -7,7 +7,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Evidence\Enums\EvidenceIntakeStatus;
 use Modules\Evidence\Enums\EvidenceScanResult;
 use Modules\Evidence\Models\EvidenceFile;
@@ -67,10 +69,13 @@ class ScanEvidenceFileJob implements ShouldQueue
 
         $anyInvalid = $files->contains(fn (EvidenceFile $f) => ! AllowedMimeTypes::isAllowed($f->mime_type));
 
-        $evidence->update([
-            'intake_status' => $anyInvalid
-                ? EvidenceIntakeStatus::RejectedMalware->value
-                : EvidenceIntakeStatus::FormatChecked->value,
-        ]);
+        DB::transaction(function () use ($evidence, $anyInvalid) {
+            $evidence->update([
+                'intake_status' => $anyInvalid
+                    ? EvidenceIntakeStatus::RejectedMalware->value
+                    : EvidenceIntakeStatus::FormatChecked->value,
+            ]);
+            ActivityLogger::record('evidence', "intake.{$evidence->intake_status->value}", $evidence);
+        });
     }
 }

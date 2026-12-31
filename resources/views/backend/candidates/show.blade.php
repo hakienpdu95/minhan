@@ -8,7 +8,7 @@
 <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
     <div>
         <h1 class="text-2xl font-bold">Ứng viên {{ $candidate->code }}</h1>
-        <p class="text-sm text-base-content/70 mt-0.5">{{ $profile->jobPosition?->name }} {{ $profile->version }} · {{ $profile->organization?->name }} · dự tuyển ngày {{ $candidate->applied_on->format('d/m/Y') }}</p>
+        <p class="text-sm text-base-content/70 mt-0.5">{{ $profile->positionName() }} {{ $profile->version }} · {{ $profile->organization?->name }} · dự tuyển ngày {{ $candidate->applied_on->format('d/m/Y') }}</p>
     </div>
     <div class="flex gap-2">
         <form method="POST" action="{{ route('backend.candidates.destroy', $candidate) }}" onsubmit="return confirm('Xóa ứng viên này cùng thông tin khai và kết luận?')">@csrf @method('DELETE')

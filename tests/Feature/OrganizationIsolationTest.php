@@ -1,0 +1,163 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Person;
+use App\Models\User;
+use App\Shared\Tenancy\TenantContext;
+use App\Support\EmailMask;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
+use Modules\ActivityLog\Core\ActivityLogger;
+use Modules\Appraisal\Actions\StoreAppraisalAssignmentAction;
+use Modules\Appraisal\Actions\VoidAppraisalFormAction;
+use Modules\Appraisal\Data\StoreAppraisalAssignmentData;
+use Modules\Appraisal\Models\AppraisalAssignment;
+use Modules\Appraisal\Models\AppraisalCycle;
+use Modules\Evidence\Models\Evidence;
+use Modules\Evidence\Models\EvidenceCriterionMapping;
+use Modules\Evidence\Models\EvidenceVerification;
+use Modules\GapAnalysis\Models\GapAnalysis;
+use Modules\Organization\Services\MembershipSyncService;
+use Modules\RulesEngine\Models\ScoringRuleFamily;
+use Tests\TestCase;
+
+/** Đơn vị A không xem, không sửa được dữ liệu đánh giá của đơn vị B; nhật ký hỏng thì thay đổi phải hoàn tác. */
+class OrganizationIsolationTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    private Evidence $evidence;
+
+    private Person $subject;
+
+    private AppraisalAssignment $assignment;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->subject    = Person::whereHas('user', fn ($q) => $q->where('email', 'nguyenvana@agroviet.test'))->firstOrFail();
+        $this->evidence   = Evidence::where('person_id', $this->subject->id)->firstOrFail();
+        $this->assignment = AppraisalAssignment::where('subject_person_id', $this->subject->id)->firstOrFail();
+        EvidenceVerification::where('evidence_id', $this->evidence->id)->update(['verification_status' => 'pending']);
+    }
+
+    private function user(string $email): User
+    {
+        $user = User::where('email', $email)->firstOrFail();
+        $user->forceFill(['two_factor_confirmed_at' => now()])->save();
+        app(MembershipSyncService::class)->ensurePerson($user);
+
+        return $user->fresh();
+    }
+
+    private function as(string $email): static
+    {
+        TenantContext::flush();
+
+        return $this->actingAs($this->user($email));
+    }
+
+    private function verify(): TestResponse
+    {
+        return $this->post(route('backend.evidences.verification.store', $this->evidence), ['verification_status' => 'verified', 'verification_method' => 'manual_review']);
+    }
+
+    public function test_assessor_reaches_only_own_organization_or_assigned_people(): void
+    {
+        $mapping = EvidenceCriterionMapping::where('evidence_id', $this->evidence->id)->firstOrFail();
+        $request = $this->evidence->clarificationRequests()->create(['requester_id' => $this->subject->id, 'request_type' => 'missing_file', 'title' => 'T', 'status' => 'open']);
+        $this->as('assessor@demo.test');
+        $this->get(route('backend.evidences.show', $this->evidence))->assertForbidden();
+        $this->get(route('backend.evidences.download-all', $this->evidence))->assertForbidden();
+        $this->get(route('backend.evidence-verifications.index'))->assertOk()->assertDontSee($this->evidence->title)->assertDontSee($this->subject->full_name);
+        $this->verify()->assertForbidden();
+        $this->post(route('backend.evidences.clarification-requests.store', $this->evidence), [])->assertForbidden();
+        $this->post(route('backend.evidences.criterion-mappings.store', $this->evidence), [])->assertForbidden();
+        $this->post(route('backend.criterion-mappings.reject', $mapping))->assertForbidden();
+        $this->delete(route('backend.criterion-mappings.destroy', $mapping))->assertForbidden();
+        $this->post(route('backend.clarification-requests.resolve', $request))->assertForbidden();
+        $this->post(route('backend.clarification-requests.replies.store', $request), ['content' => 'x'])->assertForbidden();
+        $this->assertSame(['pending', 'confirmed', 'open'], [$this->evidence->verification()->value('verification_status')->value, $mapping->fresh()->status->value, $request->fresh()->status->value]);
+
+        // Được giao chấm với tư cách chuyên gia ngoài đơn vị thì xem được, hủy phiếu thì thôi.
+        $form = app(StoreAppraisalAssignmentAction::class)->handle($this->assignment->cycle, new StoreAppraisalAssignmentData(
+            $this->subject->id, $this->user('assessor@demo.test')->person->id, $this->assignment->role_profile_id, 'expert', $this->assignment->form->framework_version_id, $this->assignment->cycle->end_date->format('Y-m-d'),
+        ))->form;
+        $this->get(route('backend.evidences.show', $this->evidence))->assertOk();
+        $this->assertDatabaseHas('activity_log', ['module' => 'evidence', 'action' => 'viewed', 'subject_id' => $this->evidence->id]);
+        $this->get(route('backend.evidence-verifications.index'))->assertOk()->assertSee($this->evidence->title);
+        app(VoidAppraisalFormAction::class)->handle($form->fresh());
+        $this->get(route('backend.evidences.show', $this->evidence))->assertForbidden();
+
+        $this->subject->memberships()->update(['organization_id' => $this->user('assessor@demo.test')->organization_id]); // người này chuyển sang đơn vị của người đánh giá
+        $this->as('assessor@demo.test')->get(route('backend.evidences.show', $this->evidence))->assertOk();
+    }
+
+    public function test_manager_cannot_touch_assignments_of_another_organization(): void
+    {
+        $manager = $this->user('org_manager@demo.test');
+        $cycle   = AppraisalCycle::create(['organization_id' => $manager->organization_id, 'name' => 'Đợt của A', 'start_date' => now()->subDay(), 'end_date' => now()->addMonth(), 'status' => 'active']);
+        $this->as('org_manager@demo.test');
+        $this->delete(route('backend.appraisal-cycles.assignments.destroy', [$cycle, $this->assignment]))->assertNotFound();
+        $this->delete(route('backend.appraisal-cycles.assignments.destroy', [$this->assignment->cycle, $this->assignment]))->assertForbidden();
+        $this->assertNotSoftDeleted($this->assignment);
+        $this->get(route('backend.appraisal-cycles.subjects.show', [$cycle, $this->subject]))->assertNotFound();
+
+        $data = ['subject_person_id' => $this->subject->id, 'assessor_person_id' => $this->subject->id, 'role_profile_id' => $this->assignment->role_profile_id, 'assessment_method' => 'self',
+            'framework_version_id' => $this->assignment->form->framework_version_id, 'due_date' => now()->addWeek()->format('Y-m-d')];
+        $this->post(route('backend.appraisal-cycles.assignments.store', $cycle), $data)->assertSessionHasErrors('error');
+        $this->assertSame(0, $cycle->assignments()->count());
+    }
+
+    public function test_unused_web_api_is_closed(): void
+    {
+        $this->as('business_admin@demo.test');
+        foreach (['users', 'roleprofiles'] as $path) {
+            $this->getJson("/api/v1/{$path}")->assertNotFound();
+            $this->postJson("/api/v1/{$path}")->assertNotFound();
+        }
+        $this->assertTrue(Route::has('api.users.options')); // ô chọn người dùng vẫn cần
+    }
+
+    public function test_account_log_masks_email(): void
+    {
+        $this->assertSame(['do***@x.vn', 'a***@x.vn', '***@x.vn', null], array_map(EmailMask::of(...), ['dohang@x.vn', 'ab@x.vn', 'a@x.vn', null]));
+        $user = User::where('email', 'individual@demo.test')->firstOrFail();
+        $user->update(['email' => 'nguoimoi@demo.test']);
+        $user->delete();
+        DB::transaction(fn () => ActivityLogger::record('User', 'thu', $user, ['email' => 'nguoimoi@demo.test']));
+        $logs = DB::table('activity_log')->where('subject_id', $user->id)->orderByDesc('id')->limit(3)->get();
+        $this->assertCount(3, $logs);
+        $text = $logs->toJson() . DB::table('activity_log_contexts')->orderByDesc('id')->limit(3)->get()->toJson();
+        $this->assertStringContainsString('ng***@demo.test', $text);
+        $this->assertStringNotContainsString('nguoimoi@', $text);
+        $this->assertStringNotContainsString('individual@', $text);
+    }
+
+    public function test_change_is_rolled_back_when_the_log_fails(): void
+    {
+        $this->subject->memberships()->update(['organization_id' => $this->user('assessor@demo.test')->organization_id]); // người này chuyển sang đơn vị của người đánh giá
+        $this->as('assessor@demo.test');
+        $this->withBrokenLog(fn () => $this->verify());
+        $this->assertSame('pending', $this->evidence->verification()->value('verification_status')->value);
+
+        $this->as('business_admin@demo.test');
+        $this->withBrokenLog(fn () => $this->delete(route('backend.appraisal-cycles.assignments.destroy', [$this->assignment->cycle, $this->assignment])));
+        $this->assertNotSoftDeleted($this->assignment);
+
+        $this->withBrokenLog(fn () => $this->post(route('backend.scoring-rule-families.store'), ['code' => 'T-NHATKY', 'name' => 'T']));
+        $this->assertSame(0, ScoringRuleFamily::where('code', 'T-NHATKY')->count());
+
+        $this->subject->memberships()->update(['organization_id' => $this->assignment->cycle->organization_id, 'position_id' => $this->assignment->roleProfile->job_position_id]);
+        $count = GapAnalysis::count();
+        $this->withBrokenLog(fn () => $this->post(route('backend.gap-analyses.run'), ['person_id' => $this->subject->id]));
+        $this->assertSame($count, GapAnalysis::count());
+
+        $form = $this->assignment->form;
+        $this->withBrokenLog(fn () => $this->post(route('backend.appraisal-forms.void', $form)));
+        $this->assertSame('completed', $form->fresh()->status->value);
+    }
+}

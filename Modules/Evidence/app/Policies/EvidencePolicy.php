@@ -19,7 +19,7 @@ class EvidencePolicy
             return true;
         }
 
-        return $user->can(P::RESTRICTED_EVIDENCE_VIEW->value);
+        return $user->can(P::RESTRICTED_EVIDENCE_VIEW->value) && $evidence->isReviewableBy($user);
     }
 
     public function create(User $user): bool
@@ -38,12 +38,12 @@ class EvidencePolicy
             return false;
         }
 
-        return $user->can(P::EVIDENCE_VERIFY->value);
+        return $user->can(P::EVIDENCE_VERIFY->value) && $evidence->isReviewableBy($user);
     }
 
     public function requestClarification(User $user, Evidence $evidence): bool
     {
-        return $user->can(P::CLARIFICATION_REQUEST->value);
+        return $user->can(P::CLARIFICATION_REQUEST->value) && $evidence->isReviewableBy($user);
     }
 
     public function mapToCriteria(User $user, Evidence $evidence): bool
@@ -52,6 +52,6 @@ class EvidencePolicy
             return true;
         }
 
-        return $user->can(P::EVIDENCE_VERIFY->value);
+        return $user->can(P::EVIDENCE_VERIFY->value) && $evidence->isReviewableBy($user);
     }
 }

@@ -5,6 +5,8 @@ namespace Modules\Evidence\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Evidence\Actions\StoreEvidenceCriterionMappingAction;
 use Modules\Evidence\Actions\UpdateEvidenceCriterionMappingStatusAction;
 use Modules\Evidence\Data\StoreEvidenceCriterionMappingData;
@@ -48,7 +50,10 @@ class EvidenceCriterionMappingController extends Controller
     {
         $this->authorize('delete', $mapping);
 
-        $mapping->delete();
+        DB::transaction(function () use ($mapping) {
+            $mapping->delete();
+            ActivityLogger::record('evidence', 'mapping.deleted', $mapping->evidence, ['mapping_id' => $mapping->id, 'criterion_id' => $mapping->criterion_id]);
+        });
 
         return redirect()->back()->with('success', 'Đã xóa ánh xạ.');
     }

@@ -6,6 +6,7 @@ use App\Models\Person;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Evidence\Data\VerifyEvidenceData;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceVerification;
@@ -48,6 +49,8 @@ class VerifyEvidenceAction
                 && ! in_array($fromStatus, self::INVALIDATING_STATUSES, true)) {
                 app(HandleEvidenceRevocationAction::class)->handle($evidence);
             }
+
+            ActivityLogger::record('evidence', "verification.{$data->verification_status}", $evidence, ['from' => $fromStatus, 'method' => $data->verification_method, 'expiry_date' => $data->expiry_date]);
 
             return $verification;
         });

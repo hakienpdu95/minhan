@@ -4,11 +4,13 @@ namespace Modules\Twin\Actions;
 
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Twin\Enums\TwinSnapshotStatus;
 use Modules\Twin\Models\TwinSnapshot;
 use Modules\Twin\Models\TwinSnapshotInput;
 use Modules\Twin\Models\TwinStateNode;
 use Modules\Twin\Models\TwinUpdateEvent;
+use Modules\Twin\Support\SnapshotHash;
 
 class FlagInvalidatedSnapshotAction
 {
@@ -23,32 +25,23 @@ class FlagInvalidatedSnapshotAction
         }
 
         return DB::transaction(function () use ($node, $current, $event) {
-            $flagged = TwinSnapshot::create([
-                'state_node_id'           => $node->id,
+            $flagged = $current->replicate(['snapshot_hash'])->fill([
                 'predecessor_snapshot_id' => $current->id,
                 'version_number'          => $current->version_number + 1,
                 'trigger_event_id'        => $event->id,
-                'framework_version_id'    => $current->framework_version_id,
-                'scoring_rule_version_id' => $current->scoring_rule_version_id,
-                'proficiency_level_id'    => $current->proficiency_level_id,
-                'numeric_score'           => $current->numeric_score,
-                'confidence_level'        => $current->confidence_level,
-                'snapshot_hash'           => $current->snapshot_hash,
                 'has_invalidated_inputs'  => true,
-                'status'                  => TwinSnapshotStatus::Active->value,
+                'hash_version'            => SnapshotHash::VERSION,
             ]);
+            $inputs = $current->inputs()->get()->toBase()->map(fn (TwinSnapshotInput $input) => $input->replicate(['snapshot_id']));
 
-            foreach ($current->inputs()->get() as $input) {
-                TwinSnapshotInput::create([
-                    'snapshot_id'          => $flagged->id,
-                    'input_type'           => $input->input_type,
-                    'reference_id'         => $input->reference_id,
-                    'contribution_weight'  => $input->contribution_weight,
-                ]);
-            }
+            $flagged->snapshot_hash = SnapshotHash::of($flagged, $inputs, $current->snapshot_hash);
+            $flagged->save();
+            $flagged->inputs()->saveMany($inputs);
 
             $current->update(['status' => TwinSnapshotStatus::Superseded->value]);
             $node->update(['current_snapshot_id' => $flagged->id]);
+
+            ActivityLogger::record('twin', 'snapshot.flagged', $flagged, ['person_id' => $node->person_id, 'competency_id' => $node->competency_id, 'version' => $flagged->version_number, 'event' => $event->event_type]);
 
             return $flagged;
         });

@@ -3,24 +3,26 @@
 namespace App\Models;
 
 use App\Enums\AccountLifecycleStatus;
+use App\Models\NotificationPreference;
+use App\Models\PushSubscription;
 use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
+use App\Support\EmailMask;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Models\NotificationPreference;
-use App\Models\PushSubscription;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Modules\Auth\Models\SocialAccount;
 use Modules\Organization\Models\OrganizationMember;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Permission\Traits\HasRoles;
@@ -147,11 +149,21 @@ class User extends Authenticatable implements MustVerifyEmail
             ->logOnlyDirty()
             ->dontLogEmptyChanges()
             ->setDescriptionForEvent(fn (string $event) => match ($event) {
-                'created' => "Tạo tài khoản: {$this->email}",
-                'updated' => "Cập nhật tài khoản: {$this->email}",
-                'deleted' => "Xóa tài khoản: {$this->email}",
+                'created' => "Tạo tài khoản: " . EmailMask::of($this->email),
+                'updated' => "Cập nhật tài khoản: " . EmailMask::of($this->email),
+                'deleted' => "Xóa tài khoản: " . EmailMask::of($this->email),
                 default   => $event,
             })
             ->useLogName('Auth');
+    }
+
+    /** Thư viện nhật ký gọi hàm này ngay trước khi lưu. */
+    public function beforeActivityLogged(Activity $activity, string $event): void
+    {
+        $changes = $activity->attribute_changes?->toArray() ?? [];
+        foreach ($changes as $side => $values) {
+            isset($values['email']) && $changes[$side]['email'] = EmailMask::of($values['email']);
+        }
+        $activity->attribute_changes = collect($changes);
     }
 }

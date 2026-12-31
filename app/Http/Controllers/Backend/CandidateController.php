@@ -30,8 +30,8 @@ class CandidateController extends Controller
         $profiles = $this->profiles($request)->with('jobPosition:id,name,code')->get()->sortBy('jobPosition.name');
 
         return view('backend.candidates.index', [
-            'profiles'   => $profiles, // để lọc, gồm cả bản đã thu hồi
-            'selectable' => $profiles->where('status', '!=', RoleProfileStatus::Retired),
+            'profiles'   => $profiles, // để lọc, gồm cả bản nháp đang có ứng viên mẫu và bản đã thu hồi
+            'selectable' => $profiles->where('status', RoleProfileStatus::Active),
             'profile'    => $filters['profile'] ?? null,
             'candidates' => Candidate::visibleTo($request->user())->when($filters['profile'] ?? null, fn ($q, $id) => $q->where('role_profile_id', $id))
                 ->with([...CandidateMatcher::RELATIONS, 'roleProfile.jobPosition' => fn ($q) => $q->withTrashed()])->latest('applied_on')->orderByDesc('code')->paginate(25)->withQueryString()
@@ -45,7 +45,7 @@ class CandidateController extends Controller
             'role_profile_id' => ['required', 'uuid'],
             'applied_on'      => ['required', 'date_format:Y-m-d', 'before_or_equal:today', 'after:2000-01-01'],
         ], ['role_profile_id.*' => 'Chọn vị trí dự tuyển.', 'applied_on.*' => 'Ngày dự tuyển không được sau hôm nay.']);
-        $profile   = $this->profiles($request)->notRetired()->findOrFail($data['role_profile_id']);
+        $profile   = $this->profiles($request)->where('status', RoleProfileStatus::Active)->findOrFail($data['role_profile_id']);
         $candidate = Candidate::register(['role_profile_id' => $profile->id, 'applied_on' => $data['applied_on'], 'created_by' => $request->user()->id],
             fn (Candidate $new) => ActivityLogger::record('candidate', 'created', $new));
 

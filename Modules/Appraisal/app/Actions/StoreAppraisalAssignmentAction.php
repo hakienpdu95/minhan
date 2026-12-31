@@ -2,9 +2,14 @@
 
 namespace Modules\Appraisal\Actions;
 
+use App\Enums\RoleEnum;
+use App\Models\Membership;
+use App\Models\Person;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Appraisal\Data\StoreAppraisalAssignmentData;
 use Modules\Appraisal\Enums\AppraisalAssignmentStatus;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
@@ -40,9 +45,7 @@ class StoreAppraisalAssignmentAction
             throw new \DomainException('Hạn chót phải nằm trong khoảng thời gian của đợt đánh giá.');
         }
 
-        if (RoleProfile::whereKey($data->role_profile_id)->where('status', RoleProfileStatus::Retired)->exists()) {
-            throw new \DomainException('Hồ sơ vị trí này đã thu hồi. Hãy chọn phiên bản đang hiệu lực.');
-        }
+        $this->ensureSameOrganization($cycle, $data, $method);
 
         $this->ensureFrameworkCanScore($cycle, $data);
 
@@ -71,8 +74,42 @@ class StoreAppraisalAssignmentAction
                 'status'               => AppraisalFormStatus::Draft->value,
             ]);
 
+            ActivityLogger::record('appraisal', 'assignment.created', $assignment, ['cycle_id' => $cycle->id] + $data->toArray());
+
             return $assignment;
         });
+    }
+
+    /**
+     * Người được đánh giá và hồ sơ vị trí phải thuộc đơn vị của đợt. Người chấm cũng vậy, trừ chuyên gia thẩm định:
+     * được mời từ đơn vị khác, nhưng phải có vai trò Người đánh giá, vì giao việc là cho người đó xem minh chứng.
+     */
+    private function ensureSameOrganization(AppraisalCycle $cycle, StoreAppraisalAssignmentData $data, AssessmentMethod $method): void
+    {
+        $profile = RoleProfile::findOrFail($data->role_profile_id);
+        if ($profile->organization_id !== $cycle->organization_id) {
+            throw new \DomainException('Hồ sơ vị trí này thuộc đơn vị khác với đợt đánh giá.');
+        }
+        if ($profile->status !== RoleProfileStatus::Active) {
+            throw new \DomainException("Hồ sơ vị trí này đang ở trạng thái \"{$profile->status->label()}\". Hãy chọn phiên bản đang hiệu lực.");
+        }
+
+        $members = Membership::query()->activeNow()->where('organization_id', $cycle->organization_id)
+            ->whereIn('person_id', [$data->subject_person_id, $data->assessor_person_id])->pluck('person_id');
+        if (! $members->contains($data->subject_person_id)) {
+            throw new \DomainException('Người được đánh giá không thuộc đơn vị của đợt đánh giá.');
+        }
+        if (! $members->contains($data->assessor_person_id) && ! ($method === AssessmentMethod::Expert && $this->isAssessor($data->assessor_person_id))) {
+            throw new \DomainException('Người chấm không thuộc đơn vị của đợt đánh giá. Chỉ mời được chuyên gia thẩm định có vai trò Người đánh giá từ đơn vị khác.');
+        }
+    }
+
+    /** Vai trò gán theo từng tổ chức, còn chuyên gia ở tổ chức khác, nên tra thẳng bảng gán thay vì hasRole(). */
+    private function isAssessor(string $personId): bool
+    {
+        return DB::table('model_has_roles')->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->where('roles.name', RoleEnum::Assessor->value)->where('model_type', (new User())->getMorphClass())
+            ->whereIn('model_id', Person::whereKey($personId)->whereNotNull('user_id')->select('user_id'))->exists();
     }
 
     /** Báo ngay khi giao việc, thay vì để người chấm làm xong mới biết phiếu không chốt được. */

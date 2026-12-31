@@ -29,6 +29,7 @@ class TwinSnapshot extends Model
         'numeric_score',
         'confidence_level',
         'snapshot_hash',
+        'hash_version',
         'has_invalidated_inputs',
     ];
 
@@ -52,6 +53,7 @@ class TwinSnapshot extends Model
         'numeric_score',
         'confidence_level',
         'snapshot_hash',
+        'hash_version',
         'has_invalidated_inputs',
         'status',
     ];
@@ -62,6 +64,7 @@ class TwinSnapshot extends Model
             'version_number'           => 'integer',
             'numeric_score'            => 'decimal:2',
             'confidence_level'         => 'integer',
+            'hash_version'             => 'integer',
             'has_invalidated_inputs'   => 'boolean',
             'status'                   => TwinSnapshotStatus::class,
         ];

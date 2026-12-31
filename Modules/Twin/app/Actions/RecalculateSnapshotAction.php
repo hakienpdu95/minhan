@@ -4,6 +4,7 @@ namespace Modules\Twin\Actions;
 
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
 use Modules\Appraisal\Services\CompetencyScorer;
@@ -19,6 +20,7 @@ use Modules\Twin\Models\TwinSnapshotContext;
 use Modules\Twin\Models\TwinSnapshotInput;
 use Modules\Twin\Models\TwinStateNode;
 use Modules\Twin\Models\TwinUpdateEvent;
+use Modules\Twin\Support\SnapshotHash;
 
 class RecalculateSnapshotAction
 {
@@ -53,42 +55,40 @@ class RecalculateSnapshotAction
         $result      = $scorer->score($ruleVersion, $rows);
         $level       = $result['score'] === null ? null : $this->roundDownToLevel($frameworkVersionId, $competencyId, $result['score']);
 
-        $inputIds = $rows->pluck('id')->sort()->values();
-        $hash = hash('sha256', implode('|', [$stateNode->id, ...$inputIds->all(), $ruleVersion->id]));
-
         $currentActive = TwinSnapshot::query()
             ->where('state_node_id', $stateNode->id)
             ->where('status', TwinSnapshotStatus::Active->value)
             ->first();
 
-        if ($currentActive !== null && $currentActive->snapshot_hash === $hash) {
+        $snapshot = new TwinSnapshot([
+            'state_node_id'           => $stateNode->id,
+            'predecessor_snapshot_id' => $currentActive?->id,
+            'version_number'          => ($currentActive?->version_number ?? 0) + 1,
+            'trigger_event_id'        => $event->id,
+            'framework_version_id'    => $frameworkVersionId,
+            'scoring_rule_version_id' => $ruleVersion->id,
+            'proficiency_level_id'    => $level?->id,
+            // Ghi đúng dạng CSDL lưu, để băm lúc tạo và băm lúc kiểm tra cho cùng kết quả.
+            'numeric_score'           => $result['score'] === null ? null : number_format($result['score'], 2, '.', ''),
+            'confidence_level'        => $result['confidence'],
+            'has_invalidated_inputs'  => $rows->contains(fn (AppraisalCriterionResult $row) => $this->citesInvalidEvidence($row)),
+            'hash_version'            => SnapshotHash::VERSION,
+            'status'                  => TwinSnapshotStatus::Active->value,
+        ]);
+        $inputs = $rows->map(fn (AppraisalCriterionResult $row) => new TwinSnapshotInput([
+            'input_type'          => 'appraisal_criterion_result',
+            'reference_id'        => $row->id,
+            'contribution_weight' => number_format($result['weights'][$row->id] ?? 0, 4, '.', ''),
+        ]))->toBase();
+
+        if ($currentActive !== null && SnapshotHash::content($currentActive, $currentActive->inputs()->get()) === SnapshotHash::content($snapshot, $inputs)) {
             return null;
         }
 
-        return DB::transaction(function () use ($stateNode, $currentActive, $event, $frameworkVersionId, $ruleVersion, $result, $level, $hash, $rows) {
-            $snapshot = TwinSnapshot::create([
-                'state_node_id'           => $stateNode->id,
-                'predecessor_snapshot_id' => $currentActive?->id,
-                'version_number'          => ($currentActive?->version_number ?? 0) + 1,
-                'trigger_event_id'        => $event->id,
-                'framework_version_id'    => $frameworkVersionId,
-                'scoring_rule_version_id' => $ruleVersion->id,
-                'proficiency_level_id'    => $level?->id,
-                'numeric_score'           => $result['score'],
-                'confidence_level'        => $result['confidence'],
-                'snapshot_hash'           => $hash,
-                'has_invalidated_inputs'  => $rows->contains(fn (AppraisalCriterionResult $row) => $this->citesInvalidEvidence($row)),
-                'status'                  => TwinSnapshotStatus::Active->value,
-            ]);
-
-            foreach ($rows as $row) {
-                TwinSnapshotInput::create([
-                    'snapshot_id'          => $snapshot->id,
-                    'input_type'           => 'appraisal_criterion_result',
-                    'reference_id'         => $row->id,
-                    'contribution_weight'  => $result['weights'][$row->id] ?? 0,
-                ]);
-            }
+        return DB::transaction(function () use ($stateNode, $currentActive, $snapshot, $inputs) {
+            $snapshot->snapshot_hash = SnapshotHash::of($snapshot, $inputs, $currentActive?->snapshot_hash);
+            $snapshot->save();
+            $snapshot->inputs()->saveMany($inputs);
 
             TwinSnapshotContext::create([
                 'snapshot_id'                   => $snapshot->id,
@@ -97,6 +97,8 @@ class RecalculateSnapshotAction
 
             $currentActive?->update(['status' => TwinSnapshotStatus::Superseded->value]);
             $stateNode->update(['current_snapshot_id' => $snapshot->id]);
+
+            ActivityLogger::record('twin', 'snapshot.created', $snapshot, ['person_id' => $stateNode->person_id, 'competency_id' => $stateNode->competency_id, 'version' => $snapshot->version_number, 'score' => $snapshot->numeric_score]);
 
             return $snapshot;
         });

@@ -5,6 +5,7 @@ namespace Modules\Evidence\Actions;
 use App\Models\Person;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Evidence\Data\ReplyClarificationRequestData;
 use Modules\Evidence\Enums\ClarificationRequestStatus;
 use Modules\Evidence\Models\EvidenceClarificationReply;
@@ -34,6 +35,8 @@ class ReplyClarificationRequestAction
             $request->update([
                 'status' => ClarificationRequestStatus::Answered->value,
             ]);
+
+            ActivityLogger::record('evidence', 'clarification.replied', $request->evidence, ['request_id' => $request->id, 'has_file' => $attachedFileId !== null]);
 
             return $reply;
         });

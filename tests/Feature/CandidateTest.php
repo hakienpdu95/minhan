@@ -179,6 +179,9 @@ class CandidateTest extends TestCase
         $this->post(route('backend.candidates.store'), $create)->assertNotFound(); // chưa có điều kiện nào được xác nhận
         $this->post(route('backend.role-profiles.requirements.confirm', [$this->profile, $need]))->assertSessionHasNoErrors();
         $this->get(route('backend.role-profiles.edit', $this->profile))->assertOk()->assertSee('Đại học trở lên')->assertSee('Điều kiện đầu vào');
+        $this->post(route('backend.candidates.store'), $create)->assertNotFound(); // còn là bản nháp
+        $this->get(route('backend.candidates.index'))->assertOk()->assertSee('Chưa có hồ sơ vị trí nào đang hiệu lực');
+        DB::table('role_profiles')->where('id', $this->profile->id)->update(['status' => 'active', 'position_name_snapshot' => 'Tên lúc ban hành']);
         $this->post(route('backend.candidates.store'), ['applied_on' => today()->addDay()->toDateString()] + $create)->assertSessionHasErrors('applied_on');
         $this->post(route('backend.candidates.store'), $create + ['full_name' => 'Người Thật', 'code' => 'UV-9'])->assertSessionHasNoErrors();
         $candidate = Candidate::latest()->orderByDesc('code')->firstOrFail();
@@ -189,7 +192,7 @@ class CandidateTest extends TestCase
         $this->post($claim, ['type' => 'experience'])->assertSessionHasErrors('starts_on');
         $this->post($claim, ['type' => 'certificate', 'name' => 'x', 'starts_on' => '2025-02-01', 'ends_on' => '2025-01-01'])->assertSessionHasErrors('ends_on');
         $this->post($claim, ['type' => 'education', 'education_level' => 'master', 'starts_on' => '2020-01-01'])->assertSessionHasNoErrors();
-        $this->get(route('backend.candidates.show', $candidate))->assertOk()->assertSee('Thạc sĩ')->assertSee('Đạt: 1');
+        $this->get(route('backend.candidates.show', $candidate))->assertOk()->assertSee('Thạc sĩ')->assertSee('Đạt: 1')->assertSee('Tên lúc ban hành');
         $this->get(route('backend.candidates.index', ['profile' => $this->profile->id]))->assertOk()->assertSee($candidate->code);
         $this->delete(route('backend.candidates.qualifications.destroy', [$candidate, $candidate->qualifications()->sole()]))->assertSessionHasNoErrors();
         $this->assertSame(['missing'], $this->outcomes($candidate));

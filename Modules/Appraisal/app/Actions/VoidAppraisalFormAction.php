@@ -4,6 +4,7 @@ namespace Modules\Appraisal\Actions;
 
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalForm;
 use Modules\Twin\Actions\ProcessFormVoidedAction;
@@ -25,6 +26,7 @@ class VoidAppraisalFormAction
             if ($wasCompleted) {
                 app(ProcessFormVoidedAction::class)->handle($form);
             }
+            ActivityLogger::record('appraisal', 'form.voided', $form, ['assignment_id' => $form->assignment_id, 'was_completed' => $wasCompleted]);
         });
 
         return $form;

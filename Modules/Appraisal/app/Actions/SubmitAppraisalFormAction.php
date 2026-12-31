@@ -2,7 +2,9 @@
 
 namespace Modules\Appraisal\Actions;
 
+use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Appraisal\Enums\AppraisalAssignmentStatus;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalForm;
@@ -31,12 +33,15 @@ class SubmitAppraisalFormAction
             throw new \DomainException('Còn ' . $missing->count() . ' năng lực bắt buộc chưa được chấm điểm.');
         }
 
-        $form->update([
-            'status'       => AppraisalFormStatus::Submitted->value,
-            'submitted_at' => now(),
-        ]);
+        DB::transaction(function () use ($form) {
+            $form->update([
+                'status'       => AppraisalFormStatus::Submitted->value,
+                'submitted_at' => now(),
+            ]);
 
-        $form->assignment->update(['status' => AppraisalAssignmentStatus::Submitted->value]);
+            $form->assignment->update(['status' => AppraisalAssignmentStatus::Submitted->value]);
+            ActivityLogger::record('appraisal', 'form.submitted', $form, ['assignment_id' => $form->assignment_id]);
+        });
 
         return $form;
     }

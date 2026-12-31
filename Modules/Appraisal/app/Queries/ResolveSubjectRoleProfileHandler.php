@@ -25,9 +25,9 @@ class ResolveSubjectRoleProfileHandler implements QueryHandlerInterface
 
         $roleProfile = RoleProfile::query()
             ->where('job_position_id', $positionId)
+            ->where('organization_id', $cycle->organization_id) // một vị trí có thể có hồ sơ ở nhiều tổ chức
             ->where('status', RoleProfileStatus::Active->value)
             ->with(['jobPosition', 'competencies.competency.versions.frameworkCompetencies.framework'])
-            ->orderByRaw('organization_id = ? DESC', [$cycle->organization_id]) // một vị trí có thể có hồ sơ ở nhiều tổ chức
             ->latest('effective_from')
             ->first();
 
@@ -46,7 +46,7 @@ class ResolveSubjectRoleProfileHandler implements QueryHandlerInterface
         return [
             'resolved' => [
                 'role_profile_id'      => $roleProfile->id,
-                'role_profile_label'   => ($roleProfile->jobPosition->name ?? '—') . ' (' . $roleProfile->version . ')',
+                'role_profile_label'   => $roleProfile->positionName() . ' (' . $roleProfile->version . ')',
                 'framework_version_id' => $framework?->id,
                 'framework_label'      => $framework ? ($framework->name . ' (' . $framework->version . ')') : null,
             ],

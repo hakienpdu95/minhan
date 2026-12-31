@@ -4,6 +4,7 @@ namespace Modules\Appraisal\Actions;
 
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalForm;
 use Modules\Twin\Actions\ProcessFormCompletionAction;
@@ -22,6 +23,7 @@ class CompleteAppraisalFormAction
             $form->update(['status' => AppraisalFormStatus::Completed->value]);
 
             app(ProcessFormCompletionAction::class)->handle($form);
+            ActivityLogger::record('appraisal', 'form.completed', $form, ['assignment_id' => $form->assignment_id]);
         });
 
         return $form;

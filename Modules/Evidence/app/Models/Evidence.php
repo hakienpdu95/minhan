@@ -2,14 +2,19 @@
 
 namespace Modules\Evidence\Models;
 
+use App\Models\Membership;
 use App\Models\Person;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Appraisal\Enums\AppraisalFormStatus;
+use Modules\Appraisal\Models\AppraisalAssignment;
 use Modules\Evidence\Enums\EvidenceCategory;
 use Modules\Evidence\Enums\EvidenceIntakeStatus;
 use Modules\Evidence\Enums\EvidenceVerificationStatus;
@@ -70,6 +75,26 @@ class Evidence extends Model
     public function isUsableForScoring(): bool
     {
         return in_array($this->verification?->verification_status, [EvidenceVerificationStatus::Verified, EvidenceVerificationStatus::PartiallyVerified], true);
+    }
+
+    /**
+     * Minh chứng người đánh giá được xem: của người đang thuộc đơn vị mình, hoặc của người mình được giao chấm (kể cả chuyên gia ngoài đơn vị).
+     * Chỉ xét phạm vi, không xét quyền: nơi gọi phải tự kiểm tra quyền trước. Quản trị cao nhất chỉ qua được bước đó khi đang mở truy cập khẩn cấp.
+     */
+    public function scopeReviewableBy(Builder $query, User $user): void
+    {
+        if ($user->hasRole('super-admin')) {
+            return;
+        }
+        $query->where(fn (Builder $q) => $q
+            ->whereIn('person_id', Membership::query()->activeNow()->where('organization_id', $user->current_organization_id)->select('person_id'))
+            ->orWhereIn('person_id', AppraisalAssignment::query()->where('assessor_person_id', $user->person?->id)->whereHas('cycle')
+                ->whereHas('form', fn (Builder $form) => $form->where('status', '!=', AppraisalFormStatus::Voided))->select('subject_person_id')));
+    }
+
+    public function isReviewableBy(User $user): bool
+    {
+        return self::query()->whereKey($this->getKey())->reviewableBy($user)->exists();
     }
 
     public function stateTransitions(): HasMany

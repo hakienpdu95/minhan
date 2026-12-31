@@ -4,6 +4,7 @@ namespace Modules\ActivityLog\Core;
 
 use App\Enums\AuditResult;
 use App\Shared\Tenancy\TenantContext;
+use App\Support\EmailMask;
 use Modules\ActivityLog\Data\HttpSnapshotData;
 use Modules\ActivityLog\Data\LogEntryData;
 use Modules\ActivityLog\Enums\ActorType;
@@ -81,7 +82,7 @@ final class LogEntryBuilder
     {
         if (app()->runningInConsole()) return 'system';
         $u = auth()->user();
-        if ($u) return $u->name ?? $u->email ?? "User#{$u->id}";
+        if ($u) return $u->name ?? EmailMask::of($u->email) ?? "User#{$u->id}";
         return 'guest';
     }
 
@@ -109,7 +110,7 @@ final class LogEntryBuilder
             return mb_substr($s->getActivityLabel(), 0, 255);
         }
 
-        $label = $s->name ?? $s->title ?? $s->email ?? "#{$s->getKey()}";
+        $label = $s->name ?? $s->title ?? EmailMask::of($s->email ?? null) ?? "#{$s->getKey()}";
         return mb_substr((string) $label, 0, 255);
     }
 
@@ -127,6 +128,8 @@ final class LogEntryBuilder
         array_walk_recursive($ctx, function (&$v, $k) {
             if (in_array(strtolower((string) $k), self::SENSITIVE, true)) {
                 $v = '[REDACTED]';
+            } elseif (is_string($v) && str_contains(strtolower((string) $k), 'email')) {
+                $v = EmailMask::of($v);
             }
         });
         return $ctx;

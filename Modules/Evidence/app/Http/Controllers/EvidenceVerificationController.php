@@ -23,6 +23,7 @@ class EvidenceVerificationController extends Controller
         $this->authorize('evidence.restricted_view');
 
         $evidences = $handler->handle(new ListPendingVerificationsQuery(
+            reviewer: $request->user(),
             page: max(1, (int) $request->integer('page', 1)),
         ));
 

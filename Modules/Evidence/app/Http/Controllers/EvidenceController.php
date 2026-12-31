@@ -5,18 +5,20 @@ namespace Modules\Evidence\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Modules\Organization\Services\MembershipSyncService;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Evidence\Actions\DestroyEvidenceAction;
 use Modules\Evidence\Actions\UploadEvidenceFileAction;
 use Modules\Evidence\Data\UploadEvidenceFileData;
 use Modules\Evidence\Enums\EvidenceCategory;
+use Modules\Evidence\Enums\EvidenceIntakeStatus;
 use Modules\Evidence\Enums\EvidenceSourceCategory;
 use Modules\Evidence\Enums\EvidenceVerificationStatus;
-use Modules\Evidence\Enums\EvidenceIntakeStatus;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceFile;
+use Modules\Organization\Services\MembershipSyncService;
 
 class EvidenceController extends Controller
 {
@@ -62,6 +64,8 @@ class EvidenceController extends Controller
 
     public function show(Evidence $evidence)
     {
+        $this->recordAccess($evidence, 'viewed');
+
         $evidence->load([
             'files',
             'source',
@@ -125,6 +129,8 @@ class EvidenceController extends Controller
         abort_unless($file->evidence_id === $evidence->id, 404);
         abort_unless($file->isValid(), 404);
 
+        $this->recordAccess($evidence, 'downloaded', ['file_id' => $file->id]);
+
         return Storage::disk($file->storage_disk)->download($file->file_path, $file->original_file_name);
     }
 
@@ -148,6 +154,8 @@ class EvidenceController extends Controller
 
         abort_if($files->isEmpty(), 404);
 
+        $this->recordAccess($evidence, 'downloaded', ['files' => $files->count()]);
+
         $zipPath = tempnam(sys_get_temp_dir(), 'evidence_') . '.zip';
 
         $zip = new \ZipArchive();
@@ -166,5 +174,13 @@ class EvidenceController extends Controller
 
         return redirect()->route('backend.evidences.index')
             ->with('success', 'Đã xóa minh chứng "' . $title . '".');
+    }
+
+    /** Người khác xem hoặc tải minh chứng của ai thì phải ghi lại; chủ minh chứng tự xem thì không. */
+    private function recordAccess(Evidence $evidence, string $action, array $context = []): void
+    {
+        if (auth()->user()->person?->id !== $evidence->person_id) {
+            DB::transaction(fn () => ActivityLogger::record('evidence', $action, $evidence, $context));
+        }
     }
 }

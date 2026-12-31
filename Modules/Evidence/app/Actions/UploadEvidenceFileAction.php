@@ -6,6 +6,7 @@ use App\Models\Person;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsAction;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Evidence\Data\UploadEvidenceFileData;
 use Modules\Evidence\Enums\EvidenceIntakeStatus;
 use Modules\Evidence\Enums\EvidenceSourceCategory;
@@ -42,6 +43,8 @@ class UploadEvidenceFileAction
             foreach ($data->files as $upload) {
                 AttachEvidenceFileAction::run($evidence, $upload);
             }
+
+            ActivityLogger::record('evidence', 'uploaded', $evidence, ['files' => $evidence->files()->count(), 'resubmitted_from' => $resubmittedFromId]);
 
             return $evidence;
         });

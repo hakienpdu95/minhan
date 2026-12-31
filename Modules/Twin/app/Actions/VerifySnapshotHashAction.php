@@ -4,6 +4,7 @@ namespace Modules\Twin\Actions;
 
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\Twin\Models\TwinSnapshot;
+use Modules\Twin\Support\SnapshotHash;
 
 class VerifySnapshotHashAction
 {
@@ -11,14 +12,8 @@ class VerifySnapshotHashAction
 
     public function handle(TwinSnapshot $snapshot): bool
     {
-        $inputIds = $snapshot->inputs()->pluck('reference_id')->sort()->values();
+        $snapshot->loadMissing('predecessor');
 
-        $recomputed = hash('sha256', implode('|', [
-            $snapshot->state_node_id,
-            ...$inputIds->all(),
-            $snapshot->scoring_rule_version_id,
-        ]));
-
-        return hash_equals($snapshot->snapshot_hash, $recomputed);
+        return hash_equals($snapshot->snapshot_hash, SnapshotHash::of($snapshot, $snapshot->inputs()->get(), $snapshot->predecessor?->snapshot_hash));
     }
 }

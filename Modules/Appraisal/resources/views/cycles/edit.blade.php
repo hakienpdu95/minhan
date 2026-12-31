@@ -74,7 +74,7 @@
                     <select name="role_profile_id" id="role_profile_id" class="select select-bordered select-sm w-full">
                         <option value="">— Chọn —</option>
                         @foreach($roleProfiles as $rp)
-                        <option value="{{ $rp->id }}">{{ $rp->jobPosition->name ?? $rp->id }} ({{ $rp->version }})</option>
+                        <option value="{{ $rp->id }}">{{ $rp->positionName() }} ({{ $rp->version }})</option>
                         @endforeach
                     </select>
                 </div>
