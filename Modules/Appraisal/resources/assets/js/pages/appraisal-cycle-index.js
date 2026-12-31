@@ -8,7 +8,7 @@ function esc(v) {
 function buildColumns(canDelete, isGlobalManager) {
     const columns = [
         {
-            title: 'Tên đợt', field: 'name', minWidth: 170, sorter: 'string', frozen: true,
+            title: 'Tên đợt', field: 'name', minWidth: 155, sorter: 'string', frozen: true,
             formatter(cell) {
                 const d = cell.getRow().getData();
                 return '<a href="' + esc(d.edit_url) + '" class="font-semibold text-sm hover:text-primary transition-colors">' + esc(d.name) + '</a>';
@@ -54,7 +54,7 @@ function buildColumns(canDelete, isGlobalManager) {
             },
         },
         {
-            title: 'Kết quả', field: 'result_links', minWidth: 175, headerSort: false,
+            title: 'Kết quả', field: 'result_links', minWidth: 188, headerSort: false,
             formatter(cell) {
                 const links = cell.getValue();
                 if (!links) return '<span class="text-xs text-base-content/60">Chưa có phiếu chốt</span>';
