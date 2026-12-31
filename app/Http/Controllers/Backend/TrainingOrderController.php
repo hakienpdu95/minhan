@@ -14,6 +14,8 @@ use App\Models\TrainingOrder;
 use App\Models\User;
 use App\Services\TrainingOrderProgress;
 use App\Services\TrainingOrderWriter;
+use App\Services\UpskillingOverview;
+use App\Support\AreaScope;
 use App\Support\OrderApproval;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,7 +33,7 @@ class TrainingOrderController extends Controller
 
     public function __construct(private readonly TrainingOrderWriter $writer) {}
 
-    public function index(Request $request, TrainingOrderProgress $progress): View
+    public function index(Request $request, TrainingOrderProgress $progress, UpskillingOverview $overview): View
     {
         $filters  = $request->validate(['period' => ['nullable', 'uuid'], 'demand' => ['nullable', 'uuid'], 'status' => ['nullable', Rule::enum(ExchangeStatus::class)]]);
         $periods  = ReportingPeriod::orderByDesc('starts_on')->get();
@@ -51,6 +53,7 @@ class TrainingOrderController extends Controller
             'chosen'    => $chosen,
             'offerings' => $chosen ? $this->writer->offeringsFor($chosen)->with(['organization:id,name', 'academicMajor'])->get() : null,
             'approvalMode' => $this->organizationId() && $request->user()->can(P::TRAINING_ORDER_APPROVE->value) ? OrderApproval::of($this->organizationId()) : null,
+            'overview'   => AreaScope::allOrganizations($request->user()) || $request->user()->can(P::TRAINING_ORDER_OVERSEE->value) ? $overview->build($filters['status'] ?? null) : null,
             'canUpskill' => ($own = $this->organizationId()) && $request->user()->can(P::TRAINING_ORDER_PLACE->value) && GapSummaryTable::seesRealNumbers($request->user(), $own),
             'upskilling' => $this->visible()->ofType(TrainingOrderType::Upskilling)->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
                 ->with(['organization:id,name', 'provider:id,name', 'lines', 'offering.academicMajor'])->latest()->orderBy('id')->limit(100)->get()
@@ -160,10 +163,10 @@ class TrainingOrderController extends Controller
         return self::visibleTo(request()->user(), $this->organizationId());
     }
 
-    /** Người xem số liệu toàn tỉnh thấy đơn tuyển dụng đã gửi của mọi đơn vị, nhưng đơn nâng cao thì chỉ hai bên trong đơn (và quản trị cao nhất, chỉ xem). */
+    /** Người xem số liệu toàn tỉnh thấy đơn tuyển dụng đã gửi của mọi đơn vị. Đơn nâng cao thì chỉ hai bên trong đơn mở được; cấp trên và quản trị cao nhất xem qua UpskillingOverview. */
     public static function visibleTo(User $user, ?string $organizationId): Builder
     {
-        return TrainingOrder::query()->when($organizationId !== null, fn ($q) => $q->where(fn ($w) => $w->where(fn ($mine) => $mine->involving($organizationId))
+        return TrainingOrder::query()->when($organizationId === null, fn ($q) => $q->ofType(TrainingOrderType::Recruitment), fn ($q) => $q->where(fn ($w) => $w->where(fn ($mine) => $mine->involving($organizationId))
             ->when($user->can(P::TRAINING_DATA_VIEW->value), fn ($all) => $all->orWhere(fn ($sent) => $sent->ofType(TrainingOrderType::Recruitment)->whereNotNull('sent_at')))));
     }
 

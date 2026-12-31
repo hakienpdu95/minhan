@@ -66,7 +66,7 @@ class ReassessmentTest extends TestCase
         foreach ([2, 3, 4] as $number) {
             $this->enroll($order, $this->worker($number));
         }
-        $this->outcome($order, [1 => 'completed', 2 => 'completed', 3 => 'not_passed', 4 => 'dropped', 8 => 'completed']);
+        $this->outcome($order, [1 => 'completed', 2 => 'completed', 3 => 'not_passed', 4 => 'dropped_out', 8 => 'completed']);
         $this->refuses('ghi hoàn thành rồi mới', fn () => $this->reassess($order));
         app(TrainingOrderWriter::class)->complete($order->fresh(), 3, $this->user('boi-duong-1'));
         $this->assertSame([['2.00', 2]], $this->levels(1)); // học xong không tự nâng cấp
@@ -94,6 +94,42 @@ class ReassessmentTest extends TestCase
         $this->refuses('1 năng lực bắt buộc chưa được chấm', fn () => app(SubmitAppraisalFormAction::class)->handle($form));
     }
 
+    public function test_a_learner_who_left_is_kept_and_the_seat_is_reused(): void
+    {
+        $order = $this->running(); // 5 chỗ, đã có kho 01 và kho 08
+        foreach ([2, 3, 4] as $number) {
+            $this->enroll($order, $this->worker($number));
+        }
+        $this->refuses('đã gắn đủ', fn () => $this->enroll($order, $this->worker(5)));
+        $row  = $order->participants()->where('person_id', $this->worker(2)->id)->sole();
+        $url  = route('backend.training-orders.participants.update', [$order, $row]);
+        $this->as('quan-ly-1')->put($url, ['status' => 'dropped_out', 'note' => ' '])->assertSessionHasErrors();
+        $this->put($url, ['status' => 'dropped_out', 'note' => 'Chuyển sang ca đêm'])->assertSessionHasNoErrors();
+        $this->delete($url)->assertStatus(405); // không còn đường xóa học viên
+
+        $kept = $row->fresh();
+        $this->assertSame(['dropped_out', 'Chuyển sang ca đêm', 1], [$kept->status->value, $kept->dropped_reason, $kept->lines()->count()]);
+        $this->assertNotNull($kept->dropped_at);
+        $this->assertDatabaseHas('activity_log', ['action' => 'training_participant.status_changed', 'subject_id' => $row->id]);
+        $this->get(route('backend.training-orders.show', $order))->assertSee('Học viên (4/5)')->assertSee('1 đã thôi học')->assertSee('Chuyển sang ca đêm');
+
+        $this->enroll($order, $this->worker(5));
+        $this->assertSame([6, 5], [$order->participants()->count(), $order->participants()->seated()->count()]); // sáu dòng, năm chỗ
+        $this->refuses('đã gắn đủ', fn () => $this->enroll($order, $this->worker(6)));
+        $this->refuses('đã thôi học ở đơn này', fn () => $this->enroll($order, $this->worker(2)));
+        $this->refuses('không đổi kết quả nữa', fn () => $this->outcome($order, [2 => 'completed']));
+
+        // Người thôi học không được đếm vào người hoàn thành, và học được ở đơn khác.
+        $this->outcome($order, [1 => 'completed', 3 => 'completed', 4 => 'completed', 5 => 'completed', 8 => 'completed']);
+        app(TrainingOrderWriter::class)->complete($order->fresh(), 5, $this->user('boi-duong-1'));
+        $this->get(route('backend.training-orders.show', $order))->assertDontSee('Hãy kiểm tra lại với cơ sở');
+        $this->assertCount(5, app(OrderParticipants::class)->eligible($order->fresh()));
+        $this->enroll($this->accepted($this->place('K1', ['LOI-01' => [2, 3, 1]])), $this->worker(2));
+
+        $this->expectExceptionMessageMatches('/training_order_participants_dropped/');
+        DB::table('training_order_participants')->where('id', $row->id)->update(['dropped_reason' => null]);
+    }
+
     /** HPI14 và HPI31 tính trên mọi năng lực bắt buộc: chấm lại một năng lực không được làm trống các năng lực khác. */
     public function test_other_competencies_keep_their_level_and_quota_is_released(): void
     {
@@ -107,8 +143,14 @@ class ReassessmentTest extends TestCase
         $old    = $this->summary();
         $orders = app(UpskillingOrders::class);
         $this->assertSame(['needs' => 13, 'open' => 2, 'trained' => 0, 'left' => 11], $orders->quotas($old)[$this->competency('LOI-01')]); // đủ hai người đã đánh giá lại
-        $this->assertTrue($orders->isStale($old));
-        $this->as('quan-ly-1')->get(route('backend.gap-summaries.show', $old))->assertSee('Nên lập bản mới');
+        // Hạn mức của bản cũ đã nới ra trong khi trần vẫn đếm hai người này, nên không cho đặt thêm theo bản cũ.
+        $this->assertStringContainsString('kết quả đánh giá mới hơn', $orders->staleReason($old));
+        $this->refuses('Lập và chốt bản tổng hợp mới', fn () => $this->place('K1', ['LOI-01' => [0, 3, 1]]));
+        $this->as('quan-ly-1')->get(route('backend.gap-summaries.show', $old))->assertSee('Lập bản tổng hợp mới')->assertDontSee('Đặt đào tạo nâng cao')->assertDontSee('Còn đặt được');
+        $this->get(route('backend.training-orders.upskilling.create', ['summary' => $old->id]))->assertRedirect(route('backend.gap-summaries.show', $old));
+        $open = TrainingOrder::where('organization_id', $this->unit()->id)->where('status', 'sent')->sole();
+        $this->accepted($open); // đơn lập từ trước vẫn đi tiếp
+        $this->assertSame('accepted', $open->fresh()->status->value);
 
         $this->travel(5)->seconds();
         $rows = fn ($summary) => collect(app(GapSummaryTable::class)->for($summary, $this->user('quan-ly-1'))['rows'])->mapWithKeys(fn ($row) => [substr($row['competency'], 4, 6) => array_values($row['columns'])]);
@@ -116,7 +158,8 @@ class ReassessmentTest extends TestCase
         $after = $rows($new);
         $this->assertSame([[6, 7, 6, 1, 0], [8, 6, 5, 1, 0]], [$before['LOI-01'], $after['LOI-01']]);
         $this->assertSame($before->except('LOI-01')->all(), $after->except('LOI-01')->all());
-        $this->assertFalse($orders->isStale($new));
+        $this->assertNull($orders->staleReason($new));
+        $this->place('K1', ['LOI-01' => [0, 3, 1]]);
 
         // HPI14: người đã có kết quả ở mọi năng lực bắt buộc và đều từ mức tối thiểu trở lên. HPI31: phần còn thiếu trên tổng mục tiêu.
         [$hpi14, $hpi31] = $this->indicators();
@@ -199,8 +242,9 @@ class ReassessmentTest extends TestCase
     /** Các người này học xong và được chấm L3 ở LOI-01. Đơn mẫu đã có sẵn kho 01 và kho 08. */
     private function finishAndRaise(array $numbers): TrainingOrder
     {
+        $this->travel(5)->seconds(); // giờ trong CSDL tính tới giây, đánh giá lại phải sau mốc chốt
         $order = $this->running();
-        $this->outcome($order, array_fill_keys($numbers, 'completed') + [1 => 'dropped', 8 => 'dropped']);
+        $this->outcome($order, array_fill_keys($numbers, 'completed') + [1 => 'dropped_out', 8 => 'dropped_out']);
         app(TrainingOrderWriter::class)->complete($order->fresh(), count($numbers), $this->user('boi-duong-1'));
         $cycle = $this->reassess($order);
         foreach ($numbers as $number) {
@@ -223,7 +267,7 @@ class ReassessmentTest extends TestCase
     private function outcome(TrainingOrder $order, array $statuses): void
     {
         foreach ($statuses as $number => $status) {
-            app(OrderParticipants::class)->setStatus($order->fresh(), $order->participants()->where('person_id', $this->worker($number)->id)->sole()->id, ParticipantStatus::from($status), $this->user('quan-ly-1'));
+            app(OrderParticipants::class)->setStatus($order->fresh(), $order->participants()->where('person_id', $this->worker($number)->id)->sole()->id, ParticipantStatus::from($status), $this->user('quan-ly-1'), $status === 'dropped_out' ? 'Chuyển ca' : null);
         }
     }
 

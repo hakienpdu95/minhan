@@ -90,6 +90,7 @@ class TrainingOrderWriter
         $order = DB::transaction(function () use ($summary, $offeringId, $quantity, $lines, $neededBy, $note, $actor) {
             GapSummaryBuilder::lock($summary->job_position_id);
             $this->upskilling->assertFits($summary, $quantity, $lines);
+            $this->upskilling->assertFresh($summary);
             $offering = $this->upskilling->offeringFor($summary, $offeringId, $lines);
             $order    = TrainingOrder::create([
                 'order_type' => TrainingOrderType::Upskilling, 'organization_id' => $summary->organization_id, 'provider_id' => $offering->organization_id, 'gap_summary_id' => $summary->id,

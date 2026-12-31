@@ -225,9 +225,15 @@ class SeedUpskilling extends Command
         $orders = DB::table('training_orders')->where('order_type', 'upskilling')->where(fn ($q) => $q->where('organization_id', $enterprise)->orWhereIn('provider_id', $centers))->pluck('id');
         DB::table('appraisal_cycles')->whereIn('training_order_id', $orders)->update(['training_order_id' => null]);
         DB::table('training_orders')->whereIn('id', $orders)->delete();
-        $orders->each(fn (string $id) => DB::table('notifications')->where('data', 'like', "%{$id}%")->delete()); // liên kết trong thông báo không còn mở được
+        $orders->each(function (string $id) {
+            // Liên kết trong thông báo không còn mở được, kể cả thông báo còn nằm trong hàng đợi.
+            DB::table('notifications')->where('data', 'like', "%{$id}%")->delete();
+            DB::table('jobs')->where('payload', 'like', "%{$id}%")->delete();
+        });
+        $since = DB::table('gap_summaries')->where('organization_id', $enterprise)->min('created_at');
         DB::table('gap_summaries')->where('organization_id', $enterprise)->delete();
         $this->deleteResults($people);
+        $since && $this->restoreAnalyses($enterprise, $since);
         AppraisalCycle::where('organization_id', $enterprise)->where('name', 'Đợt mẫu T0, vị trí kho')->whereDoesntHave('assignments')->forceDelete();
 
         DB::table('training_offerings')->whereIn('organization_id', $centers)->delete();
@@ -242,16 +248,38 @@ class SeedUpskilling extends Command
         $this->info("✓ Đã gỡ {$workers->count()} người kho, 3 cơ sở bồi dưỡng, {$orders->count()} đơn nâng cao và các bản tổng hợp của đơn vị mẫu. Nhật ký được giữ lại.");
     }
 
+    /**
+     * Lập và chốt bản tổng hợp chạy lại phân tích cho cả người của sample:core-twin. Bỏ các phân tích đó và trả phân tích trước về hiện hành;
+     * người đã có kết quả đánh giá mới trong lúc thử thì giữ phân tích mới nhất, vì phân tích trước không còn đúng.
+     */
+    private function restoreAnalyses(string $enterprise, string $since): void
+    {
+        $rows = DB::table('gap_analyses')->whereIn('role_profile_id', DB::table('role_profiles')->where('organization_id', $enterprise)->select('id'))->orderByDesc('id')->get(['id', 'person_id', 'role_profile_id', 'created_at']);
+        foreach ($rows->groupBy(fn ($row) => "{$row->person_id}|{$row->role_profile_id}") as $chain) {
+            $changed = DB::table('twin_snapshots')->where('created_at', '>=', $since)->whereIn('state_node_id', DB::table('twin_state_nodes')->where('person_id', $chain[0]->person_id)->where('organization_id', $enterprise)->select('id'))->exists();
+            $extra   = $chain->where('created_at', '>=', $since)->slice($changed ? 1 : 0)->pluck('id');
+            if ($extra->isEmpty()) {
+                continue;
+            }
+            $this->deleteAnalyses($extra);
+            DB::table('gap_analyses')->where('id', $chain->pluck('id')->diff($extra)->first())->update(['status' => 'draft']);
+        }
+    }
+
+    private function deleteAnalyses(Collection $analyses): void
+    {
+        $items = DB::table('gap_analysis_items')->whereIn('gap_analysis_id', $analyses)->pluck('id');
+        DB::table('gap_missing_requirements')->whereIn('gap_analysis_item_id', $items)->delete();
+        DB::table('gap_analysis_items')->whereIn('id', $items)->delete();
+        DB::table('gap_analyses')->whereIn('id', $analyses)->delete();
+    }
+
     private function deleteResults(Collection $people): void
     {
         $ids    = fn (string $table, string $column, $values) => DB::table($table)->whereIn($column, $values)->pluck('id');
         $delete = fn (string $table, string $column, $values) => DB::table($table)->whereIn($column, $values)->delete();
 
-        $analyses = $ids('gap_analyses', 'person_id', $people);
-        $items    = $ids('gap_analysis_items', 'gap_analysis_id', $analyses);
-        $delete('gap_missing_requirements', 'gap_analysis_item_id', $items);
-        $delete('gap_analysis_items', 'id', $items);
-        $delete('gap_analyses', 'id', $analyses);
+        $this->deleteAnalyses($ids('gap_analyses', 'person_id', $people));
 
         $nodes     = $ids('twin_state_nodes', 'person_id', $people);
         $snapshots = DB::table('twin_snapshots')->whereIn('state_node_id', $nodes)->orderByDesc('version_number')->get(['id', 'trigger_event_id']);

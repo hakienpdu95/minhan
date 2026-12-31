@@ -94,6 +94,7 @@ return [
     R::LaborDepartment->value => [
         P::DEMAND_CONFIRM->value,
         P::TRAINING_DATA_VIEW->value,
+        P::TRAINING_ORDER_OVERSEE->value,
         P::TRAINING_DATA_CONFIRM->value,
         P::LABOR_STATISTICS->value,
         P::REPORTS_VIEW->value,

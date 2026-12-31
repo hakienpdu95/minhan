@@ -177,7 +177,7 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     });
     // ── Kết nối đào tạo ─────────────────────────────────────────────────
     Route::controller(TrainingOrderController::class)->prefix('training-orders')->name('training-orders.')->group(function () {
-        Route::get('/', 'index')->name('index')->middleware('permission:training_order.place|training_order.respond|training_data.view');
+        Route::get('/', 'index')->name('index')->middleware('permission:training_order.place|training_order.respond|training_order.oversee|training_data.view');
         Route::post('/', 'store')->name('store')->middleware('can:training_order.place');
         Route::post('{order}/cancel', 'cancel')->name('cancel')->middleware('permission:training_order.place|training_order.respond');
         Route::post('{order}/submit', 'submit')->name('submit')->middleware('can:training_order.place');
@@ -200,7 +200,6 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::post('upskilling', 'store')->name('upskilling.store');
             Route::post('{order}/participants', 'addParticipant')->name('participants.store')->whereUuid('order');
             Route::put('{order}/participants/{participant}', 'updateParticipant')->name('participants.update')->whereUuid('order');
-            Route::delete('{order}/participants/{participant}', 'removeParticipant')->name('participants.destroy')->whereUuid('order');
             Route::post('{order}/reassess', 'reassess')->name('reassess')->whereUuid('order');
         });
         Route::get('{order}', 'show')->name('show')->whereUuid('order')->middleware('permission:training_order.place|training_order.respond|training_order.approve');

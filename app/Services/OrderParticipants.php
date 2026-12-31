@@ -45,10 +45,10 @@ class OrderParticipants
                 throw new DomainException('Người này không giữ vị trí của đơn trong đơn vị.');
             }
             TwinConsent::assert($person->id, $order->organization_id);
-            if ($order->participants()->whereIn('person_id', $person->groupIds())->exists()) {
-                throw new DomainException('Người này đã có trong đơn.');
+            if ($known = $order->participants()->whereIn('person_id', $person->groupIds())->first()) {
+                throw new DomainException($known->status === ParticipantStatus::DroppedOut ? 'Người này đã thôi học ở đơn này.' : 'Người này đã có trong đơn.');
             }
-            if ($order->participants()->count() >= $order->quantity) {
+            if ($order->participants()->seated()->count() >= $order->quantity) {
                 throw new DomainException("Đơn chỉ đặt {$order->quantity} người, đã gắn đủ.");
             }
             $lines = $order->lines()->whereIn('id', $lineIds)->get();
@@ -62,7 +62,7 @@ class OrderParticipants
                 if (! $line->accepts($level)) {
                     throw new DomainException("{$line->competency_label}: đơn dành cho người đang ở {$line->rangeLabel()}, người này " . ($level === null ? 'chưa có kết quả dùng được.' : 'đang ở ' . $line::levelLabel($level) . '.'));
                 }
-                if ($line->participantLines()->count() >= $line->quantity) {
+                if ($line->participantLines()->whereHas('participant', fn ($q) => $q->seated())->count() >= $line->quantity) {
                     throw new DomainException("{$line->competency_label}: đơn chỉ đặt {$line->quantity} người, đã gắn đủ.");
                 }
                 if (TrainingOrderParticipantLine::whereHas('orderCompetency', fn ($q) => $q->where('competency_id', $line->competency_id))->whereHas('participant', fn ($q) => $q->whereIn('person_id', $person->groupIds())->where('status', ParticipantStatus::Enrolled)
@@ -77,24 +77,22 @@ class OrderParticipants
         });
     }
 
-    public function setStatus(TrainingOrder $order, string $participantId, ParticipantStatus $status, User $actor): void
+    /** Thôi học thì phải nêu lý do; dòng được giữ nguyên, chỗ trả lại cho người khác và không đổi kết quả nữa. */
+    public function setStatus(TrainingOrder $order, string $participantId, ParticipantStatus $status, User $actor, ?string $reason = null): void
     {
-        $this->locked($order, function (TrainingOrder $order) use ($participantId, $status, $actor) {
+        $this->locked($order, function (TrainingOrder $order) use ($participantId, $status, $actor, $reason) {
             $this->assertStatus($order, [ExchangeStatus::Accepted, ExchangeStatus::InProgress, ExchangeStatus::Completed], 'Đơn đã đóng, không ghi kết quả học được.');
             $this->assertNoCycle($order);
             $participant = $order->participants()->findOrFail($participantId);
-            $participant->update(['status' => $status]);
+            if ($participant->status === ParticipantStatus::DroppedOut) {
+                throw new DomainException('Học viên này đã thôi học, không đổi kết quả nữa.');
+            }
+            $dropping = $status === ParticipantStatus::DroppedOut;
+            if ($dropping && trim((string) $reason) === '') {
+                throw new DomainException('Nêu lý do thôi học.');
+            }
+            $participant->update(['status' => $status] + ($dropping ? ['dropped_at' => now(), 'dropped_reason' => trim($reason)] : []));
             $this->log('status_changed', $order, $participant, $actor);
-        });
-    }
-
-    public function remove(TrainingOrder $order, string $participantId, User $actor): void
-    {
-        $this->locked($order, function (TrainingOrder $order) use ($participantId, $actor) {
-            $this->assertStatus($order, ExchangeStatus::RUNNING, 'Đơn đã đóng, không gỡ học viên được. Hãy ghi kết quả "Bỏ học".');
-            $participant = $order->participants()->findOrFail($participantId);
-            $participant->delete();
-            $this->log('removed', $order, $participant, $actor);
         });
     }
 

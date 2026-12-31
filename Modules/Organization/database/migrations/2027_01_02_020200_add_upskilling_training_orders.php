@@ -38,7 +38,9 @@ return new class extends Migration
             'training_order_competencies_course' => '(entry_level IS NULL AND exit_level IS NULL) OR (entry_level <= from_level AND exit_level >= to_level)',
         ],
         'training_order_participants'    => [
-            'training_order_participants_status'         => "status IN ('enrolled', 'completed', 'not_passed', 'dropped')",
+            'training_order_participants_status'         => "status IN ('enrolled', 'completed', 'not_passed', 'dropped_out')",
+            // Thôi học thì giữ dòng, luôn có lý do và thời điểm.
+            'training_order_participants_dropped'        => "(status = 'dropped_out') = (dropped_at IS NOT NULL) AND (status = 'dropped_out') = (dropped_reason IS NOT NULL)",
             'training_order_participants_synthetic_only' => 'is_synthetic = 1',
         ],
     ];
@@ -63,6 +65,8 @@ return new class extends Migration
         if (Schema::hasTable('permissions')) {
             $permission = Permission::firstOrCreate(['name' => P::TRAINING_ORDER_APPROVE->value, 'guard_name' => 'web']);
             Role::with('permissions')->whereIn('name', [R::OrgManager->value, R::BusinessAdmin->value])->where('guard_name', 'web')->whereNull('organization_id')->get()->each->givePermissionTo($permission);
+            $oversee = Permission::firstOrCreate(['name' => P::TRAINING_ORDER_OVERSEE->value, 'guard_name' => 'web']);
+            Role::with('permissions')->where(['name' => R::LaborDepartment->value, 'guard_name' => 'web'])->whereNull('organization_id')->get()->each->givePermissionTo($oversee);
             app(PermissionRegistrar::class)->forgetCachedPermissions();
         }
     }
@@ -133,7 +137,9 @@ return new class extends Migration
                 $this->head($table);
                 $table->foreignUuid('training_order_id')->constrained('training_orders')->cascadeOnDelete();
                 $table->foreignUuid('person_id')->comment('Học viên; chỉ đơn vị đặt hàng xem được')->constrained('persons')->restrictOnDelete();
-                $table->string('status', 20)->default('enrolled')->comment('enrolled/completed/not_passed/dropped');
+                $table->string('status', 20)->default('enrolled')->comment('enrolled/completed/not_passed/dropped_out');
+                $table->timestamp('dropped_at')->nullable()->comment('Thời điểm ghi thôi học');
+                $table->string('dropped_reason', 500)->nullable()->comment('Lý do thôi học');
                 $table->boolean('is_synthetic')->default(false)->comment('Dữ liệu giả lập, hệ thống tự tính từ người và đơn vị');
                 $table->foreignUuid('added_by')->constrained('users')->restrictOnDelete();
                 $table->timestamps();
@@ -211,7 +217,7 @@ return new class extends Migration
         Schema::table('training_orders', function (Blueprint $table) {
             $table->string('status', 20)->default('cho_duyet')->comment('cho_duyet/da_nhan/tu_choi/da_huy/hoan_thanh')->change();
         });
-        Permission::where('name', 'training_order.approve')->get()->each->delete();
+        Permission::whereIn('name', ['training_order.approve', 'training_order.oversee'])->get()->each->delete();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 };

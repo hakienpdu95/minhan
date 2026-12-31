@@ -41,6 +41,7 @@ class GapSummaryController extends Controller
         $summary->load(['organization:id,name', 'jobPosition:id,name', 'framework:id,code,version', 'creator:id,name', 'finalizer:id,name']);
         $published = $real && $summary->isFinalized() && $request->boolean('published');
         $current   = $summary->isCurrent();
+        $stale     = $real && $current ? $orders->staleReason($summary) : null;
 
         return view('gapanalysis::summaries.show', [
             'summary'   => $summary,
@@ -49,9 +50,10 @@ class GapSummaryController extends Controller
             'published' => $published,
             'current'   => $current,
             // Hạn mức là số thật nên chỉ có ở bản số thật.
-            'quotas'    => $real && ! $published && $current ? $orders->quotas($summary) : null,
-            'stale'     => $real && $current && $orders->isStale($summary),
-            'canOrder'  => $real && $current && $request->user()->can(P::TRAINING_ORDER_PLACE->value),
+            'quotas'    => $real && ! $published && $current && $stale === null ? $orders->quotas($summary) : null,
+            'stale'     => $stale,
+            'draft'     => $stale ? GapSummary::chain($summary->organization_id, $summary->job_position_id)->where('status', GapSummary::DRAFT)->value('id') : null,
+            'canOrder'  => $real && $current && $stale === null && $request->user()->can(P::TRAINING_ORDER_PLACE->value),
             'min'       => (int) config('reporting.min_cell_size'),
         ]);
     }

@@ -24,7 +24,13 @@
 </div>
 
 @foreach ($errors->all() as $error)<div class="alert alert-error py-3 px-4 mb-4 text-sm">{{ $error }}</div>@endforeach
-@if ($stale)<div class="alert alert-warning py-3 px-4 mb-4 text-sm">Đã có kết quả đánh giá lại sau khi chốt bản này. Nên lập bản mới để số người đúng hiện trạng.</div>@endif
+@if ($stale)
+<div class="alert alert-warning py-3 px-4 mb-4 text-sm flex flex-wrap items-center justify-between gap-2">
+    <span>{{ $stale }} Không đặt đơn mới theo bản này được; đơn đã lập vẫn tiếp tục.</span>
+    @if ($draft)<a href="{{ route('backend.gap-summaries.show', $draft) }}" class="btn btn-primary btn-sm">Mở bản nháp mới</a>
+    @else<form method="POST" action="{{ route('backend.gap-summaries.store') }}">@csrf<input type="hidden" name="job_position_id" value="{{ $summary->job_position_id }}"><button class="btn btn-primary btn-sm">Lập bản tổng hợp mới</button></form>@endif
+</div>
+@endif
 @if ($summary->isFinalized() && ! $current)<div class="alert py-3 px-4 mb-4 text-sm">Đã có bản chốt mới hơn. Bản này chỉ để xem lại.</div>@endif
 
 <p class="text-sm mb-3">Số người: <span class="font-semibold">{{ $cell($table['people']) }}</span>. Chỉ gồm người đã đồng ý cho dùng Bản sao số, và chỉ năng lực bắt buộc của vị trí.

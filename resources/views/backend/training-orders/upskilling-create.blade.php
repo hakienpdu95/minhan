@@ -13,7 +13,6 @@
 </div>
 
 @foreach (array_unique([...$errors->all(), ...array_filter([$problem])]) as $error)<div class="alert alert-error py-3 px-4 mb-4 text-sm">{{ $error }}</div>@endforeach
-@if ($stale)<div class="alert alert-warning py-3 px-4 mb-4 text-sm">Đã có kết quả đánh giá lại sau khi chốt bản tổng hợp này. Nên lập và chốt bản mới trước khi đặt thêm.</div>@endif
 
 <form method="GET" action="{{ $here }}" class="card bg-base-100 border border-base-200 mb-5 overflow-x-auto">
     <input type="hidden" name="summary" value="{{ $summary->id }}">

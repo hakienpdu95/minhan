@@ -50,10 +50,11 @@ Cách hiểu đã chọn khi viết:
 
 - Bản tổng hợp chỉ đếm người đang giữ vị trí và đã đồng ý cho dùng Bản sao số với đơn vị đó.
 - Chỉ người quản lý của đúng đơn vị thấy số thật. Super-admin thấy bản đã ẩn và không thấy học viên. API luôn trả bản đã ẩn.
+- Quyền `training_order.oversee` (mặc định: `labor_department`) xem đơn nâng cao đã gửi của mọi đơn vị qua `UpskillingOverview`: trạng thái từng đơn, số người chỉ ở mức tổng và đã ẩn nhóm ít người. Super-admin xem cùng bảng đó. Không ai ngoài hai bên mở được trang chi tiết đơn.
 - Mọi mã trạng thái đơn đổi sang tiếng Anh, không riêng `cho_duyet`.
 - Đơn giữ cách gửi (gửi thẳng hoặc duyệt nội bộ) của lúc lập, đổi cài đặt không ảnh hưởng đơn cũ. Giá trị cài đặt lạ được coi là cần duyệt.
-- Học viên bỏ học vẫn chiếm chỗ trong đơn; muốn thay người thì gỡ ra trước khi đơn hoàn thành.
-- Có kết quả đánh giá lại sau khi chốt bản tổng hợp thì chỉ cảnh báo nên lập bản mới, không chặn.
+- Học viên thôi học: dòng giữ nguyên ở trạng thái `dropped_out`, bắt buộc có lý do và thời điểm (`CHECK`), trả chỗ cho người khác. Không xóa học viên khỏi đơn được, và người đã thôi học không vào lại chính đơn đó.
+- Bản tổng hợp lỗi thời thì không lập đơn mới theo nó được (`UpskillingOrders::staleReason`): có kết quả đánh giá mới hơn ở vị trí đó, hoặc hồ sơ vị trí đã đổi phiên bản hay hết hiệu lực. Đơn đã lập vẫn đi tiếp. Trang bản tổng hợp có nút lập bản mới.
 - Đợt đánh giá lại không thêm phân công bằng tay được.
 
 ### Khóa mẫu K1–K8 so với mức của người mẫu
@@ -68,5 +69,10 @@ Cách hiểu đã chọn khi viết:
 | K6 | 02, 03, 04, 07, 08: L3 → L4 | Khớp nhóm Trưởng phòng đã ở L3. **Cố ý** chặn khi đơn có 01 (khóa không dạy) hoặc nhận người dưới L3 |
 | K7 | 04: chưa đạt L1 → L3 | **Cố ý** chưa xác nhận nên không hiện để chọn |
 | K8 | Không khai năng lực | **Cố ý** để thử chặn khóa chưa khai |
+
+### Gỡ dữ liệu mẫu
+
+`sample:upskilling --remove` bỏ cả các phân tích khoảng cách phát sinh khi lập bản tổng hợp cho người của `sample:core-twin`, rồi trả phân tích trước đó về hiện hành.
+Người đã có kết quả đánh giá mới trong lúc thử thì giữ phân tích mới nhất.
 
 Test: `GapSummaryTest`, `UpskillingOrderTest`, `ReassessmentTest`.

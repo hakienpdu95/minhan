@@ -44,7 +44,7 @@
 <div class="alert alert-warning py-3 px-4 mb-4 text-sm">Cơ sở khai đã đào tạo {{ $order->trained_quantity }} người, đơn vị bạn ghi {{ $learners['mismatch'] }} học viên hoàn thành. Hãy kiểm tra lại với cơ sở.</div>
 @endif
 <section class="card bg-base-100 border border-base-200 p-5 mb-5 overflow-x-auto">
-    <h2 class="font-semibold">Học viên ({{ $learners['rows']->count() }}/{{ $order->quantity }})</h2>
+    <h2 class="font-semibold">Học viên ({{ $learners['seated'] }}/{{ $order->quantity }})@if ($gone = $learners['rows']->count() - $learners['seated'])<span class="font-normal text-sm text-base-content/70">, {{ $gone }} đã thôi học</span>@endif</h2>
     <p class="text-xs text-base-content/70 mb-2">Chỉ đơn vị bạn thấy danh sách này. Ghi "Hoàn thành" không tự nâng cấp độ; cấp độ chỉ đổi sau khi đánh giá lại.</p>
     <table class="table table-sm">
         <thead><tr><th>Học viên</th><th>Năng lực theo học</th><th>Kết quả học</th><th></th></tr></thead>
@@ -53,18 +53,19 @@
             <tr>
                 <td>{{ $row['name'] ?? 'Học viên đã rút đồng ý' }}</td>
                 <td class="text-xs">@foreach ($row['lines'] as $line)<p>{{ $line->orderCompetency->competency_label }} (vào học: {{ \App\Models\TrainingOrderCompetency::levelLabel($line->level_at_enrolment) }})</p>@endforeach</td>
-                <td>@if ($row['status'] === null)<span class="text-base-content/70">Không hiển thị</span>
+                <td>@if ($row['dropped'])<p>Thôi học {{ $row['dropped']->format('d/m/Y') }}</p>@if ($row['reason'])<p class="text-xs text-base-content/70 wrap-anywhere">{{ $row['reason'] }}</p>@endif
+                    @elseif ($row['status'] === null)<span class="text-base-content/70">Không hiển thị</span>
                     @elseif ($learners['canGrade'])
                     <form method="POST" action="{{ route('backend.training-orders.participants.update', [$order, $row['id']]) }}">@csrf @method('PUT')
-                        <select name="status" class="select select-bordered select-xs" aria-label="Kết quả học" onchange="this.form.submit()">@foreach (\App\Enums\ParticipantStatus::cases() as $case)<option value="{{ $case->value }}" @selected($row['status'] === $case)>{{ $case->label() }}</option>@endforeach</select></form>
+                        <select name="status" class="select select-bordered select-xs" aria-label="Kết quả học" onchange="this.form.submit()">@foreach ([\App\Enums\ParticipantStatus::Enrolled, \App\Enums\ParticipantStatus::Completed, \App\Enums\ParticipantStatus::NotPassed] as $case)<option value="{{ $case->value }}" @selected($row['status'] === $case)>{{ $case->label() }}</option>@endforeach</select></form>
                     @else{{ $row['status']->label() }}@endif</td>
                 <td class="text-right whitespace-nowrap">
-                    @if ($row['person_id'] && auth()->user()->can('create', \Modules\Evidence\Models\Evidence::class))<a href="{{ route('backend.evidences.create', ['person_id' => $row['person_id']]) }}" class="btn btn-ghost btn-xs">Nộp chứng nhận</a>@endif
-                    @if ($learners['canRemove'])<form method="POST" action="{{ route('backend.training-orders.participants.destroy', [$order, $row['id']]) }}" class="inline" onsubmit="return confirm('Gỡ học viên này khỏi đơn?')">@csrf @method('DELETE')<button class="btn btn-ghost btn-xs text-error">Gỡ</button></form>@endif
+                    @if ($row['person_id'] && ! $row['dropped'] && auth()->user()->can('create', \Modules\Evidence\Models\Evidence::class))<a href="{{ route('backend.evidences.create', ['person_id' => $row['person_id']]) }}" class="btn btn-ghost btn-xs">Nộp chứng nhận</a>@endif
+                    @if ($learners['canGrade'] && ! $row['dropped'])<form method="POST" action="{{ route('backend.training-orders.participants.update', [$order, $row['id']]) }}" class="inline" onsubmit="return askNote(this, 'Lý do thôi học:', true)">@csrf @method('PUT')<input type="hidden" name="status" value="dropped_out"><input type="hidden" name="note"><button class="btn btn-ghost btn-xs text-error">Thôi học</button></form>@endif
                 </td>
             </tr>
             @empty
-            <tr><td colspan="4" class="text-center text-base-content/70 py-6">{{ $learners['canRemove'] ? 'Chưa gắn học viên nào.' : 'Gắn học viên được sau khi cơ sở đào tạo nhận đơn.' }}</td></tr>
+            <tr><td colspan="4" class="text-center text-base-content/70 py-6">{{ $learners['running'] ? 'Chưa gắn học viên nào.' : 'Gắn học viên được sau khi cơ sở đào tạo nhận đơn.' }}</td></tr>
             @endforelse
         </tbody>
     </table>

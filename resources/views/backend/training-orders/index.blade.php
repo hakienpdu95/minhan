@@ -41,6 +41,9 @@
 </form>
 @endif
 
+@if ($overview)
+@include('backend.training-orders._overview')
+@endif
 @if ($upskilling->isNotEmpty() || $canUpskill)
 @include('backend.training-orders._upskilling')
 @endif

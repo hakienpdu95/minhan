@@ -140,8 +140,8 @@ class PersonMerger
             ->whereHas('form', fn ($q) => $q->whereIn('status', [AppraisalFormStatus::Draft, AppraisalFormStatus::Submitted]))->exists()) {
             throw new DomainException('Dòng phụ còn phiếu đánh giá chưa xong. Hoàn thành hoặc hủy phiếu trước khi gộp.');
         }
-        if (TrainingOrderParticipant::where('person_id', $source->id)->whereHas('order', fn ($q) => $q->whereIn('status', ExchangeStatus::RUNNING))->exists()) {
-            throw new DomainException('Dòng phụ đang học theo một đơn đào tạo. Chờ đơn hoàn thành hoặc gỡ khỏi đơn trước khi gộp.');
+        if (TrainingOrderParticipant::where('person_id', $source->id)->seated()->whereHas('order', fn ($q) => $q->whereIn('status', ExchangeStatus::RUNNING))->exists()) {
+            throw new DomainException('Dòng phụ đang học theo một đơn đào tạo. Chờ đơn hoàn thành hoặc ghi thôi học trước khi gộp.');
         }
         if (Evidence::where('person_id', $source->id)->where(fn ($q) => $q->whereDoesntHave('verification')
             ->orWhereHas('verification', fn ($v) => $v->where('verification_status', EvidenceVerificationStatus::Pending)))->exists()) {

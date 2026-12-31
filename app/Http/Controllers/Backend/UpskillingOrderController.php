@@ -39,6 +39,9 @@ class UpskillingOrderController extends Controller
         if (! $summary->isCurrent()) {
             return redirect()->route('backend.gap-summaries.show', $summary)->withErrors('Chỉ đặt đơn theo bản tổng hợp đã chốt mới nhất của vị trí.');
         }
+        if ($this->orders->staleReason($summary) !== null) {
+            return redirect()->route('backend.gap-summaries.show', $summary); // trang đó nêu lý do và có nút lập bản mới
+        }
         $lines   = $this->lines($request);
         $problem = null;
         if ($lines) {
@@ -53,7 +56,6 @@ class UpskillingOrderController extends Controller
         return view('backend.training-orders.upskilling-create', [
             'summary' => $summary->load(['jobPosition', 'framework', 'items.levels']),
             'quotas'  => $this->orders->quotas($summary),
-            'stale'   => $this->orders->isStale($summary),
             'lines'   => array_column($lines, null, 'competency_id'),
             'problem' => $problem,
             'courses' => $lines && ! $problem ? $this->orders->courses($summary)->map(fn ($offering) => ['offering' => $offering,
@@ -101,17 +103,19 @@ class UpskillingOrderController extends Controller
     private function learners(TrainingOrder $order): array
     {
         $rows    = $order->participants()->with(['person', 'order', 'lines.orderCompetency'])->get();
+        $seated  = $rows->whereNull('dropped_at')->count();
         $running = in_array($order->status, ExchangeStatus::RUNNING, true);
         $done    = $order->status === ExchangeStatus::Completed;
         $cycle   = $order->cycle;
 
         return [
-            'rows' => $rows->map(fn (TrainingOrderParticipant $row) => $row->hasConsent() ? ['id' => $row->id, 'name' => $row->person->full_name, 'person_id' => $row->person_id, 'status' => $row->status, 'lines' => $row->lines]
-                : ['id' => $row->id, 'name' => null, 'person_id' => null, 'status' => null, 'lines' => collect()]),
-            'canAdd'     => $running && $rows->count() < $order->quantity,
-            'canRemove'  => $running,
+            'rows' => $rows->map(fn (TrainingOrderParticipant $row) => $row->hasConsent() ? ['id' => $row->id, 'name' => $row->person->full_name, 'person_id' => $row->person_id, 'status' => $row->status, 'lines' => $row->lines, 'dropped' => $row->dropped_at, 'reason' => $row->dropped_reason]
+                : ['id' => $row->id, 'name' => null, 'person_id' => null, 'status' => null, 'lines' => collect(), 'dropped' => $row->dropped_at, 'reason' => null]),
+            'seated'     => $seated,
+            'canAdd'     => $running && $seated < $order->quantity,
+            'running'    => $running,
             'canGrade'   => ($running || $done) && $cycle === null,
-            'candidates' => $running && $rows->count() < $order->quantity ? $this->participants->candidates($order) : collect(),
+            'candidates' => $running && $seated < $order->quantity ? $this->participants->candidates($order) : collect(),
             // Hai con số do hai bên ghi độc lập; lệch thì chỉ đơn vị đặt hàng biết.
             'mismatch'   => $done && ($count = $rows->where('status', ParticipantStatus::Completed)->count()) !== $order->trained_quantity ? $count : null,
             'cycle'      => $cycle,
@@ -132,16 +136,9 @@ class UpskillingOrderController extends Controller
     public function updateParticipant(Request $request, string $order, string $participant): RedirectResponse
     {
         $found  = $this->own($order);
-        $status = $request->validate(['status' => ['required', Rule::enum(ParticipantStatus::class)]])['status'];
+        $data   = $request->validate(['status' => ['required', Rule::enum(ParticipantStatus::class)], 'note' => ['nullable', 'string', 'max:500']], ['note.max' => 'Lý do tối đa 500 ký tự.']);
 
-        return $this->attempt(fn () => $this->participants->setStatus($found, $participant, ParticipantStatus::from($status), $request->user()), 'Đã ghi kết quả học.');
-    }
-
-    public function removeParticipant(Request $request, string $order, string $participant): RedirectResponse
-    {
-        $found = $this->own($order);
-
-        return $this->attempt(fn () => $this->participants->remove($found, $participant, $request->user()), 'Đã gỡ học viên khỏi đơn.');
+        return $this->attempt(fn () => $this->participants->setStatus($found, $participant, ParticipantStatus::from($data['status']), $request->user(), $data['note'] ?? null), 'Đã ghi kết quả học.');
     }
 
     public function reassess(Request $request, string $order): RedirectResponse

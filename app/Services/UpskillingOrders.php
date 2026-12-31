@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ExchangeStatus;
 use App\Enums\ParticipantStatus;
 use App\Enums\TrainingDataStatus;
+use App\Models\Membership;
 use App\Models\Person;
 use App\Models\TrainingOffering;
 use App\Models\TrainingOrder;
@@ -14,8 +15,10 @@ use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
-use Modules\Appraisal\Models\AppraisalForm;
 use Modules\GapAnalysis\Models\GapSummary;
+use Modules\RoleProfile\Enums\RoleProfileStatus;
+use Modules\RoleProfile\Models\RoleProfile;
+use Modules\Twin\Models\TwinSnapshot;
 use Modules\Twin\Models\TwinStateNode;
 
 /**
@@ -49,11 +52,29 @@ class UpskillingOrders
                 ->whereHas('currentSnapshot.inputs.criterionResult.form', fn ($q) => $q->where('status', AppraisalFormStatus::Completed)->where('submitted_at', '>=', $line->order->completed_at))->exists())->count();
     }
 
-    /** Đã có kết quả đánh giá lại sau mốc chốt, nên bản tổng hợp không còn đúng hiện trạng. */
-    public function isStale(GapSummary $summary): bool
+    /**
+     * Vì sao bản tổng hợp không còn đúng hiện trạng; null là còn dùng được. Trần của bản cũ là số tĩnh, còn học viên đã đánh giá lại thì thôi bị
+     * trừ, nên đặt tiếp theo bản cũ sẽ đặt thừa. Chỉ chặn đơn mới, đơn đã lập vẫn đi tiếp.
+     */
+    public function staleReason(GapSummary $summary): ?string
     {
-        return AppraisalForm::where('status', AppraisalFormStatus::Completed)->where('submitted_at', '>=', $summary->finalized_at)
-            ->whereHas('assignment.cycle', fn ($q) => $q->whereIn('training_order_id', TrainingOrder::whereIn('gap_summary_id', $this->chain($summary))->select('id')))->exists();
+        $profile = RoleProfile::where(['organization_id' => $summary->organization_id, 'job_position_id' => $summary->job_position_id, 'status' => RoleProfileStatus::Active])->value('id');
+        if ($profile !== $summary->role_profile_id) {
+            return 'Hồ sơ vị trí đã đổi phiên bản hoặc hết hiệu lực từ lúc chốt bản này.';
+        }
+        $people = Membership::where('organization_id', $summary->organization_id)->where('position_id', $summary->job_position_id)->activeNow()->with('person')->get()
+            ->flatMap(fn (Membership $membership) => $membership->person->canonical()->groupIds())->unique();
+        $newer = TwinSnapshot::where('created_at', '>', $summary->finalized_at)->whereHas('stateNode', fn ($q) => $q->official()->consented()->whereIn('twin_state_nodes.person_id', $people)
+            ->where('twin_state_nodes.organization_id', $summary->organization_id)->whereIn('twin_state_nodes.competency_id', $summary->items()->select('competency_id')))->exists();
+
+        return $newer ? 'Đã có kết quả đánh giá mới hơn bản này.' : null;
+    }
+
+    public function assertFresh(GapSummary $summary): void
+    {
+        if ($reason = $this->staleReason($summary)) {
+            throw new DomainException("{$reason} Lập và chốt bản tổng hợp mới rồi đặt đơn.");
+        }
     }
 
     /** @param  list<array{competency_id: string, from_level: int, to_level: int, quantity: int}>  $lines */

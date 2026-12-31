@@ -23,10 +23,12 @@ Cơ sở đã nhận đơn thì nhu cầu làm căn cứ không đưa về dự 
 
 ## Đơn đào tạo nâng cao
 
-Cho người đang làm, căn cứ là bản tổng hợp khoảng cách đã chốt chứ không phải nhu cầu tuyển dụng. Không theo kỳ, không tính vào "còn thiếu" toàn tỉnh, Sở không thấy.
+Cho người đang làm, căn cứ là bản tổng hợp khoảng cách đã chốt chứ không phải nhu cầu tuyển dụng. Không theo kỳ, không tính vào "còn thiếu" toàn tỉnh.
 Luồng: lập đơn → (duyệt nội bộ nếu đơn vị chọn) → cơ sở nhận → đang học → hoàn thành → tạo đợt đánh giá lại. Quy tắc: `docs/dac-ta-dot-b.md`.
 
 - Cơ sở đào tạo chỉ thấy số người và năng lực cần học. Danh sách học viên chỉ đơn vị đặt hàng thấy.
+- Cấp trên có quyền `training_order.oversee` thấy trạng thái từng đơn và số người ở mức tổng (ẩn nhóm ít người), không thấy số của từng đơn, ghi chú hay học viên.
+- Học viên thôi học vẫn còn dòng kèm lý do, chỗ trả cho người khác.
 - Số đã đào tạo do cơ sở khai. Lệch với số học viên hoàn thành thì trang đơn cảnh báo cho đơn vị đặt hàng.
 
 | Mã trạng thái | Nghĩa |
@@ -61,6 +63,7 @@ Kỳ chưa chốt: nếu người học xong lại khai là đang tìm việc th
 |---|---|
 | `training_order.place` | `org_manager`, `business_admin` |
 | `training_order.approve` (duyệt nội bộ, khác người lập) | `org_manager`, `business_admin` |
+| `training_order.oversee` (xem tổng hợp đơn nâng cao mọi đơn vị) | `labor_department` |
 | `training_order.respond` | `training_center`, `business_admin` |
 
 ## Dữ liệu mẫu

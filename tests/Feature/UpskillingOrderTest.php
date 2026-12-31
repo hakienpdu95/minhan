@@ -10,6 +10,7 @@ use App\Models\TrainingOrderParticipant;
 use App\Models\User;
 use App\Services\TrainingOrderWriter;
 use App\Services\UpskillingOrders;
+use App\Services\UpskillingOverview;
 use App\Notifications\PeriodNotice;
 use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
@@ -18,6 +19,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Spatie\Permission\Models\Role;
 use Tests\BuildsUpskilling;
 use Tests\TestCase;
 
@@ -228,7 +230,7 @@ class UpskillingOrderTest extends TestCase
         $this->get(route('backend.training-orders.index'))->assertOk()->assertSee('Đơn đào tạo nâng cao');
         $this->assertNull($order->period_id);
 
-        // Người xem số liệu toàn tỉnh không thấy đơn nâng cao; quản trị cao nhất xem được nhưng không thấy học viên, không bấm được gì.
+        // Người xem số liệu đào tạo toàn tỉnh không thấy đơn nâng cao trong danh sách đơn của mình.
         TenantContext::flush();
         $regulator = User::where('email', 'regulator@demo.test')->firstOrFail();
         setPermissionsTeamId($regulator->organization_id);
@@ -238,7 +240,7 @@ class UpskillingOrderTest extends TestCase
         TenantContext::flush();
         $admin = User::where('email', 'super-admin@system.local')->firstOrFail();
         $admin->forceFill(['two_factor_confirmed_at' => now()])->save();
-        $this->actingAs($admin->fresh())->get(route('backend.training-orders.show', $this->running()))->assertOk()->assertViewHas('learners', null)->assertViewHas('may', fn ($may) => array_filter($may) === []);
+        $this->actingAs($admin->fresh())->get(route('backend.training-orders.show', $this->running()))->assertNotFound(); // chi tiết đơn có số nhỏ, chỉ hai bên mở được
         $this->actingAs($admin->fresh())->get(route('backend.training-orders.upskilling.create', ['summary' => $summary->id]))->assertForbidden();
 
         $page = fn () => $this->get(route('backend.training-data.show', ['offerings', $this->course('K7')]))->assertOk();
@@ -251,6 +253,59 @@ class UpskillingOrderTest extends TestCase
         $this->as('boi-duong-1')->delete(route('backend.training-data.destroy', ['offerings', $this->course('K1')]))->assertSessionHasErrors();
     }
 
+    public function test_overseers_see_totals_and_states_but_no_people(): void
+    {
+        $order = $this->running();
+        app(TrainingOrderWriter::class)->placeUpskilling($this->summary(), $this->course('K1')->id, 6, $this->lines(['LOI-01' => [0, 3, 6]]), today()->addMonth()->format('Y-m-d'), 'Ghi chú riêng của đơn vị', $this->user('quan-ly-1'));
+        $names = $order->participants()->with('person')->get()->pluck('person.full_name');
+        $role  = Role::findOrCreate('cap-tren-thu', 'web');
+        $role->givePermissionTo('training_order.oversee');
+        $boss  = User::where('email', 'regulator@demo.test')->firstOrFail();
+        $boss->forceFill(['two_factor_confirmed_at' => now()])->save();
+        $admin = User::where('email', 'super-admin@system.local')->firstOrFail();
+        $admin->forceFill(['two_factor_confirmed_at' => now()])->save();
+
+        $this->as('quan-ly-1')->get(route('backend.training-orders.index'))->assertOk()->assertViewHas('overview', null);
+        TenantContext::flush();
+        $this->actingAs($boss->fresh())->get(route('backend.training-orders.index'))->assertForbidden(); // chưa có quyền
+        setPermissionsTeamId($boss->organization_id);
+        $boss->syncRoles([$role]);
+
+        foreach ([$boss, $admin] as $user) {
+            TenantContext::flush();
+            $page     = $this->actingAs($user->fresh())->get(route('backend.training-orders.index'))->assertOk()->assertSee('Đơn đào tạo nâng cao của các đơn vị')->assertDontSee('Ghi chú riêng')->assertDontSee('Học viên');
+            $overview = $page->viewData('overview');
+            // Đơn đã gửi: 2 + 6 = 8 người, đang học 5.
+            $this->assertSame([13, 8, 5], [$overview['people'], $overview['statuses']['sent']['people'], $overview['statuses']['in_progress']['people']]);
+            $this->assertCount(3, $overview['orders']);
+            $this->assertArrayNotHasKey('quantity', $overview['orders']->first()->getAttributes()); // số của từng đơn không ra tới trang
+            foreach ($names as $name) {
+                $page->assertDontSee($name);
+            }
+            $this->get(route('backend.training-orders.show', $order))->assertStatus($user->is($boss) ? 403 : 404);
+        }
+
+        // Dạy 3 trong 5 người: hai phần đều dưới ngưỡng nên ẩn cả hai.
+        app(TrainingOrderWriter::class)->complete($order, 3, $this->user('boi-duong-1'));
+        $overview = app(UpskillingOverview::class)->build();
+        $this->assertSame([13, 5, null, null, true], [$overview['people'], $overview['statuses']['completed']['people'], $overview['trained'], $overview['untrained'], $overview['hidden']]);
+        $this->assertCount(1, app(UpskillingOverview::class)->build('completed')['orders']);
+        // Một nhóm dưới ngưỡng thì phải ẩn thêm nhóm nữa, nếu không lấy tổng trừ ra được.
+        DB::table('training_orders')->where('order_type', 'upskilling')->where('status', 'sent')->where('quantity', 6)->update(['status' => 'cancelled']);
+        $overview = app(UpskillingOverview::class)->build();
+        $this->assertSame([7, null, null, null], [$overview['people'], $overview['statuses']['sent']['people'], $overview['statuses']['completed']['people'], $overview['trained']]);
+    }
+
+    public function test_a_newer_role_profile_blocks_new_orders(): void
+    {
+        $summary = $this->summary();
+        $this->assertNull(app(UpskillingOrders::class)->staleReason($summary));
+        DB::table('role_profiles')->where('id', $summary->role_profile_id)->update(['status' => 'archived']);
+        $this->refuses('Hồ sơ vị trí đã đổi phiên bản', fn () => $this->place('K1', ['LOI-01' => [0, 3, 1]]));
+        $this->as('quan-ly-1')->post(route('backend.training-orders.upskilling.store'), ['summary' => $summary->id, 'lines' => [$this->competency('LOI-01') => ['on' => 1, 'from_level' => 0, 'to_level' => 3, 'quantity' => 1]],
+            'offering_id' => $this->course('K1')->id, 'quantity' => 1, 'needed_by' => today()->addMonth()->format('Y-m-d')])->assertSessionHasErrors();
+    }
+
     public function test_sample_command_is_reversible_and_never_runs_in_production(): void
     {
         $order = $this->running();
@@ -260,7 +315,15 @@ class UpskillingOrderTest extends TestCase
         $this->artisan('sample:upskilling --remove')->assertFailed();
         $this->app['env'] = 'testing';
 
+        // Mười bảy người của khung lõi phải trở lại đúng phân tích khoảng cách như trước khi nạp.
+        $since = DB::table('gap_summaries')->where('organization_id', $this->unit()->id)->min('created_at');
+        $core  = fn () => DB::table('gap_analyses as g')->join('role_profiles as r', 'r.id', '=', 'g.role_profile_id')->where('r.organization_id', $this->unit()->id);
+        $first = $core()->where('g.created_at', '<', $since)->pluck('g.id');
+        $this->assertGreaterThan($first->count(), $core()->count());
         $this->artisan('sample:upskilling --remove')->assertSuccessful();
+        $this->assertEqualsCanonicalizing($first->all(), $core()->pluck('g.id')->all());
+        $this->assertSame($first->count(), $core()->where('g.status', 'draft')->count());
+        $this->assertSame(0, DB::table('jobs')->where('payload', 'like', "%{$order->id}%")->count());
         $this->assertNull($order->fresh());
         $this->assertSame(0, Organization::where('slug', 'like', 'mau-boi-duong-%')->count());
         $this->assertSame(0, DB::table('gap_summaries')->where('organization_id', $this->unit()->id)->count());
