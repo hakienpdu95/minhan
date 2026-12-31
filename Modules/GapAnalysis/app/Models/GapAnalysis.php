@@ -4,8 +4,6 @@ namespace Modules\GapAnalysis\Models;
 
 use App\Models\Concerns\FollowsSyntheticOrigin;
 use App\Models\Person;
-use App\Support\TwinConsent;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,16 +38,6 @@ class GapAnalysis extends Model
     protected function syntheticOrigin(): array
     {
         return [$this->person_id, RoleProfile::withTrashed()->whereKey($this->role_profile_id)->value('organization_id')];
-    }
-
-    public function scopeConsented(Builder $query): void
-    {
-        $query->whereHas('roleProfile', fn (Builder $profile) => TwinConsent::limit($profile, 'gap_analyses.person_id', 'role_profiles.organization_id'));
-    }
-
-    public function hasConsent(): bool
-    {
-        return TwinConsent::allows($this->person_id, $this->roleProfile->organization_id);
     }
 
     public function person(): BelongsTo

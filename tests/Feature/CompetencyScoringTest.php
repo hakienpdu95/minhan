@@ -506,11 +506,10 @@ class CompetencyScoringTest extends TestCase
         $this->assertNull($framework->fresh()->scoring_rule_version_id);
 
         $menu = json_encode(array_values(Navigation::groups(auth()->user())), JSON_UNESCAPED_UNICODE);
-        foreach (['Bản sao số', 'Phân tích khoảng cách', 'Phiếu đánh giá', 'Quy tắc'] as $label) {
+        foreach (['Bản sao số', 'Tổng hợp khoảng cách', 'Phiếu đánh giá', 'Quy tắc'] as $label) {
             $this->assertStringNotContainsString($label, $menu);
         }
         $this->assertStringContainsString('"Khung năng lực"', $menu); // danh mục, không có điểm cá nhân
-        $this->get(route('backend.twin.nodes.index'))->assertOk();
-        $this->get(route('backend.gap-analyses.index'))->assertRedirect(route('break-glass.create')); // super-admin phải nêu lý do
+        $this->get(route('backend.twin.nodes.index'))->assertRedirect(route('break-glass.create')); // super-admin phải nêu lý do
     }
 }

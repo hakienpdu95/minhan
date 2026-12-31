@@ -21,7 +21,7 @@ enum GapCategory: string
         };
     }
 
-    /** Quy tắc duy nhất so kết quả với yêu cầu vị trí; báo cáo khoảng cách và màn hình Bản sao số cùng dùng. $level: 0 = chưa đạt L1, null = chưa chấm được. */
+    /** Quy tắc duy nhất so kết quả với yêu cầu vị trí; RunGapAnalysisAction (bản tổng hợp) và màn hình Bản sao số cùng dùng. $level: 0 = chưa đạt L1, null = chưa chấm được. */
     public static function classify(bool $invalidated, ?int $level, int $minLevel, int $targetLevel): self
     {
         return match (true) {

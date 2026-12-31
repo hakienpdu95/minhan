@@ -11,8 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use Modules\Appraisal\Models\AppraisalCycle;
-use Modules\GapAnalysis\Queries\ListGapAnalysesHandler;
-use Modules\GapAnalysis\Queries\ListGapAnalysesQuery;
 use Modules\Twin\Actions\VerifySnapshotHashAction;
 use Modules\Twin\Models\TwinSnapshot;
 use Modules\Twin\Models\TwinStateNode;
@@ -72,7 +70,7 @@ class TwinNodeController extends Controller
     }
 
     /** Một năng lực của một người, đặt cạnh các năng lực khác của người đó. */
-    public function show(Request $request, TwinStateNode $node, GetTwinNodeTimelineHandler $timeline, ListGapAnalysesHandler $analyses)
+    public function show(Request $request, TwinStateNode $node, GetTwinNodeTimelineHandler $timeline)
     {
         $this->authorize('view', $node);
         TwinConsent::assertReadable($request->user(), $node->person_id, $node->organization_id);
@@ -82,7 +80,6 @@ class TwinNodeController extends Controller
         $group     = Person::groupOf($node->person_id)->pluck('id');
         $person    = TwinOverview::people(TwinStateNode::query()->official()->when(! $isSubject, fn ($q) => $q->consented())
             ->where('twin_state_nodes.organization_id', $node->organization_id)->whereIn('twin_state_nodes.person_id', $group))->first();
-        $report    = $analyses->handle(new ListGapAnalysesQuery($node->organization_id, personId: $isSubject ? $node->person_id : null, personIds: $group->all()))->first();
 
         return view('twin::nodes.show', [
             'node'          => $node,
@@ -91,7 +88,6 @@ class TwinNodeController extends Controller
             'item'          => $person?->items->firstWhere('nodeId', $node->id),
             'snapshots'     => $timeline->handle(new GetTwinNodeTimelineQuery($node)),
             'levels'        => $node->currentSnapshot?->competencyLevels() ?? collect(),
-            'report'        => $report && $request->user()->can('view', $report) ? $report : null,
             'isSubject'     => $isSubject,
             'canVerifyHash' => $request->user()->can('system.config'),
         ]);
