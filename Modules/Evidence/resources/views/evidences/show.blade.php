@@ -36,6 +36,9 @@
 @if(session('error'))
 <div class="alert alert-error py-2 px-4 mb-4 text-sm">{{ session('error') }}</div>
 @endif
+@if($errors->any())
+<div class="alert alert-error py-2 px-4 mb-4 text-sm">{{ $errors->first() }}</div>
+@endif
 
 <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
@@ -75,6 +78,18 @@
                     <span class="text-xs text-base-content/30">Chưa xác minh</span>
                     @endif
                 </div>
+
+                @if($evidence->verification?->verification_status->isWithdrawable() && auth()->user()->can('withdraw', $evidence))
+                <details class="mt-2 text-xs">
+                    <summary class="cursor-pointer text-error">Thu hồi minh chứng</summary>
+                    <form method="POST" action="{{ route('backend.evidences.withdraw', $evidence) }}" class="mt-2 space-y-1.5">
+                        @csrf
+                        <p class="text-base-content/60">Minh chứng thu hồi không dùng để chấm điểm nữa. Kết quả đã chấm dựa vào nó sẽ được gắn cảnh báo.</p>
+                        <input type="text" name="reason" value="{{ old('reason') }}" maxlength="255" class="input input-bordered input-xs w-full" placeholder="Lý do thu hồi" aria-label="Lý do thu hồi" required>
+                        <button type="submit" class="btn btn-error btn-outline btn-xs">Thu hồi</button>
+                    </form>
+                </details>
+                @endif
 
                 @if($evidence->criterionMappings->isNotEmpty())
                 <div class="mt-3 pt-3 border-t border-base-200">

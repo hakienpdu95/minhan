@@ -5,8 +5,8 @@ namespace Modules\Evidence\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Modules\ActivityLog\Core\ActivityLogger;
+use Illuminate\Validation\ValidationException;
+use Modules\Evidence\Actions\DestroyEvidenceCriterionMappingAction;
 use Modules\Evidence\Actions\StoreEvidenceCriterionMappingAction;
 use Modules\Evidence\Actions\UpdateEvidenceCriterionMappingStatusAction;
 use Modules\Evidence\Data\StoreEvidenceCriterionMappingData;
@@ -46,14 +46,15 @@ class EvidenceCriterionMappingController extends Controller
         return redirect()->back()->with('success', 'Đã bác bỏ ánh xạ.');
     }
 
-    public function destroy(EvidenceCriterionMapping $mapping): RedirectResponse
+    public function destroy(EvidenceCriterionMapping $mapping, DestroyEvidenceCriterionMappingAction $action): RedirectResponse
     {
         $this->authorize('delete', $mapping);
 
-        DB::transaction(function () use ($mapping) {
-            $mapping->delete();
-            ActivityLogger::record('evidence', 'mapping.deleted', $mapping->evidence, ['mapping_id' => $mapping->id, 'criterion_id' => $mapping->criterion_id]);
-        });
+        try {
+            $action->handle($mapping);
+        } catch (\DomainException $e) {
+            throw ValidationException::withMessages(['error' => $e->getMessage()]);
+        }
 
         return redirect()->back()->with('success', 'Đã xóa ánh xạ.');
     }

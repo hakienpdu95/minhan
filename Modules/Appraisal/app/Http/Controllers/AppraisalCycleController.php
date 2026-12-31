@@ -7,6 +7,7 @@ use App\Models\Person;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Modules\Appraisal\Actions\DestroyAppraisalCycleAction;
 use Modules\Appraisal\Actions\StoreAppraisalCycleAction;
 use Modules\Appraisal\Data\StoreAppraisalCycleData;
@@ -144,7 +145,11 @@ class AppraisalCycleController extends Controller
 
     public function destroy(AppraisalCycle $appraisal_cycle, DestroyAppraisalCycleAction $action): RedirectResponse
     {
-        $name = $action->handle($appraisal_cycle);
+        try {
+            $name = $action->handle($appraisal_cycle);
+        } catch (\DomainException $e) {
+            throw ValidationException::withMessages(['error' => $e->getMessage()]);
+        }
 
         return redirect()->route('backend.appraisal-cycles.index')
             ->with('success', 'Đã xóa đợt đánh giá "' . $name . '".');

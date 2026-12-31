@@ -21,6 +21,7 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     Route::get('evidences/{evidence}/files/{file}/preview', [EvidenceController::class, 'preview'])->name('evidences.files.preview')->middleware('breakglass');
     Route::get('evidences/{evidence}/download-all', [EvidenceController::class, 'downloadAll'])->name('evidences.download-all')->middleware('breakglass');
     Route::delete('evidences/{evidence}', [EvidenceController::class, 'destroy'])->name('evidences.destroy');
+    Route::post('evidences/{evidence}/withdraw', [EvidenceController::class, 'withdraw'])->name('evidences.withdraw');
 
     Route::get('evidence-verifications', [EvidenceVerificationController::class, 'index'])->name('evidence-verifications.index');
     Route::post('evidences/{evidence}/verification', [EvidenceVerificationController::class, 'store'])->name('evidences.verification.store');

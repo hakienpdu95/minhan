@@ -22,6 +22,7 @@ use Modules\Evidence\Models\EvidenceVerification;
 use Modules\GapAnalysis\Models\GapAnalysis;
 use Modules\Organization\Services\MembershipSyncService;
 use Modules\RulesEngine\Models\ScoringRuleFamily;
+use Modules\Twin\Models\TwinStateNode;
 use Tests\TestCase;
 
 /** Đơn vị A không xem, không sửa được dữ liệu đánh giá của đơn vị B; nhật ký hỏng thì thay đổi phải hoàn tác. */
@@ -112,10 +113,62 @@ class OrganizationIsolationTest extends TestCase
         $this->assertSame(0, $cycle->assignments()->count());
     }
 
+    public function test_owner_withdraws_instead_of_deleting_cited_evidence(): void
+    {
+        EvidenceVerification::where('evidence_id', $this->evidence->id)->update(['verification_status' => 'verified']);
+        $mapping = EvidenceCriterionMapping::where('evidence_id', $this->evidence->id)->whereHas('citations')->firstOrFail();
+        $status  = fn () => $this->evidence->verification()->value('verification_status')->value;
+        $url     = route('backend.evidences.withdraw', $this->evidence);
+
+        $this->as('assessor@demo.test')->post($url, ['reason' => 'x'])->assertForbidden();
+
+        $this->as('nguyenvana@agroviet.test');
+        $this->deleteJson(route('backend.evidences.destroy', $this->evidence))->assertStatus(422)->assertJsonPath('message', fn ($m) => str_contains($m, 'hãy thu hồi'));
+        $this->delete(route('backend.criterion-mappings.destroy', $mapping))->assertSessionHasErrors('error');
+        $this->assertNotSoftDeleted($this->evidence);
+
+        $this->get(route('backend.evidences.show', $this->evidence))->assertOk()->assertSee('Thu hồi minh chứng');
+        $this->post($url)->assertSessionHasErrors('reason');
+        $this->withBrokenLog(fn () => $this->post($url, ['reason' => 'Nộp nhầm']));
+        $this->assertSame('verified', $status());
+        $this->post($url, ['reason' => 'Nộp nhầm'])->assertSessionHasNoErrors()->assertRedirect(route('backend.evidences.show', $this->evidence));
+        $this->assertSame('revoked', $status());
+        $this->assertDatabaseHas('evidence_state_transitions', ['evidence_id' => $this->evidence->id, 'to_status' => 'revoked', 'transition_reason' => 'Nộp nhầm']);
+        $this->assertDatabaseHas('activity_log', ['module' => 'evidence', 'action' => 'withdrawn', 'subject_id' => $this->evidence->id]);
+        $node = TwinStateNode::where('person_id', $this->subject->id)->where('competency_id', $mapping->criterion->proficiencyLevel->competencyVersion->competency_id)->firstOrFail();
+        $this->assertTrue($node->currentSnapshot->has_invalidated_inputs);
+
+        $this->post($url, ['reason' => 'Lần nữa'])->assertSessionHasErrors('error');
+        $this->get(route('backend.evidences.show', $this->evidence))->assertOk()->assertDontSee('Thu hồi minh chứng');
+    }
+
+    public function test_scored_cycle_and_assignment_are_refused_on_screen(): void
+    {
+        $cycle = $this->assignment->cycle;
+        $this->as('business_admin@demo.test');
+        $this->delete(route('backend.appraisal-cycles.assignments.destroy', [$cycle, $this->assignment]))->assertSessionHasErrors('error');
+        $this->deleteJson(route('backend.appraisal-cycles.destroy', $cycle))->assertStatus(422)->assertJsonPath('message', fn ($m) => str_contains($m, 'đã chốt'));
+        $this->assertNotSoftDeleted($this->assignment);
+        $this->assertNotSoftDeleted($cycle);
+        $this->get(route('backend.appraisal-cycles.edit', $cycle))->assertOk();
+    }
+
+    public function test_old_logs_are_masked(): void
+    {
+        $id = DB::table('activity_log')->insertGetId(['log_name' => 'T', 'description' => 'Tạo tài khoản: nguoicu@demo.test', 'attribute_changes' => '{"attributes":{"name":"Người cũ","email":"nguoicu@demo.test"}}', 'created_at' => now(), 'updated_at' => now()]);
+        $migration = require base_path('Modules/ActivityLog/database/migrations/2026_12_31_110100_mask_emails_in_old_activity_logs.php');
+        foreach ([1, 2] as $_) {
+            $migration->up();
+            $row = DB::table('activity_log')->find($id);
+            $this->assertSame('Tạo tài khoản: ng***@demo.test', $row->description);
+            $this->assertEquals(['attributes' => ['name' => 'Người cũ', 'email' => 'ng***@demo.test']], json_decode($row->attribute_changes, true));
+        }
+    }
+
     public function test_unused_web_api_is_closed(): void
     {
         $this->as('business_admin@demo.test');
-        foreach (['users', 'roleprofiles'] as $path) {
+        foreach (['users', 'roleprofiles', 'rulesengines'] as $path) {
             $this->getJson("/api/v1/{$path}")->assertNotFound();
             $this->postJson("/api/v1/{$path}")->assertNotFound();
         }
@@ -145,8 +198,10 @@ class OrganizationIsolationTest extends TestCase
         $this->assertSame('pending', $this->evidence->verification()->value('verification_status')->value);
 
         $this->as('business_admin@demo.test');
+        $this->assignment->form()->update(['status' => 'draft']);
         $this->withBrokenLog(fn () => $this->delete(route('backend.appraisal-cycles.assignments.destroy', [$this->assignment->cycle, $this->assignment])));
         $this->assertNotSoftDeleted($this->assignment);
+        $this->assignment->form()->update(['status' => 'completed']);
 
         $this->withBrokenLog(fn () => $this->post(route('backend.scoring-rule-families.store'), ['code' => 'T-NHATKY', 'name' => 'T']));
         $this->assertSame(0, ScoringRuleFamily::where('code', 'T-NHATKY')->count());

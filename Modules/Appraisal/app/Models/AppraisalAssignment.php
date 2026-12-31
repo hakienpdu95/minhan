@@ -3,12 +3,14 @@
 namespace Modules\Appraisal\Models;
 
 use App\Models\Person;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Appraisal\Enums\AppraisalAssignmentStatus;
+use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Enums\AssessmentMethod;
 use Modules\RoleProfile\Models\RoleProfile;
 
@@ -59,6 +61,12 @@ class AppraisalAssignment extends Model
     public function form(): HasOne
     {
         return $this->hasOne(AppraisalForm::class, 'assignment_id');
+    }
+
+    /** Có phiếu đã chốt, tức điểm đã vào Bản sao số. Phải hủy phiếu (Bản sao số tính lại) rồi mới xóa được. */
+    public function scopeScored(Builder $query): void
+    {
+        $query->whereHas('form', fn (Builder $form) => $form->where('status', AppraisalFormStatus::Completed));
     }
 
     public function isSelfAssessment(): bool

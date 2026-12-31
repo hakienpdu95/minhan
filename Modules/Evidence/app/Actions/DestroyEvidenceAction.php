@@ -15,10 +15,14 @@ class DestroyEvidenceAction
     public function handle(Evidence $evidence): string
     {
         $title = $evidence->title;
-
         $files = $evidence->files;
 
         DB::transaction(function () use ($evidence, $files) {
+            // Khóa ánh xạ trước khi kiểm tra: phiếu đang chấm không kịp viện dẫn vào giữa lúc xóa.
+            $evidence->criterionMappings()->lockForUpdate()->get();
+            if ($evidence->criterionMappings()->whereHas('citations')->exists()) {
+                throw new \DomainException('Minh chứng đã được viện dẫn trong phiếu đánh giá nên không xóa được. Nếu không muốn dùng nữa, hãy thu hồi và ghi lý do.');
+            }
             $evidence->delete();
             ActivityLogger::record('evidence', 'deleted', $evidence, ['files' => $files->count()]);
         });

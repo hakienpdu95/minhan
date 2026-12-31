@@ -153,10 +153,12 @@
                                     @if($assignment->form)
                                     <a href="{{ route('backend.appraisal-forms.show', $assignment->form) }}" class="btn btn-ghost btn-xs">Xem phiếu</a>
                                     @endif
+                                    @if($assignment->form?->status !== \Modules\Appraisal\Enums\AppraisalFormStatus::Completed)
                                     <form method="POST" action="{{ route('backend.appraisal-cycles.assignments.destroy', [$cycle, $assignment]) }}" class="inline">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-ghost btn-xs text-error">Xóa</button>
                                     </form>
+                                    @endif
                                 </td>
                             </tr>
                             @endforeach

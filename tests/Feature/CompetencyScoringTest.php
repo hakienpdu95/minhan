@@ -11,6 +11,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Modules\Appraisal\Actions\CompleteAppraisalFormAction;
+use Modules\Appraisal\Actions\DestroyAppraisalAssignmentAction;
+use Modules\Appraisal\Actions\DestroyAppraisalCycleAction;
 use Modules\Appraisal\Actions\StoreAppraisalAssignmentAction;
 use Modules\Appraisal\Actions\StoreAppraisalCriterionResultAction;
 use Modules\Appraisal\Actions\SubmitAppraisalFormAction;
@@ -25,6 +27,8 @@ use Modules\Appraisal\Queries\GetSubjectCycleScoreMatrixQuery;
 use Modules\CompetencyFramework\Models\Competency;
 use Modules\CompetencyFramework\Models\CompetencyDomain;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
+use Modules\Evidence\Actions\DestroyEvidenceAction;
+use Modules\Evidence\Actions\DestroyEvidenceCriterionMappingAction;
 use Modules\Evidence\Actions\VerifyEvidenceAction;
 use Modules\Evidence\Data\VerifyEvidenceData;
 use Modules\Evidence\Models\Evidence;
@@ -292,6 +296,46 @@ class CompetencyScoringTest extends TestCase
         app(VoidAppraisalFormAction::class)->handle($clean);
         $this->assertNull($this->snapshot()->numeric_score);
         $this->assertSame('insufficient_data', $this->gap());
+    }
+
+    public function test_cited_evidence_cannot_be_deleted_even_after_its_form_is_voided(): void
+    {
+        $free = $this->mapping('verified');
+        app(DestroyEvidenceCriterionMappingAction::class)->handle($free);
+        app(DestroyEvidenceAction::class)->handle($free->evidence);
+        $this->assertSoftDeleted($free->evidence);
+
+        $used    = $this->mapping('verified');
+        $refused = function () use ($used) {
+            $this->refuses('đã được viện dẫn', fn () => app(DestroyEvidenceAction::class)->handle($used->evidence));
+            $this->refuses('đã được viện dẫn', fn () => app(DestroyEvidenceCriterionMappingAction::class)->handle($used));
+        };
+        $form = $this->form('self');
+        $this->answer($form, 3, [$used->id]);
+        $refused();
+        app(SubmitAppraisalFormAction::class)->handle($form->fresh());
+        app(CompleteAppraisalFormAction::class)->handle($form->fresh());
+        $refused();
+        app(VoidAppraisalFormAction::class)->handle($form->fresh());
+        $refused();
+        $this->assertNotSoftDeleted($used->evidence);
+        $this->assertModelExists($used);
+    }
+
+    public function test_scored_assignment_and_cycle_need_the_form_voided_first(): void
+    {
+        $form = $this->complete($this->form('self'), 3);
+        $this->refuses('đã chốt', fn () => app(DestroyAppraisalAssignmentAction::class)->handle($form->assignment));
+        $this->refuses('1 phiếu đã chốt', fn () => app(DestroyAppraisalCycleAction::class)->handle($this->cycle));
+        $this->assertNotSoftDeleted($form->assignment);
+        $this->assertNotSoftDeleted($this->cycle);
+
+        app(VoidAppraisalFormAction::class)->handle($form);
+        $this->assertNull($this->snapshot()->numeric_score);
+        app(DestroyAppraisalAssignmentAction::class)->handle($form->assignment);
+        app(DestroyAppraisalCycleAction::class)->handle($this->cycle);
+        $this->assertSoftDeleted($form->assignment);
+        $this->assertSoftDeleted($this->cycle);
     }
 
     public function test_hash_covers_the_score_and_chains_to_the_previous_snapshot(): void

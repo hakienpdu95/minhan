@@ -14,11 +14,12 @@ Không thêm tính năng, không mở menu Giai đoạn 2. Test nghiệm thu: `t
 - **Minh chứng hết hạn**: tác vụ 01:00 chuyển trạng thái, tạo bản chụp mới có cảnh báo và ghi nhật ký, mỗi minh chứng một giao dịch.
 - **Nhật ký**: mọi thao tác đổi dữ liệu ở `Appraisal`, `Evidence`, `Twin`, `GapAnalysis`, `RulesEngine` ghi bằng `ActivityLogger::record()` trong cùng giao dịch. Người khác
   mở hoặc tải minh chứng cũng được ghi. Email trong nhật ký luôn bị che (`App\Support\EmailMask`).
-- **API** `v1/users` và `v1/roleprofiles` đã gỡ; giữ `v1/users/options`.
+- **Xóa minh chứng, ánh xạ**: đã được viện dẫn trong bất kỳ phiếu nào (kể cả phiếu đã hủy, vì bản chụp cũ vẫn dựa vào đó) thì không xóa được. Chủ minh chứng dùng
+  **Thu hồi** kèm lý do ở trang chi tiết: minh chứng và file vẫn còn, Bản sao số được gắn cảnh báo. Người đánh giá có thể bác bỏ ánh xạ.
+- **Xóa phân công, đợt đánh giá**: còn phiếu đã chốt thì không xóa được. Hủy phiếu trước để Bản sao số tính lại.
+- **Nhật ký cũ**: migration `2026_12_31_110100_mask_emails_in_old_activity_logs` che email đầy đủ còn sót; không lùi lại được.
+- **API** `v1/users`, `v1/roleprofiles`, `v1/rulesengines` đã gỡ; giữ `v1/users/options`.
 
 ## Còn lại, chưa làm
 
-- Chủ minh chứng vẫn xóa được minh chứng hoặc ánh xạ đã dùng để chấm điểm, và Bản sao số không gắn cảnh báo khi đó.
-- Xóa phân công hoặc đợt đánh giá đã có phiếu chốt không làm tính lại Bản sao số.
-- Các dòng nhật ký cũ còn email đầy đủ.
-- `api/v1/rulesengines` là khung rỗng do công cụ sinh, có thể gỡ.
+- Người đánh giá vẫn xác minh lại được minh chứng mà chủ của nó đã thu hồi. Khi đó cảnh báo ở Bản sao số mất đi ở lần tính lại kế tiếp.

@@ -5,8 +5,7 @@ namespace Modules\Appraisal\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Modules\ActivityLog\Core\ActivityLogger;
+use Modules\Appraisal\Actions\DestroyAppraisalAssignmentAction;
 use Modules\Appraisal\Actions\StoreAppraisalAssignmentAction;
 use Modules\Appraisal\Data\StoreAppraisalAssignmentData;
 use Modules\Appraisal\Models\AppraisalAssignment;
@@ -30,16 +29,17 @@ class AppraisalAssignmentController extends Controller
             ->with('success', 'Đã tạo phân công đánh giá.');
     }
 
-    public function destroy(AppraisalCycle $cycle, AppraisalAssignment $assignment): RedirectResponse
+    public function destroy(AppraisalCycle $cycle, AppraisalAssignment $assignment, DestroyAppraisalAssignmentAction $action): RedirectResponse
     {
         $this->authorize('update', $cycle);
 
         abort_unless($assignment->cycle_id === $cycle->id, 404);
 
-        DB::transaction(function () use ($assignment) {
-            $assignment->delete();
-            ActivityLogger::record('appraisal', 'assignment.deleted', $assignment, $assignment->only(['cycle_id', 'subject_person_id', 'assessor_person_id', 'role_profile_id']));
-        });
+        try {
+            $action->handle($assignment);
+        } catch (\DomainException $e) {
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
 
         return redirect()->route('backend.appraisal-cycles.edit', $cycle)
             ->with('success', 'Đã xóa phân công đánh giá.');

@@ -33,6 +33,12 @@ enum EvidenceVerificationStatus: string
         };
     }
 
+    /** Chủ minh chứng còn thu hồi được: chưa bị từ chối, thu hồi hay hết hạn. */
+    public function isWithdrawable(): bool
+    {
+        return in_array($this, [self::Pending, self::Verified, self::PartiallyVerified], true);
+    }
+
     public function requiresReason(): bool
     {
         return match ($this) {

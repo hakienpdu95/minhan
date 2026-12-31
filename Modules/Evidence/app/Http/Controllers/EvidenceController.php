@@ -8,9 +8,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Evidence\Actions\DestroyEvidenceAction;
 use Modules\Evidence\Actions\UploadEvidenceFileAction;
+use Modules\Evidence\Actions\WithdrawEvidenceAction;
 use Modules\Evidence\Data\UploadEvidenceFileData;
 use Modules\Evidence\Enums\EvidenceCategory;
 use Modules\Evidence\Enums\EvidenceIntakeStatus;
@@ -170,10 +172,29 @@ class EvidenceController extends Controller
 
     public function destroy(Evidence $evidence, DestroyEvidenceAction $action): RedirectResponse
     {
-        $title = $action->handle($evidence);
+        try {
+            $title = $action->handle($evidence);
+        } catch (\DomainException $e) {
+            throw ValidationException::withMessages(['error' => $e->getMessage()]);
+        }
 
         return redirect()->route('backend.evidences.index')
             ->with('success', 'Đã xóa minh chứng "' . $title . '".');
+    }
+
+    public function withdraw(Request $request, Evidence $evidence, WithdrawEvidenceAction $action): RedirectResponse
+    {
+        $this->authorize('withdraw', $evidence);
+
+        $data = $request->validate(['reason' => ['required', 'string', 'max:255']], ['reason.required' => 'Vui lòng nhập lý do thu hồi.', 'reason.max' => 'Lý do dài quá 255 ký tự.']);
+
+        try {
+            $action->handle($evidence, $request->user(), $data['reason']);
+        } catch (\DomainException $e) {
+            throw ValidationException::withMessages(['error' => $e->getMessage()]);
+        }
+
+        return redirect()->route('backend.evidences.show', $evidence)->with('success', 'Đã thu hồi minh chứng "' . $evidence->title . '".');
     }
 
     /** Người khác xem hoặc tải minh chứng của ai thì phải ghi lại; chủ minh chứng tự xem thì không. */

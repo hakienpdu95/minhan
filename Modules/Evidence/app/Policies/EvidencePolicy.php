@@ -32,6 +32,11 @@ class EvidencePolicy
         return $user->can(P::EVIDENCE_CRUD->value) && $user->person?->id === $evidence->person_id;
     }
 
+    public function withdraw(User $user, Evidence $evidence): bool
+    {
+        return $this->delete($user, $evidence);
+    }
+
     public function verify(User $user, Evidence $evidence): bool
     {
         if ($user->person !== null && $user->person->id === $evidence->person_id) {

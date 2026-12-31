@@ -66,6 +66,11 @@ class StoreAppraisalCriterionResultAction
 
 
         return DB::transaction(function () use ($form, $data, $criterion, $competencyId, $mappingIds) {
+            // Khóa ánh xạ sẽ viện dẫn, để minh chứng không bị xóa giữa lúc ghi điểm.
+            if (EvidenceCriterionMapping::whereIn('id', $mappingIds)->whereHas('evidence')->lockForUpdate()->count() !== count($mappingIds)) {
+                throw new \DomainException('Một hoặc nhiều minh chứng được chọn không tồn tại.');
+            }
+
             AppraisalCriterionResult::query()
                 ->where('form_id', $form->id)
                 ->where('competency_id', $competencyId)
