@@ -5,6 +5,7 @@
  * <table>: data-page, data-last-page, data-total, data-size
  * <th>:    data-sort khóa sắp xếp, data-width | data-min, data-grow, data-align, data-rank (0 = luôn hiện, số lớn ẩn trước trên màn hình hẹp)
  * Form lọc: data-list-filters
+ * Phần ngoài bảng đổi theo bộ lọc (số đếm, liên kết): data-list-sync, có id
  */
 const source = document.querySelector('table[data-list-table]');
 
@@ -49,7 +50,8 @@ if (source) {
         Object.entries(wanted).forEach(([key, value]) => (value ? url.searchParams.set(key, value) : url.searchParams.delete(key)));
 
         const response = await fetch(url, { headers: { Accept: 'text/html' } });
-        const table    = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('table[data-list-table]');
+        const fresh    = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const table    = fresh.querySelector('table[data-list-table]');
         if (!table) {
             location.href = url; // hết phiên hoặc lỗi: mở thẳng để thấy thông báo của máy chủ
             throw new Error('Không đọc được danh sách.');
@@ -57,6 +59,7 @@ if (source) {
         const page = read(table);
         if (turn === latest) {
             empty = page.empty;
+            document.querySelectorAll('[data-list-sync]').forEach((part) => part.replaceWith(fresh.getElementById(part.id) ?? ''));
             history.replaceState(null, '', url); // xác nhận, sửa xong quay lại đúng trang và bộ lọc này
         }
 

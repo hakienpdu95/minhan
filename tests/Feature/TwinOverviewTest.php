@@ -48,7 +48,18 @@ class TwinOverviewTest extends TestCase
         $found = $this->get(route('backend.twin.nodes.index', ['q' => 'nguoi mau p02']))->assertOk()->viewData('people');
         $this->assertSame([$this->person('P02')->id], $found->pluck('id')->all());
         $this->get(route('backend.twin.nodes.index', ['q' => 'không có ai']))->assertOk()->assertSee('Không có ai khớp bộ lọc');
-        $this->get('/dashboard/twin/nodes?group[]=x&q[]=y&page=-3')->assertOk();
+
+        // Bảng Tabulator đọc lại chính trang này: sắp xếp, số dòng và phân trang đều do máy chủ làm.
+        $list  = fn (array $query) => $this->get(route('backend.twin.nodes.index', $query))->assertOk()->assertSee('data-list-table', false)->viewData('people');
+        $ratio = fn (object $p) => $p->required ? $p->met / $p->required : -1;
+        $names = $list(['sort' => 'name', 'dir' => 'desc', 'size' => 50])->pluck('name');
+        $this->assertSame($names->sortDesc()->values()->all(), $names->all());
+        $met = $list(['sort' => 'met', 'size' => 50])->map($ratio)->values();
+        $this->assertSame($met->sort()->values()->all(), $met->all());
+        $this->assertSame([10, 1], [$list(['size' => 10])->count(), $list(['size' => 10, 'page' => 2])->count()]);
+        $this->assertSame($people->pluck('id')->all(), $list(['sort' => 'la', 'size' => 9999])->pluck('id')->all()); // giá trị lạ thì bỏ qua
+
+        $this->get('/dashboard/twin/nodes?group[]=x&sort[]=z&q[]=y&page=-3')->assertOk();
     }
 
     public function test_detail_says_what_is_missing_and_what_to_do(): void

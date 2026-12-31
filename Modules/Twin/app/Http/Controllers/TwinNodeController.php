@@ -2,6 +2,7 @@
 
 namespace Modules\Twin\Http\Controllers;
 
+use App\Http\Controllers\Backend\Concerns\ListsRecords;
 use App\Http\Controllers\Controller;
 use App\Models\Person;
 use App\Shared\Tenancy\Models\Organization;
@@ -24,7 +25,7 @@ use Modules\Twin\Support\TwinOverview;
 
 class TwinNodeController extends Controller
 {
-    private const PER_PAGE = 20;
+    use ListsRecords;
 
     public function myTwin(Request $request)
     {
@@ -60,10 +61,18 @@ class TwinNodeController extends Controller
         $counts = $people->countBy('group');
         $group  = array_key_exists($filter('group'), TwinOverview::GROUPS) ? $filter('group') : null;
         $shown  = $group ? $people->where('group', $group) : $people;
+        // Chưa chọn cột sắp xếp thì người cần chú ý đứng trước.
+        $sort   = [
+            'name'    => fn (object $p) => $p->name,
+            'met'     => fn (object $p) => $p->required ? $p->met / $p->required : -1,
+            'updated' => fn (object $p) => (string) $p->updatedAt,
+        ][$filter('sort')] ?? null;
+        $shown  = $sort ? $shown->sortBy($sort, SORT_REGULAR, $filter('dir') === 'desc') : $shown;
+        $size   = $this->perPage();
         $page   = max(1, $request->integer('page', 1));
 
         return view('twin::nodes.index', [
-            'people'        => new LengthAwarePaginator($shown->forPage($page, self::PER_PAGE)->values(), $shown->count(), self::PER_PAGE, $page, ['path' => $request->url(), 'query' => $request->except('page')]),
+            'people'        => new LengthAwarePaginator($shown->forPage($page, $size)->values(), $shown->count(), $size, $page, ['path' => $request->url(), 'query' => $request->except('page')]),
             'counts'        => $counts,
             'group'         => $group,
             'cycle'         => $cycle,
