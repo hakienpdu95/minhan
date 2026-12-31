@@ -6,6 +6,7 @@ use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\Appraisal\Enums\AppraisalAssignmentStatus;
+use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalCycle;
 
 class ListAppraisalCyclesHandler implements QueryHandlerInterface
@@ -24,6 +25,7 @@ class ListAppraisalCyclesHandler implements QueryHandlerInterface
             'assignments as submitted_assignments_count' => fn ($builder) => $builder->whereIn('status', [
                 AppraisalAssignmentStatus::Submitted->value,
             ]),
+            'assignments as completed_assignments_count' => fn ($builder) => $builder->whereRelation('form', 'status', AppraisalFormStatus::Completed->value),
         ]);
 
         if ($query->organizationId !== null) {

@@ -7,6 +7,7 @@ use App\Shared\Tenancy\Models\Organization;
 use App\Support\AreaScope;
 use App\Support\TwinConsent;
 use Illuminate\Http\Request;
+use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\Twin\Actions\VerifySnapshotHashAction;
 use Modules\Twin\Models\TwinSnapshot;
 use Modules\Twin\Models\TwinStateNode;
@@ -49,9 +50,12 @@ class TwinNodeController extends Controller
 
         $canViewAll = AreaScope::allOrganizations($request->user()) && $request->user()->can('twin.manage'); // can(): super-admin phải nêu lý do trước
 
+        $cycle = $request->filled('cycle') ? AppraisalCycle::findOrFail((string) $request->query('cycle')) : null;
+        $cycle && $this->authorize('view', $cycle);
+
         $organizations = $canViewAll ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
 
-        return view('twin::nodes.index', compact('organizations', 'canViewAll'));
+        return view('twin::nodes.index', compact('organizations', 'canViewAll', 'cycle'));
     }
 
     public function show(Request $request, TwinStateNode $node, GetTwinNodeTimelineHandler $handler, GetTargetLevelHandler $targetHandler)

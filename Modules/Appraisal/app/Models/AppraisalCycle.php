@@ -2,6 +2,7 @@
 
 namespace Modules\Appraisal\Models;
 
+use App\Models\Person;
 use App\Models\TrainingOrder;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -48,6 +49,15 @@ class AppraisalCycle extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(AppraisalAssignment::class, 'cycle_id');
+    }
+
+    /** Mọi dòng hồ sơ của những người được chấm trong đợt, kể cả dòng đã gộp. @return list<string> */
+    public function personIds(): array
+    {
+        $subjects = $this->assignments()->distinct()->pluck('subject_person_id');
+        $roots    = Person::whereIn('id', $subjects)->pluck('merged_into_person_id')->filter()->merge($subjects)->unique();
+
+        return Person::whereIn('id', $roots)->orWhereIn('merged_into_person_id', $roots)->pluck('id')->all();
     }
 
     /**

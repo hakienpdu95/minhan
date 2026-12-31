@@ -26,6 +26,10 @@ class ListTwinNodesHandler implements QueryHandlerInterface
             $q->where('twin_state_nodes.organization_id', $query->organizationId)->whereHas('person', fn ($p) => $p->activeIn($query->organizationId));
         }
 
+        if ($query->personIds !== null) {
+            $q->whereIn('twin_state_nodes.person_id', $query->personIds);
+        }
+
         if ($query->search !== null && $query->search !== '') {
             $term = '%' . $query->search . '%';
             $q->where(function ($sub) use ($term) {

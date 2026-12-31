@@ -13,5 +13,7 @@ class ListTwinNodesQuery implements QueryInterface
         public readonly string $sortField = 'created_at',
         public readonly string $sortDir = 'desc',
         public readonly ?string $search = null,
+        /** @var list<string>|null null là không giới hạn */
+        public readonly ?array $personIds = null,
     ) {}
 }

@@ -22,6 +22,7 @@ class ListGapAnalysesHandler implements QueryHandlerInterface
             ->when($query->organizationId !== null, function ($q) use ($query) {
                 $q->whereRelation('roleProfile', 'organization_id', $query->organizationId)->whereHas('person', fn ($p) => $p->activeIn($query->organizationId));
             })
+            ->when($query->personIds !== null, fn ($q) => $q->whereIn('person_id', $query->personIds))
             ->orderByDesc('analyzed_at')
             ->get();
     }
