@@ -21,6 +21,15 @@ Kết quả đối chiếu tính lúc mở trang (`App\Services\CandidateMatcher
 
 Không có điểm tổng, không xếp hạng, không tự loại ai.
 
+## Tình trạng hồ sơ (`App\Support\CandidateStanding`)
+
+Danh sách và trang ứng viên cùng lấy nhóm, câu kết luận và việc tiếp theo ở đây, chỉ xét điều kiện bắt buộc:
+
+- **Chưa khai thông tin**: chưa khai gì và chưa có kết luận nào.
+- **Còn thiếu điều kiện**: thiếu ít nhất một điều kiện.
+- **Cần người xem**: không thiếu, nhưng còn điều kiện máy chưa kết luận được, hoặc vị trí còn điều kiện bắt buộc chưa xác nhận.
+- **Đủ điều kiện**: đạt hết. Điều kiện ưu tiên không ảnh hưởng.
+
 ## Quy tắc đối chiếu (tính tại ngày dự tuyển)
 
 | Loại | Đạt | Cần người xem | Thiếu |
@@ -43,7 +52,7 @@ Không có điểm tổng, không xếp hạng, không tự loại ai.
 
 ## Quyền
 
-`candidate.manage`: quản lý tổ chức (`org_manager`) chỉ thấy vị trí của tổ chức mình; quản trị nghiệp vụ (`business_admin`) thấy tất cả. Sửa điều kiện theo quyền sửa hồ sơ vị trí.
+`candidate.manage`: quản lý tổ chức (`org_manager`) và quản trị nghiệp vụ (`business_admin`) chỉ thấy vị trí của tổ chức mình; chỉ super-admin thấy tất cả. Sửa điều kiện theo quyền sửa hồ sơ vị trí.
 
 ## Dữ liệu mẫu
 

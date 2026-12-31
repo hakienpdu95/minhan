@@ -24,12 +24,12 @@ final class CandidateMatcher
     ];
 
     /** @return Collection<int, array{requirement: RoleProfileRequirement, outcome: Outcome, rows: list<array>}> mỗi phần tử là một điều kiện gốc kèm các điều kiện tương đương */
-    public function compare(Candidate $candidate): Collection
+    public function compare(Candidate $candidate, bool $withFingerprints = false): Collection
     {
         $confirmed = $candidate->roleProfile->requirements->whereNotNull('confirmed_at');
 
-        return $confirmed->where('level', '!=', RequirementLevel::Equivalent)->values()->map(function (RoleProfileRequirement $base) use ($candidate, $confirmed) {
-            $rows     = $confirmed->where('alternative_of_id', $base->id)->prepend($base)->map(fn ($item) => $this->row($candidate, $item))->values();
+        return $confirmed->where('level', '!=', RequirementLevel::Equivalent)->values()->map(function (RoleProfileRequirement $base) use ($candidate, $confirmed, $withFingerprints) {
+            $rows     = $confirmed->where('alternative_of_id', $base->id)->prepend($base)->map(fn ($item) => $this->row($candidate, $item, $withFingerprints))->values();
             $outcomes = $rows->pluck('outcome');
 
             return ['requirement' => $base, 'rows' => $rows->all(), 'outcome' => match (true) {
@@ -40,12 +40,13 @@ final class CandidateMatcher
         });
     }
 
-    /** @return array{requirement: RoleProfileRequirement, automatic: Outcome, reason: string, review: ?\App\Models\CandidateReview, stale: bool, outcome: Outcome, fingerprint: string} */
-    public function row(Candidate $candidate, RoleProfileRequirement $requirement): array
+    /** @return array{requirement: RoleProfileRequirement, automatic: Outcome, reason: string, review: ?\App\Models\CandidateReview, stale: bool, outcome: Outcome, fingerprint: ?string} */
+    public function row(Candidate $candidate, RoleProfileRequirement $requirement, bool $withFingerprint = true): array
     {
         [$automatic, $reason] = $this->judge($candidate, $requirement);
-        $fingerprint = $this->fingerprint($candidate, $requirement);
         $review      = $candidate->reviews->firstWhere('requirement_id', $requirement->id);
+        // Tính dấu tốn thời gian: danh sách hàng nghìn người chỉ cần dấu của điều kiện đã có kết luận.
+        $fingerprint = $review || $withFingerprint ? $this->fingerprint($candidate, $requirement) : null;
         $stale       = $review !== null && $review->fingerprint !== $fingerprint;
 
         return compact('requirement', 'automatic', 'reason', 'review', 'stale', 'fingerprint') + ['outcome' => $review && ! $stale ? $review->outcome : $automatic];
@@ -60,7 +61,7 @@ final class CandidateMatcher
             RequirementType::Education   => $this->education($claims->filter(fn ($c) => $c->starts_on === null || $c->starts_on->lte($candidate->applied_on)), $requirement),
             RequirementType::Certificate => $this->certificate($claims, $requirement, $candidate->applied_on),
             RequirementType::Experience  => $this->experience($claims, $requirement, $candidate->applied_on),
-            RequirementType::Other       => [Outcome::Review, 'Không đối chiếu bằng máy được.'],
+            RequirementType::Other       => [Outcome::Review, 'Máy không kiểm tra được điều kiện này. Người xem hỏi ứng viên hoặc xem giấy tờ rồi kết luận.'],
         };
     }
 
@@ -84,12 +85,12 @@ final class CandidateMatcher
             return [Outcome::Met, $match->summary() . '.'];
         }
         if ($enough->contains(fn ($degree) => $degree->academicMajor === null)) {
-            return [Outcome::Review, 'Đủ trình độ nhưng chưa khai ngành.'];
+            return [Outcome::Review, 'Đủ trình độ nhưng chưa khai ngành. Khai ngành ghi trên bằng, hoặc xem bằng rồi kết luận.'];
         }
         // Hai số đầu là lĩnh vực đào tạo.
         $near = $enough->first(fn ($degree) => substr($degree->academicMajor->fieldCode(), 0, 2) === substr($field, 0, 2));
 
-        return $near ? [Outcome::Review, "Ngành gần, cùng lĩnh vực: {$near->summary()}."] : [Outcome::Missing, 'Đủ trình độ nhưng khác ngành: ' . $enough->first()->summary() . '.'];
+        return $near ? [Outcome::Review, "Ngành gần, cùng lĩnh vực: {$near->summary()}. Người xem quyết định có chấp nhận ngành này không."] : [Outcome::Missing, 'Đủ trình độ nhưng khác ngành: ' . $enough->first()->summary() . '.'];
     }
 
     private function certificate(Collection $claims, RoleProfileRequirement $requirement, Carbon $on): array
@@ -107,24 +108,28 @@ final class CandidateMatcher
         $language = $requirement->languageCertificate?->language;
         $other    = $issued->filter($valid)->first(fn ($claim) => $language ? $claim->languageCertificate?->language === $language : $claim->language_certificate_id === null);
         if ($other) {
-            return [Outcome::Review, "Có chứng chỉ khác: {$other->summary()}."];
+            return [Outcome::Review, "Có chứng chỉ khác: {$other->summary()}. Người xem quyết định có thay thế được không."];
         }
 
         return $matches->isNotEmpty()
-            ? [Outcome::Missing, 'Hết hạn ngày ' . $matches->max('ends_on')->format('d/m/Y') . '.']
+            ? [Outcome::Missing, 'Hết hạn ngày ' . $matches->max('ends_on')->format('d/m/Y') . ', trước ngày dự tuyển.']
             : [Outcome::Missing, 'Chưa khai chứng chỉ này.'];
     }
 
     private function experience(Collection $claims, RoleProfileRequirement $requirement, Carbon $on): array
     {
+        if ($claims->isEmpty()) {
+            return [Outcome::Missing, "Chưa khai kinh nghiệm, cần {$requirement->min_months} tháng."];
+        }
         $total = $this->months($claims, $on);
         $code  = $requirement->jobCategory?->code;
-        $done  = $code === null ? $total : $this->months($claims->filter(fn ($claim) => $claim->jobCategory && str_starts_with($claim->jobCategory->code, $code)), $on);
+        $same  = $code === null ? $claims : $claims->filter(fn ($claim) => $claim->jobCategory && str_starts_with($claim->jobCategory->code, $code));
+        $done  = $same->count() === $claims->count() ? $total : $this->months($same, $on);
 
         return match (true) {
-            $done >= $requirement->min_months  => [Outcome::Met, "Đã khai {$done} tháng."],
-            $total >= $requirement->min_months => [Outcome::Review, "Tổng {$total} tháng, trong đó đúng nghề {$done} tháng."],
-            default                            => [Outcome::Missing, "Đã khai {$total} tháng" . ($code && $total !== $done ? ", đúng nghề {$done} tháng." : '.')],
+            $done >= $requirement->min_months  => [Outcome::Met, "Đã khai {$done} tháng, cần {$requirement->min_months} tháng."],
+            $total >= $requirement->min_months => [Outcome::Review, "Tổng {$total} tháng nhưng đúng nghề chỉ {$done} tháng, cần {$requirement->min_months} tháng. Người xem quyết định nghề đã làm có tương đương không."],
+            default                            => [Outcome::Missing, "Đã khai {$total} tháng" . ($code && $total !== $done ? ", đúng nghề {$done} tháng" : '') . ", cần {$requirement->min_months} tháng."],
         };
     }
 
