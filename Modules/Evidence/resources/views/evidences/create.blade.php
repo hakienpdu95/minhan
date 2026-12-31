@@ -54,7 +54,7 @@
                     <label for="person_id" class="label py-0 pb-1.5"><span class="label-text font-medium">Nộp cho ai</span></label>
                     <select id="person_id" name="person_id" class="select select-bordered select-sm w-full ts-init">
                         <option value="">Của tôi</option>
-                        @foreach ($onBehalfOf as $owner)<option value="{{ $owner->id }}" @selected(old('person_id') === $owner->id)>{{ $owner->full_name }}</option>@endforeach
+                        @foreach ($onBehalfOf as $owner)<option value="{{ $owner->id }}" @selected(old('person_id', request('person_id')) === $owner->id)>{{ $owner->full_name }}</option>@endforeach
                     </select>
                     @error('person_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                     <p class="mt-1 text-xs text-base-content/70">Đơn vị của bạn cho cán bộ nộp thay. Người nộp thay không được xác minh minh chứng đó.</p>

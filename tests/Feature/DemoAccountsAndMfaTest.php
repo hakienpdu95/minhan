@@ -62,6 +62,9 @@ class DemoAccountsAndMfaTest extends TestCase
         // Gọi thẳng bước xác thực: trên production trang đăng nhập còn đòi xác minh chống bot.
         $check = fn (string $email) => LoginUserAction::run(Request::create('/login', 'POST', ['email' => $email, 'password' => 'mat-khau-thu']));
         $this->assertThrows(fn () => $check('ORG_MANAGER' . DemoData::DOMAIN), ValidationException::class);
+        // Tài khoản "mau-*" của sample:core-twin cùng tên miền nên cùng bị chặn.
+        User::create(['name' => 'Mẫu', 'email' => 'mau-t99' . DemoData::DOMAIN, 'password' => Hash::make('mat-khau-thu'), 'organization_id' => $user->organization_id, 'email_verified_at' => now()]);
+        $this->assertThrows(fn () => $check('mau-t99' . DemoData::DOMAIN), ValidationException::class);
         // Phiên còn từ trước khi đổi môi trường cũng bị đẩy ra, cả ở API.
         $this->actingAs($user)->get(route('backend.dashboard'))->assertRedirect(route('login'));
         $this->actingAs($user)->getJson('/api/notifications/unread-count')->assertForbidden();
@@ -107,7 +110,7 @@ class DemoAccountsAndMfaTest extends TestCase
 
     public function test_api_refuses_accounts_that_must_use_mfa_but_have_not(): void
     {
-        $paths = [['get', '/api/notifications'], ['get', '/api/notifications/unread-count'], ['post', '/api/notifications/read-all'], ['get', '/api/v1/users/options']];
+        $paths = [['get', '/api/notifications'], ['get', '/api/notifications/unread-count'], ['post', '/api/notifications/read-all']];
         foreach (['admin', 'business_admin'] as $name) {
             $this->actingAs($this->account($name, mfa: false));
             foreach ($paths as [$method, $path]) {

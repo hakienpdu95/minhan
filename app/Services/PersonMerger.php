@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\ExchangeStatus;
 use App\Enums\ReportingPeriodStatus;
 use App\Models\LaborProfile;
 use App\Models\Membership;
 use App\Models\Person;
 use App\Models\PersonMerge;
 use App\Models\ReportingPeriod;
+use App\Models\TrainingOrderParticipant;
 use App\Models\User;
 use DomainException;
 use Illuminate\Support\Collection;
@@ -137,6 +139,9 @@ class PersonMerger
         if (AppraisalAssignment::where(fn ($q) => $q->where('subject_person_id', $source->id)->orWhere('assessor_person_id', $source->id))
             ->whereHas('form', fn ($q) => $q->whereIn('status', [AppraisalFormStatus::Draft, AppraisalFormStatus::Submitted]))->exists()) {
             throw new DomainException('Dòng phụ còn phiếu đánh giá chưa xong. Hoàn thành hoặc hủy phiếu trước khi gộp.');
+        }
+        if (TrainingOrderParticipant::where('person_id', $source->id)->seated()->whereHas('order', fn ($q) => $q->whereIn('status', ExchangeStatus::RUNNING))->exists()) {
+            throw new DomainException('Dòng phụ đang học theo một đơn đào tạo. Chờ đơn hoàn thành hoặc ghi thôi học trước khi gộp.');
         }
         if (Evidence::where('person_id', $source->id)->where(fn ($q) => $q->whereDoesntHave('verification')
             ->orWhereHas('verification', fn ($v) => $v->where('verification_status', EvidenceVerificationStatus::Pending)))->exists()) {

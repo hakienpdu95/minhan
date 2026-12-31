@@ -21,7 +21,7 @@ class SubmitAppraisalFormAction
         }
         $form->assignment->assertConsent();
 
-        $requiredCompetencyIds = RoleProfileCompetency::query()
+        $requiredCompetencyIds = $form->assignment->competencyScope() ?? RoleProfileCompetency::query()
             ->where('role_profile_id', $form->assignment->role_profile_id)
             ->where('is_mandatory', true)
             ->whereNotNull('competency_id')

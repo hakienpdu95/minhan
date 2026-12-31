@@ -28,7 +28,8 @@ class StoreAppraisalAssignmentAction
 {
     use AsAction;
 
-    public function handle(AppraisalCycle $cycle, StoreAppraisalAssignmentData $data): AppraisalAssignment
+    /** @param  list<string>  $competencyIds  chỉ chấm các năng lực này; rỗng là chấm hết năng lực của vị trí */
+    public function handle(AppraisalCycle $cycle, StoreAppraisalAssignmentData $data, array $competencyIds = []): AppraisalAssignment
     {
         $method = AssessmentMethod::from($data->assessment_method);
         $isSelf = $data->subject_person_id === $data->assessor_person_id;
@@ -61,7 +62,15 @@ class StoreAppraisalAssignmentAction
             throw new \DomainException('Đã tồn tại phân công với đúng người được đánh giá, người chấm và phương pháp này trong đợt.');
         }
 
-        return DB::transaction(function () use ($cycle, $data) {
+        if ($cycle->training_order_id !== null && $competencyIds === []) {
+            throw new \DomainException('Đợt đánh giá lại sau đào tạo lấy học viên từ đơn đào tạo, không thêm phân công được.');
+        }
+        $competencyIds = array_unique($competencyIds);
+        if (RoleProfileCompetency::where('role_profile_id', $data->role_profile_id)->whereIn('competency_id', $competencyIds)->count() !== count($competencyIds)) {
+            throw new \DomainException('Có năng lực cần chấm không còn trong hồ sơ vị trí đang hiệu lực.');
+        }
+
+        return DB::transaction(function () use ($cycle, $data, $competencyIds) {
             $assignment = $cycle->assignments()->create([
                 'subject_person_id'  => $data->subject_person_id,
                 'assessor_person_id' => $data->assessor_person_id,
@@ -70,6 +79,8 @@ class StoreAppraisalAssignmentAction
                 'due_date'           => $data->due_date,
                 'status'             => AppraisalAssignmentStatus::Pending->value,
             ]);
+
+            $assignment->scopedCompetencies()->createMany(array_map(fn (string $id) => ['competency_id' => $id], $competencyIds));
 
             $assignment->form()->create([
                 'framework_version_id' => $data->framework_version_id,

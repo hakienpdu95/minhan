@@ -27,18 +27,26 @@ trait HandlesExchanges
     /**
      * @param  string  $send  quyền của bên gửi
      * @param  string  $respond  quyền của bên nhận
-     * @return array{respond: bool, cancel: bool, received: bool}
+     * @param  string  $approve  quyền duyệt nội bộ của bên gửi
+     * @return array<string, bool>
      */
-    private function actions(Model $request, string $send, string $respond): array
+    private function actions(Model $request, string $send, string $respond, string $approve): array
     {
         [$user, $own] = [request()->user(), $this->organizationId()];
-        $sender   = $user->can($send) && ($own === null || $own === $request->organization_id);
-        $receiver = $user->can($respond) && ($own === null || $own === $request->provider_id);
+        // Đơn nâng cao chỉ hai bên trong đơn thao tác, super-admin không làm thay.
+        $any      = $own === null && ! $request->isUpskilling();
+        $sender   = $user->can($send) && ($any || $own === $request->organization_id);
+        $receiver = $user->can($respond) && $request->sent_at !== null && ($any || $own === $request->provider_id);
+        $status   = $request->status;
 
         return [
             'received' => $receiver,
-            'respond'  => $receiver && $request->status === ExchangeStatus::Pending && $request->sent_by !== $user->id,
-            'cancel'   => ($sender && $request->status === ExchangeStatus::Pending) || (($sender || $receiver) && $request->status === ExchangeStatus::Accepted),
+            'respond'  => $receiver && $status === ExchangeStatus::Sent && $request->sent_by !== $user->id,
+            'start'    => $receiver && $status === ExchangeStatus::Accepted,
+            'complete' => $receiver && in_array($status, ExchangeStatus::RUNNING, true),
+            'submit'   => $sender && $status === ExchangeStatus::Draft && $request->sent_by === $user->id,
+            'approve'  => $status === ExchangeStatus::PendingApproval && $own === $request->organization_id && $user->can($approve) && $request->sent_by !== $user->id,
+            'cancel'   => ($sender && in_array($status, [...ExchangeStatus::INTERNAL, ExchangeStatus::Sent], true)) || (($sender || $receiver) && in_array($status, ExchangeStatus::RUNNING, true)),
         ];
     }
 

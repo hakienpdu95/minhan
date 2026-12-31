@@ -212,11 +212,11 @@ class OrganizationIsolationTest extends TestCase
     public function test_unused_web_api_is_closed(): void
     {
         $this->as('business_admin@demo.test');
-        foreach (['users', 'roleprofiles', 'rulesengines'] as $path) {
+        foreach (['users', 'users/options', 'roleprofiles', 'rulesengines'] as $path) {
             $this->getJson("/api/v1/{$path}")->assertNotFound();
             $this->postJson("/api/v1/{$path}")->assertNotFound();
         }
-        $this->assertTrue(Route::has('api.users.options')); // ô chọn người dùng vẫn cần
+        $this->assertFalse(Route::has('api.users.options')); // không màn hình nào gọi nên đã gỡ
     }
 
     public function test_account_log_masks_email(): void

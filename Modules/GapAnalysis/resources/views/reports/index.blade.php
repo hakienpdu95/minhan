@@ -18,7 +18,10 @@
         <h1 class="text-2xl font-bold text-base-content">Phân tích khoảng cách năng lực</h1>
         <p class="text-sm text-base-content/50 mt-0.5">So sánh trạng thái hiện tại (Bản sao số) với mục tiêu vị trí</p>
     </div>
-    <button type="button" class="btn btn-primary btn-sm" onclick="run_analysis_modal.showModal()">+ Chạy phân tích</button>
+    <div class="flex gap-2">
+        @can('gap_dev.manage')<a href="{{ route('backend.gap-summaries.index') }}" class="btn btn-outline btn-sm">Tổng hợp theo vị trí</a>@endcan
+        <button type="button" class="btn btn-primary btn-sm" onclick="run_analysis_modal.showModal()">+ Chạy phân tích</button>
+    </div>
 </div>
 
 @if(session('success'))

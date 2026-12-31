@@ -10,12 +10,13 @@ final class SmallCellGuard
      * thì ẩn thêm ô nhỏ kế tiếp. Ô bằng 0 giữ nguyên.
      *
      * @param  array<array-key, int>  $counts
+     * @param  list<array-key>  $forced  ô phải ẩn vì lý do khác, dù đủ người
      * @return array<array-key, int|null>
      */
-    public static function protect(array $counts, int $min): array
+    public static function protect(array $counts, int $min, array $forced = []): array
     {
-        $hidden = array_filter($counts, fn (int $n) => $n > 0 && $n < $min);
-        $rest   = array_filter($counts, fn (int $n) => $n >= $min);
+        $hidden = array_filter($counts, fn (int $n, $key) => ($n > 0 && $n < $min) || in_array($key, $forced, true), ARRAY_FILTER_USE_BOTH);
+        $rest   = array_filter(array_diff_key($counts, $hidden), fn (int $n) => $n >= $min);
         asort($rest);
 
         while ($hidden !== [] && $rest !== [] && (count($hidden) < 2 || array_sum($hidden) < $min)) {

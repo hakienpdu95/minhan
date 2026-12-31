@@ -117,7 +117,7 @@ class RecruitmentDemandController extends Controller
             'previous' => RecruitmentDemand::withoutTenant()->where($found->only(['organization_id', 'job_category_id', 'ward_code']))->where('status', '!=', RecruitmentDemandStatus::Cancelled)
                 ->with('period')->whereHas('period', fn ($q) => $q->where('starts_on', '<', $found->period->starts_on))->get()->sortByDesc('period.starts_on')->first(),
             'orders'   => $mayOrder || $user->can('training_data.view')
-                ? TrainingOrder::where('recruitment_demand_id', $found->id)->with('provider:id,name')->latest()->latest('id')->get() : null,
+                ? TrainingOrder::where('recruitment_demand_id', $found->id)->when(! $mayOrder, fn ($q) => $q->whereNotNull('sent_at'))->with('provider:id,name')->latest()->latest('id')->get() : null,
             'history'  => ActivityLog::forSubject($found)->where('action', 'like', 'recruitment\_demand.%')->with(['contexts', 'causer'])->oldest('id')->get(),
         ]);
     }

@@ -32,6 +32,12 @@ final class RealDataGate
             && DB::table('organizations')->where('id', $organizationId)->where('is_synthetic', true)->exists();
     }
 
+    /** Mọi đơn vị nêu ra đều là đơn vị giả lập. */
+    public static function organizationsAreSynthetic(string ...$organizationIds): bool
+    {
+        return DB::table('organizations')->whereIn('id', $organizationIds)->where('is_synthetic', true)->count() === count(array_unique($organizationIds));
+    }
+
     public static function assertAllowed(bool $isSynthetic): void
     {
         if (! $isSynthetic) {

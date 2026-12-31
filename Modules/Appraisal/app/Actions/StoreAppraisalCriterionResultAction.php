@@ -34,6 +34,10 @@ class StoreAppraisalCriterionResultAction
             throw new \DomainException('Tiêu chí này không thuộc khung năng lực của phiếu.');
         }
 
+        if ($form->assignment->competencyScope()?->contains($competencyId) === false) {
+            throw new \DomainException('Phiếu đánh giá lại chỉ chấm các năng lực đã học.');
+        }
+
         if ($data->is_below_first_level) {
             // Ghi vào tiêu chí L1 với điểm 0 và không gắn cấp độ: đã chấm và chưa đạt, khác hẳn "chưa đủ dữ liệu".
             $criterion = Criterion::with('proficiencyLevel.competencyVersion')->whereHas('proficiencyLevel', fn ($q) => $q

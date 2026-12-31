@@ -23,4 +23,4 @@ Không thêm tính năng, không mở menu Giai đoạn 2. Test nghiệm thu: `t
   bằng cột `resubmitted_from_evidence_id` có sẵn. Ai thu hồi đọc từ `evidence_state_transitions`, không thêm cột. Người đánh giá tự thu hồi nhầm thì vẫn sửa lại được.
 - **Xóa phân công, đợt đánh giá**: còn phiếu đã chốt thì không xóa được. Hủy phiếu trước để Bản sao số tính lại.
 - **Nhật ký cũ**: migration `2026_12_31_110100_mask_emails_in_old_activity_logs` che email đầy đủ còn sót; không lùi lại được.
-- **API** `v1/users`, `v1/roleprofiles`, `v1/rulesengines` đã gỡ; giữ `v1/users/options`.
+- **API** `v1/users`, `v1/roleprofiles`, `v1/rulesengines` đã gỡ. `v1/users/options` gỡ nốt ngày 31/12/2026: không màn hình nào gọi, và đang lỗi vì đọc cột `is_active` đã xóa.

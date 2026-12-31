@@ -112,6 +112,42 @@
     <div class="grid gap-4">
         @include('backend.partials.record-source')
 
+        @if ($taught !== null && ($taught->isNotEmpty() || $standards !== null))
+        <section class="card bg-base-100 border border-base-200 p-5">
+            <h2 class="font-semibold mb-1">Năng lực đầu ra</h2>
+            <p class="text-xs text-base-content/70 mb-3">Khóa nhận người từ cấp nào và dạy tới cấp nào. Đơn vị đặt đào tạo nâng cao dựa vào bảng này để chọn khóa.</p>
+            @if ($taught->isEmpty())<p class="text-sm text-base-content/70">Chưa khai năng lực nào.</p>
+            @else
+            <ul class="text-sm divide-y divide-base-200">
+                @foreach ($taught as $row)
+                <li class="flex items-center justify-between gap-3 py-2">
+                    <span>{{ $row->competency->code }} – {{ $row->competency->name }}<span class="block text-xs text-base-content/70">Khung {{ $row->framework->code }} {{ $row->framework->version }}</span></span>
+                    <span class="flex items-center gap-2 shrink-0">{{ $row->entry_level === 0 ? 'Chưa đạt L1' : "L{$row->entry_level}" }} → L{{ $row->exit_level }}
+                        @if ($standards !== null)<form method="POST" action="{{ route('backend.training-data.competencies.destroy', [$record, $row]) }}">@csrf @method('DELETE')<button class="btn btn-ghost btn-xs text-error">Xóa</button></form>@endif</span>
+                </li>
+                @endforeach
+            </ul>
+            @endif
+            @if ($standards !== null)
+            @if ($standards->isEmpty())<p class="text-sm mt-3">Chưa có khung năng lực nào đang hiệu lực để khai.</p>
+            @else
+            <form method="POST" action="{{ route('backend.training-data.competencies.store', $record) }}" class="grid gap-2 mt-3 sm:grid-cols-2">
+                @csrf
+                <label class="flex flex-col min-w-0 sm:col-span-2"><span class="label-text text-xs font-medium mb-1">Năng lực</span>
+                    <select name="standard" required class="select select-bordered select-sm w-full"><option value="">Chọn năng lực</option>
+                        @foreach ($standards as $framework)<optgroup label="{{ $framework->code }} {{ $framework->version }}">@foreach ($framework->taught as $competency)<option value="{{ $framework->id }}:{{ $competency->id }}" @selected(old('standard') === "{$framework->id}:{$competency->id}")>{{ $competency->code }} – {{ $competency->name }}</option>@endforeach</optgroup>@endforeach
+                    </select></label>
+                <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Nhận người từ cấp</span>
+                    <select name="entry_level" class="select select-bordered select-sm">@foreach (range(0, 4) as $level)<option value="{{ $level }}" @selected((int) old('entry_level', 0) === $level)>{{ $level === 0 ? 'Chưa đạt L1' : "L{$level}" }}</option>@endforeach</select></label>
+                <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Dạy tới cấp</span>
+                    <select name="exit_level" class="select select-bordered select-sm">@foreach (range(1, 5) as $level)<option value="{{ $level }}" @selected((int) old('exit_level', 3) === $level)>L{{ $level }}</option>@endforeach</select></label>
+                <div class="sm:col-span-2 text-right"><button class="btn btn-outline btn-sm">Thêm năng lực</button></div>
+            </form>
+            @endif
+            @endif
+        </section>
+        @endif
+
         @if ($orders !== null)
         <section class="card bg-base-100 border border-base-200 p-5">
             <h2 class="font-semibold mb-3">Đơn đặt hàng đào tạo</h2>

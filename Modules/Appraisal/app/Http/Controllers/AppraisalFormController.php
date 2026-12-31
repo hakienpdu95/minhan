@@ -45,7 +45,9 @@ class AppraisalFormController extends Controller
         // Báo riêng dòng hồ sơ đã gộp có minh chứng nhưng chưa được đồng ý, để người chấm biết vì sao không thấy.
         $blockedRows = Evidence::rowsMissingConsent($form->assignment->subject_person_id, $form->assignment->organizationId());
 
-        return view('appraisal::forms.show', compact('form', 'checklist', 'blockedRows'));
+        $scope = $form->assignment->competencyScope() !== null;
+
+        return view('appraisal::forms.show', compact('form', 'checklist', 'blockedRows', 'scope'));
     }
 
     public function storeCriterionResult(Request $request, AppraisalForm $form, StoreAppraisalCriterionResultAction $action): RedirectResponse

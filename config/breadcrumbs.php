@@ -60,6 +60,8 @@ return [
         'executive-dashboard' => 'Trang điều hành',
         'competency-frameworks' => 'Khung năng lực',
         'training-orders'     => 'Đặt hàng đào tạo',
+        'upskilling'          => 'Đơn nâng cao',
+        'gap-summaries'       => 'Tổng hợp khoảng cách',
         'candidates'          => 'Ứng viên',
         'role-profiles'       => 'Hồ sơ vị trí',
         'job-positions'       => 'Vị trí việc làm',

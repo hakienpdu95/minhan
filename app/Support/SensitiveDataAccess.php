@@ -53,6 +53,7 @@ final class SensitiveDataAccess
         P::LABOR_SENSITIVE_VIEW->value,
         P::LABOR_STATISTICS->value,
         P::DEMAND_CONFIRM->value,
+        P::TRAINING_ORDER_OVERSEE->value,
         P::TRAINING_DATA_VIEW->value,
         P::TRAINING_DATA_CONFIRM->value,
         P::REPORTING_PERIOD_SUBMIT->value,
