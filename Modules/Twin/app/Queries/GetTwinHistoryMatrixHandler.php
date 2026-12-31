@@ -16,6 +16,7 @@ class GetTwinHistoryMatrixHandler implements QueryHandlerInterface
             ->whereIn('person_id', Person::groupOf($query->personId)) // gồm cả dòng đã gộp: lịch sử không được mất
             ->with([
                 'competency',
+                'organization',
                 'snapshots' => fn ($q) => $q->orderBy('version_number')->with(['proficiencyLevel', 'snapshotContext.membership.organization']),
             ])
             ->get();
@@ -31,6 +32,7 @@ class GetTwinHistoryMatrixHandler implements QueryHandlerInterface
             return [
                 'node'       => $node,
                 'competency' => $node->competency,
+                'organization' => $node->organization,
                 'scores'     => collect($versions)->map(fn ($v) => $byVersion->get($v)),
             ];
         })->values();

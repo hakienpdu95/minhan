@@ -2,7 +2,9 @@
 
 namespace Modules\Appraisal\Models;
 
+use App\Models\Concerns\FollowsSyntheticOrigin;
 use App\Models\Person;
+use App\Support\TwinConsent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +18,7 @@ use Modules\RoleProfile\Models\RoleProfile;
 
 class AppraisalAssignment extends Model
 {
+    use FollowsSyntheticOrigin;
     use HasUuids;
     use SoftDeletes;
 
@@ -35,7 +38,35 @@ class AppraisalAssignment extends Model
             'due_date'          => 'datetime',
             'assessment_method' => AssessmentMethod::class,
             'status'            => AppraisalAssignmentStatus::class,
+            'is_synthetic'      => 'boolean',
         ];
+    }
+
+    protected function syntheticOrigin(): array
+    {
+        return [$this->subject_person_id, AppraisalCycle::withTrashed()->whereKey($this->cycle_id)->value('organization_id')];
+    }
+
+    public function organizationId(): string
+    {
+        return $this->cycle->organization_id;
+    }
+
+    /** Người được đánh giá còn đồng ý cho đơn vị của đợt. */
+    public function hasConsent(): bool
+    {
+        return TwinConsent::allows($this->subject_person_id, $this->organizationId());
+    }
+
+    public function assertConsent(): void
+    {
+        TwinConsent::assert($this->subject_person_id, $this->organizationId());
+    }
+
+    /** Bỏ các phân công mà người được đánh giá chưa đồng ý hoặc đã rút. */
+    public function scopeConsented(Builder $query): void
+    {
+        $query->whereHas('cycle', fn (Builder $cycle) => TwinConsent::limit($cycle, 'appraisal_assignments.subject_person_id', 'appraisal_cycles.organization_id'));
     }
 
     public function cycle(): BelongsTo

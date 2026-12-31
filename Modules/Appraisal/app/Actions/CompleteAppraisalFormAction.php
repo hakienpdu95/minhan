@@ -18,6 +18,7 @@ class CompleteAppraisalFormAction
         if ($form->status !== AppraisalFormStatus::Submitted) {
             throw new \DomainException('Chỉ có thể chốt phiếu đã ở trạng thái "Đã nộp".');
         }
+        $form->assignment->assertConsent();
 
         DB::transaction(function () use ($form) {
             $form->update(['status' => AppraisalFormStatus::Completed->value]);

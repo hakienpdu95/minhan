@@ -49,12 +49,13 @@ use Modules\RulesEngine\Models\ScoringRuleVersion;
 use Modules\Twin\Actions\VerifySnapshotHashAction;
 use Modules\Twin\Models\TwinSnapshot;
 use Modules\Twin\Models\TwinStateNode;
+use Tests\BuildsWorkers;
 use Tests\TestCase;
 
 /** Chuỗi minh chứng → đánh giá → Bản sao số → khoảng cách. Chạy trên DB dev, chỉ rollback bằng transaction. */
 class CompetencyScoringTest extends TestCase
 {
-    use DatabaseTransactions;
+    use BuildsWorkers, DatabaseTransactions;
 
     private Organization $org;
 
@@ -75,11 +76,12 @@ class CompetencyScoringTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->org        = Organization::create(['name' => 'Tổ chức thử chấm điểm', 'slug' => 'test-cham-diem']);
-        $this->subject    = Person::create(['full_name' => 'Người được chấm']);
-        $this->assessors  = array_map(fn ($n) => Person::create(['full_name' => "Người chấm {$n}"]), [1, 2, 3]);
+        $this->org        = Organization::create(['name' => 'Tổ chức thử chấm điểm', 'slug' => 'test-cham-diem'])->markSynthetic();
+        $this->subject    = Person::create(['full_name' => 'Người được chấm'])->markSynthetic();
+        $this->assessors  = array_map(fn ($n) => Person::create(['full_name' => "Người chấm {$n}"])->markSynthetic(), [1, 2, 3]);
         foreach ([$this->subject, ...$this->assessors] as $person) {
             Membership::create(['person_id' => $person->id, 'organization_id' => $this->org->id, 'role_id' => Membership::value('role_id'), 'effective_from' => now()->subDay(), 'status' => 'active']);
+            $this->twinConsent($person, $this->org);
         }
         $this->competency = CompetencyDomain::create(['code' => 'T-D', 'name' => 'T'])->competencies()->create(['code' => 'T-C', 'name' => 'Năng lực thử']);
         [$this->framework, $this->criteria] = $this->framework('T-F', $this->competency, $this->rule('simple_average'));
@@ -145,7 +147,7 @@ class CompetencyScoringTest extends TestCase
     private function mapping(?string $status, ?Person $owner = null, int $level = 3): EvidenceCriterionMapping
     {
         $owner  ??= $this->subject;
-        $evidence = Evidence::create(['person_id' => $owner->id, 'title' => 'Minh chứng thử', 'evidence_category' => 'certificate', 'intake_status' => 'format_checked', 'received_at' => now(),
+        $evidence = Evidence::create(['person_id' => $owner->id, 'organization_id' => $this->org->id, 'title' => 'Minh chứng thử', 'evidence_category' => 'certificate', 'intake_status' => 'format_checked', 'received_at' => now(),
             'evidence_source_id' => EvidenceSource::create(['source_category' => 'self_declared', 'provider_person_id' => $owner->id])->id]);
         $status && $this->verify($evidence, $status);
 

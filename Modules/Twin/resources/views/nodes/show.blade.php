@@ -18,7 +18,7 @@
 
     $current = $node->currentSnapshot;
     $targetLevel = $targetCompetency?->target_level;
-    $currentLevel = $current?->proficiencyLevel?->level_value;
+    $currentLevel = $current?->levelValue(); // 0 = chưa đạt L1
 
     $gapLabel = null; $gapClass = 'badge-neutral';
     if ($targetLevel !== null) {
@@ -34,6 +34,7 @@
     $recommendation = match(true) {
         $current === null => 'Chưa có Bản sao số nào — cần ít nhất 1 phiếu đánh giá đã được chốt.',
         $current->has_invalidated_inputs => 'Một phần minh chứng làm căn cứ cho điểm này đã bị thu hồi/hết hạn — cần chuyên gia đánh giá lại để xác nhận điểm số vẫn còn đúng.',
+        $currentLevel === 0 => 'Đã chấm và chưa đạt cấp thấp nhất (L1) — cần bồi dưỡng từ mức cơ bản.',
         $current->proficiencyLevel === null => 'Chưa đủ dữ liệu để xếp cấp độ — cần bổ sung minh chứng và hoàn tất thêm phiếu đánh giá để xác định mức năng lực.',
         $current->confidence_level !== null && $current->confidence_level < 3 => 'Độ tin cậy đang ở C' . $current->confidence_level . ' — bổ sung thêm minh chứng đã xác thực để nâng lên C3.',
         $targetLevel !== null && $currentLevel !== null && $currentLevel < $targetLevel => 'Đang dưới mục tiêu vị trí ' . ($targetLevel - $currentLevel) . ' mức — cần lộ trình phát triển thêm.',
@@ -44,7 +45,7 @@
 <div class="flex items-center justify-between mb-4">
     <div>
         <h1 class="text-2xl font-bold text-base-content">{{ $node->person->full_name }} — {{ $node->competency->name }}</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">Bản sao số năng lực — trục thời gian không ghi đè</p>
+        <p class="text-sm text-base-content/50 mt-0.5">Theo các đợt đánh giá của {{ $node->organization->name }}. Kết quả cũ không bị ghi đè</p>
     </div>
     <a href="{{ url()->previous() }}" class="btn btn-ghost btn-sm">Quay lại</a>
 </div>
@@ -56,7 +57,7 @@
                 <p class="text-xs text-base-content/50 mb-1">Điểm hiện hành</p>
                 <p class="text-3xl font-bold text-base-content">
                     {{ $current?->numeric_score ?? '—' }}
-                    <span class="text-lg font-semibold text-base-content/60">({{ $current?->proficiencyLevel?->level_code ?? 'chưa đủ dữ liệu' }})</span>
+                    <span class="text-lg font-semibold text-base-content/60">({{ $current?->levelLabel() ?? 'chưa đủ dữ liệu' }})</span>
                 </p>
                 <p class="text-xs text-base-content/50 mt-3 mb-1">Độ tin cậy</p>
                 <p class="text-xl font-semibold">
@@ -165,7 +166,7 @@
                                         <span class="badge badge-success cursor-help">{{ $snapshot->proficiencyLevel->level_code }}</span>
                                     </div>
                                     @else
-                                    <span class="badge badge-neutral badge-lg">Chưa đủ dữ liệu</span>
+                                    <span class="badge {{ $snapshot->levelValue() === 0 ? 'badge-error' : 'badge-neutral' }} badge-lg">{{ $snapshot->levelLabel() }}</span>
                                     @endif
                                     <span class="text-xs text-base-content/50">Điểm: {{ $snapshot->numeric_score ?? '—' }} · Tin cậy: {{ $snapshot->confidence_level ? 'C' . $snapshot->confidence_level : '—' }}</span>
                                 </div>
@@ -213,7 +214,7 @@
                                                 @if($result?->is_insufficient_data)
                                                 <span class="text-warning">Chưa đủ DL</span>
                                                 @else
-                                                {{ $result?->numeric_score }}
+                                                {{ $result?->numeric_score }}{{ $result && (float) $result->numeric_score === 0.0 ? ' (chưa đạt L1)' : '' }}
                                                 @endif
                                             </td>
                                             <td class="text-xs text-right">{{ $result?->confidence_level ? 'C' . $result->confidence_level : '—' }}</td>

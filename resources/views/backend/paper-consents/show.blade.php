@@ -23,10 +23,10 @@
 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
     <div>
         <h1 class="text-2xl font-bold flex flex-wrap items-center gap-2">{{ $consent->person->full_name }} @include('backend.paper-consents._status')</h1>
-        <p class="text-sm text-base-content/70 mt-0.5">Phiếu {{ $consent->proof_reference }}</p>
+        <p class="text-sm text-base-content/70 mt-0.5">Phiếu {{ $consent->proof_reference }}{{ $consent->person->merged_into_person_id ? ', dòng hồ sơ đã gộp, mã ' . $consent->person_id : '' }}</p>
     </div>
     <div class="flex flex-wrap gap-2">
-        <a href="{{ route('backend.paper-consents.index') }}" class="btn btn-ghost btn-sm">Về danh sách</a>
+        <a href="{{ route('backend.paper-consents.index', ['purpose' => $consent->purpose->value]) }}" class="btn btn-ghost btn-sm">Về danh sách</a>
         @if ($consent->isActive() && $consent->legal_basis === \App\Enums\LegalBasis::Consent)<button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('withdraw').showModal()">Rút lại đồng ý</button>@endif
         @if ($mayEnter)<a href="{{ route('backend.labor-profiles.create', ['consent' => $consent->id, 'period' => $period->id]) }}" class="btn btn-primary btn-sm">Nhập hồ sơ</a>@endif
     </div>
@@ -45,6 +45,7 @@
         </dl>
     </section>
 
+    @if ($consent->purpose === \App\Enums\ConsentPurpose::LaborStatistics)
     <section class="card bg-base-100 border border-base-200 p-5">
         <h2 class="font-semibold mb-3">Hồ sơ lao động</h2>
         @if ($profiles === null)<p class="text-sm text-base-content/70">{{ auth()->user()->can('labor.view') ? 'Không xem được, vì phiếu này không còn cho dùng thông tin lao động.' : 'Bạn chưa được cấp quyền xem hồ sơ lao động.' }}</p>
@@ -55,12 +56,34 @@
         </ul>
         @endif
     </section>
+    @endif
+
+    <section class="card bg-base-100 border border-base-200 p-5">
+        <h2 class="font-semibold mb-3">Thuộc đơn vị và Bản sao số</h2>
+        @if ($isMember)
+        <p class="text-sm">Đang thuộc {{ $consent->organization->name }}.</p>
+        @if ($consent->purpose === \App\Enums\ConsentPurpose::LaborStatistics)
+        <p class="mt-3"><a href="{{ route('backend.paper-consents.create', ['purpose' => \App\Enums\ConsentPurpose::CompetencyTwin->value, 'person' => $consent->person_id, 'organization_id' => $consent->organization_id]) }}" class="btn btn-outline btn-sm">Ghi phiếu Bản sao số</a></p>
+        @endif
+        @elseif ($consent->isActive() && $consent->person->user_id === null)
+        <p class="text-sm text-base-content/70 mb-3">Chưa thuộc {{ $consent->organization->name }}. Chỉ thêm khi đơn vị đã xác nhận bằng giấy.</p>
+        <form method="POST" action="{{ route('backend.paper-consents.add-member', $consent) }}" class="grid gap-3">@csrf
+            <label class="flex flex-col"><span class="text-xs font-medium mb-1">Mã giấy xác nhận của đơn vị</span><input name="reference" required maxlength="255" class="input input-bordered input-sm w-full"></label>
+            <div class="flex flex-col"><label for="position_id" class="text-xs font-medium mb-1">Vị trí việc làm (nếu có)</label>
+                <select id="position_id" name="position_id" class="select select-bordered select-sm w-full ts-init"><option value="">Chưa xác định</option>
+                    @foreach ($positions as $position)<option value="{{ $position->id }}">{{ $position->name }}</option>@endforeach</select></div>
+            <div class="text-right"><button class="btn btn-outline btn-sm">Thêm vào đơn vị</button></div>
+        </form>
+        @else
+        <p class="text-sm text-base-content/70">Không thuộc {{ $consent->organization->name }}.</p>
+        @endif
+    </section>
     </div>
     <div class="grid gap-4">
     <section class="card bg-base-100 border border-base-200 p-5">
         <h2 class="font-semibold mb-3">Dữ liệu được đồng ý cho dùng</h2>
         <ul class="text-sm divide-y divide-base-200">
-            @foreach (\App\Enums\DataCategory::cases() as $category)
+            @foreach ($consent->purpose->categories() as $category)
             @php($scope = $consent->scopes->firstWhere('data_category', $category))
             <li class="flex items-center justify-between gap-3 py-2"><span>{{ $category->label() }}</span>
                 @if ($consent->allows($category))<span class="badge badge-sm badge-success">Được dùng</span>

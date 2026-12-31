@@ -32,6 +32,16 @@
 </div>
 @endif
 
+@foreach ($blockedRows as $row)
+<div class="alert alert-warning py-2 px-4 mb-4 text-sm flex-wrap justify-between">
+    <span>{{ $row === $form->assignment->subject_person_id ? \App\Support\TwinConsent::MISSING : \App\Support\TwinConsent::ROW_MISSING }} Mã dòng: {{ $row }}.</span>
+    @if (auth()->user()->can('consent.record') && auth()->user()->current_organization_id === $form->assignment->cycle->organization_id)<a class="btn btn-sm" href="{{ route('backend.paper-consents.create', ['purpose' => \App\Enums\ConsentPurpose::CompetencyTwin->value, 'person' => $row]) }}">Ghi phiếu</a>@endif
+</div>
+@endforeach
+@if ($form->status->value === 'completed' && ! app(\Modules\Appraisal\Services\CompetencyScorer::class)->counts($form))
+<div class="alert alert-info py-2 px-4 mb-4 text-sm">Chờ quản lý hoặc chuyên gia chấm. Phiếu tự đánh giá không tự ra cấp độ.</div>
+@endif
+
 @php $scoredCount = $checklist->filter(fn($g) => $existingByCompetency->has($g['role_profile_competency']->competency_id))->count(); @endphp
 <div class="alert py-2 px-4 mb-5 text-sm bg-base-200 border-base-300">
     Đã chấm {{ $scoredCount }}/{{ $checklist->count() }} năng lực bắt buộc.
@@ -43,6 +53,8 @@
         $existing     = $existingByCompetency->get($competencyId);
         $existingEvidenceIds = $existing ? $existing->resultEvidences->pluck('mapping_id')->filter()->all() : [];
         $existingJustification = $existing ? optional($existing->resultEvidences->firstWhere('mapping_id', null))->justification_reason : null;
+        $belowFirst = $existing && ! $existing->is_insufficient_data && $existing->proficiency_level_id === null;
+        $firstLevel = $group['criteria']->first(fn ($item) => $item['level']->level_value == 1);
         $canScore = auth()->user()->can('score', $form) && $form->status->isEditable();
     @endphp
     <details class="appraisal-competency-block card bg-base-100 shadow-sm border border-base-200 mb-4" {{ $existing ? '' : 'open' }}>
@@ -54,6 +66,8 @@
             @if($existing)
                 @if($existing->is_insufficient_data)
                 <span class="badge badge-sm badge-warning">Chưa đủ dữ liệu</span>
+                @elseif($existing->proficiency_level_id === null)
+                <span class="badge badge-sm badge-error">Chưa đạt L1 · C{{ $existing->confidence_level }}</span>
                 @else
                 <span class="badge badge-sm badge-success">{{ $existing->proficiencyLevel->level_code }} · C{{ $existing->confidence_level }}</span>
                 @endif
@@ -69,6 +83,13 @@
                 <div class="level-group">
                     <p class="text-xs font-medium text-base-content/60 mb-2">Mức năng lực đạt được</p>
                     <div class="flex flex-wrap gap-2">
+                        @if($firstLevel)
+                        <label class="level-option cursor-pointer relative" data-description="Đã có căn cứ để chấm và người này chưa đạt cấp thấp nhất. Chưa có căn cứ thì dùng ô &quot;Chưa đủ dữ liệu&quot;.">
+                            <input type="radio" name="criterion_id" value="below:{{ $firstLevel['criterion']->id }}" class="level-radio hidden peer" {{ $belowFirst ? 'checked' : '' }} {{ !$canScore ? 'disabled' : '' }} required>
+                            <div class="w-20 h-16 flex items-center justify-center text-center rounded-lg border-2 border-base-300 text-xs font-bold text-base-content/60
+                                        peer-checked:border-error peer-checked:bg-error peer-checked:text-error-content hover:border-error/50 transition select-none">Chưa đạt L1</div>
+                        </label>
+                        @endif
                         @foreach($group['criteria'] as $item)
                         @php $isTarget = $item['level']->level_value == $group['role_profile_competency']->target_level; @endphp
                         <label class="level-option cursor-pointer relative"
@@ -76,7 +97,7 @@
                                data-autonomy="{{ $item['level']->autonomy_responsibility }}"
                                data-criterion="{{ $item['criterion']->description }}">
                             <input type="radio" name="criterion_id" value="{{ $item['criterion']->id }}" class="level-radio hidden peer"
-                                   {{ $existing?->criterion_id === $item['criterion']->id ? 'checked' : '' }} {{ !$canScore ? 'disabled' : '' }} required>
+                                   {{ ! $belowFirst && $existing?->criterion_id === $item['criterion']->id ? 'checked' : '' }} {{ !$canScore ? 'disabled' : '' }} required>
                             <div class="w-16 h-16 flex flex-col items-center justify-center rounded-lg border-2 border-base-300 text-sm font-bold text-base-content/60
                                         peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-content
                                         hover:border-primary/50 transition select-none">
@@ -150,6 +171,19 @@
                     @endif
                 </div>
 
+                @if($group['suggestions']->isNotEmpty())
+                <details class="text-xs">
+                    <summary class="cursor-pointer font-medium text-base-content/70">Gợi ý minh chứng nên có</summary>
+                    <p class="mt-1 text-base-content/70">Không phải danh sách bắt buộc. Loại khác vẫn được nếu người xác minh chấp nhận.</p>
+                    <dl class="mt-2 space-y-2">
+                        @foreach($group['suggestions'] as $level => $rules)
+                        <div><dt class="font-medium">{{ $level }}</dt>
+                            <dd><ul class="list-disc list-inside">@foreach($rules as $rule)<li>{{ $rule->evidence_type->label() }}: {{ $rule->description }} ({{ $rule->validityLabel() }})</li>@endforeach</ul></dd></div>
+                        @endforeach
+                    </dl>
+                </details>
+                @endif
+
                 <div>
                     <p class="justification-label text-xs font-medium text-base-content/60 mb-1.5">Lý do <span class="required-mark hidden text-error">* bắt buộc vì chưa chọn minh chứng</span></p>
                     <textarea name="justification_reason" rows="2" class="justification-textarea textarea textarea-bordered textarea-sm w-full" {{ !$canScore ? 'disabled' : '' }}
@@ -222,7 +256,7 @@
         block.querySelector('.evidence-group')?.classList.toggle('pointer-events-none', checked);
 
         if (checked) {
-            const level = block.querySelector('.level-radio:checked') || block.querySelector('.level-radio:not(:disabled)');
+            const level = block.querySelector('.level-radio:checked') || block.querySelector('.level-radio:not(:disabled):not([value^="below:"])');
             const confidence = block.querySelector('.confidence-radio:checked') || block.querySelector('.confidence-radio:not(:disabled)');
             if (level) level.checked = true;
             if (confidence) confidence.checked = true;

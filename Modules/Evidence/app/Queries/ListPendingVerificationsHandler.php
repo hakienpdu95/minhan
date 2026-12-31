@@ -15,7 +15,7 @@ class ListPendingVerificationsHandler implements QueryHandlerInterface
         /** @var ListPendingVerificationsQuery $query */
 
         return Evidence::query()
-            ->reviewableBy($query->reviewer)
+            ->visibleTo($query->reviewer)
             ->whereHas('verification', fn ($q) => $q->where('verification_status', EvidenceVerificationStatus::Pending->value))
             ->with([
                 'files',

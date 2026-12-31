@@ -32,6 +32,9 @@ class StoreAppraisalCriterionResultData extends Data
 
         #[Nullable, StringType]
         public readonly ?string $justification_reason = null,
+
+        #[Nullable]
+        public readonly bool $is_below_first_level = false,
     ) {}
 
     public static function messages(): array

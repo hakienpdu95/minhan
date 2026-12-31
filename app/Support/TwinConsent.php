@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\ConsentPurpose;
+use App\Enums\DataCategory;
+use App\Exceptions\ConsentMissing;
+use App\Models\Consent;
+use App\Models\Person;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Đồng ý cho dùng "Thông tin năng lực" vào Bản sao số. Luôn xét theo từng dòng hồ sơ đang giữ dữ liệu và từng đơn vị: đồng ý ở dòng này,
+ * đơn vị này không lan sang dòng khác, đơn vị khác. Chính chủ xem dữ liệu của mình thì không cần qua đây.
+ */
+final class TwinConsent
+{
+    public const ROW_MISSING = 'Dòng hồ sơ gốc chưa cấp đồng ý cho Bản sao số tại đơn vị này. Dữ liệu của dòng này chưa dùng được cho tới khi ghi phiếu đồng ý cho đúng dòng đó.';
+
+    public const MISSING = 'Người này chưa đồng ý cho đơn vị dùng thông tin năng lực vào Bản sao số, hoặc đã rút lại đồng ý.';
+
+    public static function allows(string $personId, string $organizationId): bool
+    {
+        return self::consents()->where('person_id', $personId)->where('organization_id', $organizationId)->exists();
+    }
+
+    public static function assert(string $personId, string $organizationId): void
+    {
+        if (! self::allows($personId, $organizationId)) {
+            $isMergedRow = Person::whereKey($personId)->whereNotNull('merged_into_person_id')->exists();
+            throw new ConsentMissing($isMergedRow ? self::ROW_MISSING . " Mã dòng: {$personId}." : self::MISSING, $personId, $organizationId);
+        }
+    }
+
+    /** Xem nội dung: chính chủ luôn xem được, mọi người khác cần đồng ý, kể cả quản trị cao nhất đang mở truy cập khẩn cấp. */
+    public static function assertReadable(?User $user, string $personId, string $organizationId): void
+    {
+        $user?->person?->owns($personId) || self::assert($personId, $organizationId);
+    }
+
+    /** Chỉ giữ các dòng có đồng ý; hai tham số cuối là tên cột chứa người và đơn vị của dữ liệu trong truy vấn. */
+    public static function limit(Builder $query, string $personColumn, string $organizationColumn): Builder
+    {
+        return $query->whereExists(self::consents()->whereColumn('consents.person_id', $personColumn)->whereColumn('consents.organization_id', $organizationColumn));
+    }
+
+    /** @return Builder<Consent> */
+    private static function consents(): Builder
+    {
+        return Consent::query()->covering(DataCategory::Competency, ConsentPurpose::CompetencyTwin);
+    }
+}

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Modules\ActivityLog\Core\ActivityLogger;
@@ -185,6 +186,14 @@ class CompetencyFramework extends Model
             'definition'     => $undefined ? "{$undefined}/{$versions->count()} Bộ chuẩn chưa có định nghĩa." : null,
             'levels'         => $short->isEmpty() ? null : 'Bộ chuẩn chưa đủ 5 mức: ' . $short->take(5)->implode(', ') . ($short->count() > 5 ? ' và ' . ($short->count() - 5) . ' Bộ chuẩn khác' : '') . '.',
         ]);
+    }
+
+    /** Mã các Bộ chuẩn chưa có tiêu chí nào: ban hành được nhưng không giao đánh giá được. @return Collection<int, string> */
+    public function standardsWithoutCriteria(?Collection $onlyCompetencies = null): Collection
+    {
+        return $this->competencyVersions()->whereDoesntHave('proficiencyLevels.criteria')
+            ->when($onlyCompetencies, fn (Builder $q) => $q->whereIn('competency_id', $onlyCompetencies))
+            ->get()->map(fn (CompetencyVersion $version) => $version->competency->code)->sort()->values();
     }
 
     /** Gỡ một Bộ chuẩn khỏi bản nháp. Hồ sơ vị trí đang dùng mà không còn khung nào chứa thì không cho gỡ. */

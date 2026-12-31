@@ -4,6 +4,7 @@ namespace Modules\Evidence\Http\Controllers;
 
 use App\Models\Person;
 use App\Http\Controllers\Controller;
+use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,7 @@ use Modules\Evidence\Enums\EvidenceSourceCategory;
 use Modules\Evidence\Enums\EvidenceVerificationStatus;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Models\EvidenceFile;
+use Modules\Evidence\Support\EvidenceSubmissionPolicy;
 use Modules\Organization\Services\MembershipSyncService;
 
 class EvidenceController extends Controller
@@ -67,12 +69,14 @@ class EvidenceController extends Controller
 
     public function show(Evidence $evidence)
     {
+        $evidence->assertReadableBy(auth()->user());
         $this->recordAccess($evidence, 'viewed');
 
         $evidence->load([
             'files',
             'source',
             'person',
+            'organization',
             'verification',
             'stateTransitions' => fn ($q) => $q->latest('transitioned_at'),
             'stateTransitions.transitionedByUser',
@@ -109,16 +113,41 @@ class EvidenceController extends Controller
             }
         }
 
-        return view('evidence::evidences.create', compact('sourceCategories', 'evidenceCategories', 'resubmitOf'));
+        $user          = $request->user();
+        $person        = $this->membershipSyncService->ensurePerson($user);
+        $organizations = $resubmitOf ? Organization::whereKey($resubmitOf->organization_id)->get() : $person->currentOrganizations();
+        // Nộp thay: đơn vị phải cho phép; chỉ hiện người đang thuộc đơn vị và chưa bị gộp vào dòng khác.
+        $onBehalfOf = ! $resubmitOf && EvidenceSubmissionPolicy::staffMaySubmit($user)
+            ? Person::activeIn($user->current_organization_id)->whereNull('merged_into_person_id')->whereKeyNot($person->id)->orderBy('full_name')->get(['id', 'full_name'])
+            : null;
+
+        return view('evidence::evidences.create', compact('sourceCategories', 'evidenceCategories', 'resubmitOf', 'organizations', 'onBehalfOf'));
     }
 
     public function store(Request $request, UploadEvidenceFileAction $action): RedirectResponse
     {
-        $person = $this->membershipSyncService->ensurePerson($request->user());
+        $request->validate(['person_id' => ['nullable', 'uuid']]);
+        $user     = $request->user();
+        $onBehalf = $request->input('person_id');
+        // Ngoài phạm vi thì báo như không có, để không dò được ai đang có trong hệ thống.
+        $person = $onBehalf === null
+            ? $this->membershipSyncService->ensurePerson($user)
+            : Person::activeIn($user->current_organization_id)->whereNull('merged_into_person_id')->find($onBehalf);
+        if ($person === null) {
+            throw ValidationException::withMessages(['person_id' => 'Không tìm thấy người này trong đơn vị của bạn.']);
+        }
+        // Nộp thay luôn là nộp cho đơn vị của người nộp, không lấy giá trị gửi lên.
+        $input = $request->all();
+        $data  = UploadEvidenceFileData::validateAndCreate($onBehalf === null ? $input : ['organization_id' => $user->current_organization_id] + $input);
 
-        $data = UploadEvidenceFileData::validateAndCreate($request->all());
-
-        $evidence = $action->handle($person, $data, $request->user());
+        try {
+            $evidence = $action->handle($person, $data, $user);
+        } catch (\DomainException $e) {
+            throw ValidationException::withMessages(['error' => $e->getMessage()]);
+        }
+        if ($onBehalf !== null) {
+            return redirect()->route('backend.evidences.create')->with('success', "Đã nộp minh chứng \"{$evidence->title}\" thay cho {$person->full_name}.");
+        }
         $fileCount = $evidence->files()->count();
 
         return redirect()->route('backend.evidences.index')
@@ -131,6 +160,7 @@ class EvidenceController extends Controller
 
         abort_unless($file->evidence_id === $evidence->id, 404);
         abort_unless($file->isValid(), 404);
+        $evidence->assertReadableBy(auth()->user());
 
         $this->recordAccess($evidence, 'downloaded', ['file_id' => $file->id]);
 
@@ -143,6 +173,7 @@ class EvidenceController extends Controller
 
         abort_unless($file->evidence_id === $evidence->id, 404);
         abort_unless($file->isValid(), 404);
+        $evidence->assertReadableBy(auth()->user());
 
         return Storage::disk($file->storage_disk)->response($file->file_path, $file->original_file_name, [
             'Content-Type' => $file->mime_type,
@@ -153,6 +184,7 @@ class EvidenceController extends Controller
     {
         $this->authorize('view', $evidence);
 
+        $evidence->assertReadableBy(auth()->user());
         $files = $evidence->files()->get()->filter(fn (EvidenceFile $f) => $f->isValid());
 
         abort_if($files->isEmpty(), 404);

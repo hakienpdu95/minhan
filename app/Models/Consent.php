@@ -121,14 +121,14 @@ class Consent extends Model
             ->whereHas('scopes', fn ($q) => $q->where('data_category', $category)->where('is_allowed', true));
     }
 
-    /** Phiếu giấy cho mục đích thống kê lao động, trong tổ chức và địa bàn của cán bộ này. */
-    public function scopeOnPaperFor(Builder $query, User $staff): Builder
+    /** Phiếu giấy trong tổ chức và địa bàn của cán bộ này. Mặc định chỉ phiếu thống kê lao động; null = mọi mục đích có phiếu giấy. */
+    public function scopeOnPaperFor(Builder $query, User $staff, ?ConsentPurpose $purpose = ConsentPurpose::LaborStatistics): Builder
     {
         $all = AreaScope::allOrganizations($staff);
         abort_unless($all || TenantContext::isSet(), 403, 'Tài khoản chưa thuộc tổ chức nào.');
 
         return AreaScope::for($staff)->limitConsents($query->when(! $all, fn ($q) => $q->where('organization_id', TenantContext::getOrganizationId()))
-            ->where('purpose', ConsentPurpose::LaborStatistics));
+            ->whereIn('purpose', $purpose ? [$purpose] : ConsentPurpose::onPaper()));
     }
 
     public function isActive(): bool

@@ -7,7 +7,7 @@
     <div>
         <h1 class="text-2xl font-bold text-base-content">{{ $evidence->title }}</h1>
         <p class="text-sm text-base-content/50 mt-0.5">
-            {{ $evidence->evidence_category->label() }} — {{ $evidence->source->source_category->label() }}
+            {{ $evidence->evidence_category->label() }} — {{ $evidence->source->source_category->label() }}. Nộp cho {{ $evidence->organization->name }}
         </p>
         @if($evidence->resubmittedFrom)
         <p class="text-xs text-info mt-1">

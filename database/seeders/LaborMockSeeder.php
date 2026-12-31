@@ -69,7 +69,7 @@ class LaborMockSeeder extends Seeder
                 $person = PersonIdentifier::findPersonByValue($number);
 
                 if ($person === null) {
-                    $person = Person::create(['full_name' => sprintf('Người giả lập %03d', $i)]);
+                    $person = Person::create(['full_name' => sprintf('Người giả lập %03d', $i)])->markSynthetic();
                     $this->consent($person);
                     PersonIdentifier::register($person, $number);
                 } elseif (! $person->allows(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics)) {

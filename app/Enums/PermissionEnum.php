@@ -44,6 +44,7 @@ enum PermissionEnum: string
     case REPORTING_PERIOD_SUBMIT = 'reporting_period.submit';
     case REPORTING_PERIOD_APPROVE = 'reporting_period.approve';
     case CONSENT_RECORD = 'consent.record';
+    case CONSENT_STATUS_VIEW = 'consent.status_view';
     case LABOR_VIEW = 'labor.view';
     case LABOR_MANAGE = 'labor.manage';
     case LABOR_CONFIRM = 'labor.confirm';
@@ -97,6 +98,7 @@ enum PermissionEnum: string
             self::REPORTING_PERIOD_SUBMIT => 'Lập và gửi duyệt kỳ báo cáo',
             self::REPORTING_PERIOD_APPROVE => 'Duyệt chốt kỳ báo cáo',
             self::CONSENT_RECORD => 'Ghi nhận phiếu đồng ý giấy',
+            self::CONSENT_STATUS_VIEW => 'Xem trạng thái rút đồng ý (không xem dữ liệu)',
             self::LABOR_VIEW => 'Xem hồ sơ lao động',
             self::LABOR_MANAGE => 'Nhập, sửa hồ sơ lao động',
             self::LABOR_CONFIRM => 'Xác nhận hồ sơ lao động',
@@ -127,7 +129,7 @@ enum PermissionEnum: string
             self::GAP_DEV_MANAGE, self::GAP_DEV_VIEW_OWN, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW,
             self::TRAINING_ORDER_PLACE, self::TRAINING_ORDER_RESPOND => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
-            self::CONSENT_RECORD, self::LABOR_VIEW, self::LABOR_MANAGE, self::LABOR_CONFIRM, self::LABOR_SENSITIVE_VIEW, self::PERSON_LINK => 'Quyền riêng tư (PRV)',
+            self::CONSENT_RECORD, self::CONSENT_STATUS_VIEW, self::LABOR_VIEW, self::LABOR_MANAGE, self::LABOR_CONFIRM, self::LABOR_SENSITIVE_VIEW, self::PERSON_LINK => 'Quyền riêng tư (PRV)',
             self::REPORTING_PERIOD_SUBMIT, self::REPORTING_PERIOD_APPROVE, self::LABOR_STATISTICS,
             self::DEMAND_MANAGE, self::DEMAND_CONFIRM, self::TRAINING_DATA_MANAGE, self::TRAINING_DATA_VIEW, self::TRAINING_DATA_CONFIRM,
             self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',

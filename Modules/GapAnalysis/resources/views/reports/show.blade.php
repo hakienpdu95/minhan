@@ -15,7 +15,7 @@
         $axisPoints = $items->values()->map(function ($item, $i) use ($count, $cx, $cy, $r) {
             $angle = (M_PI * 2 * $i / $count) - (M_PI / 2);
             $target = $item->roleProfileCompetency->target_level;
-            $current = $item->currentSnapshot?->proficiencyLevel?->level_value;
+            $current = $item->currentSnapshot?->levelValue();
 
             $targetRadius = ($target / 5) * $r;
             $currentRadius = $current !== null ? ($current / 5) * $r : 0;
@@ -96,12 +96,12 @@
                 @php
                     $rpc = $item->roleProfileCompetency;
                     $currentLevel = $item->currentSnapshot?->proficiencyLevel;
-                    $currentValue = $currentLevel?->level_value;
+                    $currentValue = $item->currentSnapshot?->levelValue();
                 @endphp
                 <tr>
-                    <td class="font-medium">{{ $rpc->competency->name ?? $rpc->competency_label }}</td>
+                    <td class="font-medium">{{ $rpc->competency->name ?? $rpc->competency_label }}@if($currentValue === 0)<span class="block text-xs font-normal text-error">Chưa đạt L1</span>@endif</td>
                     <td>
-                        <div class="tooltip" data-tip="Hiện tại {{ $currentLevel?->level_code ?? 'chưa đủ dữ liệu' }} / Mục tiêu L{{ $rpc->target_level }}">
+                        <div class="tooltip" data-tip="Hiện tại {{ $item->currentSnapshot?->levelLabel() ?? 'chưa đủ dữ liệu' }} / Mục tiêu L{{ $rpc->target_level }}">
                             <div class="flex gap-0.5">
                                 @for ($i = 1; $i <= 5; $i++)
                                 @php

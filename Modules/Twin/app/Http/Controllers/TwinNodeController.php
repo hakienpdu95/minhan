@@ -4,6 +4,7 @@ namespace Modules\Twin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\TwinConsent;
 use Illuminate\Http\Request;
 use Modules\Twin\Actions\VerifySnapshotHashAction;
 use Modules\Twin\Models\TwinSnapshot;
@@ -55,8 +56,9 @@ class TwinNodeController extends Controller
     public function show(Request $request, TwinStateNode $node, GetTwinNodeTimelineHandler $handler, GetTargetLevelHandler $targetHandler)
     {
         $this->authorize('view', $node);
+        TwinConsent::assertReadable(request()->user(), $node->person_id, $node->organization_id);
 
-        $node->load(['person', 'competency', 'currentSnapshot']);
+        $node->load(['person', 'organization', 'competency', 'currentSnapshot']);
         $snapshots = $handler->handle(new GetTwinNodeTimelineQuery($node));
         $targetCompetency = $targetHandler->handle(new GetTargetLevelQuery($node));
 
@@ -69,6 +71,7 @@ class TwinNodeController extends Controller
     public function verifyHash(TwinStateNode $node, TwinSnapshot $snapshot, VerifySnapshotHashAction $action)
     {
         $this->authorize('view', $node);
+        TwinConsent::assertReadable(request()->user(), $node->person_id, $node->organization_id);
 
         if (! request()->user()->can('system.config')) {
             abort(403);

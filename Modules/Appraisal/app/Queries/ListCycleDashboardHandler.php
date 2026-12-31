@@ -36,7 +36,7 @@ class ListCycleDashboardHandler implements QueryHandlerInterface
         })->values();
 
         $insufficientStats = AppraisalCriterionResult::query()
-            ->whereHas('form.assignment', fn ($q) => $q->where('cycle_id', $cycle->id))
+            ->whereHas('form.assignment', fn ($q) => $q->where('cycle_id', $cycle->id)->consented())
             ->where('is_insufficient_data', true)
             ->with('competency')
             ->get()

@@ -16,7 +16,7 @@
             <tr><th>bo_chuan</th><td><code>group_code</code>, <code>group_name</code>, <code>standard_ref</code>, <code>name</code>; định nghĩa ở cột <code>content</code>.</td></tr>
             <tr><th>cap_do</th><td>Không bắt buộc. <code>standard_ref</code>, <code>level</code> (L1–L5), <code>content</code>, <code>autonomy</code>. Bỏ qua thì dùng mô tả cấp độ chung.</td></tr>
             <tr><th>ky_nang</th><td><code>standard_ref</code>, <code>skill_ref</code>, <code>name</code>, <code>content</code>.</td></tr>
-            <tr><th>tieu_chi</th><td><code>standard_ref</code>, <code>level</code>, <code>content</code>, <code>is_critical</code> (1 hoặc 0). Thêm <code>skill_ref</code> nếu là tiêu chí của một kỹ năng.</td></tr>
+            <tr><th>tieu_chi</th><td><code>standard_ref</code>, <code>level</code>, <code>content</code>. Thêm <code>skill_ref</code> nếu là tiêu chí của một kỹ năng.</td></tr>
         </tbody>
     </table></div>
     </div>

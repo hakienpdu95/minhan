@@ -2,8 +2,11 @@
 
 namespace Modules\Twin\Database\Seeders;
 
+use App\Enums\ConsentPurpose;
 use App\Enums\OrganizationType;
 use App\Enums\RoleEnum;
+use App\Models\Consent;
+use App\Models\Person;
 use App\Models\User;
 use App\Shared\Tenancy\Enums\OrganizationStatus;
 use App\Shared\Tenancy\Models\Organization;
@@ -45,6 +48,7 @@ use Modules\Twin\Models\TwinStateNode;
 
 class DigitalTwinAgricultureSeeder extends Seeder
 {
+    private const SLUG = 'cong-ty-nong-san-sach-agroviet';
     private const USER_A_EMAIL = 'nguyenvana@agroviet.test';
     private const USER_B_EMAIL = 'tranthib@agroviet.test';
     private const USER_C_EMAIL = 'levanc@agroviet.test';
@@ -52,6 +56,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
     public function run(): void
     {
         if (User::where('email', self::USER_A_EMAIL)->exists()) {
+            $this->consent(User::where('email', self::USER_A_EMAIL)->firstOrFail()->person, Organization::where('slug', self::SLUG)->firstOrFail());
             $this->command?->warn('Đã có dữ liệu DigitalTwinAgricultureSeeder. Bỏ qua.');
 
             return;
@@ -61,7 +66,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
             [$organization, $personA, $personB, $personC, $userA, $userB, $userC] = $this->seedIam();
             [$framework, $competency, $levels, $criteria] = $this->seedCfm($organization);
             $roleProfile = $this->seedRoleProfile($organization, $competency);
-            [$mapping1, $mapping2] = $this->seedEvidence($personA, $personC, $criteria['L3']);
+            [$mapping1, $mapping2] = $this->seedEvidence($organization, $personA, $personC, $criteria['L3']);
             $cycle = $this->seedAppraisalCycle($organization);
 
             $this->runAppraisalPipeline(
@@ -83,13 +88,23 @@ class DigitalTwinAgricultureSeeder extends Seeder
         });
     }
 
+    /** Người mẫu phải có phiếu đồng ý Bản sao số thì đơn vị mới xem được kết quả. Đã có phiếu, kể cả đã rút, thì để nguyên. */
+    private function consent(Person $person, Organization $organization): void
+    {
+        $purpose = ConsentPurpose::CompetencyTwin;
+        $person->consents()->where('organization_id', $organization->id)->where('purpose', $purpose)->exists()
+            || Consent::grant($person, $organization, $purpose, $purpose->categories(), $purpose->policyVersion(), 'PHIEU-MAU-AGROVIET-A');
+    }
+
     private function seedIam(): array
     {
         $organization = Organization::create([
             'name'     => 'Công ty Nông sản Sạch AgroViet',
             'status'   => OrganizationStatus::Active->value,
             'org_type' => OrganizationType::Enterprise->value,
+            'slug'     => self::SLUG,
         ]);
+        $organization->markSynthetic();
 
         $sync = app(MembershipSyncService::class);
 
@@ -113,6 +128,8 @@ class DigitalTwinAgricultureSeeder extends Seeder
         $personB = $sync->ensurePerson($userB);
         $personC = $sync->ensurePerson($userC);
 
+        array_map(fn ($person) => $person->markSynthetic(), [$personA, $personB, $personC]);
+
         $sync->join($userA, $organization, MemberRole::Member);
         $sync->join($userB, $organization, MemberRole::Manager);
         $sync->join($userC, $organization, MemberRole::Member);
@@ -122,6 +139,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
         $userB->syncRoles([RoleEnum::OrgManager->value]);
         $userC->syncRoles([RoleEnum::Assessor->value]);
         setPermissionsTeamId(null);
+        $this->consent($personA, $organization);
 
         return [$organization, $personA, $personB, $personC, $userA, $userB, $userC];
     }
@@ -202,14 +220,14 @@ class DigitalTwinAgricultureSeeder extends Seeder
         return $roleProfile;
     }
 
-    private function seedEvidence($personA, $personC, $criterionM3): array
+    private function seedEvidence(Organization $organization, $personA, $personC, $criterionM3): array
     {
         $source1 = EvidenceSource::create([
             'source_category' => EvidenceSourceCategory::SelfDeclared->value,
             'provider_person_id' => $personA->id,
         ]);
         $evidence1 = Evidence::create([
-            'person_id' => $personA->id, 'evidence_source_id' => $source1->id,
+            'person_id' => $personA->id, 'organization_id' => $organization->id, 'evidence_source_id' => $source1->id,
             'title' => 'Nhật ký đồng ruộng Lô Xoài Cát Chu tháng 7',
             'evidence_category' => EvidenceCategory::Log->value,
             'intake_status' => EvidenceIntakeStatus::FormatChecked->value, 'received_at' => now(),
@@ -220,7 +238,7 @@ class DigitalTwinAgricultureSeeder extends Seeder
             'provider_person_id' => $personA->id,
         ]);
         $evidence2 = Evidence::create([
-            'person_id' => $personA->id, 'evidence_source_id' => $source2->id,
+            'person_id' => $personA->id, 'organization_id' => $organization->id, 'evidence_source_id' => $source2->id,
             'title' => 'Chứng nhận GlobalG.A.P nội bộ',
             'evidence_category' => EvidenceCategory::Certificate->value,
             'intake_status' => EvidenceIntakeStatus::FormatChecked->value, 'received_at' => now(),

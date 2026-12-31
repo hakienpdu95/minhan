@@ -90,7 +90,7 @@ class SeedTrainingExchange extends Command
 
         [$centers, $staff] = [[], []];
         foreach (self::CENTERS as $key => $name) {
-            $centers[$key] = Organization::create(['name' => $name, 'slug' => self::SLUG . $key, 'status' => 'active', 'org_type' => 'enterprise']);
+            $centers[$key] = Organization::create(['name' => $name, 'slug' => self::SLUG . $key, 'status' => 'active', 'org_type' => 'enterprise'])->markSynthetic();
             setPermissionsTeamId($centers[$key]->id);
             $staff[$key] = User::create(['name' => "Cơ sở đào tạo mẫu {$key}", 'email' => "training_center{$key}@demo.test", 'password' => Hash::make('password'), 'organization_id' => $centers[$key]->id, 'email_verified_at' => now()]);
             $staff[$key]->assignRole(RoleEnum::TrainingCenter->value);

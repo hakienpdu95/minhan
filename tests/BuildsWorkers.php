@@ -30,11 +30,19 @@ trait BuildsWorkers
     /** Dùng mã 9999… giả lập; $number = null thì là người không có số định danh, như người dùng tự đăng ký. */
     protected function worker(?string $number, string $name = 'Người Thử', array $categories = [DataCategory::NationalId, DataCategory::LaborProfile]): Person
     {
-        $person = Person::create(['full_name' => $name]);
+        $person = Person::create(['full_name' => $name])->markSynthetic();
         Consent::grant($person, $this->org(), ConsentPurpose::LaborStatistics, $categories, 'v1', 'P-' . uniqid());
         $number && PersonIdentifier::register($person, $number);
 
         return $person;
+    }
+
+    /** Phiếu đồng ý Bản sao số, ký riêng với phiếu thống kê lao động. */
+    protected function twinConsent(Person $person, ?Organization $organization = null): Consent
+    {
+        $purpose = ConsentPurpose::CompetencyTwin;
+
+        return Consent::grant($person->is_synthetic ? $person : $person->markSynthetic(), $organization ?? $this->org(), $purpose, $purpose->categories(), $purpose->policyVersion(), 'B-' . uniqid());
     }
 
     /** Hồ sơ đủ thông tin và không có gì bất thường. */

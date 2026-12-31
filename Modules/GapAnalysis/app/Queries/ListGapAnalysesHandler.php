@@ -18,9 +18,9 @@ class ListGapAnalysesHandler implements QueryHandlerInterface
         return GapAnalysis::query()
             ->where('status', GapAnalysisStatus::Draft->value)
             ->with(['person', 'roleProfile.jobPosition', 'items'])
-            ->when($query->personId !== null, fn ($q) => $q->whereIn('person_id', Person::groupOf($query->personId)))
+            ->when($query->personId !== null, fn ($q) => $q->whereIn('person_id', Person::groupOf($query->personId)), fn ($q) => $q->consented()) // chính chủ luôn xem được của mình
             ->when($query->organizationId !== null, function ($q) use ($query) {
-                $q->whereHas('person', fn ($p) => $p->activeIn($query->organizationId));
+                $q->whereRelation('roleProfile', 'organization_id', $query->organizationId)->whereHas('person', fn ($p) => $p->activeIn($query->organizationId));
             })
             ->orderByDesc('analyzed_at')
             ->get();

@@ -1,6 +1,8 @@
 # Đặc tả Đợt A: Bản sao số chạy thông trên 3 vị trí
 
-Chốt Q1–Q11 ngày 31/12/2026. Trạng thái: nội dung G1–G4 và phần file của G5 là bản nháp chờ duyệt; chưa sửa code, chưa migrate, chưa nạp CSDL.
+Chốt Q1–Q11 ngày 31/12/2026. Trạng thái: G1–G12 đã làm, đã migrate và nạp vào CSDL `minhan`. `KNL-LOI` và 3 vị trí `LOI-VT-*` (ở tổ chức `demo`) vẫn là **nháp**.
+Nạp: `php artisan import:core-framework` (nội dung lõi, chạy lại được khi còn nháp) và `php artisan sample:core-twin` (17 người mẫu, `--remove` để gỡ). 17 người dùng bản sao `MAU-KNL-LOI`, không dùng `KNL-LOI`.
+Test: `CoreTwinSampleTest`, `CoreTwinConsentTest`. HPI14 (P08) thuộc Đợt C, hiện mới kiểm phần "chưa đủ dữ liệu".
 Q12: người duyệt phải khác người gửi. Chưa chỉ định người duyệt thì chỉ thử trên CSDL test, không ban hành.
 
 | File | Nội dung |

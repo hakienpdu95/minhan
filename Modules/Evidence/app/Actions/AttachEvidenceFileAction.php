@@ -14,6 +14,7 @@ class AttachEvidenceFileAction
 
     public function handle(Evidence $evidence, UploadedFile $upload): EvidenceFile
     {
+        $evidence->assertConsent();
         $path = $upload->store("evidence-quarantine/{$evidence->id}", 'local');
 
         $file = EvidenceFile::create([

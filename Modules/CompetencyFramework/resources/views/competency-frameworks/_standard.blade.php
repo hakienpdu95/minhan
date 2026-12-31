@@ -46,7 +46,7 @@
                     @if ($skill['definition'])<p class="text-base-content/80">{{ $skill['definition'] }}</p>@endif
                     @foreach ($byLevel($skill['criteria']) as $level => $items)
                     <p class="mt-1 font-medium">{{ $scale::name($level) }}</p>
-                    <ul class="list-disc list-inside">@foreach ($items as $item)<li>{{ $item['description'] }}@if ($item['is_critical']) <span class="text-xs">(bắt buộc)</span>@endif</li>@endforeach</ul>
+                    <ul class="list-disc list-inside">@foreach ($items as $item)<li>{{ $item['description'] }}</li>@endforeach</ul>
                     @endforeach
                 </div>
                 @endforeach
@@ -60,7 +60,7 @@
                     @foreach ($own as $level => $texts)
                     <div><dt class="font-medium">{{ $scale::name($level) }}</dt>
                         <dd>@foreach ($texts as $text)<p>{{ $text }}</p>@endforeach
-                            @if ($criteria->has($level))<ul class="list-disc list-inside">@foreach ($criteria[$level] as $item)<li>{{ $item['description'] }}@if ($item['is_critical']) <span class="text-xs">(bắt buộc)</span>@endif</li>@endforeach</ul>@endif</dd></div>
+                            @if ($criteria->has($level))<ul class="list-disc list-inside">@foreach ($criteria[$level] as $item)<li>{{ $item['description'] }}</li>@endforeach</ul>@endif</dd></div>
                     @endforeach
                 </dl>
             </div>

@@ -16,4 +16,24 @@ enum ConsentPurpose: string
             self::RecruitmentMatching => 'Kết nối việc làm',
         };
     }
+
+    /** Các mục đích có mẫu phiếu giấy. @return list<self> */
+    public static function onPaper(): array
+    {
+        return [self::LaborStatistics, self::CompetencyTwin];
+    }
+
+    /** Nhóm dữ liệu có trên phiếu của mục đích này. @return list<DataCategory> */
+    public function categories(): array
+    {
+        return match ($this) {
+            self::CompetencyTwin => [DataCategory::Competency],
+            default              => [DataCategory::NationalId, DataCategory::LaborProfile, DataCategory::Ethnicity, DataCategory::Disability],
+        };
+    }
+
+    public function policyVersion(): string
+    {
+        return config($this === self::CompetencyTwin ? 'identity.twin_consent_policy_version' : 'identity.consent_policy_version');
+    }
 }

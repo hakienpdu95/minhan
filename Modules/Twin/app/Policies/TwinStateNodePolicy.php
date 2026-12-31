@@ -3,6 +3,7 @@
 namespace Modules\Twin\Policies;
 
 use App\Enums\PermissionEnum as P;
+use App\Models\Person;
 use App\Models\User;
 use Modules\Twin\Models\TwinStateNode;
 
@@ -21,20 +22,22 @@ class TwinStateNodePolicy
             || $user->can(P::TWIN_MANAGE_OWN->value);
     }
 
+    /** Chỉ xét phạm vi. Đồng ý của người đó kiểm tra ở controller, vì phải áp dụng cho cả quản trị cao nhất. */
     public function view(User $user, TwinStateNode $node): bool
     {
+        if ($this->viewSelf($user) && $user->person?->owns($node->person_id)) {
+            return true;
+        }
+
         if ($user->can(P::TWIN_MANAGE->value)) {
             return true;
         }
 
         if ($user->can(P::TWIN_MANAGE_OWN->value)) {
-            $organizationId = $node->person->canonical()->activeMembership()?->organization_id;
-
-            return $organizationId !== null && $organizationId === $user->current_organization_id;
+            return $node->organization_id === $user->current_organization_id
+                && Person::activeIn($node->organization_id)->whereKey($node->person_id)->exists();
         }
 
-        return $user->can(P::TWIN_VIEW->value)
-            && $user->person !== null
-            && $user->person->owns($node->person_id);
+        return false;
     }
 }

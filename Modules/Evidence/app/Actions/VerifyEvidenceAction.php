@@ -24,6 +24,9 @@ class VerifyEvidenceAction
             throw new \DomainException('Người cung cấp hoặc nộp minh chứng không được tự xác minh minh chứng đó.');
         }
 
+        // Đánh dấu hết giá trị thì vẫn làm được sau khi rút đồng ý: việc đó chỉ bớt dữ liệu đang dùng.
+        in_array($data->verification_status, self::INVALIDATING_STATUSES, true) || $evidence->assertConsent();
+
         return DB::transaction(function () use ($evidence, $verifier, $actor, $data) {
             // Khóa rồi mới kiểm tra: chủ minh chứng có thể thu hồi đúng lúc người đánh giá bấm duyệt.
             $verification = $evidence->verification()->lockForUpdate()->first();

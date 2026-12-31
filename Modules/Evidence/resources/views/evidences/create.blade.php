@@ -45,9 +45,36 @@
 
     <div class="card bg-base-100 shadow-sm border border-base-200">
         <div class="card-body">
-            <h2 class="card-title text-base mb-5">Thông tin minh chứng</h2>
+            <h2 class="card-title text-base mb-3">Thông tin minh chứng</h2>
+            <p class="alert alert-warning py-2 px-3 mb-4 text-sm block"><strong>Chỉ tải tệp giả lập.</strong> Hệ thống chưa nhận dữ liệu thật và không tự nhận ra nội dung thật trong tệp: không tải giấy tờ, ảnh, chữ ký hay số định danh của người có thật.</p>
 
             <div class="space-y-4">
+                @if ($onBehalfOf !== null)
+                <div class="form-control">
+                    <label for="person_id" class="label py-0 pb-1.5"><span class="label-text font-medium">Nộp cho ai</span></label>
+                    <select id="person_id" name="person_id" class="select select-bordered select-sm w-full ts-init">
+                        <option value="">Của tôi</option>
+                        @foreach ($onBehalfOf as $owner)<option value="{{ $owner->id }}" @selected(old('person_id') === $owner->id)>{{ $owner->full_name }}</option>@endforeach
+                    </select>
+                    @error('person_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    <p class="mt-1 text-xs text-base-content/70">Đơn vị của bạn cho cán bộ nộp thay. Người nộp thay không được xác minh minh chứng đó.</p>
+                </div>
+                @endif
+                @if ($organizations->count() > 1)
+                <div class="form-control">
+                    <label for="organization_id" class="label py-0 pb-1.5"><span class="label-text font-medium">Nộp cho đơn vị <span class="text-error">*</span></span></label>
+                    <select id="organization_id" name="organization_id" @required($onBehalfOf === null) class="select select-bordered select-sm w-full">
+                        <option value="">Chọn đơn vị</option>
+                        @foreach ($organizations as $item)<option value="{{ $item->id }}" @selected(old('organization_id') === $item->id)>{{ $item->name }}</option>@endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-base-content/70">Đơn vị khác không thấy và không dùng được minh chứng này. Muốn dùng ở cả hai nơi thì nộp hai lần.</p>
+                </div>
+                @elseif ($organizations->isNotEmpty())
+                <p class="text-sm">Nộp cho đơn vị: <strong>{{ $organizations->first()->name }}</strong></p>
+                @if ($resubmitOf)<input type="hidden" name="organization_id" value="{{ $organizations->first()->id }}">@endif
+                @elseif ($onBehalfOf === null)
+                <p class="text-sm text-error">Bạn chưa thuộc đơn vị nào nên chưa nộp minh chứng được.</p>
+                @endif
                 <div class="form-control">
                     <label class="label py-0 pb-1.5">
                         <span class="label-text font-medium">Tên minh chứng <span class="text-error">*</span></span>

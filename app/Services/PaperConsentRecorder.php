@@ -35,17 +35,37 @@ class PaperConsentRecorder
 
             if ($found) {
                 $this->assertSamePerson($person, $fullName);
-                $this->assertNotOutdated($person, $organization, $signedOn);
+                $this->assertNotOutdated($person, $organization, ConsentPurpose::LaborStatistics, $signedOn);
             }
 
             $consent = Consent::grant(
                 $person, $organization, ConsentPurpose::LaborStatistics, $categories,
-                config('identity.consent_policy_version'), $proof,
+                ConsentPurpose::LaborStatistics->policyVersion(), $proof,
                 expiresAt: $expiresAt, recordedBy: $staff, grantedAt: $signedOn,
             );
             $found || PersonIdentifier::register($person, $nationalId);
 
             return $consent;
+        });
+    }
+
+    /**
+     * Phiếu đồng ý Bản sao số, ký riêng. Gắn vào đúng dòng hồ sơ $row, kể cả dòng đã gộp: mỗi dòng giữ dữ liệu phải có đồng ý của chính dòng đó.
+     * Người có tài khoản có thể chưa có số định danh trong hệ thống, nên chọn từ thành viên của đơn vị thay vì tra số.
+     */
+    public function recordTwin(Organization $organization, User $staff, Person $row, string $proof, CarbonInterface $signedOn, ?CarbonInterface $expiresAt = null): Consent
+    {
+        RealDataGate::assertAllowed(RealDataGate::fromOrigin($row->id, $organization->id));
+
+        return DB::transaction(function () use ($organization, $staff, $row, $proof, $signedOn, $expiresAt) {
+            $row = Person::lockForUpdate()->findOrFail($row->id);
+            if (! Person::activeIn($organization->id)->whereKey($row->id)->exists()) {
+                throw new DomainException('Người này không thuộc đơn vị. Thêm vào đơn vị trước rồi ghi phiếu.');
+            }
+            $purpose = ConsentPurpose::CompetencyTwin;
+            $this->assertNotOutdated($row, $organization, $purpose, $signedOn);
+
+            return Consent::grant($row, $organization, $purpose, $purpose->categories(), $purpose->policyVersion(), $proof, expiresAt: $expiresAt, recordedBy: $staff, grantedAt: $signedOn);
         });
     }
 
@@ -57,10 +77,10 @@ class PaperConsentRecorder
     }
 
     /** Phiếu ký trước lần đồng ý hoặc rút lại gần nhất không được làm sống lại phạm vi cũ. */
-    private function assertNotOutdated(Person $person, Organization $organization, CarbonInterface $signedOn): void
+    private function assertNotOutdated(Person $person, Organization $organization, ConsentPurpose $purpose, CarbonInterface $signedOn): void
     {
         $latest = Consent::whereIn('person_id', $person->groupIds())->with('scopes')->where('organization_id', $organization->id)
-            ->where('purpose', ConsentPurpose::LaborStatistics)->get()
+            ->where('purpose', $purpose)->get()
             ->flatMap(fn (Consent $c) => [$c->granted_at, $c->withdrawn_at, ...$c->scopes->where('is_allowed', false)->pluck('updated_at')])
             ->filter()->max();
 

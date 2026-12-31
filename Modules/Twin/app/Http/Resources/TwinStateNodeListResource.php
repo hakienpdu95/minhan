@@ -17,7 +17,9 @@ class TwinStateNodeListResource extends JsonResource
             'person_name'    => $this->person->full_name,
             'competency_name' => $this->competency->name,
 
-            'level_code'          => $level?->level_code,
+            'level_code'          => $snapshot?->levelValue() === 0 ? $snapshot->levelLabel() : $level?->level_code,
+            'below_first_level' => $snapshot?->levelValue() === 0,
+            'organization_name' => $this->organization->name,
             'has_invalidated'     => (bool) $snapshot?->has_invalidated_inputs,
             'numeric_score'       => $snapshot?->numeric_score,
             'confidence_level'    => $snapshot?->confidence_level,

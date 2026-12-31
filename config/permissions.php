@@ -64,6 +64,7 @@ return [
     R::SystemAdmin->value => [
         P::IAM_FULL->value,
         P::PERSON_LINK->value,
+        P::CONSENT_STATUS_VIEW->value,
         P::SYS_CONFIG_MANAGE->value,
         P::USERS_VIEW->value,
         P::USERS_HR->value,

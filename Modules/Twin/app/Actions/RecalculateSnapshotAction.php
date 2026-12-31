@@ -2,11 +2,14 @@
 
 namespace Modules\Twin\Actions;
 
+use App\Models\Membership;
+use App\Support\TwinConsent;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
+use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\Appraisal\Services\CompetencyScorer;
 use Modules\CompetencyFramework\Models\FrameworkCompetency;
 use Modules\CompetencyFramework\Models\ProficiencyLevel;
@@ -33,10 +36,8 @@ class RecalculateSnapshotAction
         string $frameworkVersionId,
         TwinUpdateEvent $event,
     ): ?TwinSnapshot {
-        $stateNode = TwinStateNode::firstOrCreate(
-            ['person_id' => $subjectPersonId, 'competency_id' => $competencyId],
-            ['status' => TwinStateNodeStatus::Active->value],
-        );
+        $organizationId = AppraisalCycle::withTrashed()->whereKey($cycleId)->value('organization_id');
+        $event->event_type === ProcessFormVoidedAction::EVENT || TwinConsent::assert($subjectPersonId, $organizationId);
 
         $rows = AppraisalCriterionResult::query()
             ->where('competency_id', $competencyId)
@@ -52,8 +53,17 @@ class RecalculateSnapshotAction
 
         $scorer      = app(CompetencyScorer::class);
         $ruleVersion = $scorer->ruleFor($frameworkVersionId);
+        // Mới có phiếu tự đánh giá thì chưa ra kết quả: không chụp bản trống đè lên kết quả của đợt trước. Hủy phiếu thì vẫn phải tính lại.
+        if ($event->event_type !== ProcessFormVoidedAction::EVENT && ! $scorer->countsAny($ruleVersion, $rows)) {
+            return null;
+        }
         $result      = $scorer->score($ruleVersion, $rows);
         $level       = $result['score'] === null ? null : $this->roundDownToLevel($frameworkVersionId, $competencyId, $result['score']);
+
+        $stateNode = TwinStateNode::firstOrCreate(
+            ['person_id' => $subjectPersonId, 'competency_id' => $competencyId, 'organization_id' => $organizationId],
+            ['status' => TwinStateNodeStatus::Active->value],
+        );
 
         $currentActive = TwinSnapshot::query()
             ->where('state_node_id', $stateNode->id)
@@ -92,7 +102,7 @@ class RecalculateSnapshotAction
 
             TwinSnapshotContext::create([
                 'snapshot_id'                   => $snapshot->id,
-                'organization_relationship_id'  => $stateNode->person()->first()?->activeMembership()?->id,
+                'organization_relationship_id'  => Membership::whereIn('person_id', $stateNode->person->groupIds())->where('organization_id', $stateNode->organization_id)->activeNow()->value('id'),
             ]);
 
             $currentActive?->update(['status' => TwinSnapshotStatus::Superseded->value]);

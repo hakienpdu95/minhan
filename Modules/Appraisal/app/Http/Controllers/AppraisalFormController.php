@@ -15,9 +15,13 @@ use Modules\Appraisal\Enums\AssessmentMethod;
 use Modules\Appraisal\Models\AppraisalForm;
 use Modules\Appraisal\Queries\ListAssignmentCriteriaHandler;
 use Modules\Appraisal\Queries\ListAssignmentCriteriaQuery;
+use Modules\Appraisal\Services\CompetencyScorer;
+use Modules\Evidence\Models\Evidence;
 
 class AppraisalFormController extends Controller
 {
+    private const BELOW_FIRST_LEVEL = 'below:';
+
     public function index()
     {
         $statuses = collect(AppraisalFormStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
@@ -29,19 +33,31 @@ class AppraisalFormController extends Controller
     public function show(AppraisalForm $form, ListAssignmentCriteriaHandler $handler)
     {
         $this->authorize('view', $form);
+        // Sau khi rút đồng ý vẫn phải hủy được phiếu, nên không chặn cả trang mà chỉ giấu nội dung.
+        if (! request()->user()->person?->owns($form->assignment->subject_person_id) && ! $form->assignment->hasConsent()) {
+            return view('appraisal::forms.no-consent', compact('form'));
+        }
 
-        $form->load(['assignment.subject', 'assignment.cycle', 'assignment.roleProfile', 'criterionResults.resultEvidences', 'criterionResults.proficiencyLevel']);
+        $form->load(['assignment.subject', 'assignment.cycle', 'assignment.form', 'assignment.roleProfile.jobPosition', 'criterionResults.resultEvidences', 'criterionResults.proficiencyLevel']);
 
         $checklist = $handler->handle(new ListAssignmentCriteriaQuery($form->assignment));
 
-        return view('appraisal::forms.show', compact('form', 'checklist'));
+        // Báo riêng dòng hồ sơ đã gộp có minh chứng nhưng chưa được đồng ý, để người chấm biết vì sao không thấy.
+        $blockedRows = Evidence::rowsMissingConsent($form->assignment->subject_person_id, $form->assignment->organizationId());
+
+        return view('appraisal::forms.show', compact('form', 'checklist', 'blockedRows'));
     }
 
     public function storeCriterionResult(Request $request, AppraisalForm $form, StoreAppraisalCriterionResultAction $action): RedirectResponse
     {
         $this->authorize('score', $form);
 
-        $data = StoreAppraisalCriterionResultData::validateAndCreate($request->all());
+        // Ô "Chưa đạt L1" gửi kèm mã một tiêu chí của năng lực đó, để biết đang chấm năng lực nào.
+        $input = $request->except('is_below_first_level');
+        if (is_string($input['criterion_id'] ?? null) && str_starts_with($input['criterion_id'], self::BELOW_FIRST_LEVEL)) {
+            $input = ['criterion_id' => substr($input['criterion_id'], strlen(self::BELOW_FIRST_LEVEL)), 'is_below_first_level' => true] + $input;
+        }
+        $data = StoreAppraisalCriterionResultData::validateAndCreate($input);
 
         try {
             $action->handle($form, $data);
@@ -81,7 +97,7 @@ class AppraisalFormController extends Controller
         }
 
         return redirect()->route('backend.appraisal-forms.show', $form)
-            ->with('success', 'Đã chốt phiếu đánh giá.');
+            ->with('success', app(CompetencyScorer::class)->counts($form) ? 'Đã chốt phiếu đánh giá.' : 'Đã chốt phiếu tự đánh giá. Chờ quản lý hoặc chuyên gia chấm mới ra cấp độ.');
     }
 
     public function void(AppraisalForm $form, VoidAppraisalFormAction $action): RedirectResponse

@@ -21,6 +21,10 @@
 @if ($framework->returned_reason && ($editable || $framework->status === Status::InReview))
 <p class="alert alert-warning py-2 px-4 mb-4 text-sm block">Bị trả lại {{ $framework->returned_at->format('d/m/Y') }}: {{ $framework->returned_reason }}</p>
 @endif
+@php($unscored = $framework->standardsWithoutCriteria())
+@if ($unscored->isNotEmpty())
+<p class="alert alert-warning py-2 px-4 mb-4 text-sm block">{{ $unscored->count() }} Bộ chuẩn chưa có tiêu chí: {{ $unscored->take(8)->implode(', ') }}{{ $unscored->count() > 8 ? ' và ' . ($unscored->count() - 8) . ' Bộ chuẩn khác' : '' }}. Vẫn ban hành được, nhưng chưa giao đánh giá được cho vị trí cần các năng lực này.</p>
+@endif
 @if ($editable)
 <section class="card bg-base-100 border border-base-200 mb-4" aria-label="Việc cần làm trước khi gửi duyệt"><div class="card-body p-4 sm:p-6 gap-0 text-sm">
     <div x-show="! info">

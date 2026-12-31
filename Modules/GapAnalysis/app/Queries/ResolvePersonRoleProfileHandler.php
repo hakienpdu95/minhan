@@ -17,6 +17,7 @@ class ResolvePersonRoleProfileHandler implements QueryHandlerInterface
         /** @var ResolvePersonRoleProfileQuery $query */
         $roleProfileId = AppraisalAssignment::query()
             ->whereIn('subject_person_id', Person::groupOf($query->personId))
+            ->when($query->organizationId !== null, fn ($q) => $q->whereRelation('cycle', 'organization_id', $query->organizationId))
             ->latest('created_at')
             ->value('role_profile_id');
 
@@ -34,6 +35,7 @@ class ResolvePersonRoleProfileHandler implements QueryHandlerInterface
 
         $membership = Membership::query()
             ->whereIn('person_id', Person::groupOf($query->personId))
+            ->when($query->organizationId !== null, fn ($q) => $q->where('organization_id', $query->organizationId))
             ->activeNow()
             ->whereNotNull('position_id')
             ->first(['position_id', 'organization_id']);

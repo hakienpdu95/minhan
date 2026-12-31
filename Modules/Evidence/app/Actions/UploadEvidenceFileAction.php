@@ -4,6 +4,7 @@ namespace Modules\Evidence\Actions;
 
 use App\Models\Person;
 use App\Models\User;
+use App\Support\TwinConsent;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -21,16 +22,21 @@ class UploadEvidenceFileAction
 {
     use AsAction;
 
-    /** $person là chủ minh chứng, $submitter là người nộp; ai được nộp thay do từng tổ chức đặt, xem EvidenceSubmissionPolicy. */
+    /**
+     * $person là chủ minh chứng, $submitter là người nộp; ai được nộp thay do từng tổ chức đặt, xem EvidenceSubmissionPolicy.
+     * Minh chứng luôn nộp cho một đơn vị mà chủ minh chứng đang thuộc. Thuộc nhiều đơn vị thì phải nói rõ nộp cho đơn vị nào.
+     */
     public function handle(Person $person, UploadEvidenceFileData $data, ?User $submitter = null): Evidence
     {
-        $submitter ??= $person->user;
-        if (! EvidenceSubmissionPolicy::allows($submitter, $person)) {
+        $submitter     ??= $person->user;
+        $organizationId = $this->organizationFor($person, $data->organization_id);
+        if (! EvidenceSubmissionPolicy::allows($submitter, $person, $organizationId)) {
             throw new DomainException('Tổ chức chỉ cho chính chủ nộp minh chứng của mình.');
         }
-        $resubmittedFromId = $this->resolveResubmittedFrom($person, $data->resubmitted_from_evidence_id);
+        TwinConsent::assert($person->id, $organizationId);
+        $resubmittedFromId = $this->resolveResubmittedFrom($person, $organizationId, $data->resubmitted_from_evidence_id);
 
-        return DB::transaction(function () use ($person, $data, $resubmittedFromId, $submitter) {
+        return DB::transaction(function () use ($person, $organizationId, $data, $resubmittedFromId, $submitter) {
             $source = EvidenceSource::create([
                 'source_category'    => $data->source_category,
                 'provider_person_id' => $data->source_category === EvidenceSourceCategory::SelfDeclared->value
@@ -40,6 +46,7 @@ class UploadEvidenceFileAction
 
             $evidence = Evidence::create([
                 'person_id'                     => $person->id,
+                'organization_id'               => $organizationId,
                 'evidence_source_id'             => $source->id,
                 'title'                           => $data->title,
                 'submitted_by'                    => $submitter?->id,
@@ -59,7 +66,19 @@ class UploadEvidenceFileAction
         });
     }
 
-    private function resolveResubmittedFrom(Person $person, ?string $evidenceId): ?string
+    private function organizationFor(Person $person, ?string $chosen): string
+    {
+        $organizations = $person->currentOrganizations()->modelKeys();
+
+        return match (true) {
+            $organizations === []                                          => throw new DomainException('Người này chưa thuộc đơn vị nào nên chưa nộp minh chứng được.'),
+            $chosen !== null && ! in_array($chosen, $organizations, true)   => throw new DomainException('Chủ minh chứng không thuộc đơn vị đã chọn.'),
+            $chosen === null && count($organizations) > 1                   => throw new DomainException('Người này thuộc nhiều đơn vị. Hãy chọn đơn vị nhận minh chứng.'),
+            default                                                        => $chosen ?? $organizations[0],
+        };
+    }
+
+    private function resolveResubmittedFrom(Person $person, string $organizationId, ?string $evidenceId): ?string
     {
         if ($evidenceId === null) {
             return null;
@@ -68,6 +87,7 @@ class UploadEvidenceFileAction
         $original = Evidence::with('verification')
             ->where('id', $evidenceId)
             ->whereIn('person_id', $person->groupIds())
+            ->where('organization_id', $organizationId)
             ->first();
 
         $rejectable = [EvidenceVerificationStatus::Rejected->value, EvidenceVerificationStatus::Revoked->value];

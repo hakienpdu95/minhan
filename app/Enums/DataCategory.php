@@ -8,6 +8,7 @@ enum DataCategory: string
     case LaborProfile = 'labor_profile';
     case Ethnicity    = 'ethnicity';
     case Disability   = 'disability';
+    case Competency   = 'competency';
 
     public function label(): string
     {
@@ -16,6 +17,7 @@ enum DataCategory: string
             self::LaborProfile => 'Thông tin lao động, việc làm',
             self::Ethnicity    => 'Dân tộc',
             self::Disability   => 'Tình trạng khuyết tật',
+            self::Competency   => 'Thông tin năng lực',
         };
     }
 }

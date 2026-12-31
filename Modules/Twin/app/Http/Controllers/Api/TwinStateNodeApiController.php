@@ -30,7 +30,7 @@ class TwinStateNodeApiController extends Controller
         $canViewAll = $request->user()->can('twin.manage');
 
         $query = new ListTwinNodesQuery(
-            organizationId: $canViewAll ? ($validated['organization_id'] ?? null) : $request->user()->organization_id,
+            organizationId: $canViewAll ? ($validated['organization_id'] ?? null) : (string) $request->user()->organization_id, // chuỗi rỗng = không khớp gì
             page:           max(1, (int) ($validated['page'] ?? 1)),
             perPage:        min(100, max(5, (int) ($validated['size'] ?? 25))),
             sortField:      $sortField,

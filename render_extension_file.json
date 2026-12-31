@@ -2,6 +2,7 @@
     [
         "organizations///add///settings///Thêm owner_id và các trường thông tin doanh nghiệp vào bảng organizations",
         "is_system///boolean///__///NOT_NULL///false///__///True = org hệ thống mặc định cho super-admin",
+        "is_synthetic///boolean///__///NOT_NULL///false///__///Dữ liệu giả lập; mặc định là thật. Chỉ lệnh nạp mẫu và migration được đặt",
         "owner_id///uuid///__///_NULL///NULL///->index()///ID người sở hữu — không có FK ở DB",
         "tax_code///string///20///_NULL///NULL///->unique()///Mã số thuế doanh nghiệp",
         "phone///string///20///_NULL///NULL///__///Số điện thoại liên hệ",

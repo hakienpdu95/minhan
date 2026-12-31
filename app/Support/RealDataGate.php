@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use DomainException;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Rào chắn dữ liệu thật của người lao động. Đang ĐÓNG: chỉ nhận số định danh giả lập.
@@ -22,6 +23,13 @@ final class RealDataGate
     public static function isSynthetic(string $nationalId): bool
     {
         return str_starts_with($nationalId, self::SYNTHETIC_PREFIX);
+    }
+
+    /** Cờ của dữ liệu Bản sao số: chỉ là giả lập khi cả người và đơn vị gốc đều là giả lập. */
+    public static function fromOrigin(string $personId, string $organizationId): bool
+    {
+        return DB::table('persons')->where('id', $personId)->where('is_synthetic', true)->exists()
+            && DB::table('organizations')->where('id', $organizationId)->where('is_synthetic', true)->exists();
     }
 
     public static function assertAllowed(bool $isSynthetic): void

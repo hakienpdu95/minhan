@@ -30,6 +30,22 @@ class RulesEngineDatabaseSeeder extends Seeder
         );
     }
 
+    /** Quản lý và chuyên gia ngang nhau, tự đánh giá chỉ để tham khảo: chỉ có phiếu tự đánh giá thì chưa ra cấp độ. Dùng cho khung lõi và bản mẫu của nó. */
+    public static function assessorsOnlyVersionId(): string
+    {
+        $family  = ScoringRuleFamily::firstOrCreate(['code' => 'RULE-NGUOI-CHAM'], [
+            'name' => 'Quản lý và chuyên gia ngang nhau', 'description' => 'Tự đánh giá trọng số 0, quản lý 1, chuyên gia 1. Thiếu một nguồn thì chia cho các nguồn thực có.',
+        ]);
+        $version = $family->versions()->firstOrCreate(['version_number' => 'v1.0'], [
+            'rule_template_code' => RuleTemplateCode::WeightedAverage->value, 'status' => ScoringRuleVersionStatus::Active->value, 'effective_from' => today(),
+        ]);
+        foreach (['self' => ['Tự đánh giá', 0], 'manager' => ['Quản lý', 1], 'expert' => ['Chuyên gia', 1]] as $source => [$name, $weight]) {
+            $version->definitions()->firstOrCreate(['variable_code' => RuleTemplateCode::WEIGHT_PREFIX . $source], ['variable_name' => $name, 'data_type' => 'decimal', 'is_required' => true, 'value' => $weight]);
+        }
+
+        return $version->id;
+    }
+
     /** Quy tắc cho các khung mẫu. Khung chính thức do người quản trị chọn quy tắc. */
     public static function defaultVersionId(): string
     {

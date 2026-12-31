@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Person;
 use App\Models\User;
+use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
 use App\Support\EmailMask;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -23,12 +24,13 @@ use Modules\GapAnalysis\Models\GapAnalysis;
 use Modules\Organization\Services\MembershipSyncService;
 use Modules\RulesEngine\Models\ScoringRuleFamily;
 use Modules\Twin\Models\TwinStateNode;
+use Tests\BuildsWorkers;
 use Tests\TestCase;
 
 /** Đơn vị A không xem, không sửa được dữ liệu đánh giá của đơn vị B; nhật ký hỏng thì thay đổi phải hoàn tác. */
 class OrganizationIsolationTest extends TestCase
 {
-    use DatabaseTransactions;
+    use BuildsWorkers, DatabaseTransactions;
 
     private Evidence $evidence;
 
@@ -41,6 +43,7 @@ class OrganizationIsolationTest extends TestCase
         parent::setUp();
         $this->subject    = Person::whereHas('user', fn ($q) => $q->where('email', 'nguyenvana@agroviet.test'))->firstOrFail();
         $this->evidence   = Evidence::where('person_id', $this->subject->id)->firstOrFail();
+        $this->twinConsent($this->subject, Organization::findOrFail($this->evidence->organization_id));
         $this->assignment = AppraisalAssignment::where('subject_person_id', $this->subject->id)->firstOrFail();
         EvidenceVerification::where('evidence_id', $this->evidence->id)->update(['verification_status' => 'pending']);
     }
@@ -59,6 +62,16 @@ class OrganizationIsolationTest extends TestCase
         TenantContext::flush();
 
         return $this->actingAs($this->user($email));
+    }
+
+    /** Người này và minh chứng thuộc về đơn vị của người đánh giá, có đồng ý ở đơn vị đó. */
+    private function moveToAssessor(): void
+    {
+        $organization = Organization::findOrFail($this->user('assessor@demo.test')->organization_id);
+        $this->subject->memberships()->update(['organization_id' => $organization->id]);
+        Evidence::where('person_id', $this->subject->id)->get()->each->update(['organization_id' => $organization->id]);
+        $this->evidence->refresh();
+        $this->twinConsent($this->subject, $organization);
     }
 
     private function verify(): TestResponse
@@ -93,7 +106,7 @@ class OrganizationIsolationTest extends TestCase
         app(VoidAppraisalFormAction::class)->handle($form->fresh());
         $this->get(route('backend.evidences.show', $this->evidence))->assertForbidden();
 
-        $this->subject->memberships()->update(['organization_id' => $this->user('assessor@demo.test')->organization_id]); // người này chuyển sang đơn vị của người đánh giá
+        $this->moveToAssessor(); // người này chuyển sang đơn vị của người đánh giá
         $this->as('assessor@demo.test')->get(route('backend.evidences.show', $this->evidence))->assertOk();
     }
 
@@ -144,7 +157,7 @@ class OrganizationIsolationTest extends TestCase
 
     public function test_withdrawn_evidence_cannot_be_verified_again(): void
     {
-        $this->subject->memberships()->update(['organization_id' => $this->user('assessor@demo.test')->organization_id]);
+        $this->moveToAssessor();
         $status = fn () => $this->evidence->verification()->value('verification_status')->value;
         $url    = route('backend.evidences.verification.store', $this->evidence);
 
@@ -169,7 +182,7 @@ class OrganizationIsolationTest extends TestCase
 
         // Nộp lại là một minh chứng mới, xác minh riêng; bản cũ giữ nguyên.
         $this->as('nguyenvana@agroviet.test')->get(route('backend.evidences.create', ['resubmit_of' => $this->evidence->id]))->assertOk();
-        $new = Evidence::create(['resubmitted_from_evidence_id' => $this->evidence->id, 'intake_status' => 'format_checked'] + $this->evidence->only(['person_id', 'evidence_source_id', 'title', 'evidence_category', 'received_at']));
+        $new = Evidence::create(['resubmitted_from_evidence_id' => $this->evidence->id, 'intake_status' => 'format_checked'] + $this->evidence->only(['person_id', 'organization_id', 'evidence_source_id', 'title', 'evidence_category', 'received_at']));
         $this->as('assessor@demo.test')->postJson(route('backend.evidences.verification.store', $new), ['verification_status' => 'verified', 'verification_method' => 'manual_review'])->assertRedirect();
         $this->assertSame(['verified', 'revoked'], [$new->verification()->value('verification_status')->value, $status()]);
     }
@@ -224,7 +237,7 @@ class OrganizationIsolationTest extends TestCase
 
     public function test_change_is_rolled_back_when_the_log_fails(): void
     {
-        $this->subject->memberships()->update(['organization_id' => $this->user('assessor@demo.test')->organization_id]); // người này chuyển sang đơn vị của người đánh giá
+        $this->moveToAssessor(); // người này chuyển sang đơn vị của người đánh giá
         $this->as('assessor@demo.test');
         $this->withBrokenLog(fn () => $this->verify());
         $this->assertSame('pending', $this->evidence->verification()->value('verification_status')->value);

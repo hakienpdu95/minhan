@@ -17,6 +17,8 @@ class ReplyClarificationRequestAction
 
     public function handle(EvidenceClarificationRequest $request, Person $sender, ReplyClarificationRequestData $data): EvidenceClarificationReply
     {
+        $request->evidence->assertConsent();
+
         return DB::transaction(function () use ($request, $sender, $data) {
             $attachedFileId = null;
 

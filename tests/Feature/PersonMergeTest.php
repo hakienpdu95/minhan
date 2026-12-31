@@ -116,7 +116,7 @@ class PersonMergeTest extends TestCase
         $target = $this->worker('999911110004');
         // Dòng chính có Bản sao số ở một bộ chuẩn khác.
         $row   = (array) DB::table('twin_snapshots')->where('state_node_id', $node->id)->orderBy('version_number')->first();
-        $other = TwinStateNode::create(['person_id' => $target->id, 'competency_id' => Competency::where('id', '!=', $node->competency_id)->value('id'), 'status' => $node->status]);
+        $other = TwinStateNode::create(['person_id' => $target->id, 'organization_id' => $node->organization_id, 'competency_id' => Competency::where('id', '!=', $node->competency_id)->value('id'), 'status' => $node->status]);
         DB::table('twin_snapshots')->insert(['id' => $new = (string) Str::uuid(), 'state_node_id' => $other->id, 'predecessor_snapshot_id' => null] + $row);
         $twins = fn () => DB::table('twin_snapshots')->orderBy('id')->get()->toJson() . DB::table('twin_state_nodes')->orderBy('id')->get(['id', 'person_id', 'current_snapshot_id'])->toJson();
         $before = $twins();
@@ -148,7 +148,7 @@ class PersonMergeTest extends TestCase
     {
         $competency = Competency::firstOrFail();
         [$a, $b] = [$this->worker(null), $this->worker('999911110005')];
-        [$child, $main] = array_map(fn ($p) => TwinStateNode::create(['person_id' => $p->id, 'competency_id' => $competency->id, 'status' => TwinStateNode::firstOrFail()->status]), [$a, $b]);
+        [$child, $main] = array_map(fn ($p) => TwinStateNode::create(['person_id' => $p->id, 'organization_id' => $this->org()->id, 'competency_id' => $competency->id, 'status' => TwinStateNode::firstOrFail()->status]), [$a, $b]);
         $this->merge($a, $b);
         $this->assertSame([$main->id], TwinStateNode::whereIn('person_id', Person::groupOf($a->id))->official()->pluck('id')->all());
         $this->assertCount(2, app(GetTwinHistoryMatrixHandler::class)->handle(new GetTwinHistoryMatrixQuery($b->id))['rows']);

@@ -36,6 +36,7 @@ class MergedPersonAccessTest extends TestCase
         $user = $this->account('individual');
         app(MembershipSyncService::class)->join($user, Organization::findOrFail($this->org()->id), MemberRole::Member);
         $old = $user->fresh()->person;
+        $this->twinConsent($old);
         $evidence = $this->upload($old);
         \Illuminate\Support\Facades\DB::table('evidence_verifications')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'evidence_id' => $evidence->id, 'verification_method' => 'manual', 'verification_status' => 'verified', 'created_at' => now(), 'updated_at' => now()]);
         $main = $this->worker('999955550001');
@@ -58,6 +59,7 @@ class MergedPersonAccessTest extends TestCase
     public function test_only_the_owner_submits_unless_the_organization_allows_staff(): void
     {
         [, , $main] = $this->merge();
+        $this->twinConsent($main);
         $staff = $this->account('assessor');
         $this->actingAs($staff);
         try {

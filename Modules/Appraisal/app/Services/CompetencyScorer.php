@@ -4,6 +4,7 @@ namespace Modules\Appraisal\Services;
 
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
+use Modules\Appraisal\Models\AppraisalForm;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\RulesEngine\Engine\RuleExecutor;
 use Modules\RulesEngine\Models\ScoringRuleVersion;
@@ -24,6 +25,22 @@ class CompetencyScorer
             $mustBeInForce && ! $rule->isInForce() => throw new \DomainException("Quy tắc {$rule->version_number} gắn với khung {$framework->code} {$framework->version} chưa có hiệu lực hoặc đã hết hiệu lực."),
             default                                => $rule,
         };
+    }
+
+    /** Trong các dòng chấm có dòng nào thuộc nguồn được tính điểm không, kể cả dòng "chưa đủ dữ liệu". Chỉ có tự đánh giá với trọng số 0 thì không. */
+    public function countsAny(ScoringRuleVersion $rule, Collection $rows): bool
+    {
+        $rows->loadMissing('form.assignment');
+
+        return $rows->isNotEmpty() && $this->executor->execute($rule, $rows->map(fn (AppraisalCriterionResult $row) => [
+            'id' => $row->id, 'score' => 0.0, 'source' => $row->form->assignment->assessment_method->value,
+        ])->values()->all())['score'] !== null;
+    }
+
+    /** Phiếu này có được tính vào kết quả không, theo quy tắc của khung. */
+    public function counts(AppraisalForm $form): bool
+    {
+        return $this->countsAny($this->ruleFor($form->framework_version_id, mustBeInForce: false), $form->criterionResults()->get());
     }
 
     /**

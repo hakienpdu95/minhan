@@ -5,6 +5,7 @@ namespace Modules\Appraisal\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Person;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\TwinConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -117,6 +118,7 @@ class AppraisalCycleController extends Controller
         $this->authorize('view', $appraisal_cycle);
 
         abort_unless($appraisal_cycle->assignments()->where('subject_person_id', $person->id)->exists(), 404);
+        TwinConsent::assertReadable(request()->user(), $person->id, $appraisal_cycle->organization_id);
 
         $data = $handler->handle(new GetSubjectCycleScoreMatrixQuery($appraisal_cycle, $person));
 

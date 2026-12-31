@@ -5,6 +5,7 @@ namespace Modules\Evidence\Policies;
 use App\Enums\PermissionEnum as P;
 use App\Models\User;
 use Modules\Evidence\Models\Evidence;
+use Modules\Evidence\Support\EvidenceSubmissionPolicy;
 
 class EvidencePolicy
 {
@@ -24,7 +25,7 @@ class EvidencePolicy
 
     public function create(User $user): bool
     {
-        return $user->can(P::EVIDENCE_CRUD->value);
+        return $user->can(P::EVIDENCE_CRUD->value) || EvidenceSubmissionPolicy::staffMaySubmit($user);
     }
 
     public function delete(User $user, Evidence $evidence): bool

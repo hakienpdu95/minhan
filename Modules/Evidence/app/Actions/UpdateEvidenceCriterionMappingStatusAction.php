@@ -15,6 +15,8 @@ class UpdateEvidenceCriterionMappingStatusAction
 
     public function handle(EvidenceCriterionMapping $mapping, EvidenceCriterionMappingStatus $status): EvidenceCriterionMapping
     {
+        $mapping->evidence->assertConsent();
+
         return DB::transaction(function () use ($mapping, $status) {
             $fromStatus = $mapping->status;
 

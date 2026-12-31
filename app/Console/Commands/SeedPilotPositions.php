@@ -51,7 +51,7 @@ class SeedPilotPositions extends Command
 
     private const NOTE = 'Dữ liệu mẫu, chờ Sở thay thế.';
 
-    private const PROOF = 'PHIEU-MAU-THI-DIEM';
+    public const PROOF = 'PHIEU-MAU-THI-DIEM';
 
     /** Dữ liệu của phân hệ khác gắn với một người. Nhiều bảng xóa dây chuyền hoặc không có khóa ngoại, nên phải tự kiểm tra trước khi gỡ. */
     private const PERSON_LINKS = [
@@ -148,7 +148,7 @@ class SeedPilotPositions extends Command
             return;
         }
         $employed = $status === EmploymentStatus::Employed;
-        $person   = Person::create(['full_name' => sprintf('Người mẫu thí điểm %03d', $number)]);
+        $person   = Person::create(['full_name' => sprintf('Người mẫu thí điểm %03d', $number)])->markSynthetic();
         Consent::grant($person, $organization, ConsentPurpose::LaborStatistics, [DataCategory::NationalId, DataCategory::LaborProfile], 'mock-v1', self::PROOF);
         PersonIdentifier::register($person, $id);
         $person->update(['gender' => $number % 2 ? Gender::Male : Gender::Female]);

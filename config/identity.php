@@ -14,6 +14,9 @@ return [
      */
     'consent_policy_version' => 'mau-tam-chua-duyet',
 
+    /* Điều khoản riêng của phiếu đồng ý Bản sao số, ký tách khỏi phiếu thống kê lao động. Cũng đang là mẫu tạm. */
+    'twin_consent_policy_version' => 'ban-sao-so-mau-tam-chua-duyet',
+
     /*
      * Số ngày chờ sau khi người dân rút toàn bộ đồng ý thì xóa họ tên, số định danh (lệnh identity:erase-withdrawn, chạy hằng đêm).
      * Để trống = tắt. Chỉ đặt khi đơn vị triển khai đã duyệt thời hạn: xóa rồi không khôi phục được.

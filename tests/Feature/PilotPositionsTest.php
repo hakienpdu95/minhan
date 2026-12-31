@@ -28,6 +28,7 @@ class PilotPositionsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->artisan('sample:core-twin --remove')->assertSuccessful(); // 17 người mẫu dùng lại lao động mẫu nghề kho
         $this->artisan('sample:candidates --remove')->assertSuccessful();
         $this->artisan('sample:training-exchange --remove')->assertSuccessful(); // đơn đặt hàng mẫu giữ nhu cầu ở trạng thái đã xác nhận
     }

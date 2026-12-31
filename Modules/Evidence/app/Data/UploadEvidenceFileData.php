@@ -28,6 +28,9 @@ class UploadEvidenceFileData extends Data
 
         #[Nullable, Uuid]
         public readonly ?string $resubmitted_from_evidence_id = null,
+
+        #[Nullable, Uuid]
+        public readonly ?string $organization_id = null,
     ) {}
 
     public static function rules(): array

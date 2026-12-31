@@ -19,7 +19,7 @@ final class EvidenceSubmissionPolicy
 
     public const STAFF = 'staff';
 
-    public static function allows(?User $submitter, Person $owner): bool
+    public static function allows(?User $submitter, Person $owner, ?string $organizationId): bool
     {
         if ($submitter === null) {
             return false;
@@ -27,10 +27,17 @@ final class EvidenceSubmissionPolicy
         if ($submitter->person?->owns($owner->id)) {
             return true;
         }
+
+        return self::staffMaySubmit($submitter) && $organizationId === $submitter->current_organization_id
+            && Person::activeIn($organizationId)->whereKey($owner->id)->exists();
+    }
+
+    /** Đơn vị hiện tại cho cán bộ nộp thay, và người này đủ quyền. */
+    public static function staffMaySubmit(User $submitter): bool
+    {
         $organizationId = $submitter->current_organization_id;
 
-        return $organizationId !== null && self::of($organizationId) === self::STAFF && $submitter->can(P::RESTRICTED_EVIDENCE_VIEW->value)
-            && Person::activeIn($organizationId)->whereKey($owner->id)->exists();
+        return $organizationId !== null && self::of($organizationId) === self::STAFF && $submitter->can(P::RESTRICTED_EVIDENCE_VIEW->value);
     }
 
     public static function of(string $organizationId): string

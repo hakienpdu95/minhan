@@ -3,6 +3,7 @@
 namespace Modules\GapAnalysis\Actions;
 
 use App\Models\Person;
+use App\Support\TwinConsent;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\ActivityLog\Core\ActivityLogger;
@@ -21,6 +22,8 @@ class RunGapAnalysisAction
 
     public function handle(Person $person, RoleProfile $roleProfile): GapAnalysis
     {
+        TwinConsent::assert($person->id, $roleProfile->organization_id);
+
         return DB::transaction(function () use ($person, $roleProfile) {
             GapAnalysis::query()
                 ->whereIn('person_id', $person->groupIds())
@@ -55,12 +58,13 @@ class RunGapAnalysisAction
     private function buildItem(GapAnalysis $analysis, Person $person, RoleProfileCompetency $rpc): GapAnalysisItem
     {
         $node = TwinStateNode::query()
-            ->whereIn('person_id', $person->groupIds())->official() // chuỗi của dòng chính là chuỗi chính thức
+            ->whereIn('person_id', $person->groupIds())->official()->consented() // chuỗi của dòng chính là chuỗi chính thức
+            ->where('organization_id', $analysis->roleProfile->organization_id)
             ->where('competency_id', $rpc->competency_id)
             ->first();
 
         $snapshot     = $node?->currentSnapshot;
-        $currentLevel = $snapshot?->proficiencyLevel?->level_value;
+        $currentLevel = $snapshot?->levelValue(); // 0 = đã chấm, chưa đạt L1
 
         $category = match (true) {
             $snapshot?->has_invalidated_inputs === true => GapCategory::Expired,

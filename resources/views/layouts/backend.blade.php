@@ -28,6 +28,9 @@
             @section('breadcrumb')
                 <x-breadcrumb />
             @show
+            @if(session('consent_link'))
+            <div class="alert alert-warning py-2 px-4 mb-4 text-sm flex justify-between"><span>Cần phiếu đồng ý Bản sao số cho đúng dòng hồ sơ này.</span><a href="{{ session('consent_link') }}" class="btn btn-sm">Ghi phiếu</a></div>
+            @endif
             @yield('content')
         </main>
         @include('layouts.partials.footer')

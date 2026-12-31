@@ -10,7 +10,9 @@ use App\Models\Person;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
 use Carbon\Carbon;
+use DomainException;
 use Illuminate\Support\Facades\DB;
+use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\Organization\Enums\MemberRole;
 use Modules\Organization\Enums\MemberStatus;
 use Modules\Organization\Models\OrganizationMember;
@@ -54,6 +56,27 @@ class MembershipSyncService extends OrgMembershipService
 
                 return $member;
             });
+        });
+    }
+
+    /**
+     * Người lao động chưa có tài khoản: chỉ tạo tư cách thành viên, không tạo dòng organization_members (bảng đó bắt buộc có tài khoản).
+     * $reference là mã giấy xác nhận của đơn vị. Gọi lại cho người đã là thành viên thì chỉ đổi vị trí.
+     */
+    public function joinWithoutAccount(Person $person, Organization $organization, string $reference, ?User $actor = null, ?string $positionId = null): Membership
+    {
+        return DB::transaction(function () use ($person, $organization, $reference, $actor, $positionId) {
+            $person = Person::whereKey($person->canonical()->id)->lockForUpdate()->firstOrFail();
+            if ($person->user_id !== null) {
+                throw new DomainException('Người này đã có tài khoản. Hãy thêm vào đơn vị ở mục Tài khoản.');
+            }
+            $current    = Membership::where('person_id', $person->id)->where('organization_id', $organization->id)->activeNow()->first();
+            $membership = $this->upsertMembership($person, $organization, MemberRole::Member, $current?->effective_from ?? now(), $positionId);
+            MembershipHrDetail::updateOrCreate(['membership_id' => $membership->id], ['hr_status' => MemberStatus::Active->value, 'left_at' => null, 'exit_reason' => null, 'effective_left_at' => null, 'offboarded_at' => null]);
+            $person->update(['is_independent' => false]);
+            ActivityLogger::record('organization', 'member.added_without_account', $membership, ['actor_id' => $actor?->id, 'person_id' => $person->id, 'reference' => $reference]);
+
+            return $membership;
         });
     }
 

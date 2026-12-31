@@ -4,6 +4,7 @@ use App\Enums\ImportType;
 use App\Http\Controllers\Api\MediaJoditUploadController;
 use App\Http\Controllers\Api\MediaUploadController;
 use App\Http\Controllers\Backend\CollectionProgressController;
+use App\Http\Controllers\Backend\ConsentStatusController;
 use App\Http\Controllers\Backend\DataImportController;
 use App\Http\Controllers\Backend\ExecutiveDashboardController;
 use App\Http\Controllers\Backend\LaborProfileController;
@@ -215,9 +216,12 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::get('/', 'index')->name('index');
             Route::get('create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
+            Route::post('twin', 'storeTwin')->name('store-twin');
             Route::get('{consent}', 'show')->name('show')->whereUuid('consent');
+            Route::post('{consent}/member', 'addMember')->name('add-member')->whereUuid('consent');
             Route::post('{consent}/withdraw', 'withdraw')->name('withdraw')->whereUuid('consent');
         });
+    Route::get('consent-status', ConsentStatusController::class)->name('consent-status.index')->middleware('can:consent.status_view');
     Route::controller(LaborProfileController::class)->prefix('labor-profiles')->name('labor-profiles.')
         ->middleware(['breakglass', 'can:labor.view'])->group(function () {
             Route::get('/', 'index')->name('index');

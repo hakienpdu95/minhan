@@ -18,6 +18,8 @@ class StoreEvidenceCriterionMappingAction
 
     public function handle(Evidence $evidence, User $actor, StoreEvidenceCriterionMappingData $data): EvidenceCriterionMapping
     {
+        $evidence->assertConsent();
+
         return DB::transaction(function () use ($evidence, $actor, $data) {
             $mapping = $evidence->criterionMappings()->create([
                 'criterion_id'      => $data->criterion_id,

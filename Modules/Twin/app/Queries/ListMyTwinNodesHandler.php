@@ -21,7 +21,7 @@ class ListMyTwinNodesHandler implements QueryHandlerInterface
 
         $q = TwinStateNode::query()
             ->whereIn('person_id', Person::groupOf($query->personId))->official()
-            ->with(['competency', 'currentSnapshot.proficiencyLevel']);
+            ->with(['organization', 'competency', 'currentSnapshot.proficiencyLevel']);
 
         if ($query->search !== null && $query->search !== '') {
             $q->whereHas('competency', fn ($c) => $c->where('name', 'like', '%' . $query->search . '%'));

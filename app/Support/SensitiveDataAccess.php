@@ -26,6 +26,7 @@ final class SensitiveDataAccess
         P::TWIN_MANAGE_OWN->value,
         P::PROFILE_MANAGE->value,
         P::CONSENT_RECORD->value,
+        P::CONSENT_STATUS_VIEW->value,
         P::LABOR_VIEW->value,
         P::LABOR_MANAGE->value,
         P::LABOR_CONFIRM->value,
@@ -42,6 +43,7 @@ final class SensitiveDataAccess
      */
     public const EXPLICIT_GRANT_ONLY = [
         P::CONSENT_RECORD->value,
+        P::CONSENT_STATUS_VIEW->value,
         P::LABOR_VIEW->value,
         P::LABOR_MANAGE->value,
         P::LABOR_CONFIRM->value,

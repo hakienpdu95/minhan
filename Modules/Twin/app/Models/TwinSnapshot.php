@@ -100,6 +100,21 @@ class TwinSnapshot extends Model
         return $this->belongsTo(ProficiencyLevel::class);
     }
 
+    /** Cấp đạt được. 0 = đã chấm và chưa đạt L1; null = chưa đủ dữ liệu để chấm. Hai trường hợp không được gộp. */
+    public function levelValue(): ?int
+    {
+        return $this->proficiencyLevel?->level_value ?? ($this->numeric_score !== null && (float) $this->numeric_score < 1 ? 0 : null);
+    }
+
+    public function levelLabel(): string
+    {
+        return match ($this->levelValue()) {
+            null    => 'Chưa đủ dữ liệu',
+            0       => 'Chưa đạt L1',
+            default => $this->proficiencyLevel->level_code,
+        };
+    }
+
     public function inputs(): HasMany
     {
         return $this->hasMany(TwinSnapshotInput::class, 'snapshot_id');

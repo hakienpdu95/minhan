@@ -3,6 +3,7 @@
 namespace Modules\GapAnalysis\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Support\TwinConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\GapAnalysis\Actions\RunGapAnalysisAction;
@@ -57,7 +58,7 @@ class GapAnalysisController extends Controller
             ->where('organization_id', (string) $request->user()->organization_id)->activeNow()->exists(), 403);
 
         $person = \App\Models\Person::find($personId);
-        $roleProfile = $person !== null ? $resolveHandler->handle(new ResolvePersonRoleProfileQuery($person->id)) : null;
+        $roleProfile = $person !== null ? $resolveHandler->handle(new ResolvePersonRoleProfileQuery($person->id, $manageAll ? null : $request->user()->current_organization_id)) : null;
 
         if ($person === null || $roleProfile === null) {
             return back()->withErrors(['error' => 'Không tự xác định được Hồ sơ vị trí đang hiệu lực cho nhân sự này — cần gán vị trí cho người này trong tổ chức trước.']);
@@ -72,6 +73,7 @@ class GapAnalysisController extends Controller
     public function show(Request $request, GapAnalysis $gap_analysis)
     {
         $this->authorize('view', $gap_analysis);
+        TwinConsent::assertReadable($request->user(), $gap_analysis->person_id, $gap_analysis->roleProfile->organization_id);
 
         $gap_analysis->load([
             'person',

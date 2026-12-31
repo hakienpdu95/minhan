@@ -6,6 +6,7 @@ use App\Enums\RoleEnum;
 use App\Models\Membership;
 use App\Models\Person;
 use App\Models\User;
+use App\Support\TwinConsent;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -48,6 +49,7 @@ class StoreAppraisalAssignmentAction
         $this->ensureSameOrganization($cycle, $data, $method);
 
         $this->ensureFrameworkCanScore($cycle, $data);
+        TwinConsent::assert($data->subject_person_id, $cycle->organization_id);
 
         $exists = $cycle->assignments()
             ->where('subject_person_id', $data->subject_person_id)
@@ -129,6 +131,11 @@ class StoreAppraisalAssignmentAction
             ->whereNotNull('competency_id')->whereNotIn('competency_id', $covered)->count();
         if ($missing > 0) {
             throw new \DomainException("Khung năng lực {$framework->code} {$framework->version} thiếu {$missing} năng lực bắt buộc của hồ sơ vị trí.");
+        }
+
+        $blank = $framework->standardsWithoutCriteria(RoleProfileCompetency::where('role_profile_id', $data->role_profile_id)->where('is_mandatory', true)->whereNotNull('competency_id')->pluck('competency_id'));
+        if ($blank->isNotEmpty()) {
+            throw new \DomainException("Khung năng lực {$framework->code} {$framework->version} chưa có tiêu chí để chấm: {$blank->implode(', ')}. Bổ sung tiêu chí ở bản khung mới rồi giao đánh giá.");
         }
     }
 }

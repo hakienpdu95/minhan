@@ -21,6 +21,8 @@ class OrganizationSeeder extends Seeder
             ]
         );
 
+        $org->markSynthetic(); // tổ chức "demo" chỉ chứa dữ liệu mẫu
+
         // settings không còn là cột JSON trên organizations — lưu key-value
         // trong organization_settings (xem migrate_organizations_settings_json_to_table).
         $now = now();

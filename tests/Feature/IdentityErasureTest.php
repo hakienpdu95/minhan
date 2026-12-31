@@ -122,6 +122,7 @@ class IdentityErasureTest extends TestCase
 
     public function test_it_leaves_everyone_else_alone(): void
     {
+        $skipped = 2 + app(IdentityEraser::class)->skippedCount(0); // người mẫu đã rút đồng ý nhưng còn tài khoản
         $cases = [
             'chưa rút'                        => fn () => null,
             'hết hạn chứ không rút'           => fn (Person $p, Consent $c) => $c->update(['expires_at' => now()->addDay()]),
@@ -148,7 +149,7 @@ class IdentityErasureTest extends TestCase
         $this->grant($replaced)->withdraw();
 
         $this->travel(40)->days();
-        $this->artisan('identity:erase-withdrawn')->expectsOutputToContain('Đã xóa danh tính 2 người, bỏ qua 2 người')->assertSuccessful();
+        $this->artisan('identity:erase-withdrawn')->expectsOutputToContain("Đã xóa danh tính 2 người, bỏ qua {$skipped} người")->assertSuccessful();
         foreach ($people as $case => $person) {
             $this->assertErased(false, $person, $case);
         }

@@ -2,7 +2,10 @@
 
 namespace Modules\GapAnalysis\Models;
 
+use App\Models\Concerns\FollowsSyntheticOrigin;
 use App\Models\Person;
+use App\Support\TwinConsent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +16,7 @@ use Modules\RoleProfile\Models\RoleProfile;
 
 class GapAnalysis extends Model
 {
+    use FollowsSyntheticOrigin;
     use HasUuids;
     use SoftDeletes;
 
@@ -28,7 +32,24 @@ class GapAnalysis extends Model
         return [
             'analyzed_at' => 'datetime',
             'status'      => GapAnalysisStatus::class,
+            'is_synthetic' => 'boolean',
         ];
+    }
+
+    /** Đơn vị của phân tích là đơn vị của hồ sơ vị trí. */
+    protected function syntheticOrigin(): array
+    {
+        return [$this->person_id, RoleProfile::withTrashed()->whereKey($this->role_profile_id)->value('organization_id')];
+    }
+
+    public function scopeConsented(Builder $query): void
+    {
+        $query->whereHas('roleProfile', fn (Builder $profile) => TwinConsent::limit($profile, 'gap_analyses.person_id', 'role_profiles.organization_id'));
+    }
+
+    public function hasConsent(): bool
+    {
+        return TwinConsent::allows($this->person_id, $this->roleProfile->organization_id);
     }
 
     public function person(): BelongsTo

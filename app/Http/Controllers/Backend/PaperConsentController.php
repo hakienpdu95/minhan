@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Backend;
 
+use App\Enums\ConsentPurpose;
 use App\Enums\DataCategory;
 use App\Enums\ReportingPeriodStatus;
 use App\Http\Controllers\Backend\Concerns\ListsRecords;
@@ -28,6 +29,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\ActivityLog\Models\ActivityLog;
+use Modules\Organization\Services\MembershipSyncService;
+use Modules\RoleProfile\Models\JobPosition;
 
 class PaperConsentController extends Controller
 {
@@ -43,18 +46,21 @@ class PaperConsentController extends Controller
         $filters = $request->validate([
             'state'    => ['nullable', Rule::in(self::STATES)],
             'category' => ['nullable', Rule::enum(DataCategory::class)],
+            'purpose'  => ['nullable', Rule::enum(ConsentPurpose::class)->only(ConsentPurpose::onPaper())],
         ]);
         [$user, $period, $state] = [$request->user(), CurrentPeriod::get(), $filters['state'] ?? null];
+        $purpose = ConsentPurpose::from($filters['purpose'] ?? ConsentPurpose::LaborStatistics->value);
 
-        $query = ($state ? $this->inState($state, $user, $period) : Consent::onPaperFor($user))
+        $query = ($state ? $this->inState($state, $user, $period, $purpose) : Consent::onPaperFor($user, $purpose))
             ->when($filters['category'] ?? null, fn ($q, $category) => $q->whereHas('scopes', fn ($s) => $s->where('data_category', $category)->where('is_allowed', true)))
             ->when($this->term(), fn ($q, $term) => $q->where(fn ($w) => $w->where('proof_reference', 'like', $term)->orWhereHas('person', fn ($p) => $p->where('full_name', 'like', $term))));
 
         return view('backend.paper-consents.index', [
             'period'   => $period,
             'state'    => $state,
+            'purpose'  => $purpose,
             'category' => $filters['category'] ?? null,
-            'counts'   => ['all' => Consent::onPaperFor($user)->count()] + collect(self::STATES)->mapWithKeys(fn ($key) => [$key => $this->inState($key, $user, $period)->count()])->all(),
+            'counts'   => ['all' => Consent::onPaperFor($user, $purpose)->count()] + collect(self::STATES)->mapWithKeys(fn ($key) => [$key => $this->inState($key, $user, $period, $purpose)->count()])->all(),
             'mayEnter' => $this->mayEnter($request, $period),
             'mayView'  => $user->can('labor.view'),
             'manyOrganizations' => $this->allOrganizations(),
@@ -66,17 +72,79 @@ class PaperConsentController extends Controller
 
     public function create(Request $request): View
     {
+        if ($request->query('purpose') === ConsentPurpose::CompetencyTwin->value) {
+            return $this->createTwin($request);
+        }
+
         return view('backend.paper-consents.create', [
             'mayEnter'      => $this->mayEnter($request, CurrentPeriod::get()),
             'organizations' => $this->allOrganizations() ? Organization::orderBy('name')->get(['id', 'name']) : null,
         ]);
     }
 
+    /** Phiếu Bản sao số: chọn đúng dòng hồ sơ trong đơn vị, gồm cả dòng đã gộp. */
+    private function createTwin(Request $request): View
+    {
+        $organization = $this->allOrganizations()
+            ? Organization::find($request->validate(['organization_id' => ['nullable', 'uuid']])['organization_id'] ?? null)
+            : Organization::findOrFail($this->organizationId());
+
+        return view('backend.paper-consents.create-twin', [
+            'organization'  => $organization,
+            'organizations' => $this->allOrganizations() ? Organization::orderBy('name')->get(['id', 'name']) : null,
+            'people'        => $organization ? Person::activeIn($organization->id)->orderBy('full_name')->orderBy('id')->get(['id', 'full_name', 'merged_into_person_id']) : collect(),
+            'selected'      => (string) $request->query('person', ''),
+        ]);
+    }
+
+    public function storeTwin(Request $request, PaperConsentRecorder $recorder): RedirectResponse
+    {
+        $data = $request->validate([
+            'organization_id' => [Rule::requiredIf($this->allOrganizations()), 'nullable', 'uuid', 'exists:organizations,id'],
+            'person_id'       => ['required', 'uuid'],
+            'proof_reference' => ['required', 'string', 'max:255'],
+            'signed_on'       => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'expires_on'      => ['nullable', 'date_format:Y-m-d', 'after:today'],
+        ], ['person_id.required' => 'Chọn người ký phiếu.', 'signed_on.before_or_equal' => 'Ngày ký không được ở tương lai.', 'expires_on.after' => 'Phiếu đã hết hạn thì không ghi nhận được.']);
+        $organization = Organization::findOrFail($this->allOrganizations() ? $data['organization_id'] : $this->organizationId());
+        $row          = Person::activeIn($organization->id)->find($data['person_id']);
+        if ($row === null) {
+            return back()->withErrors('Không tìm thấy người này trong đơn vị.')->withInput();
+        }
+
+        try {
+            $consent = $recorder->recordTwin($organization, $request->user(), $row, $data['proof_reference'], Carbon::parse($data['signed_on'])->startOfDay(),
+                isset($data['expires_on']) ? Carbon::parse($data['expires_on'])->endOfDay() : null);
+        } catch (DomainException $e) {
+            return back()->withErrors($e->getMessage())->withInput();
+        }
+
+        return redirect()->route('backend.paper-consents.show', $consent)->with('success', "Đã ghi nhận phiếu {$consent->proof_reference}.");
+    }
+
+    /** Đưa một người chưa có tài khoản vào đơn vị, từng người một, khi đơn vị đã xác nhận bằng giấy. */
+    public function addMember(Request $request, string $consent, MembershipSyncService $memberships): RedirectResponse
+    {
+        $consent = Consent::onPaperFor($request->user(), null)->active()->with(['person', 'organization'])->findOrFail($consent);
+        $data    = $request->validate([
+            'reference'   => ['required', 'string', 'max:255'],
+            'position_id' => ['nullable', 'uuid', Rule::exists('job_positions', 'id')->where('organization_id', $consent->organization_id)->whereNull('deleted_at')],
+        ], ['reference.required' => 'Nhập mã giấy xác nhận của đơn vị.', 'position_id.exists' => 'Vị trí này không thuộc đơn vị.']);
+
+        try {
+            $memberships->joinWithoutAccount($consent->person, $consent->organization, $data['reference'], $request->user(), $data['position_id'] ?? null);
+        } catch (DomainException $e) {
+            return back()->withErrors($e->getMessage());
+        }
+
+        return back()->with('success', "Đã thêm {$consent->person->full_name} vào {$consent->organization->name}.");
+    }
+
     /** Có số định danh và lịch sử đồng ý của một người nên mỗi lần mở đều ghi nhật ký. */
     public function show(Request $request, string $consent): Response
     {
         [$user, $period] = [$request->user(), CurrentPeriod::get()];
-        $consent = Consent::onPaperFor($user)->with(['scopes', 'organization:id,name', 'recorder:id,name', 'person.identifiers', 'person.consents'])->findOrFail($consent);
+        $consent = Consent::onPaperFor($user, null)->with(['scopes', 'organization:id,name', 'recorder:id,name', 'person.identifiers', 'person.consents'])->findOrFail($consent);
         DB::transaction(fn () => ActivityLogger::record('privacy', 'consent.viewed', $consent, ['actor_id' => $user->id]));
         $profiles = $user->can('labor.view') && $consent->allows(DataCategory::LaborProfile)
             ? AreaScope::for($user)->limitLaborProfiles(LaborProfile::query())->where('person_id', $consent->person_id)->with('period')->get()->sortByDesc('period.starts_on') : null;
@@ -85,7 +153,9 @@ class PaperConsentController extends Controller
             'consent'     => $consent,
             'period'      => $period,
             'profiles'    => $profiles,
-            'others'      => Consent::onPaperFor($user)->where('person_id', $consent->person_id)->whereKeyNot($consent->id)->with('person.consents')->latest('granted_at')->latest('id')->get(),
+            'others'      => Consent::onPaperFor($user, $consent->purpose)->where('person_id', $consent->person_id)->whereKeyNot($consent->id)->with('person.consents')->latest('granted_at')->latest('id')->get(),
+            'isMember'    => Person::activeIn($consent->organization_id)->whereKey($consent->person_id)->exists(),
+            'positions'   => JobPosition::where('organization_id', $consent->organization_id)->orderBy('name')->get(['id', 'name']),
             'withdrawals' => ActivityLog::forSubject($consent)->action('consent.withdrawn')->with(['contexts', 'causer'])->oldest('id')->get(),
             'mayEnter'    => $this->mayEnter($request, $period) && $consent->allows(DataCategory::LaborProfile) && ! $profiles?->contains('period_id', $period->id),
         ])->header('Cache-Control', 'no-store, private');
@@ -98,7 +168,7 @@ class PaperConsentController extends Controller
             'full_name'       => ['required', 'string', 'max:255'],
             'national_id'     => ['required', 'digits:12'],
             'categories'      => ['required', 'array'],
-            'categories.*'    => ['distinct', Rule::enum(DataCategory::class)],
+            'categories.*'    => ['distinct', Rule::enum(DataCategory::class)->only(ConsentPurpose::LaborStatistics->categories())],
             'proof_reference' => ['required', 'string', 'max:255'],
             'signed_on'       => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'expires_on'      => ['nullable', 'date_format:Y-m-d', 'after:today'],
@@ -134,7 +204,7 @@ class PaperConsentController extends Controller
 
     public function withdraw(Request $request, string $consent): RedirectResponse
     {
-        $consent = Consent::onPaperFor($request->user())->active()->findOrFail($consent);
+        $consent = Consent::onPaperFor($request->user(), null)->active()->findOrFail($consent);
         $data    = $request->validate([
             'reference' => ['required', 'string', 'max:255'],
             'category'  => ['nullable', Rule::enum(DataCategory::class)],
@@ -152,13 +222,13 @@ class PaperConsentController extends Controller
     }
 
     /** @return Builder<Consent> */
-    private function inState(string $state, User $user, ?ReportingPeriod $period): Builder
+    private function inState(string $state, User $user, ?ReportingPeriod $period, ConsentPurpose $purpose): Builder
     {
         return match ($state) {
-            'active'   => Consent::onPaperFor($user)->active(),
-            'waiting'  => $period ? PeriodFlow::awaitingProfile($user, $period) : Consent::onPaperFor($user)->whereRaw('0 = 1'),
-            'expiring' => Consent::onPaperFor($user)->active()->where('expires_at', '<=', now()->addDays(self::EXPIRING_DAYS)),
-            'ended'    => Consent::onPaperFor($user)->where(fn ($q) => $q->whereNotNull('withdrawn_at')->orWhere('expires_at', '<=', now())),
+            'active'   => Consent::onPaperFor($user, $purpose)->active(),
+            'waiting'  => $period && $purpose === ConsentPurpose::LaborStatistics ? PeriodFlow::awaitingProfile($user, $period) : Consent::onPaperFor($user, $purpose)->whereRaw('0 = 1'),
+            'expiring' => Consent::onPaperFor($user, $purpose)->active()->where('expires_at', '<=', now()->addDays(self::EXPIRING_DAYS)),
+            'ended'    => Consent::onPaperFor($user, $purpose)->where(fn ($q) => $q->whereNotNull('withdrawn_at')->orWhere('expires_at', '<=', now())),
         };
     }
 

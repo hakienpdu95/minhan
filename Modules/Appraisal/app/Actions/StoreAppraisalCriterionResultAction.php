@@ -24,6 +24,7 @@ class StoreAppraisalCriterionResultAction
         if (! $form->status->isEditable()) {
             throw new \DomainException('Phiếu đã nộp, không thể chỉnh sửa điểm.');
         }
+        $form->assignment->assertConsent();
 
         $criterion = Criterion::with('proficiencyLevel.competencyVersion')->findOrFail($data->criterion_id);
         $competencyId = $criterion->proficiencyLevel->competencyVersion->competency_id;
@@ -31,6 +32,13 @@ class StoreAppraisalCriterionResultAction
         if (! FrameworkCompetency::where('framework_version_id', $form->framework_version_id)
             ->where('competency_version_id', $criterion->proficiencyLevel->competency_version_id)->exists()) {
             throw new \DomainException('Tiêu chí này không thuộc khung năng lực của phiếu.');
+        }
+
+        if ($data->is_below_first_level) {
+            // Ghi vào tiêu chí L1 với điểm 0 và không gắn cấp độ: đã chấm và chưa đạt, khác hẳn "chưa đủ dữ liệu".
+            $criterion = Criterion::with('proficiencyLevel.competencyVersion')->whereHas('proficiencyLevel', fn ($q) => $q
+                ->where('competency_version_id', $criterion->proficiencyLevel->competency_version_id)->where('level_value', 1))->orderBy('order_column')->orderBy('id')->first()
+                ?? throw new \DomainException('Năng lực này chưa có tiêu chí L1 nên chưa ghi được "Chưa đạt L1".');
         }
 
         $mappingIds = array_values(array_filter($data->mapping_ids));
@@ -60,6 +68,10 @@ class StoreAppraisalCriterionResultAction
                     || $mapping->criterion->proficiencyLevel->competencyVersion->competency_id !== $competencyId) {
                     throw new \DomainException('Chỉ được viện dẫn minh chứng của chính người được đánh giá, cho đúng năng lực đang chấm.');
                 }
+                if ($mapping->evidence->organization_id !== $form->assignment->organizationId()) {
+                    throw new \DomainException('Minh chứng này nộp cho đơn vị khác nên không viện dẫn được. Muốn dùng, chủ minh chứng nộp lại cho đơn vị này.');
+                }
+                $mapping->evidence->assertConsent();
                 if (! $mapping->evidence->isUsableForScoring()) {
                     throw new \DomainException("Minh chứng \"{$mapping->evidence->title}\" chưa được xác minh, hoặc đã bị từ chối, thu hồi, hết hạn.");
                 }
@@ -83,8 +95,12 @@ class StoreAppraisalCriterionResultAction
                 ['form_id' => $form->id, 'criterion_id' => $criterion->id],
                 [
                     'competency_id'         => $competencyId,
-                    'proficiency_level_id'  => $data->is_insufficient_data ? null : $criterion->proficiency_level_id,
-                    'numeric_score'         => $data->is_insufficient_data ? null : $criterion->proficiencyLevel->level_value,
+                    'proficiency_level_id'  => $data->is_insufficient_data || $data->is_below_first_level ? null : $criterion->proficiency_level_id,
+                    'numeric_score'         => match (true) {
+                        $data->is_insufficient_data => null,
+                        $data->is_below_first_level => 0,
+                        default                     => $criterion->proficiencyLevel->level_value,
+                    },
                     'confidence_level'      => $data->confidence_level,
                     'assessor_notes'        => $data->assessor_notes,
                     'is_insufficient_data'  => $data->is_insufficient_data,

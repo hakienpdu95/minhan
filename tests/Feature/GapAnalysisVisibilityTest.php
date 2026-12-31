@@ -4,14 +4,18 @@ namespace Tests\Feature;
 
 use App\Models\Person;
 use App\Models\User;
+use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Modules\GapAnalysis\Models\GapAnalysis;
+use Modules\RoleProfile\Models\JobPosition;
+use Modules\RoleProfile\Models\RoleProfile;
+use Tests\BuildsWorkers;
 use Tests\TestCase;
 
 class GapAnalysisVisibilityTest extends TestCase
 {
-    use DatabaseTransactions;
+    use BuildsWorkers, DatabaseTransactions;
 
     private function index(string $email)
     {
@@ -20,9 +24,19 @@ class GapAnalysisVisibilityTest extends TestCase
         return $this->actingAs(User::where('email', $email)->firstOrFail())->get('/dashboard/gap-analyses')->assertOk();
     }
 
+    private function profileOf(Person $person): RoleProfile
+    {
+        $organizationId = $person->memberships()->activeNow()->value('organization_id');
+        Organization::findOrFail($organizationId)->markSynthetic();
+        $person->markSynthetic();
+        $this->twinConsent($person, Organization::findOrFail($organizationId));
+
+        return RoleProfile::where('organization_id', $organizationId)->first() ?? RoleProfile::create(['organization_id' => $organizationId, 'job_position_id' => JobPosition::firstOrFail()->id, 'status' => 'draft']);
+    }
+
     private function report(Person $person): GapAnalysis
     {
-        return GapAnalysis::create(['person_id' => $person->id, 'role_profile_id' => \Modules\RoleProfile\Models\RoleProfile::firstOrFail()->id, 'analyzed_at' => now(), 'status' => 'draft']);
+        return GapAnalysis::create(['person_id' => $person->id, 'role_profile_id' => $this->profileOf($person)->id, 'analyzed_at' => now(), 'status' => 'draft']);
     }
 
     public function test_individual_sees_only_their_own_reports(): void

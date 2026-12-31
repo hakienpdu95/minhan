@@ -17,6 +17,8 @@ class StoreClarificationRequestAction
 
     public function handle(Evidence $evidence, Person $requester, StoreClarificationRequestData $data): EvidenceClarificationRequest
     {
+        $evidence->assertConsent();
+
         return DB::transaction(function () use ($evidence, $requester, $data) {
             $request = $evidence->clarificationRequests()->create([
                 'requester_id'  => $requester->id,

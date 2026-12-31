@@ -15,11 +15,15 @@ function buildColumns() {
             },
         },
         {
+            title: 'Đơn vị', field: 'organization_name', minWidth: 160, headerSort: false,
+            formatter(cell) { return esc(cell.getValue()); },
+        },
+        {
             title: 'Mức hiện hành', field: 'level_code', minWidth: 220, headerSort: false,
             formatter(cell) {
                 const d = cell.getRow().getData();
                 let html = d.level_code
-                    ? '<span class="badge badge-sm badge-success">' + esc(d.level_code) + '</span>'
+                    ? '<span class="badge badge-sm ' + (d.below_first_level ? 'badge-error' : 'badge-success') + '">' + esc(d.level_code) + '</span>'
                     : '<span class="badge badge-sm badge-neutral">Chưa đủ dữ liệu</span>';
                 if (d.has_invalidated) {
                     html += ' <span class="tooltip" data-tip="Chứa minh chứng đã bị thu hồi/hết hạn"><span class="badge badge-error badge-sm">⚠️</span></span>';

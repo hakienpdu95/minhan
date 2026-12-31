@@ -6,6 +6,7 @@ use App\Enums\ConsentPurpose;
 use App\Enums\DataCategory;
 use App\Enums\Gender;
 use App\Observers\PersonObserver;
+use App\Shared\Tenancy\Models\Organization;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -37,6 +38,7 @@ class Person extends Model
         return [
             'is_independent' => 'boolean',
             'gender'         => Gender::class,
+            'is_synthetic'   => 'boolean',
         ];
     }
 
@@ -104,11 +106,25 @@ class Person extends Model
         return $this->consents()->covering($category, $purpose, $organizationId)->exists();
     }
 
-    public function assertAllows(DataCategory $category, ConsentPurpose $purpose): void
+    public function assertAllows(DataCategory $category, ConsentPurpose $purpose, ?string $organizationId = null): void
     {
-        if (! $this->allows($category, $purpose)) {
+        if (! $this->allows($category, $purpose, $organizationId)) {
             throw new DomainException("Chưa có căn cứ còn hiệu lực để xử lý dữ liệu: {$category->label()}.");
         }
+    }
+
+    /** Các đơn vị người này đang thuộc, tính cả tư cách thành viên còn nằm ở dòng đã gộp. @return Collection<int, Organization> */
+    public function currentOrganizations(): Collection
+    {
+        return Organization::whereIn('id', Membership::whereIn('person_id', $this->groupIds())->activeNow()->select('organization_id'))->orderBy('name')->get();
+    }
+
+    /** Chỉ lệnh nạp mẫu gọi. Cờ không nằm trong $fillable và không có ô nào trên màn hình. */
+    public function markSynthetic(): self
+    {
+        $this->forceFill(['is_synthetic' => true])->save();
+
+        return $this;
     }
 
     public function laborProfiles(): HasMany

@@ -58,8 +58,11 @@ class GetSubjectCycleScoreMatrixHandler implements QueryHandlerInterface
             $assessorRows = $rowsForCompetency->reject(fn ($r) => $r->form->assignment->assessment_method === AssessmentMethod::Self);
             $assessorRow = $assessorRows->first();
 
+            $awaiting = false;
             try {
-                ['score' => $finalScore, 'confidence' => $confidence] = $scorer->score($scorer->ruleFor($frameworkId, mustBeInForce: false), $rowsForCompetency);
+                $rule     = $scorer->ruleFor($frameworkId, mustBeInForce: false);
+                $awaiting = ! $scorer->countsAny($rule, $rowsForCompetency);
+                ['score' => $finalScore, 'confidence' => $confidence] = $scorer->score($rule, $rowsForCompetency);
             } catch (\DomainException) {
                 $finalScore = $confidence = null; // khung chưa có quy tắc dùng được thì chưa có điểm tổng hợp
             }
@@ -75,7 +78,7 @@ class GetSubjectCycleScoreMatrixHandler implements QueryHandlerInterface
                 'final_score'    => $finalScore,
                 'gap'            => $gap,
                 'confidence'     => $confidence,
-                'status'         => $this->classify($gap),
+                'status'         => $awaiting ? ['label' => 'Chờ quản lý hoặc chuyên gia chấm', 'badge' => 'badge-info'] : $this->classify($gap),
             ];
         })->values();
 

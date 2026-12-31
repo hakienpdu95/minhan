@@ -50,6 +50,7 @@ class Organization extends Model
             'status'    => OrganizationStatus::class,
             'org_type'  => OrganizationType::class,
             'is_system' => 'boolean',
+            'is_synthetic' => 'boolean',
         ];
     }
 
@@ -62,6 +63,14 @@ class Organization extends Model
                 $org->slug = static::generateSlug($org->name);
             }
         });
+    }
+
+    /** Chỉ lệnh nạp mẫu gọi. Cờ không nằm trong $fillable và không có ô nào trên màn hình. */
+    public function markSynthetic(): static
+    {
+        $this->forceFill(['is_synthetic' => true])->save();
+
+        return $this;
     }
 
     // ── Relationships ────────────────────────────────────────────────

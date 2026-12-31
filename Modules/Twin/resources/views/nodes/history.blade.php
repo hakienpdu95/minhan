@@ -35,7 +35,7 @@
                     }
                 @endphp
                 <tr>
-                    <td class="font-medium">{{ $row['competency']->name ?? '—' }}</td>
+                    <td class="font-medium">{{ $row['competency']->name ?? '—' }}<div class="text-xs font-normal text-base-content/70">{{ $row['organization']->name }}</div></td>
                     @foreach($row['scores'] as $snapshot)
                     @php
                         $contextLabel = null;
@@ -51,7 +51,7 @@
                             @if($snapshot->has_invalidated_inputs)
                             <span class="badge badge-sm badge-warning">Cần chấm lại</span>
                             @elseif($snapshot->proficiencyLevel === null)
-                            <span class="badge badge-sm badge-ghost">Chưa đủ dữ liệu</span>
+                            <span class="badge badge-sm {{ $snapshot->levelValue() === 0 ? 'badge-error' : 'badge-ghost' }}">{{ $snapshot->levelLabel() }}</span>
                             @else
                             <span class="badge badge-sm badge-success">{{ $snapshot->proficiencyLevel->level_code }}</span>
                             @endif

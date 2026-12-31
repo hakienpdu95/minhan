@@ -2,8 +2,11 @@
 
 namespace Modules\Evidence\Models;
 
+use App\Models\Concerns\FollowsSyntheticOrigin;
 use App\Models\Person;
 use App\Models\User;
+use App\Shared\Tenancy\Models\Organization;
+use App\Support\TwinConsent;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -22,6 +25,7 @@ use Modules\Evidence\Observers\EvidenceObserver;
 #[ObservedBy(EvidenceObserver::class)]
 class Evidence extends Model
 {
+    use FollowsSyntheticOrigin;
     use HasUuids;
     use SoftDeletes;
 
@@ -29,6 +33,7 @@ class Evidence extends Model
 
     protected $fillable = [
         'person_id',
+        'organization_id',
         'evidence_source_id',
         'title',
         'submitted_by',
@@ -48,12 +53,24 @@ class Evidence extends Model
             'received_at'    => 'datetime',
             'effective_from' => 'datetime',
             'effective_to'   => 'datetime',
+            'is_synthetic'   => 'boolean',
         ];
+    }
+
+    protected function syntheticOrigin(): array
+    {
+        return [$this->person_id, $this->organization_id];
     }
 
     public function person(): BelongsTo
     {
         return $this->belongsTo(Person::class);
+    }
+
+    /** Đơn vị được nộp cho. Đơn vị khác không thấy và không viện dẫn được. */
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
     }
 
     public function source(): BelongsTo
@@ -86,8 +103,8 @@ class Evidence extends Model
     }
 
     /**
-     * Minh chứng người đánh giá được xem: của người đang thuộc đơn vị mình, hoặc của người mình được giao chấm (kể cả chuyên gia ngoài đơn vị).
-     * Chỉ xét phạm vi, không xét quyền: nơi gọi phải tự kiểm tra quyền trước. Quản trị cao nhất chỉ qua được bước đó khi đang mở truy cập khẩn cấp.
+     * Minh chứng trong phạm vi của người đánh giá: nộp cho đơn vị mình, hoặc của người mình được giao chấm trong đợt của đúng đơn vị nhận.
+     * Chỉ xét phạm vi, không xét quyền và đồng ý: nơi gọi phải tự kiểm tra quyền trước, xem nội dung thì dùng visibleTo(). Quản trị cao nhất chỉ qua được bước đó khi đang mở truy cập khẩn cấp.
      */
     public function scopeReviewableBy(Builder $query, User $user): void
     {
@@ -95,14 +112,39 @@ class Evidence extends Model
             return;
         }
         $query->where(fn (Builder $q) => $q
-            ->whereIn('person_id', Person::activeIn($user->current_organization_id)->select('persons.id'))
-            ->orWhereIn('person_id', AppraisalAssignment::query()->whereIn('assessor_person_id', Person::groupOf($user->person?->id))->whereHas('cycle')
+            ->where(fn (Builder $own) => $own->where('evidences.organization_id', $user->current_organization_id)
+                ->whereIn('person_id', Person::activeIn($user->current_organization_id)->select('persons.id')))
+            ->orWhereIn('person_id', AppraisalAssignment::query()->whereIn('assessor_person_id', Person::groupOf($user->person?->id))
+                ->whereHas('cycle', fn (Builder $cycle) => $cycle->whereColumn('appraisal_cycles.organization_id', 'evidences.organization_id'))
                 ->whereHas('form', fn (Builder $form) => $form->where('status', '!=', AppraisalFormStatus::Voided))->select('subject_person_id')));
     }
 
     public function isReviewableBy(User $user): bool
     {
         return self::query()->whereKey($this->getKey())->reviewableBy($user)->exists();
+    }
+
+    /** Trong phạm vi và chủ minh chứng còn đồng ý. Áp dụng cho mọi người trừ chính chủ, kể cả quản trị cao nhất. */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        TwinConsent::limit($query->reviewableBy($user), 'evidences.person_id', 'evidences.organization_id');
+    }
+
+    public function assertConsent(): void
+    {
+        TwinConsent::assert($this->person_id, $this->organization_id);
+    }
+
+    /** Các dòng hồ sơ cùng một người có minh chứng nộp cho đơn vị này nhưng chưa được đồng ý. @return list<string> */
+    public static function rowsMissingConsent(string $personId, string $organizationId): array
+    {
+        return self::query()->whereIn('person_id', Person::groupOf($personId))->where('organization_id', $organizationId)->distinct()->pluck('person_id')
+            ->reject(fn (string $row) => TwinConsent::allows($row, $organizationId))->values()->all();
+    }
+
+    public function assertReadableBy(User $user): void
+    {
+        TwinConsent::assertReadable($user, $this->person_id, $this->organization_id);
     }
 
     public function stateTransitions(): HasMany

@@ -13,11 +13,14 @@ class ProcessFormVoidedAction
 {
     use AsAction;
 
+    public const EVENT = 'appraisal_form_voided';
+
     public function handle(AppraisalForm $form): Collection
     {
         $results = $form->criterionResults()->get();
         // Snapshot hiện hành đã dựa trên đợt khác thì phiếu cũ không còn ảnh hưởng, không được kéo điểm về đợt cũ.
         $nodes = TwinStateNode::query()->where('person_id', $form->assignment->subject_person_id)
+            ->where('organization_id', $form->assignment->organizationId())
             ->whereIn('competency_id', $results->pluck('competency_id'))
             ->whereHas('currentSnapshot.inputs', fn ($q) => $q->whereIn('reference_id', $results->pluck('id')))
             ->get();
@@ -26,7 +29,7 @@ class ProcessFormVoidedAction
         }
 
         $event = TwinUpdateEvent::create([
-            'event_type'         => 'appraisal_form_voided',
+            'event_type'         => self::EVENT,
             'source_object_type' => 'appraisal_form',
             'source_object_id'   => $form->id,
         ]);

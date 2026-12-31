@@ -37,6 +37,8 @@ php artisan sample:pilot-positions                # 8 vị trí, nhu cầu và l
 php artisan sample:training-exchange              # cơ sở đào tạo, đơn đặt hàng mẫu; --remove để gỡ (gỡ trước pilot-positions)
 php artisan sample:candidates                      # điều kiện đầu vào và ứng viên giả lập của MAU-01; --remove để gỡ (gỡ trước pilot-positions)
 php artisan sample:open-framework                 # khung mẫu MAU-KHUNG đang hiệu lực để thử trang tra cứu, không nằm trong db:seed; --remove để gỡ
+php artisan import:core-framework                 # khung lõi KNL-LOI, gợi ý minh chứng, 3 vị trí từ datafiles/dot-a, dạng nháp; xem docs/dac-ta-dot-a.md
+php artisan sample:core-twin                      # 17 người giả lập ở 2 đơn vị cho Bản sao số; --remove để gỡ (gỡ trước pilot-positions)
 php artisan import:job-descriptions                # vị trí, bản mô tả công việc và khung từ spec/normalized, dạng nháp; xem docs/chuan-hoa-vtvl-qd1089.md
 php artisan periods:remind-deadlines               # nhắc đơn vị sắp tới hạn nộp, chạy tự động 07:30 hằng ngày
 php artisan sample:previous-period                # kỳ giả lập 2026 đã chốt, để so sánh giữa các kỳ; --remove để gỡ
@@ -145,6 +147,12 @@ có `period_id` phải thêm trigger (`docs/phan-he-ky-bao-cao-ho-so-lao-dong-v1
 Số tổng hợp chỉ đếm hồ sơ đã xác nhận, mỗi người một lần: dùng `LaborProfile::counted()`, không tự đếm. Kỳ đã chốt đọc qua `PublishedFigures`.
 Tìm dữ liệu của một người bằng `Person::groupOf($id)` hoặc `$person->owns($id)`, không so `person_id` trực tiếp: người đó có thể có dòng đã gộp. Luật: `docs/thiet-ke-buoc-2.md`.
 
+### Đồng ý và đơn vị của dữ liệu năng lực
+
+Minh chứng, phiếu đánh giá, Bản sao số, khoảng cách đều thuộc một người **và** một đơn vị (`evidences.organization_id`, `twin_state_nodes.organization_id`).
+Ghi thì gọi `TwinConsent::assert()`, danh sách dùng `TwinConsent::limit()` hoặc scope `consented()`, trang xem kiểm ở controller (không ở policy, vì `Gate::before` bỏ qua policy).
+Người đã gộp: mỗi dòng cần đồng ý của chính dòng đó. Cờ `is_synthetic` do model tự suy từ người và đơn vị, không gán từ request; tạo người hoặc đơn vị mẫu thì gọi `markSynthetic()`.
+
 ### Nhật ký
 
 Thao tác đổi dữ liệu, xem hoặc tải dữ liệu nhạy cảm ghi bằng `ActivityLogger::record()` trong cùng `DB::transaction`: không ghi được thì hoàn tác. Gọi ngoài giao dịch bị ném lỗi,
@@ -157,7 +165,7 @@ Bảng nhóm và quy trình một kỳ số liệu: `docs/phan-nhom-chuc-nang.md
 
 ### Khoảng trống đã biết, có chủ đích (không phải TODO ngầm)
 
-- **Consent**: đã có `consents`/`consent_scopes` cho hồ sơ lao động (`docs/phan-he-ky-bao-cao-ho-so-lao-dong-v1.md`).
+- **Consent**: đã có `consents`/`consent_scopes` cho hồ sơ lao động (`docs/phan-he-ky-bao-cao-ho-so-lao-dong-v1.md`) và, ký riêng, cho Bản sao số.
   Chưa có `share_grants`.
 - **Dữ liệu thật của người lao động đang bị chặn** bởi `App\Support\RealDataGate` và `CHECK` trong CSDL — chủ đích.
 - **AI Orchestrator (Module 6 – AIM)**: chưa có module nào triển khai (OCR minh chứng, gợi ý ánh xạ, kill-

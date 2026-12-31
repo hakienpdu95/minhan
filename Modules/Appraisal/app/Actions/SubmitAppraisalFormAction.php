@@ -19,6 +19,7 @@ class SubmitAppraisalFormAction
         if (! $form->status->isEditable()) {
             throw new \DomainException('Phiếu không ở trạng thái nháp, không thể nộp.');
         }
+        $form->assignment->assertConsent();
 
         $requiredCompetencyIds = RoleProfileCompetency::query()
             ->where('role_profile_id', $form->assignment->role_profile_id)
