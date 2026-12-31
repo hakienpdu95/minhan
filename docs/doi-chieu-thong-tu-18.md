@@ -1,6 +1,6 @@
 # Đối chiếu Thông tư 18/2025/TT-BNV
 
-Đối chiếu ngày 31/12/2026 với bản gốc trên cổng Chính phủ (Phụ lục I, II), để chốt trường dữ liệu. Chưa sửa schema, chưa làm xuất biểu.
+Đối chiếu ngày 31/12/2026 với bản gốc trên cổng Chính phủ (Phụ lục I, II), để chốt trường dữ liệu. Chưa làm xuất biểu.
 Nguồn: <https://chinhphu.vn/?pageid=27160&docid=215601>
 
 ## Kết luận
@@ -9,20 +9,23 @@ Nguồn: <https://chinhphu.vn/?pageid=27160&docid=215601>
 - Chỉ **một biểu** tính được từ hồ sơ lao động: `0203.N.QG` Tỷ lệ lao động đã qua đào tạo. Các biểu nhóm 06 lấy từ nguồn khác.
 - **Không biểu nào** lấy số từ nhu cầu tuyển dụng hay dữ liệu cơ sở đào tạo. Hai phần này không thiếu trường nào theo Thông tư.
 
-## Trường thiếu cho `0203.N.QG`
+## Trường cho `0203.N.QG` (chốt 31/12/2026)
 
-Biểu yêu cầu: tổng số; nam, nữ; thành thị, nông thôn.
+Biểu yêu cầu: tổng số; nam, nữ; thành thị, nông thôn. Cột cụ thể: `docs/thiet-ke-buoc-2.md`.
 
-| # | Thiếu | Hiện trạng | Đề xuất |
-|---|---|---|---|
-| 1 | **Giới tính** | Không bảng nào có | Thêm `labor_profiles.gender` (nam, nữ), để trống được cho dòng cũ. Bắt buộc khi xác nhận hồ sơ của kỳ mới |
-| 2 | **Công nhân kỹ thuật không bằng**: tự học hoặc được truyền nghề, tay nghề tương đương bậc 1, đã làm nghề từ 3 năm | Chỉ có `trained_uncertified` "Đã qua đào tạo, không có bằng cấp, chứng chỉ", nghĩa khác | Thêm một lựa chọn trình độ `skilled_uncertified`. Không tự đổi các dòng `trained_uncertified` cũ |
-| 3 | **Thành thị, nông thôn** | Chưa có quy tắc; `wards.place_type` có phường, xã | Không thêm cột. Suy ra từ loại xã/phường bằng cấu hình: phường là thành thị |
+| Thông tin | Nơi lưu gốc | Bản chụp trong hồ sơ kỳ |
+|---|---|---|
+| Giới tính | `persons.gender`, để trống được, có lựa chọn "Không xác định / Chưa cung cấp" | `labor_profiles.gender` |
+| Thành thị, nông thôn | `area_classifications`, loại mới `urban_rural`, có ngày hiệu lực và căn cứ | `labor_profiles.area_type` |
+| Thâm niên nghề | `labor_profiles.trade_experience_years` | chính nó, vì ghi theo kỳ |
+| Tay nghề tương đương bậc 1 mà không có bằng | `labor_profiles.is_skilled_uncertified` | chính nó |
 
-Hai quy ước cần ghi trong cấu hình khi làm biểu:
-
-- `vocational_secondary` (Trung học nghề) không có trong danh sách bằng cấp của Thông tư; cần chọn cách xếp.
-- `trained_uncertified` cũ không khớp định nghĩa nên mặc định không tính là đã qua đào tạo.
+- Danh mục trình độ (`qualification_level`) không thêm giá trị nào. Thâm niên không phải văn bằng.
+- Báo cáo tự tính "công nhân kỹ thuật không bằng" = không có bằng, chứng chỉ **và** có tay nghề bậc 1 **và** thâm niên từ số năm cấu hình (mặc định 3).
+  Chỉ dựa vào số năm thì sai: lao động giản đơn làm 3 năm không thuộc nhóm này.
+- Không suy thành thị, nông thôn từ tên hay loại xã, phường lúc xuất báo cáo. Dữ liệu ban đầu nạp một lần, sau đó sửa bằng dòng phân loại mới.
+- Người chưa rõ giới tính hoặc địa bàn vẫn nằm trong tổng số và hiện thành dòng "Chưa rõ", không chia vào nhóm nào.
+- `vocational_secondary` (Trung học nghề) không có trong danh sách bằng cấp của Thông tư: cách xếp là cấu hình.
 
 Mẫu số của biểu là **toàn bộ lực lượng lao động**. Số tính từ hồ sơ chỉ gồm người đã được thu thập, nên chỉ thay được số chính thức khi đã phủ đủ địa bàn.
 
@@ -42,14 +45,8 @@ Mẫu số của biểu là **toàn bộ lực lượng lao động**. Số tín
 | 0614 | Tiền lương bình quân tháng | Không; mức lương trong nhu cầu tuyển dụng là lương **chào tuyển**, không dùng thay | Điều tra lao động, tiền lương hằng năm |
 | 0615a, b | Cho thuê lại lao động | Không | Hồ sơ cấp phép, doanh nghiệp |
 
-Nếu sau này cần nộp các biểu này, nên nhập số tổng hợp theo dòng, cột của biểu, không thêm trường vào hồ sơ từng người.
+**Các biểu này nằm ngoài phạm vi thu thập** (chốt 31/12/2026): không tạo trường, không tạo form nhập.
 
-Nhiều biểu chia theo **loại hình doanh nghiệp** (nhà nước, ngoài nhà nước, vốn nước ngoài) và **trong hay ngoài khu công nghiệp**. `organizations` chưa có loại hình
-sở hữu; `industrial_zone_id` đã có nhưng danh mục trống. Thêm `ownership_type` cùng lúc với danh mục khu công nghiệp (D2).
+Loại hình sở hữu doanh nghiệp là bảng danh mục `ownership_types` cấu hình được, không phải enum. Ba nhóm của Thông tư (nhà nước, ngoài nhà nước, vốn nước ngoài) chỉ là dữ liệu ban đầu.
 
 Nhóm tuổi của Thông tư (đến 30, 31–40, 41–50, 51–60, trên 60) tính được từ `birth_year`.
-
-## Cần quyết
-
-1. Thêm `gender` và `skilled_uncertified` ngay đầu bước 2, trước chức năng chép kỳ trước. Đề xuất: có.
-2. Thêm `organizations.ownership_type` cùng D2. Đề xuất: có.
