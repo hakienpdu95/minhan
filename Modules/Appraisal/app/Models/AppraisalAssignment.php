@@ -115,6 +115,18 @@ class AppraisalAssignment extends Model
         return $ids->isEmpty() ? null : $ids;
     }
 
+    /** Người chấm chưa nộp phiếu. */
+    public function isOpen(): bool
+    {
+        return in_array($this->form?->status, [null, AppraisalFormStatus::Draft], true);
+    }
+
+    /** Hết ngày đến hạn mới là quá hạn. */
+    public function isOverdue(): bool
+    {
+        return $this->isOpen() && $this->due_date !== null && $this->due_date->isBefore(today());
+    }
+
     public function isSelfAssessment(): bool
     {
         return $this->subject_person_id === $this->assessor_person_id;

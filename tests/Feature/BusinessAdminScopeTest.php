@@ -58,7 +58,7 @@ class BusinessAdminScopeTest extends TestCase
             $user = $this->login($this->demo($role));
             $this->get(route('backend.twin.nodes.show', $node))->assertForbidden();
             $this->get(route('backend.appraisal-cycles.edit', $cycle))->assertForbidden();
-            $this->get(route('backend.appraisal-cycles.dashboard', $cycle))->assertForbidden();
+            $this->put(route('backend.appraisal-cycles.update', $cycle), ['name' => 'Sửa chéo', 'start_date' => '2027-01-01'])->assertForbidden();
             $this->get(route('backend.appraisal-cycles.subjects.show', [$cycle, $task->subject_person_id]))->assertForbidden();
             $this->delete(route('backend.appraisal-cycles.destroy', $cycle))->assertForbidden();
             $this->get(route('backend.appraisal-forms.show', $task->form))->assertForbidden();

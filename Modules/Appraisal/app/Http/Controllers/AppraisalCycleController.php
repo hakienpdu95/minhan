@@ -9,59 +9,52 @@ use App\Support\AreaScope;
 use App\Support\TwinConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
 use Modules\Appraisal\Actions\DestroyAppraisalCycleAction;
 use Modules\Appraisal\Actions\StoreAppraisalCycleAction;
+use Modules\Appraisal\Actions\UpdateAppraisalCycleAction;
 use Modules\Appraisal\Data\StoreAppraisalCycleData;
 use Modules\Appraisal\Enums\AppraisalCycleStatus;
+use Modules\Appraisal\Models\AppraisalCriterionResult;
 use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\Appraisal\Queries\GetSubjectCycleScoreMatrixHandler;
 use Modules\Appraisal\Queries\GetSubjectCycleScoreMatrixQuery;
-use Modules\Appraisal\Queries\ListCycleDashboardHandler;
-use Modules\Appraisal\Queries\ListCycleDashboardQuery;
-use Modules\Appraisal\Queries\ListEligibleSubjectsHandler;
-use Modules\Appraisal\Queries\ListEligibleSubjectsQuery;
-use Modules\Appraisal\Queries\ResolveSubjectRoleProfileHandler;
-use Modules\Appraisal\Queries\ResolveSubjectRoleProfileQuery;
+use Modules\Appraisal\Services\CompetencyScorer;
 use Modules\Appraisal\Support\AppraisalReadiness;
+use Modules\Appraisal\Support\CycleCandidates;
+use Modules\Appraisal\Support\CycleProgress;
 use Modules\Appraisal\Support\CycleResults;
-use Modules\CompetencyFramework\Models\CompetencyFramework;
-use Modules\RoleProfile\Enums\RoleProfileStatus;
-use Modules\RoleProfile\Models\RoleProfile;
 
 class AppraisalCycleController extends Controller
 {
+    private const PEOPLE_PER_PAGE = 50;
+
     public function __construct()
     {
         $this->authorizeResource(AppraisalCycle::class, 'appraisal_cycle');
     }
 
+    /** Khung trang; dòng của bảng do AppraisalCycleApiController trả về. */
     public function index(Request $request)
     {
         $canManageAll = AreaScope::allOrganizations($request->user());
-
-        $countQuery = AppraisalCycle::query();
-        if (! $canManageAll) {
-            $countQuery->where('organization_id', $request->user()->organization_id);
+        $own          = AppraisalCycle::query()->when(! $canManageAll, fn ($q) => $q->where('organization_id', (string) $request->user()->organization_id));
+        $tabs         = [
+            ''          => ['Tất cả đợt', 'Mỗi đợt chấm một nhóm người'],
+            'planning'  => [AppraisalCycleStatus::Planning->label(), 'Cần chọn người được chấm và người chấm'],
+            'active'    => [AppraisalCycleStatus::Active->label(), 'Còn phiếu chưa nộp hoặc chưa chốt'],
+            'completed' => [AppraisalCycleStatus::Completed->label(), 'Mọi phiếu đã chốt, có kết quả để xem'],
+        ];
+        if ($own->clone()->where('status', AppraisalCycleStatus::Cancelled)->exists()) {
+            $tabs['cancelled'] = [AppraisalCycleStatus::Cancelled->label(), 'Không tính vào kết quả'];
         }
 
-        $counts = $countQuery->selectRaw(
-            'COUNT(*) as total_all,
-             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as total_active,
-             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as total_completed',
-            [AppraisalCycleStatus::Active->value, AppraisalCycleStatus::Completed->value]
-        )->first();
-
-        $totalAll       = (int) ($counts->total_all ?? 0);
-        $totalActive    = (int) ($counts->total_active ?? 0);
-        $totalCompleted = (int) ($counts->total_completed ?? 0);
-
-        $organizations = $canManageAll ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect();
-        $statuses      = collect(AppraisalCycleStatus::cases())->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])->all();
-
-        return view('appraisal::cycles.index', compact(
-            'totalAll', 'totalActive', 'totalCompleted', 'organizations', 'statuses', 'canManageAll'
-        ));
+        return view('appraisal::cycles.index', [
+            'tabs'          => $tabs,
+            'years'         => $own->toBase()->selectRaw('DISTINCT YEAR(start_date) as year')->orderByDesc('year')->pluck('year'),
+            'organizations' => $canManageAll ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect(),
+        ]);
     }
 
     public function create(Request $request)
@@ -85,39 +78,46 @@ class AppraisalCycleController extends Controller
         }
 
         return redirect()->route('backend.appraisal-cycles.edit', $cycle)
-            ->with('success', 'Đã tạo đợt đánh giá "' . $cycle->name . '". Bước tiếp theo: thêm phân công, mỗi phân công là một người được chấm và một người chấm.');
+            ->with('success', 'Đã tạo đợt đánh giá "' . $cycle->name . '". Bước tiếp theo: giao việc chấm.');
     }
 
-    public function edit(AppraisalCycle $appraisal_cycle, ListEligibleSubjectsHandler $handler)
+    /** Trang của đợt: tiến độ, giao việc chấm, kết quả từng người. */
+    public function edit(AppraisalCycle $appraisal_cycle, CompetencyScorer $scorer)
     {
-        $appraisal_cycle->load(['assignments.subject', 'assignments.assessor', 'assignments.roleProfile.jobPosition', 'assignments.form']);
+        $appraisal_cycle->load(['organization', 'assignments.subject', 'assignments.assessor', 'assignments.roleProfile.jobPosition', 'assignments.form']);
+        $assignments = $appraisal_cycle->assignments;
 
-        $eligibleSubjects = $handler->handle(new ListEligibleSubjectsQuery($appraisal_cycle));
-        $roleProfiles     = RoleProfile::query()->where('status', RoleProfileStatus::Active)->where('organization_id', $appraisal_cycle->organization_id)->with('jobPosition')->get();
-        $frameworks       = CompetencyFramework::usableBy($appraisal_cycle->organization_id)->where('status', 'active')->get();
+        // Đợt đánh giá lại lấy học viên từ đơn đào tạo, không giao thêm tay được.
+        $candidates = $appraisal_cycle->training_order_id === null ? CycleCandidates::subjects($appraisal_cycle) : collect();
+        $people     = $assignments->groupBy('subject_person_id')->sortBy(fn ($own) => [$own->contains->isOverdue() ? 0 : ($own->contains->isOpen() ? 1 : 2), $own[0]->subject->full_name]);
+        $page       = max(1, request()->integer('page', 1));
+        $frameworks = $candidates->whereNull('blocked')->pluck('frameworkId')->unique();
 
         return view('appraisal::cycles.edit', [
-            'cycle'            => $appraisal_cycle,
-            'eligibleSubjects' => $eligibleSubjects,
-            'roleProfiles'     => $roleProfiles,
-            'frameworks'       => $frameworks,
+            'cycle'      => $appraisal_cycle,
+            'progress'   => CycleProgress::of([$appraisal_cycle])[$appraisal_cycle->id],
+            'scored'     => CycleResults::scoredIn([$appraisal_cycle])->get($appraisal_cycle->id, collect()),
+            'people'     => new LengthAwarePaginator($people->forPage($page, self::PEOPLE_PER_PAGE), $people->count(), self::PEOPLE_PER_PAGE, $page, ['path' => request()->url()]),
+            'results'    => CycleResults::byPerson($appraisal_cycle),
+            'resultsUrl' => CycleResults::link($appraisal_cycle, request()->user()),
+            'consented'  => TwinConsent::peopleIn($appraisal_cycle->organization_id, $assignments->pluck('subject_person_id')),
+            'unclear'    => AppraisalCriterionResult::unclearIn($appraisal_cycle),
+            'candidates' => $candidates,
+            'assessors'  => $appraisal_cycle->training_order_id === null ? CycleCandidates::assessors($appraisal_cycle->organization_id) : collect(),
+            // Các vị trí dùng chung một khung thì nói được chắc chắn từng nguồn chiếm bao nhiêu phần.
+            'shares'     => $frameworks->count() === 1 ? $scorer->sourceShares($frameworks->first()) : null,
         ]);
     }
 
-    public function dashboard(AppraisalCycle $appraisal_cycle, ListCycleDashboardHandler $handler)
+    public function update(Request $request, AppraisalCycle $appraisal_cycle, UpdateAppraisalCycleAction $action): RedirectResponse
     {
-        $this->authorize('view', $appraisal_cycle);
+        try {
+            $action->handle($appraisal_cycle, StoreAppraisalCycleData::validateAndCreate($request->only('name', 'start_date', 'end_date')));
+        } catch (\DomainException $e) {
+            return back()->withInput()->withErrors(['error' => $e->getMessage()]);
+        }
 
-        $data = $handler->handle(new ListCycleDashboardQuery($appraisal_cycle));
-
-        return view('appraisal::cycles.dashboard', [
-            'cycle'              => $appraisal_cycle,
-            'matrix'             => $data['matrix'],
-            'overdue'            => $data['overdue'],
-            'insufficientStats'  => $data['insufficient_stats'],
-            'results'            => CycleResults::byPerson($appraisal_cycle),
-            'resultsUrl'         => CycleResults::link($appraisal_cycle, request()->user()),
-        ]);
+        return redirect()->route('backend.appraisal-cycles.edit', $appraisal_cycle)->with('success', 'Đã lưu tên và thời gian của đợt.');
     }
 
     public function subjectDashboard(AppraisalCycle $appraisal_cycle, Person $person, GetSubjectCycleScoreMatrixHandler $handler)
@@ -130,26 +130,12 @@ class AppraisalCycleController extends Controller
         $data = $handler->handle(new GetSubjectCycleScoreMatrixQuery($appraisal_cycle, $person));
 
         return view('appraisal::cycles.subject-dashboard', [
-            'cycle'         => $appraisal_cycle,
-            'person'        => $person,
-            'roleProfile'   => $data['roleProfile'],
-            'rows'          => $data['rows'],
-            'overallScore'  => $data['overallScore'],
-            'attainmentPct' => $data['attainmentPct'],
+            'cycle'       => $appraisal_cycle,
+            'person'      => $person,
+            'roleProfile' => $data['roleProfile'],
+            'rows'        => $data['rows'],
+            'twin'        => CycleResults::byPerson($appraisal_cycle)[$person->id] ?? null,
         ]);
-    }
-
-    public function resolveSubjectRoleProfile(Request $request, AppraisalCycle $appraisal_cycle, ResolveSubjectRoleProfileHandler $handler)
-    {
-        $this->authorize('view', $appraisal_cycle);
-
-        $personId = (string) $request->query('person_id');
-
-        if ($personId === '') {
-            return response()->json(['resolved' => null, 'reason' => null]);
-        }
-
-        return response()->json($handler->handle(new ResolveSubjectRoleProfileQuery($appraisal_cycle, $personId)));
     }
 
     public function destroy(AppraisalCycle $appraisal_cycle, DestroyAppraisalCycleAction $action): RedirectResponse
@@ -157,7 +143,7 @@ class AppraisalCycleController extends Controller
         try {
             $name = $action->handle($appraisal_cycle);
         } catch (\DomainException $e) {
-            throw ValidationException::withMessages(['error' => $e->getMessage()]);
+            throw ValidationException::withMessages(['error' => $e->getMessage()])->redirectTo(route('backend.appraisal-cycles.edit', $appraisal_cycle));
         }
 
         return redirect()->route('backend.appraisal-cycles.index')

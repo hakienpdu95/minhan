@@ -8,8 +8,10 @@ use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Enums\AssessmentMethod;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
 use Modules\Appraisal\Services\CompetencyScorer;
+use Modules\GapAnalysis\Enums\GapCategory;
 use Modules\RoleProfile\Models\RoleProfile;
 use Modules\RoleProfile\Models\RoleProfileCompetency;
+use Modules\Twin\Support\TwinOverview;
 
 class GetSubjectCycleScoreMatrixHandler implements QueryHandlerInterface
 {
@@ -41,7 +43,7 @@ class GetSubjectCycleScoreMatrixHandler implements QueryHandlerInterface
                         $q2->where('cycle_id', $cycle->id)->where('subject_person_id', $person->id);
                     });
             })
-            ->with(['competency', 'proficiencyLevel', 'form.assignment'])
+            ->with(['competency', 'proficiencyLevel', 'form.assignment', 'resultEvidences.mapping.evidence.verification'])
             ->get();
 
         $scorer = app(CompetencyScorer::class);
@@ -50,13 +52,7 @@ class GetSubjectCycleScoreMatrixHandler implements QueryHandlerInterface
             // Phiếu theo khung khác không trộn chung thang điểm: chỉ lấy khung của phiếu chốt gần nhất, như Bản sao số.
             $frameworkId       = $rowsForCompetency->sortByDesc(fn ($r) => $r->form->updated_at)->first()->form->framework_version_id;
             $rowsForCompetency = $rowsForCompetency->filter(fn ($r) => $r->form->framework_version_id === $frameworkId);
-
-            $competency = $rowsForCompetency->first()->competency;
-            $targetLevel = $competencyTargets->get($rowsForCompetency->first()->competency_id)?->target_level;
-
-            $selfRow = $rowsForCompetency->first(fn ($r) => $r->form->assignment->assessment_method === AssessmentMethod::Self);
-            $assessorRows = $rowsForCompetency->reject(fn ($r) => $r->form->assignment->assessment_method === AssessmentMethod::Self);
-            $assessorRow = $assessorRows->first();
+            $need              = $competencyTargets->get($rowsForCompetency->first()->competency_id);
 
             $awaiting = false;
             try {
@@ -66,52 +62,21 @@ class GetSubjectCycleScoreMatrixHandler implements QueryHandlerInterface
             } catch (\DomainException) {
                 $finalScore = $confidence = null; // khung chưa có quy tắc dùng được thì chưa có điểm tổng hợp
             }
-
-            $gap = ($finalScore !== null && $targetLevel !== null) ? round($finalScore - $targetLevel, 2) : null;
+            $level = $finalScore === null ? null : (int) floor($finalScore); // lẻ thì lấy cấp dưới, như Bản sao số
 
             return [
-                'competency'     => $competency,
-                'target_level'   => $targetLevel,
-                'self_score'     => $selfRow?->is_insufficient_data ? null : $selfRow?->numeric_score,
-                'assessor_score' => $assessorRow?->is_insufficient_data ? null : $assessorRow?->numeric_score,
-                'assessor_notes' => $assessorRow?->assessor_notes ?? $selfRow?->assessor_notes,
-                'final_score'    => $finalScore,
-                'gap'            => $gap,
-                'confidence'     => $confidence,
-                'status'         => $awaiting ? ['label' => 'Chờ quản lý hoặc chuyên gia chấm', 'badge' => 'badge-info'] : $this->classify($gap),
+                'competency'  => $rowsForCompetency->first()->competency,
+                'need'        => $need,
+                'by_method'   => collect(AssessmentMethod::cases())->mapWithKeys(fn (AssessmentMethod $m) => [$m->value => $rowsForCompetency
+                    ->filter(fn ($r) => $r->form->assignment->assessment_method === $m)->map(fn ($r) => $r->is_insufficient_data ? 'Chưa đủ căn cứ' : TwinOverview::levelLabel((int) $r->numeric_score))->values()]),
+                'final_score' => $finalScore,
+                'level'       => $level,
+                'confidence'  => $confidence,
+                'awaiting'    => $awaiting,
+                'category'    => $awaiting || $need === null ? null : GapCategory::classify($rowsForCompetency->contains->citesInvalidEvidence(), $level, $need->min_level, $need->target_level),
             ];
-        })->values();
+        })->sortBy('competency.name')->values();
 
-        $validGaps = $rows->pluck('final_score')->filter(fn ($s) => $s !== null);
-        $overallScore = $validGaps->isNotEmpty() ? round($validGaps->avg(), 2) : null;
-
-        $attainmentRows = $rows->filter(fn ($r) => $r['final_score'] !== null && $r['target_level'] !== null && $r['target_level'] > 0);
-        $attainmentPct = $attainmentRows->isNotEmpty()
-            ? (int) round($attainmentRows->avg(fn ($r) => min($r['final_score'] / $r['target_level'], 1)) * 100)
-            : null;
-
-        return [
-            'roleProfile'    => $roleProfile,
-            'rows'           => $rows,
-            'overallScore'   => $overallScore,
-            'attainmentPct'  => $attainmentPct,
-        ];
-    }
-
-    private function classify(?float $gap): array
-    {
-        if ($gap === null) {
-            return ['label' => 'Không đủ dữ liệu', 'badge' => 'badge-ghost'];
-        }
-
-        if ($gap >= 0) {
-            return ['label' => 'Đạt yêu cầu', 'badge' => 'badge-success'];
-        }
-
-        if ($gap >= -1) {
-            return ['label' => 'Gần đạt', 'badge' => 'badge-warning'];
-        }
-
-        return ['label' => 'Chưa đạt', 'badge' => 'badge-error'];
+        return ['roleProfile' => $roleProfile, 'rows' => $rows];
     }
 }

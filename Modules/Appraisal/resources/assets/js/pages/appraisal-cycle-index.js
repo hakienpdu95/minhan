@@ -1,327 +1,76 @@
-function esc(v) {
-    if (v == null) return '';
-    return String(v)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Bảng đợt đánh giá: Tabulator tải từng trang từ máy chủ; bộ lọc nằm trên địa chỉ trang để gửi liên kết hoặc quay lại vẫn đúng.
+const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const muted = (text) => (text ? `<div class="text-xs text-base-content/70 line-clamp-1" title="${esc(text)}">${esc(text)}</div>` : '');
+const TONES = { success: 'var(--color-success)', warning: 'var(--color-warning)', error: 'var(--color-error)', info: 'var(--color-info)' };
+
+function progress(d) {
+    const badge = `<span class="badge badge-sm ${esc(d.status_badge)}">${esc(d.status_label)}</span>`;
+    if (!d.total) return badge;
+    const parts = [[d.completed, 'bg-success', 'Đã chốt'], [d.waiting, 'bg-warning', 'Chờ chốt'], [d.open - d.overdue, 'bg-base-300', 'Chưa nộp'], [d.overdue, 'bg-error', 'Quá hạn']].filter(([n]) => n > 0);
+    const note = parts.map(([n, , name]) => `${name}: ${n}`).join(', ');
+    return `${badge}<div class="mt-1">${d.people} người, chốt ${d.completed}/${d.total}</div>`
+        + `<div class="flex h-1.5 mt-1 rounded-full overflow-hidden gap-0.5" role="img" aria-label="${note}" title="${note}">${parts.map(([n, color]) => `<span class="${color}" style="flex:${n}"></span>`).join('')}</div>`;
 }
 
-function buildColumns(canDelete, isGlobalManager) {
-    const columns = [
-        {
-            title: 'Tên đợt', field: 'name', minWidth: 155, sorter: 'string', frozen: true,
-            formatter(cell) {
-                const d = cell.getRow().getData();
-                return '<a href="' + esc(d.edit_url) + '" class="font-semibold text-sm hover:text-primary transition-colors">' + esc(d.name) + '</a>';
-            },
-        },
-    ];
-
-    if (isGlobalManager) {
-        columns.push({
-            title: 'Tổ chức', field: 'organization_name', minWidth: 160, headerSort: false,
-            formatter(cell) {
-                return esc(cell.getValue()) || '<span class="text-base-content/25 text-xs">—</span>';
-            },
-        });
-    }
-
-    columns.push(
-        {
-            title: 'Thời gian', field: 'start_date', width: 200, sorter: 'string', headerSort: false,
-            formatter(cell) {
-                const d = cell.getRow().getData();
-                return esc(d.start_date) + (d.end_date ? ' — ' + esc(d.end_date) : '');
-            },
-        },
-        {
-            title: 'Trạng thái', field: 'status_value', width: 142, hozAlign: 'center', sorter: 'string',
-            formatter(cell) {
-                const d = cell.getRow().getData();
-                return '<span class="badge badge-sm ' + esc(d.status_badge) + '">' + esc(d.status_label) + '</span>';
-            },
-        },
-        {
-            title: 'Tiến độ', field: 'progress_percent', minWidth: 185, headerSort: false,
-            formatter(cell) {
-                const d = cell.getRow().getData();
-                if (!d.assignments_count) {
-                    return '<span class="text-xs text-base-content/40">Chưa có phân công</span>';
-                }
-                return '<div class="flex items-center gap-2">'
-                    + '<progress class="progress progress-primary w-24" value="' + d.progress_percent + '" max="100"></progress>'
-                    + '<span class="text-xs text-base-content/60 whitespace-nowrap">' + d.submitted_count + '/' + d.assignments_count + ' · ' + d.progress_percent + '%</span>'
-                    + '</div>';
-            },
-        },
-        {
-            title: 'Kết quả', field: 'results_url', minWidth: 145, headerSort: false,
-            formatter(cell) {
-                const url = cell.getValue();
-                return url ? '<a href="' + esc(url) + '" class="link text-sm">Bản sao số</a>' : '<span class="text-xs text-base-content/60">Chưa có phiếu chốt</span>';
-            },
-        },
-        {
-            title: 'Thao tác', field: 'id', width: 130, hozAlign: 'center', headerSort: false, frozen: true,
-            formatter(cell) {
-                const d = cell.getRow().getData();
-                let html = '<div class="flex items-center justify-center gap-1">';
-
-                html += '<a href="' + esc(d.dashboard_url) + '" class="btn btn-ghost btn-xs" title="Giám sát">Giám sát</a>';
-                html += '<a href="' + esc(d.edit_url) + '" class="btn btn-ghost btn-xs btn-square text-base-content/40 hover:text-warning" title="Quản lý">'
-                    + '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>'
-                    + '</a>';
-
-                if (canDelete && d.can_delete) {
-                    html += '<button class="btn btn-ghost btn-xs btn-square text-error/30 hover:text-error" title="Xóa"'
-                        + ' data-url="' + esc(d.delete_url) + '" data-name="' + esc(d.name) + '"'
-                        + ' onclick="window.acDeleteConfirm(this.dataset.url, this.dataset.name)">'
-                        + '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>'
-                        + '</button>';
-                }
-
-                html += '</div>';
-                return html;
-            },
-        },
-    );
-
-    return columns;
+function result(d) {
+    if (d.scored === null) return muted(d.completed ? 'Mở đợt để xem' : 'Có sau khi chốt phiếu');
+    if (!d.scored) return muted('Chờ quản lý hoặc chuyên gia chấm');
+    return d.lacking ? `<strong>${d.lacking}/${d.scored} người</strong> còn dưới cấp vị trí cần` : `${d.scored} người có kết quả, chưa thấy ai dưới cấp vị trí cần`;
 }
 
-let pendingDeleteUrl = null;
-
-window.acDeleteConfirm = function (url, name) {
-    pendingDeleteUrl = url;
-    const nameEl = document.getElementById('deleteItemName');
-    if (nameEl) nameEl.textContent = '"' + name + '"';
-    document.getElementById('deleteModal')?.showModal();
-};
-
-document.addEventListener('DOMContentLoaded', () => {
-    const confirmBtn = document.getElementById('confirmDeleteBtn');
-    if (!confirmBtn) return;
-
-    confirmBtn.addEventListener('click', async function () {
-        if (!pendingDeleteUrl) return;
-
-        const csrf = document.querySelector('meta[name=csrf-token]')?.content ?? '';
-        this.disabled    = true;
-        this.textContent = 'Đang xóa...';
-
-        try {
-            const res = await fetch(pendingDeleteUrl, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN':     csrf,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept':           'application/json',
-                    'Content-Type':     'application/x-www-form-urlencoded',
-                },
-                body: '_method=DELETE',
-            });
-
-            const data = await res.json().catch(() => ({}));
-
-            if (res.ok) {
-                document.getElementById('deleteModal')?.close();
-                window.acTable?.replaceData();
-            } else {
-                alert(data.message || 'Xóa thất bại. Vui lòng thử lại.');
-            }
-        } catch (e) {
-            console.error('[appraisal-cycle] delete failed', e);
-            alert('Lỗi kết nối. Vui lòng thử lại.');
-        } finally {
-            this.disabled    = false;
-            this.textContent = 'Xóa';
-            pendingDeleteUrl = null;
-        }
-    });
-});
-
-const LS_COLS = 'appraisal-cycle-list-hidden-cols';
+const cell = (render) => (c) => `<div class="whitespace-normal">${render(c.getRow().getData())}</div>`;
+const COLUMNS = [
+    { title: 'Đợt', field: 'name', minWidth: 200, widthGrow: 3, formatter: cell((d) => `<a href="${esc(d.url)}" class="font-semibold link link-hover">${esc(d.name)}</a>${muted(d.organization)}${muted(d.retraining ? 'Đánh giá lại sau đào tạo' : d.positions)}`) },
+    { title: 'Thời gian', field: 'start_date', width: 132, formatter: cell((d) => `${esc(d.start_date)}${d.end_date ? `<br>đến ${esc(d.end_date)}` : ''}${muted(d.time_left)}`) },
+    { title: 'Tiến độ', field: 'status', width: 190, headerSort: false, formatter: cell(progress) },
+    { title: 'Việc tiếp theo', field: 'next', minWidth: 180, widthGrow: 3, headerSort: false, formatter: cell((d) => esc(d.next)) },
+    { title: 'Kết quả', field: 'lacking', minWidth: 130, widthGrow: 2, headerSort: false, formatter: cell(result) },
+    { title: '', field: 'url', width: 118, headerSort: false, hozAlign: 'right', formatter: (c) => { const d = c.getRow().getData(); return `<a href="${esc(d.url)}" class="btn btn-xs ${d.status === 'completed' ? '' : 'btn-primary'}">${esc(d.action)}</a>`; } },
+];
 
 document.addEventListener('alpine:init', () => {
+    Alpine.data('appraisalCycleList', (apiUrl) => ({
+        filters: { q: '', status: '', year: '', organization_id: '' },
+        counts: {},
+        failed: false,
+        get total() { return Object.values(this.counts).reduce((sum, n) => sum + Number(n), 0); },
+        get filtered() { return !!(this.filters.q || this.filters.year || this.filters.organization_id); },
 
-    Alpine.data('appraisalCycleListPage', (serverData = {}) => {
-        const {
-            apiUrl          = '',
-            organizations   = [],
-            statuses        = [],
-            canDelete       = false,
-            isGlobalManager = false,
-        } = serverData;
+        init() {
+            const query = new URLSearchParams(location.search);
+            Object.keys(this.filters).forEach((key) => { this.filters[key] = query.get(key) ?? ''; });
+            // Các tệp thư viện nạp sau, chờ trang xong mới dựng bảng.
+            document.readyState === 'complete' ? this.build() : window.addEventListener('load', () => this.build(), { once: true });
+        },
 
-        const COLUMNS = buildColumns(canDelete, isGlobalManager);
-
-        let tableInst    = null;
-        let orgTsInst    = null;
-        let statusTsInst = null;
-
-        return {
-            filters: { search: '', organization_id: '', status: '' },
-            hiddenCols: [],
-
-            get toggleableCols() {
-                return COLUMNS
-                    .filter(c => c.field !== 'id' && c.field !== 'name')
-                    .map(c => ({ field: c.field, title: c.title }));
-            },
-
-            get hasFilters() {
-                const f = this.filters;
-                return !!(f.search || f.organization_id || f.status);
-            },
-
-            get activeChips() {
-                const chips = [], f = this.filters;
-                if (f.search) chips.push({ key: 'search', label: 'Tìm: ' + f.search });
-                if (f.organization_id) {
-                    const org = organizations.find(o => o.id === f.organization_id);
-                    chips.push({ key: 'organization', label: org ? org.name : f.organization_id });
+        build() {
+            const active = () => Object.fromEntries(Object.entries(this.filters).filter(([, value]) => value));
+            for (const key of ['year', 'organization_id']) {
+                const select = document.getElementById(`filter-${key}`);
+                if (select) {
+                    select.value = this.filters[key];
+                    window.createTs(select, { placeholder: select.options[0].text, onChange: (value) => { this.filters[key] = value ?? ''; } });
                 }
-                if (f.status) {
-                    const st = statuses.find(s => s.value === f.status);
-                    chips.push({ key: 'status', label: st ? st.text : f.status });
-                }
-                return chips;
-            },
+            }
+            const table = window.initTabulator('#appraisal-cycle-table', COLUMNS, null, { // null: để bảng tự gọi máy chủ ngay lần đầu
+                ajaxURL: apiUrl, ajaxParams: active, ajaxConfig: { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } },
+                ajaxResponse: (_url, _params, response) => { this.failed = false; this.counts = response.counts; return response; },
+                paginationMode: 'remote', sortMode: 'remote', paginationSize: 20, paginationSizeSelector: [20, 50, 100], paginationCounter: (size, row, _page, rows) => (rows ? `${row} đến ${Math.min(row + size - 1, rows)} trong ${rows} đợt` : ''),
+                renderVertical: 'basic', movableColumns: false, columnDefaults: { resizable: false, vertAlign: 'top' }, dataLoaderLoading: 'Đang tải…', dataLoaderError: 'Không tải được danh sách',
+                placeholder: () => (this.filtered || this.filters.status ? 'Không có đợt nào khớp điều kiện lọc.' : 'Chưa có đợt đánh giá nào. Bấm "Tạo đợt đánh giá" để bắt đầu.'),
+                rowFormatter: (row) => { row.getElement().style.boxShadow = `inset 4px 0 0 ${TONES[row.getData().tone]}`; },
+            });
+            table.on('dataLoadError', () => { this.failed = true; });
+            this.$watch('filters', () => {
+                const query = new URLSearchParams(active()).toString();
+                history.replaceState(null, '', query ? `?${query}` : location.pathname);
+                table.setPage(1); // về trang đầu và tải lại theo bộ lọc mới
+            });
+        },
 
-            init() {
-                this.loadState();
-                try { this.hiddenCols = JSON.parse(localStorage.getItem(LS_COLS) || '[]'); } catch (_) {}
-                this.$nextTick(() => this._setup());
-            },
-
-            _setup() {
-                const self = this;
-
-                tableInst = new window.Tabulator('#appraisal-cycle-table', {
-                    ajaxURL:    apiUrl,
-                    ajaxConfig: { headers: { 'X-Requested-With': 'XMLHttpRequest' } },
-                    ajaxParams() {
-                        const p = {}, f = self.filters;
-                        if (f.search)          p.search          = f.search;
-                        if (f.organization_id) p.organization_id = f.organization_id;
-                        if (f.status)          p.status          = f.status;
-                        return p;
-                    },
-                    ajaxResponse: (_u, _p, res) => res,
-                    ajaxError: (error) => console.error('[appraisal-cycle] API error', error),
-
-                    pagination:             true,
-                    paginationMode:         'remote',
-                    paginationSize:         25,
-                    paginationSizeSelector: [10, 25, 50, 100],
-                    paginationCounter:      'rows',
-                    sortMode:               'remote',
-                    initialSort:            [{ column: 'start_date', dir: 'desc' }],
-
-                    layout:           'fitColumns',
-                    responsiveLayout: 'collapse',
-                    movableColumns:   true,
-                    height:           '68vh',
-
-                    locale: 'vi-VN',
-                    langs: {
-                        'vi-VN': {
-                            pagination: {
-                                page_size: 'Dòng/trang', page_title: 'Trang',
-                                first: '«', last: '»', prev: '‹', next: '›',
-                                first_title: 'Trang đầu', last_title: 'Trang cuối',
-                                prev_title: 'Trang trước', next_title: 'Trang sau',
-                                counter: { showing: '', of: 'trong', rows: 'dòng', pages: 'trang' },
-                            },
-                        },
-                    },
-
-                    columns: COLUMNS,
-                    placeholder: '<div class="py-16 text-center opacity-40">'
-                        + '<svg class="w-12 h-12 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138"/></svg>'
-                        + '<p class="text-sm">Chưa có đợt đánh giá nào</p></div>',
-                });
-
-                window.acTable = tableInst;
-                self.hiddenCols.forEach(field => tableInst.hideColumn(field));
-
-                if (isGlobalManager) {
-                    orgTsInst = new window.TomSelect('#filter-organization', {
-                        dropdownParent: 'body',
-                        placeholder:    'Tất cả tổ chức...',
-                        maxOptions:     null,
-                        searchField:    ['text'],
-                        plugins:        ['clear_button'],
-                        options:        organizations.map(o => ({ value: o.id, text: o.name })),
-                        items:          self.filters.organization_id ? [self.filters.organization_id] : [],
-                        onChange(val) {
-                            self.filters.organization_id = val || '';
-                            self.saveState();
-                            self.refresh();
-                        },
-                        render: { no_results: () => '<div class="no-results p-3 text-sm opacity-50">Không tìm thấy</div>' },
-                    });
-                }
-
-                statusTsInst = new window.TomSelect('#filter-status', {
-                    dropdownParent: 'body',
-                    placeholder:    'Tất cả trạng thái...',
-                    plugins:        ['clear_button'],
-                    options:        statuses,
-                    items:          self.filters.status ? [self.filters.status] : [],
-                    onChange(val) {
-                        self.filters.status = val || '';
-                        self.saveState();
-                        self.refresh();
-                    },
-                });
-            },
-
-            loadState() {
-                const p = new URLSearchParams(location.search);
-                if (p.has('q'))   this.filters.search          = p.get('q');
-                if (p.has('org')) this.filters.organization_id = p.get('org');
-                if (p.has('st'))  this.filters.status          = p.get('st');
-            },
-
-            saveState() {
-                const p = new URLSearchParams(), f = this.filters;
-                if (f.search)          p.set('q',   f.search);
-                if (f.organization_id) p.set('org', f.organization_id);
-                if (f.status)          p.set('st',  f.status);
-                const qs = p.toString();
-                history.replaceState(null, '', qs ? '?' + qs : location.pathname);
-            },
-
-            refresh()        { tableInst?.replaceData(); },
-            onFilterChange() { this.saveState(); this.refresh(); },
-            clearSearch()    { this.filters.search = ''; this.saveState(); this.refresh(); },
-
-            removeChip(key) {
-                if (key === 'search')       this.filters.search = '';
-                if (key === 'organization') { this.filters.organization_id = ''; orgTsInst?.clear(true); }
-                if (key === 'status')       { this.filters.status = '';          statusTsInst?.clear(true); }
-                this.saveState();
-                this.refresh();
-            },
-
-            reset() {
-                this.filters = { search: '', organization_id: '', status: '' };
-                orgTsInst?.clear(true);
-                statusTsInst?.clear(true);
-                history.replaceState(null, '', location.pathname);
-                this.refresh();
-            },
-
-            toggleCol(field) {
-                if (this.hiddenCols.includes(field)) {
-                    this.hiddenCols = this.hiddenCols.filter(f => f !== field);
-                    tableInst?.showColumn(field);
-                } else {
-                    this.hiddenCols.push(field);
-                    tableInst?.hideColumn(field);
-                }
-                try { localStorage.setItem(LS_COLS, JSON.stringify(this.hiddenCols)); } catch (_) {}
-            },
-        };
-    });
+        reset() {
+            this.filters.q = '';
+            for (const key of ['year', 'organization_id']) document.getElementById(`filter-${key}`)?.tomselect?.clear();
+        },
+    }));
 });

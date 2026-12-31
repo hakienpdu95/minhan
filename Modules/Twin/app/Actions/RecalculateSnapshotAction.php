@@ -13,9 +13,6 @@ use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\Appraisal\Services\CompetencyScorer;
 use Modules\CompetencyFramework\Models\FrameworkCompetency;
 use Modules\CompetencyFramework\Models\ProficiencyLevel;
-use Modules\Evidence\Enums\EvidenceCriterionMappingStatus;
-use Modules\Evidence\Enums\EvidenceVerificationStatus;
-use Modules\Evidence\Models\EvidenceCriterionMapping;
 use Modules\Twin\Enums\TwinSnapshotStatus;
 use Modules\Twin\Enums\TwinStateNodeStatus;
 use Modules\Twin\Models\TwinSnapshot;
@@ -81,7 +78,7 @@ class RecalculateSnapshotAction
             // Ghi đúng dạng CSDL lưu, để băm lúc tạo và băm lúc kiểm tra cho cùng kết quả.
             'numeric_score'           => $result['score'] === null ? null : number_format($result['score'], 2, '.', ''),
             'confidence_level'        => $result['confidence'],
-            'has_invalidated_inputs'  => $rows->contains(fn (AppraisalCriterionResult $row) => $this->citesInvalidEvidence($row)),
+            'has_invalidated_inputs'  => $rows->contains->citesInvalidEvidence(), // phiếu cũ của đợt vẫn tính, chấm thêm phiếu mới không làm mất cảnh báo
             'hash_version'            => SnapshotHash::VERSION,
             'status'                  => TwinSnapshotStatus::Active->value,
         ]);
@@ -112,13 +109,6 @@ class RecalculateSnapshotAction
 
             return $snapshot;
         });
-    }
-
-    /** Phiếu cũ viện dẫn minh chứng đã bị thu hồi vẫn còn trong đợt: chấm thêm phiếu mới không được làm mất cảnh báo. */
-    private function citesInvalidEvidence(AppraisalCriterionResult $row): bool
-    {
-        return $row->resultEvidences->pluck('mapping')->filter()->contains(fn (EvidenceCriterionMapping $mapping) => $mapping->status === EvidenceCriterionMappingStatus::Rejected
-            || in_array($mapping->evidence?->verification?->verification_status, [EvidenceVerificationStatus::Revoked, EvidenceVerificationStatus::Expired], true));
     }
 
     private function roundDownToLevel(string $frameworkVersionId, string $competencyId, float $score): ?ProficiencyLevel

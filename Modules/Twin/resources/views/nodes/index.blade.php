@@ -12,7 +12,7 @@
 @if ($cycle)
 <div class="alert py-2 px-4 mb-4 text-sm flex flex-wrap justify-between gap-2">
     <span>Chỉ hiện người trong đợt <strong>{{ $cycle->name }}</strong>.</span>
-    <span class="flex gap-3"><a href="{{ route('backend.appraisal-cycles.dashboard', $cycle) }}" class="link">Về đợt đánh giá</a><a href="{{ route('backend.twin.nodes.index') }}" class="link">Bỏ lọc</a></span>
+    <span class="flex gap-3"><a href="{{ route('backend.appraisal-cycles.edit', $cycle) }}" class="link">Về đợt đánh giá</a><a href="{{ route('backend.twin.nodes.index') }}" class="link">Bỏ lọc</a></span>
 </div>
 @endif
 

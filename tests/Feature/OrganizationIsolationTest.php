@@ -119,8 +119,7 @@ class OrganizationIsolationTest extends TestCase
         $this->assertNotSoftDeleted($this->assignment);
         $this->get(route('backend.appraisal-cycles.subjects.show', [$cycle, $this->subject]))->assertNotFound();
 
-        $data = ['subject_person_id' => $this->subject->id, 'assessor_person_id' => $this->subject->id, 'role_profile_id' => $this->assignment->role_profile_id, 'assessment_method' => 'self',
-            'framework_version_id' => $this->assignment->form->framework_version_id, 'due_date' => now()->addWeek()->format('Y-m-d')];
+        $data = ['subject_person_ids' => [$this->subject->id], 'self' => 1, 'due_date' => now()->addWeek()->format('Y-m-d')];
         $this->post(route('backend.appraisal-cycles.assignments.store', $cycle), $data)->assertSessionHasErrors('error');
         $this->assertSame(0, $cycle->assignments()->count());
     }

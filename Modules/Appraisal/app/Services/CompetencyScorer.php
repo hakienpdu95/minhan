@@ -3,6 +3,7 @@
 namespace Modules\Appraisal\Services;
 
 use Illuminate\Database\Eloquent\Collection;
+use Modules\Appraisal\Enums\AssessmentMethod;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
 use Modules\Appraisal\Models\AppraisalForm;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
@@ -35,6 +36,13 @@ class CompetencyScorer
         return $rows->isNotEmpty() && $this->executor->execute($rule, $rows->map(fn (AppraisalCriterionResult $row) => [
             'id' => $row->id, 'score' => 0.0, 'source' => $row->form->assignment->assessment_method->value,
         ])->values()->all())['score'] !== null;
+    }
+
+    /** Phần của mỗi nguồn chấm khi đủ các nguồn, cộng lại bằng 1; 0 là chỉ để tham khảo. @return array<string, float> theo AssessmentMethod */
+    public function sourceShares(string $frameworkVersionId): array
+    {
+        return $this->executor->execute($this->ruleFor($frameworkVersionId, mustBeInForce: false),
+            array_map(fn (AssessmentMethod $m) => ['id' => $m->value, 'score' => 0.0, 'source' => $m->value], AssessmentMethod::cases()))['weights'];
     }
 
     /** Phiếu này có được tính vào kết quả không, theo quy tắc của khung. */

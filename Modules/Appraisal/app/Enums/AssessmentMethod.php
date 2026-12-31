@@ -25,4 +25,13 @@ enum AssessmentMethod: string
             self::Expert  => 'badge-warning',
         };
     }
+
+    public function hint(): string
+    {
+        return match ($this) {
+            self::Self    => 'Người được đánh giá tự chấm, để so với cách nhìn của quản lý.',
+            self::Manager => 'Người trực tiếp giao việc, thấy công việc hằng ngày.',
+            self::Expert  => 'Người có chuyên môn, xem xét minh chứng độc lập với quản lý.',
+        };
+    }
 }

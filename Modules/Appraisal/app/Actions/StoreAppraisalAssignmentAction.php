@@ -17,6 +17,7 @@ use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Enums\AssessmentMethod;
 use Modules\Appraisal\Models\AppraisalAssignment;
 use Modules\Appraisal\Models\AppraisalCycle;
+use Modules\Appraisal\Support\CycleCandidates;
 use Modules\Appraisal\Services\CompetencyScorer;
 use Modules\CompetencyFramework\Enums\CompetencyFrameworkStatus;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
@@ -52,13 +53,15 @@ class StoreAppraisalAssignmentAction
         $this->ensureFrameworkCanScore($cycle, $data);
         TwinConsent::assert($data->subject_person_id, $cycle->organization_id);
 
-        $exists = $cycle->assignments()
+        $existing = $cycle->assignments()
             ->where('subject_person_id', $data->subject_person_id)
             ->where('assessor_person_id', $data->assessor_person_id)
             ->where('assessment_method', $data->assessment_method)
-            ->exists();
+            ->with('form')->first();
+        // Phiếu cũ đã hủy thì giao lại được; phiếu đó vẫn giữ trong lịch sử.
+        $replaced = $existing?->form?->status === AppraisalFormStatus::Voided ? $existing : null;
 
-        if ($exists) {
+        if ($existing !== null && $replaced === null) {
             throw new \DomainException('Đã tồn tại phân công với đúng người được đánh giá, người chấm và phương pháp này trong đợt.');
         }
 
@@ -70,7 +73,8 @@ class StoreAppraisalAssignmentAction
             throw new \DomainException('Có năng lực cần chấm không còn trong hồ sơ vị trí đang hiệu lực.');
         }
 
-        return DB::transaction(function () use ($cycle, $data, $competencyIds) {
+        return DB::transaction(function () use ($cycle, $data, $competencyIds, $replaced) {
+            $replaced?->delete();
             $assignment = $cycle->assignments()->create([
                 'subject_person_id'  => $data->subject_person_id,
                 'assessor_person_id' => $data->assessor_person_id,
@@ -115,6 +119,13 @@ class StoreAppraisalAssignmentAction
         }
         if (! $members->contains($data->assessor_person_id) && ! ($method === AssessmentMethod::Expert && $this->isAssessor($data->assessor_person_id))) {
             throw new \DomainException('Người chấm không thuộc đơn vị của đợt đánh giá. Chỉ mời được chuyên gia thẩm định có vai trò Người đánh giá từ đơn vị khác.');
+        }
+        if ($method === AssessmentMethod::Self) {
+            if (Person::whereKey($data->subject_person_id)->whereNull('user_id')->exists()) {
+                throw new \DomainException('Người này chưa có tài khoản nên không tự đánh giá được. Hãy giao quản lý hoặc chuyên gia chấm.');
+            }
+        } elseif ($members->contains($data->assessor_person_id) && ! CycleCandidates::canScore($data->assessor_person_id, $cycle->organization_id)) {
+            throw new \DomainException('Người chấm chưa có tài khoản hoặc chưa có quyền chấm phiếu tại đơn vị này.');
         }
     }
 
