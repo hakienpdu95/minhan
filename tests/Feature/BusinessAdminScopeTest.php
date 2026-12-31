@@ -78,7 +78,8 @@ class BusinessAdminScopeTest extends TestCase
             $name = $gap->person->full_name;
             $this->get(route('backend.gap-analyses.index'))->assertOk()->assertDontSee($gap->id)->assertDontSee($name);
             $this->get(route('backend.candidates.index'))->assertOk()->assertDontSee($applicant->code);
-            foreach (['twin.nodes', 'appraisal-cycles', 'job-positions', 'role-profiles'] as $api) {
+            $this->get(route('backend.twin.nodes.index', ['organization_id' => $other->id]))->assertOk()->assertDontSee($node->id)->assertDontSee($node->person->full_name);
+            foreach (['appraisal-cycles', 'job-positions', 'role-profiles'] as $api) {
                 $body = $this->getJson(route("backend.api.{$api}", ['organization_id' => $other->id, 'size' => 100]))->assertOk()->getContent();
                 foreach ([$node->id, $cycle->id, $position->id, $shared->id, $profile->id] as $id) {
                     $this->assertStringNotContainsString($id, $body, "{$role} {$api}");
@@ -168,7 +169,7 @@ class BusinessAdminScopeTest extends TestCase
         foreach ([route('backend.gap-analyses.index'), route('backend.gap-analyses.show', $gap), route('backend.appraisal-forms.show', $form)] as $url) {
             $this->get($url)->assertRedirect(route('break-glass.create'));
         }
-        $this->assertStringNotContainsString($this->person('P01')->full_name, $this->getJson(route('backend.api.twin.nodes', ['size' => 100]))->getContent());
+        $this->assertStringNotContainsString($this->person('P01')->full_name, $this->get(route('backend.twin.nodes.index'))->assertOk()->getContent());
         $this->withSession(self::REASON);
         foreach ([route('backend.gap-analyses.show', $gap), route('backend.appraisal-forms.show', $form)] as $url) {
             $this->get($url)->assertOk();

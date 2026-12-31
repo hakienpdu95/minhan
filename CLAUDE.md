@@ -167,6 +167,11 @@ Năng lực mà người nộp chọn (`SubmissionGuide`, theo hồ sơ vị tr�
 Trạng thái đợt đánh giá suy từ các phiếu bằng `AppraisalCycle::refreshStatus()`, gọi sau khi giao, xóa phân công, chốt hoặc hủy phiếu.
 Không còn cụm tải ảnh dùng chung (Media Library, Jodit); tệp duy nhất người dùng nộp là tệp minh chứng.
 
+### Màn hình Bản sao số
+
+Danh sách, trang chi tiết và "Bản sao số của tôi" đều lấy từ `TwinOverview` (theo người, chỉ so năng lực bắt buộc). Kết luận đạt hay thiếu chỉ tính ở
+`GapCategory::classify()`, dùng chung với báo cáo khoảng cách; không so cấp độ trực tiếp trong Blade.
+
 ### Tổng hợp khoảng cách và đơn nâng cao
 
 Số của bản tổng hợp chỉ đưa ra qua `GapSummaryTable`, ô ẩn là `null` (trong Blade đừng viết `?? 0`). Hạn mức đặt đơn chỉ tính ở `UpskillingOrders::quotas()`.

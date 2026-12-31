@@ -21,6 +21,29 @@ enum GapCategory: string
         };
     }
 
+    /** Quy tắc duy nhất so kết quả với yêu cầu vị trí; báo cáo khoảng cách và màn hình Bản sao số cùng dùng. $level: 0 = chưa đạt L1, null = chưa chấm được. */
+    public static function classify(bool $invalidated, ?int $level, int $minLevel, int $targetLevel): self
+    {
+        return match (true) {
+            $invalidated           => self::Expired,
+            $level === null        => self::InsufficientData,
+            $level >= $targetLevel => self::Met,
+            $level >= $minLevel    => self::NeedsReinforcement,
+            default                => self::Unmet,
+        };
+    }
+
+    public function hint(): string
+    {
+        return match ($this) {
+            self::Met                => 'Cấp hiện có bằng hoặc cao hơn cấp vị trí yêu cầu.',
+            self::NeedsReinforcement => 'Đã đạt mức tối thiểu nhưng còn dưới cấp vị trí yêu cầu.',
+            self::Unmet              => 'Còn dưới mức tối thiểu của vị trí.',
+            self::InsufficientData   => 'Đã đưa vào đánh giá nhưng chưa đủ căn cứ để xếp cấp.',
+            self::Expired            => 'Minh chứng dùng để chấm đã bị thu hồi, hết hạn hoặc bác bỏ. Cần chấm lại.',
+        };
+    }
+
     public function badgeClass(): string
     {
         return match ($this) {

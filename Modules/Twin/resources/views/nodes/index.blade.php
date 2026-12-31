@@ -2,133 +2,84 @@
 @section('title', 'Bản sao số năng lực')
 
 @section('content')
-<div x-data="twinNodeListPage({{ Js::from([
-    'apiUrl'        => route('backend.api.twin.nodes', $cycle ? ['cycle' => $cycle->id] : []),
-    'organizations' => $organizations,
-    'canViewAll'    => $canViewAll,
-]) }})">
+@php($link = fn (array $change) => route('backend.twin.nodes.index', array_filter([...request()->only('q', 'organization_id', 'cycle', 'group'), ...$change])))
 
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div>
-            <h1 class="text-2xl font-bold text-base-content">Bản sao số năng lực</h1>
-            <p class="text-sm text-base-content/50 mt-0.5">Trạng thái năng lực hiện hành của toàn bộ nhân sự</p>
-        </div>
-
-        <div class="dropdown dropdown-end">
-            <label tabindex="0" class="btn btn-ghost btn-sm gap-1.5">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/>
-                </svg>
-                Cột
-            </label>
-            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box shadow-lg border border-base-200 w-48 z-50 p-2">
-                <template x-for="col in toggleableCols" :key="col.field">
-                    <li>
-                        <label class="flex items-center gap-2 cursor-pointer py-1.5 px-2 rounded-lg hover:bg-base-200">
-                            <input type="checkbox" class="checkbox checkbox-xs"
-                                   :checked="!hiddenCols.includes(col.field)"
-                                   @change="toggleCol(col.field)"/>
-                            <span x-text="col.title" class="text-sm"></span>
-                        </label>
-                    </li>
-                </template>
-            </ul>
-        </div>
-    </div>
-
-    @if ($cycle)
-    <div class="alert py-2 px-4 mb-4 text-sm flex flex-wrap justify-between gap-2">
-        <span>Chỉ hiện người trong đợt <strong>{{ $cycle->name }}</strong>.</span>
-        <span class="flex gap-3"><a href="{{ route('backend.appraisal-cycles.dashboard', $cycle) }}" class="link">Về đợt đánh giá</a><a href="{{ route('backend.twin.nodes.index') }}" class="link">Bỏ lọc</a></span>
-    </div>
-    @endif
-
-    <div class="card bg-base-100 shadow-sm border border-base-200 mb-4">
-        <div class="card-body py-3 px-4 space-y-3">
-
-            <div class="flex flex-wrap gap-3 items-end">
-
-                <div class="form-control flex-1 min-w-52">
-                    <label class="label py-0.5">
-                        <span class="label-text text-xs font-medium">Tìm kiếm</span>
-                        <span class="label-text-alt text-xs text-base-content/40">Nhân sự, năng lực</span>
-                    </label>
-                    <div class="input input-sm input-bordered flex items-center gap-2 bg-base-100">
-                        <svg class="w-3.5 h-3.5 text-base-content/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <input id="filter-search" type="text"
-                               x-model="filters.search"
-                               @input.debounce.350ms="onFilterChange()"
-                               placeholder="Nhập từ khóa..."
-                               class="grow bg-transparent outline-none text-sm"/>
-                        <button x-show="filters.search" @click="clearSearch()"
-                                class="text-base-content/30 hover:text-base-content transition-colors">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                @if($canViewAll)
-                <div class="form-control w-64">
-                    <label class="label py-0.5">
-                        <span class="label-text text-xs font-medium">Tổ chức</span>
-                    </label>
-                    <select id="filter-organization" class="select select-sm select-bordered w-full"></select>
-                </div>
-                @endif
-
-                <div class="form-control ml-auto">
-                    <label class="label py-0.5 invisible"><span class="label-text text-xs">.</span></label>
-                    <button @click="reset()" x-show="hasFilters" x-transition
-                            class="btn btn-ghost btn-sm gap-1.5 text-error">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        Đặt lại
-                    </button>
-                </div>
-
-            </div>
-
-            <div x-show="activeChips.length > 0" x-transition
-                 class="flex flex-wrap gap-2 pt-1 border-t border-base-200">
-                <span class="text-xs text-base-content/40 self-center">Đang lọc:</span>
-                <template x-for="chip in activeChips" :key="chip.key">
-                    <span class="badge badge-sm gap-1 cursor-pointer hover:badge-error transition-colors"
-                          @click="removeChip(chip.key)">
-                        <span x-text="chip.label"></span>
-                        <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </span>
-                </template>
-            </div>
-
-        </div>
-    </div>
-
-    <div class="card bg-base-100 shadow-sm border border-base-200">
-        <div class="card-body p-0 overflow-hidden rounded-2xl tabulator-daisy">
-            <div id="twin-node-table"></div>
-        </div>
-    </div>
-
+<div class="mb-4">
+    <h1 class="text-2xl font-bold text-base-content">Bản sao số năng lực</h1>
+    <p class="text-sm text-base-content/70 mt-0.5">Mỗi người đang ở cấp nào, vị trí cần cấp nào và còn thiếu gì. Kết quả lấy từ các phiếu đánh giá đã chốt.</p>
 </div>
+
+@if ($cycle)
+<div class="alert py-2 px-4 mb-4 text-sm flex flex-wrap justify-between gap-2">
+    <span>Chỉ hiện người trong đợt <strong>{{ $cycle->name }}</strong>.</span>
+    <span class="flex gap-3"><a href="{{ route('backend.appraisal-cycles.dashboard', $cycle) }}" class="link">Về đợt đánh giá</a><a href="{{ route('backend.twin.nodes.index') }}" class="link">Bỏ lọc</a></span>
+</div>
+@endif
+
+<nav class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4" aria-label="Lọc theo kết luận">
+    @foreach (['' => ['Tất cả', 'Người đã có kết quả và còn đồng ý cho dùng'], ...\Modules\Twin\Support\TwinOverview::GROUPS] as $key => [$label, $hint])
+    <a href="{{ $link(['group' => $key]) }}" @if ((string) $group === $key) aria-current="true" @endif
+       class="bg-base-100 border rounded-box p-4 hover:border-primary {{ (string) $group === $key ? 'border-primary' : 'border-base-200' }}">
+        <span class="block text-sm font-medium">{{ $label }}</span>
+        <span class="block text-2xl font-bold my-0.5">{{ $key === '' ? $counts->sum() : $counts->get($key, 0) }} <span class="text-sm font-normal">người</span></span>
+        <span class="block text-xs text-base-content/70">{{ $hint }}</span>
+    </a>
+    @endforeach
+</nav>
+
+@include('twin::nodes._legend')
+
+<section class="card bg-base-100 border border-base-200" aria-label="Danh sách">
+    <form method="GET" class="flex flex-wrap items-end gap-3 p-4">
+        @foreach (['cycle', 'group'] as $keep)
+        @if (is_string(request($keep)))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif
+        @endforeach
+        <label class="flex flex-col grow sm:max-w-sm"><span class="text-xs font-medium mb-1">Họ tên hoặc vị trí</span>
+            <input type="search" name="q" value="{{ is_string(request('q')) ? request('q') : '' }}" autocomplete="off" class="input input-bordered input-sm w-full"></label>
+        @if ($organizations->isNotEmpty())
+        <label class="flex flex-col"><span class="text-xs font-medium mb-1">Đơn vị</span>
+            <select id="filter-organization" name="organization_id" class="select select-bordered select-sm">
+                <option value="">Tất cả đơn vị</option>
+                @foreach ($organizations as $organization)
+                <option value="{{ $organization->id }}" @selected(request('organization_id') === $organization->id)>{{ $organization->name }}</option>
+                @endforeach
+            </select></label>
+        @endif
+        <button class="btn btn-sm">Tìm</button>
+    </form>
+    <div class="overflow-x-auto border-t border-base-200">
+        <table class="table table-sm">
+            <thead><tr><th>Người, vị trí</th><th>Đạt yêu cầu vị trí</th><th>Cần chú ý</th><th>Kết quả mới nhất</th><th></th></tr></thead>
+            <tbody>
+                @forelse ($people as $person)
+                @php($notes = $person->gaps->map(fn ($i) => "{$i->name}: {$i->label}, cần L{$i->target}")->concat($person->unclear->map(fn ($i) => "{$i->name}: " . Str::lcfirst($i->category?->label() ?? $i->label))))
+                <tr>
+                    <td><a href="{{ route('backend.twin.nodes.show', $person->firstNodeId) }}" class="font-medium link link-hover">{{ $person->name }}</a>
+                        <span class="block text-xs text-base-content/70">{{ $person->position ?? 'Chưa có hồ sơ vị trí' }}{{ $canViewAll ? ' · ' . $person->organization : '' }}</span></td>
+                    <td class="whitespace-nowrap">
+                        @if ($person->required)
+                        <span class="flex items-center gap-2"><progress class="progress progress-success w-20" value="{{ $person->met }}" max="{{ $person->required }}" aria-hidden="true"></progress>{{ $person->met }}/{{ $person->required }} năng lực</span>
+                        @else
+                        Chưa có yêu cầu để so
+                        @endif
+                    </td>
+                    <td>
+                        @if ($notes->isNotEmpty())
+                        <ul class="space-y-0.5">@foreach ($notes->take(3) as $note)<li>{{ $note }}</li>@endforeach</ul>
+                        @if ($notes->count() > 3)<span class="text-xs text-base-content/70">và {{ $notes->count() - 3 }} năng lực khác</span>@endif
+                        @elseif ($person->required)
+                        <span class="text-base-content/70">Không có</span>
+                        @endif
+                    </td>
+                    <td class="whitespace-nowrap">{{ $person->updatedAt?->format('d/m/Y') ?? 'Chưa có' }}</td>
+                    <td class="text-right"><a href="{{ route('backend.twin.nodes.show', $person->firstNodeId) }}" class="btn btn-ghost btn-xs" aria-label="Xem {{ $person->name }}">Xem</a></td>
+                </tr>
+                @empty
+                <tr><td colspan="5" class="text-center text-base-content/70 py-8">{{ request()->hasAny(['q', 'group', 'organization_id', 'cycle']) ? 'Không có ai khớp bộ lọc.' : 'Chưa có ai có kết quả. Kết quả xuất hiện khi một phiếu trong đợt đánh giá được chốt.' }}</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</section>
+<div class="mt-4">{{ $people->links() }}</div>
 @endsection
-
-@push('styles')
-    <x-tabulator-theme />
-    @vite(['Modules/Twin/resources/assets/sass/twin.scss'], 'build/backend')
-@endpush
-
-@push('scripts')
-    @vite([
-        'resources/js/modules/tabulator.js',
-        'resources/js/modules/tom-select.js',
-        'Modules/Twin/resources/assets/js/twin.js',
-    ], 'build/backend')
-@endpush

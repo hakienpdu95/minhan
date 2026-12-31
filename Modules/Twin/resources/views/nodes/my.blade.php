@@ -2,118 +2,59 @@
 @section('title', 'Bản sao số của tôi')
 
 @section('content')
-<div x-data="myTwinNodeListPage({{ Js::from([
-    'apiUrl' => route('backend.api.twin.my-nodes'),
-]) }})">
-
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div>
-            <h1 class="text-2xl font-bold text-base-content">Bản sao số năng lực của tôi</h1>
-            <p class="text-sm text-base-content/50 mt-0.5">Trạng thái năng lực hiện hành, tổng hợp từ các đợt đánh giá đã hoàn tất</p>
-        </div>
-        <div class="flex items-center gap-2">
-
-            <div class="dropdown dropdown-end">
-                <label tabindex="0" class="btn btn-ghost btn-sm gap-1.5">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/>
-                    </svg>
-                    Cột
-                </label>
-                <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box shadow-lg border border-base-200 w-48 z-50 p-2">
-                    <template x-for="col in toggleableCols" :key="col.field">
-                        <li>
-                            <label class="flex items-center gap-2 cursor-pointer py-1.5 px-2 rounded-lg hover:bg-base-200">
-                                <input type="checkbox" class="checkbox checkbox-xs"
-                                       :checked="!hiddenCols.includes(col.field)"
-                                       @change="toggleCol(col.field)"/>
-                                <span x-text="col.title" class="text-sm"></span>
-                            </label>
-                        </li>
-                    </template>
-                </ul>
-            </div>
-
-            <a href="{{ route('backend.twin.history') }}" class="btn btn-ghost btn-sm">Lịch sử phiên bản</a>
-        </div>
-    </div>
-
-    <div class="card bg-base-100 shadow-sm border border-base-200 mb-4">
-        <div class="card-body py-3 px-4 space-y-3">
-
-            <div class="flex flex-wrap gap-3 items-end">
-
-                <div class="form-control flex-1 min-w-52">
-                    <label class="label py-0.5">
-                        <span class="label-text text-xs font-medium">Tìm kiếm</span>
-                        <span class="label-text-alt text-xs text-base-content/40">Tên năng lực</span>
-                    </label>
-                    <div class="input input-sm input-bordered flex items-center gap-2 bg-base-100">
-                        <svg class="w-3.5 h-3.5 text-base-content/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <input id="filter-search" type="text"
-                               x-model="filters.search"
-                               @input.debounce.350ms="onFilterChange()"
-                               placeholder="Nhập từ khóa..."
-                               class="grow bg-transparent outline-none text-sm"/>
-                        <button x-show="filters.search" @click="clearSearch()"
-                                class="text-base-content/30 hover:text-base-content transition-colors">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="form-control ml-auto">
-                    <label class="label py-0.5 invisible"><span class="label-text text-xs">.</span></label>
-                    <button @click="reset()" x-show="hasFilters" x-transition
-                            class="btn btn-ghost btn-sm gap-1.5 text-error">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        Đặt lại
-                    </button>
-                </div>
-
-            </div>
-
-            <div x-show="activeChips.length > 0" x-transition
-                 class="flex flex-wrap gap-2 pt-1 border-t border-base-200">
-                <span class="text-xs text-base-content/40 self-center">Đang lọc:</span>
-                <template x-for="chip in activeChips" :key="chip.key">
-                    <span class="badge badge-sm gap-1 cursor-pointer hover:badge-error transition-colors"
-                          @click="removeChip(chip.key)">
-                        <span x-text="chip.label"></span>
-                        <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </span>
-                </template>
-            </div>
-
-        </div>
-    </div>
-
-    <div class="card bg-base-100 shadow-sm border border-base-200">
-        <div class="card-body p-0 overflow-hidden rounded-2xl tabulator-daisy">
-            <div id="my-twin-node-table"></div>
-        </div>
-    </div>
-
+<div class="mb-4">
+    <h1 class="text-2xl font-bold text-base-content">Bản sao số của tôi</h1>
+    <p class="text-sm text-base-content/70 mt-0.5">Bạn đang ở cấp nào ở từng năng lực, vị trí của bạn cần cấp nào. Kết quả lấy từ các phiếu đánh giá đã chốt.</p>
 </div>
+
+@if ($units->isNotEmpty())
+@include('twin::nodes._legend')
+@endif
+
+@forelse ($units as $unit)
+<section class="card bg-base-100 border border-base-200 mb-4" aria-label="{{ $unit->organization }}">
+    <div class="p-4">
+        <h2 class="font-semibold">{{ $unit->position ?? 'Chưa có hồ sơ vị trí' }}</h2>
+        <p class="text-sm text-base-content/70">{{ $unit->organization }}@if ($unit->required) · Đạt {{ $unit->met }}/{{ $unit->required }} năng lực vị trí yêu cầu @endif</p>
+    </div>
+    <div class="overflow-x-auto border-t border-base-200">
+        <table class="table table-sm">
+            <thead><tr><th>Năng lực</th><th>Hiện có</th><th>Vị trí cần</th><th>Kết luận</th><th>Lần trước</th><th>Độ tin cậy</th><th>Ngày có kết quả</th></tr></thead>
+            <tbody>
+                @foreach ($unit->items as $item)
+                <tr>
+                    <td class="font-medium">@if ($item->nodeId)<a href="{{ route('backend.twin.nodes.show', $item->nodeId) }}" class="link link-hover">{{ $item->name }}</a>@else{{ $item->name }}@endif</td>
+                    <td>{{ $item->nodeId ? $item->label : 'Chưa có' }}</td>
+                    <td>{{ $item->target ? "L{$item->target}" : 'Không bắt buộc' }}</td>
+                    <td>@include('twin::nodes._verdict')</td>
+                    <td>{{ $item->previous ?? ($item->nodeId ? 'Lần đầu' : '') }}</td>
+                    <td>{{ $item->nodeId ? \Modules\Twin\Support\TwinOverview::confidenceLabel($item->confidence) : '' }}</td>
+                    <td class="whitespace-nowrap">{{ $item->updatedAt?->format('d/m/Y') }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</section>
+@empty
+<div class="card bg-base-100 border border-base-200 p-8 text-center text-sm">
+    <p class="font-medium">Bạn chưa có kết quả nào.</p>
+    <p class="text-base-content/70 mt-1">Kết quả xuất hiện khi quản lý hoặc chuyên gia chốt phiếu đánh giá của bạn. Trong lúc chờ, bạn có thể nộp minh chứng.</p>
+    @can('create', \Modules\Evidence\Models\Evidence::class)
+    <a href="{{ route('backend.evidences.create') }}" class="btn btn-primary btn-sm mt-4 self-center">Nộp minh chứng</a>
+    @endcan
+</div>
+@endforelse
+
+@if ($old->isNotEmpty())
+<section class="card bg-base-100 border border-base-200 p-4 text-sm" aria-label="Kết quả của hồ sơ đã gộp">
+    <h2 class="font-semibold">Kết quả của hồ sơ đã gộp</h2>
+    <p class="text-base-content/70 mb-2">Giữ lại để tra cứu, không còn là kết quả chính thức.</p>
+    <ul class="space-y-1">
+        @foreach ($old as $node)
+        <li><a href="{{ route('backend.twin.nodes.show', $node) }}" class="link">{{ $node->competency->name }}</a> · {{ $node->currentSnapshot?->levelLabel() ?? 'Chưa có kết quả' }} · {{ $node->organization->name }}</li>
+        @endforeach
+    </ul>
+</section>
+@endif
 @endsection
-
-@push('styles')
-    <x-tabulator-theme />
-    @vite(['Modules/Twin/resources/assets/sass/twin.scss'], 'build/backend')
-@endpush
-
-@push('scripts')
-    @vite([
-        'resources/js/modules/tabulator.js',
-        'Modules/Twin/resources/assets/js/twin.js',
-    ], 'build/backend')
-@endpush

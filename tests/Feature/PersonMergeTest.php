@@ -17,8 +17,7 @@ use Illuminate\Support\Str;
 use Modules\CompetencyFramework\Models\Competency;
 use Modules\Twin\Models\TwinSnapshot;
 use Modules\Twin\Models\TwinStateNode;
-use Modules\Twin\Queries\GetTwinHistoryMatrixHandler;
-use Modules\Twin\Queries\GetTwinHistoryMatrixQuery;
+use Modules\Twin\Support\TwinOverview;
 use Tests\BuildsWorkers;
 use Tests\TestCase;
 
@@ -131,8 +130,9 @@ class PersonMergeTest extends TestCase
         $this->assertSame($memberships, $target->fresh()->memberships()->activeNow()->pluck('id')->all());
         // Đọc từ dòng nào cũng thấy đủ lịch sử của cả hai.
         foreach ([$source->id, $target->id] as $id) {
-            $rows = app(GetTwinHistoryMatrixHandler::class)->handle(new GetTwinHistoryMatrixQuery($id))['rows'];
-            $this->assertEqualsCanonicalizing([$node->id, $other->id], $rows->pluck('node.id')->all());
+            $person = TwinOverview::people(TwinStateNode::whereIn('twin_state_nodes.person_id', Person::groupOf($id))->official())->sole();
+            $this->assertSame($target->id, $person->id);
+            $this->assertEqualsCanonicalizing([$node->id, $other->id], $person->items->pluck('nodeId')->filter()->values()->all());
         }
         $user = \App\Models\User::findOrFail($userId);
         $this->assertTrue($user->person->owns($source->id));
@@ -151,7 +151,10 @@ class PersonMergeTest extends TestCase
         [$child, $main] = array_map(fn ($p) => TwinStateNode::create(['person_id' => $p->id, 'organization_id' => $this->org()->id, 'competency_id' => $competency->id, 'status' => TwinStateNode::firstOrFail()->status]), [$a, $b]);
         $this->merge($a, $b);
         $this->assertSame([$main->id], TwinStateNode::whereIn('person_id', Person::groupOf($a->id))->official()->pluck('id')->all());
-        $this->assertCount(2, app(GetTwinHistoryMatrixHandler::class)->handle(new GetTwinHistoryMatrixQuery($b->id))['rows']);
+        // Chuỗi của dòng phụ không còn chính thức nhưng chính chủ vẫn mở được.
+        $b->fresh()->forceFill(['user_id' => $user = $this->demo('individual')->id])->saveQuietly();
+        Person::where('user_id', $user)->whereKeyNot($b->id)->update(['user_id' => null]);
+        $this->actingAs(\App\Models\User::findOrFail($user))->get(route('backend.twin.my'))->assertOk()->assertViewHas('old', fn ($old) => $old->pluck('id')->all() === [$child->id]);
     }
 
     public function test_refuses_two_accounts_two_identities_and_changed_account_on_undo(): void
