@@ -42,6 +42,7 @@ php artisan sample:core-twin                      # 17 người giả lập ở 
 php artisan sample:upskilling                     # 12 người kho, 3 cơ sở bồi dưỡng, khóa K1–K8, đơn đào tạo nâng cao; chạy sau và gỡ trước sample:core-twin
 php artisan import:job-descriptions                # vị trí, bản mô tả công việc và khung từ spec/normalized, dạng nháp; xem docs/chuan-hoa-vtvl-qd1089.md
 php artisan periods:remind-deadlines               # nhắc đơn vị sắp tới hạn nộp, chạy tự động 07:30 hằng ngày
+php artisan figures:warm                           # tính trước số toàn hệ thống của kỳ chưa chốt, chạy tự động mỗi 10 phút
 php artisan accounts:lock-demo                    # khóa 10 tài khoản mẫu @demo.test (--all gồm mọi tài khoản mẫu, xem DemoData); --unlock để mở lại
 php artisan user:create-admin <email>              # tạo super-admin hoặc đặt lại mật khẩu; seeder không có mật khẩu mặc định
 php artisan sample:previous-period                # kỳ giả lập 2026 đã chốt, để so sánh giữa các kỳ; --remove để gỡ
@@ -204,9 +205,16 @@ Ghi số liệu của kỳ: `PeriodLock::forWriting()` (khóa chia sẻ), thao t
 Kỳ `MOCK-*` đã chốt cũng bị trigger khóa; lệnh gỡ mẫu bọc trong `SamplePeriods::unlocked()`. Số người của kỳ chưa chốt đưa cho người ngoài đơn vị phải qua `OpenPeriodEstimate`
 (làm tròn 5, có nhãn). `TestCase` tắt làm tròn; test cần thì tự bật. Không làm MFA (đã quyết). Luật: `docs/de-xuat-chang-d.md` mục 0.
 
+### Chịu tải
+
+Trong giao dịch không đụng tới `Cache` (bộ đệm nằm trong CSDL, khóa của nó làm người đang đăng nhập phải chờ) và không `UPDATE` theo điều kiện khi có thể không khớp dòng nào: tìm id trước rồi sửa theo khóa chính.
+Số toàn hệ thống của kỳ chưa chốt trên trang xem lấy qua `SystemFigures`/`SharedFigures` (chỉ chứa số toàn hệ thống đã ẩn nhóm nhỏ, không bao giờ chứa số của một đơn vị; số cũ trả ngay, tính lại sau khi trả trang); đặt đơn, chốt kỳ thì tính từ hồ sơ.
+Ghi hàng loạt thì bọc `BatchMemo::during()` để danh mục và đồng ý chỉ đọc một lần. Thử tải: `tests/load/README.md`.
+
 ### Menu và quy trình
 
 Menu khai báo trong `config/navigation.php` (nhóm theo việc người dùng làm, không theo module), đọc bởi `App\Support\Navigation`.
+Tên nơi triển khai (toàn tỉnh, Sở…) lấy qua `App\Support\Wording`, không viết thẳng. Gán vị trí cho người trong đơn vị chỉ qua `MembershipSyncService::assignPosition()`, không dùng `join()`.
 Bảng nhóm, quy trình một kỳ số liệu (`PeriodFlow`) và quy trình đánh giá năng lực (`AssessmentFlow`): `docs/phan-nhom-chuc-nang.md`. Không viết mục menu trực tiếp vào Blade.
 
 ### Khoảng trống đã biết, có chủ đích (không phải TODO ngầm)

@@ -10,6 +10,7 @@
 
     $lacking  = $scored->where('group', 'gap')->count();
     $ready    = $candidates->whereNull('blocked');
+    $peoplePage = \App\Support\Navigation::link('backend.people.index', auth()->user()) !== null;
     $blocked  = $candidates->whereNotNull('blocked')->groupBy('blocked');
     $weight   = fn (Method $m) => match (true) {
         $shares === null        => null,
@@ -124,16 +125,17 @@
                 <option value="{{ $person->id }}" @selected(in_array($person->id, (array) old('subject_person_ids'), true))>{{ $person->name }}, {{ $person->position }}</option>
                 @endforeach
             </select>
+            @endif
             @if ($blocked->isNotEmpty())
             <details class="text-sm mt-3" @if ($ready->isEmpty()) open @endif>
                 <summary class="cursor-pointer w-fit link">{{ $blocked->flatten(1)->count() }} người chưa giao được</summary>
                 <ul class="mt-2 space-y-1">
                     @foreach ($blocked as $reason => $stuck)
-                    <li><strong>{{ $reason }} ({{ $stuck->count() }}):</strong> {{ $stuck->take(8)->pluck('name')->join(', ') }}{{ $stuck->count() > 8 ? ' và ' . $stuck->count() - 8 . ' người khác' : '' }}</li>
+                    <li class="flex flex-wrap items-center justify-between gap-2"><span>{{ $reason }}: <strong>{{ $stuck->count() }} người</strong></span>
+                        @if ($peoplePage)<a href="{{ route('backend.people.index', ['state' => $stuck->first()->stuckAt] + (\App\Support\AreaScope::allOrganizations(auth()->user()) ? ['organization_id' => $cycle->organization_id] : [])) }}" class="btn btn-outline btn-xs">Xem và xử lý</a>@endif</li>
                     @endforeach
                 </ul>
             </details>
-            @endif
             @endif
         </div>
 

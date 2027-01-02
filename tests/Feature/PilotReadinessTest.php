@@ -55,7 +55,7 @@ class PilotReadinessTest extends TestCase
     {
         $unit   = $this->unit();
         $person = $this->missing();
-        $this->as('quan-ly-1')->get(route('backend.twin-consents.index', ['state' => 'missing']))->assertOk()->assertSee($person->full_name);
+        $this->as('quan-ly-1')->get(route('backend.people.index', ['state' => 'no_consent']))->assertOk()->assertSee($person->full_name);
         $this->get(route('backend.paper-consents.create-twin'))->assertOk()->assertDontSee('href="' . route('backend.paper-consents.index') . '"', false); // không dẫn tới trang họ không vào được
         $this->paper($person)->assertSessionHasNoErrors();
         $this->assertTrue(TwinConsent::allows($person->id, $unit->id));
@@ -73,7 +73,7 @@ class PilotReadinessTest extends TestCase
 
         // Phiếu thống kê lao động vẫn không thuộc việc của quản lý đơn vị.
         $this->get(route('backend.paper-consents.index'))->assertForbidden();
-        $this->as('P01')->get(route('backend.twin-consents.index'))->assertForbidden();
+        $this->as('P01')->get(route('backend.people.index'))->assertForbidden();
         $this->paper($person)->assertForbidden();
     }
 
@@ -114,7 +114,7 @@ class PilotReadinessTest extends TestCase
         $this->assertSame(route('backend.evidences.show', $mine), $link($feed('chuyen-gia'), 'chờ bạn xác minh')); // chỉ một việc thì mở thẳng
 
         $manager = $feed('quan-ly-1');
-        $this->assertSame(route('backend.twin-consents.index', ['state' => 'missing']), $link($manager, 'chưa đồng ý'));
+        $this->assertSame(route('backend.people.index', ['state' => 'no_consent']), $link($manager, 'chưa đồng ý'));
         $this->assertSame(route('backend.twin.nodes.index', ['recheck' => 1]), $link($manager, 'cần chấm lại'));
         $this->get(route('backend.twin.nodes.index', ['recheck' => 1]))->assertOk()->assertSee('cần chấm lại');
         $form = $this->assign('P05', 'T1', 'expert')->form;

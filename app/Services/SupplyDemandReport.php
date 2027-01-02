@@ -11,6 +11,7 @@ use App\Enums\EmploymentFormality;
 use App\Enums\EmploymentStatus;
 use App\Enums\ExchangeStatus;
 use App\Enums\Gender;
+use App\Enums\LaborProfileStatus;
 use App\Enums\QualificationLevel;
 use App\Enums\RecruitmentDemandStatus;
 use App\Enums\ReportingPeriodStatus;
@@ -25,9 +26,12 @@ use App\Models\ReportingPeriodSnapshot;
 use App\Models\TrainingOffering;
 use App\Models\TrainingOrder;
 use App\Models\Ward;
+use App\Support\BatchMemo;
 use App\Support\OpenPeriodEstimate;
 use App\Support\SmallCellGuard;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
 use Modules\CompetencyFramework\Models\Competency;
 use Modules\RoleProfile\Models\JobCategory;
 
@@ -40,6 +44,11 @@ class SupplyDemandReport
 {
     /** Số người tối đa của một đơn vị còn truyền thẳng thành danh sách vào câu truy vấn. */
     private const LIST_LIMIT = 10000;
+
+    private const PEOPLE = 'tmp_period_people_';
+
+    private const PEOPLE_COLUMNS = ['status', 'employment_status', 'formality', 'job_category_id', 'ward_code', 'qualification_level', 'digital_skill_level', 'social_insurance',
+        'wants_training', 'training_major_id', 'gender', 'area_type', 'trade_experience_years', 'is_skilled_uncertified', 'is_synthetic'];
 
     /** Chưa có nghề hoặc xã. */
     public const UNKNOWN = '?';
@@ -83,6 +92,11 @@ class SupplyDemandReport
 
     /** Kỳ đã chốt chỉ đọc bản đóng băng và đính chính đã duyệt, không bao giờ tính lại từ hồ sơ; kỳ chưa chốt tính trực tiếp. */
     public function forPeriod(ReportingPeriod $period, ?string $organizationId): array
+    {
+        return BatchMemo::get("cung-cau:{$period->id}:{$organizationId}", fn () => $this->read($period, $organizationId));
+    }
+
+    private function read(ReportingPeriod $period, ?string $organizationId): array
     {
         return $period->status === ReportingPeriodStatus::Locked ? $this->thaw($period, $organizationId)
             : ($organizationId === null && OpenPeriodEstimate::applies($period) ? $this->estimate($this->build($period, null)) : $this->build($period, $organizationId) + ['estimate' => false])
@@ -233,14 +247,19 @@ class SupplyDemandReport
     private function build(ReportingPeriod $period, ?string $organizationId): array
     {
         $min    = config('reporting.min_cell_size');
-        // Của một đơn vị: tìm người đã đồng ý một lần rồi đếm trên danh sách đó. Để mỗi bảng tự lọc thì chốt kỳ đọc lại toàn bộ hồ sơ hàng chục
-        // lần cho từng đơn vị. Toàn hệ thống hoặc đơn vị quá đông thì lọc trong câu truy vấn, vì CSDL giới hạn số tham số của một câu.
+        // Tìm hồ sơ được xem đúng một lần rồi đếm trên đó. Để mỗi bảng tự lọc theo phiếu đồng ý thì CSDL đọc lại toàn bộ hồ sơ hàng chục lần.
+        // Đơn vị vừa phải: truyền thẳng danh sách người. Mọi đơn vị hoặc đơn vị quá đông: chép các cột cần đếm vào bảng tạm của riêng kết nối này.
         $signed = $organizationId === null ? null : Consent::covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics, $organizationId)->distinct()->limit(self::LIST_LIMIT + 1)->pluck('person_id')->all();
         $signed = $signed === null || count($signed) > self::LIST_LIMIT ? null : $signed;
-        $within = fn ($q) => $signed === null ? $q : $q->whereIn('labor_profiles.person_id', $signed);
-        $listed = $within(LaborProfile::counted($organizationId))->where('period_id', $period->id);
-        $listed = $signed === null ? $listed->select('labor_profiles.id')->toBase() : $listed->pluck('labor_profiles.id')->all();
-        $supply = fn () => LaborProfile::query()->toBase()->whereIn('labor_profiles.id', $listed);
+        if ($signed === null) {
+            $table  = $this->copyPeople($period, $organizationId);
+            $seen   = fn () => DB::table("{$table} as labor_profiles");
+            $supply = fn () => $seen()->where('labor_profiles.status', LaborProfileStatus::Confirmed);
+        } else {
+            $seen   = fn () => LaborProfile::visibleTo($organizationId)->onePerPerson()->whereIn('labor_profiles.person_id', $signed)->where('period_id', $period->id);
+            $listed = LaborProfile::counted($organizationId)->whereIn('labor_profiles.person_id', $signed)->where('period_id', $period->id)->pluck('labor_profiles.id')->all();
+            $supply = fn () => LaborProfile::query()->toBase()->whereIn('labor_profiles.id', $listed);
+        }
         $demand = fn (): Builder => RecruitmentDemand::withoutTenant()->where('period_id', $period->id)
             ->whereIn('status', [RecruitmentDemandStatus::Planned, RecruitmentDemandStatus::Confirmed])
             ->when($organizationId, fn ($q) => $q->where('organization_id', $organizationId));
@@ -279,7 +298,7 @@ class SupplyDemandReport
         return [
             'total'       => $total > 0 && $total < $min ? null : $total,
             // Mọi hồ sơ đã nhập, gồm cả hồ sơ chờ xác nhận chưa được tính vào các bảng dưới.
-            'entered'     => ($entered = $within(LaborProfile::visibleTo($organizationId)->onePerPerson())->where('period_id', $period->id)->count()) > 0 && $entered < $min ? null : $entered,
+            'entered'     => ($entered = $seen()->count()) > 0 && $entered < $min ? null : $entered,
             'status'      => $shown,
             'formality'   => $employed === null ? array_map(fn () => null, $formality) : SmallCellGuard::protect($formality, $min),
             'rate'        => $this->rate($employed, $unemployed),
@@ -295,6 +314,35 @@ class SupplyDemandReport
             ...$this->rates($shown, $profile),
             ...$this->training($period, $organizationId, $byJob, $demand, $supply, $profile['wants']['yes'], $min),
         ];
+    }
+
+    /** Hồ sơ đã xác nhận của mọi đơn vị, mỗi người một lần; cùng tập với LaborProfile::counted(null). */
+    public function confirmedPeople(ReportingPeriod $period): QueryBuilder
+    {
+        return DB::table($this->copyPeople($period, null) . ' as labor_profiles')->where('labor_profiles.status', LaborProfileStatus::Confirmed);
+    }
+
+    /** Hồ sơ được xem, mỗi người một lần. Bảng tạm chỉ kết nối này thấy, tự mất khi đóng kết nối; tạo và xóa bảng tạm không làm kết thúc giao dịch đang mở. */
+    private function copyPeople(ReportingPeriod $period, ?string $organizationId): string
+    {
+        $table = self::PEOPLE . substr(md5("{$period->id}:{$organizationId}"), 0, 12);
+
+        return BatchMemo::get("ban-chep:{$table}", function () use ($table, $period, $organizationId) {
+            $people = LaborProfile::visibleTo($organizationId)->onePerPerson()->where('labor_profiles.period_id', $period->id)->toBase()
+                ->select(array_map(fn ($column) => "labor_profiles.{$column}", self::PEOPLE_COLUMNS));
+            DB::statement("DROP TEMPORARY TABLE IF EXISTS {$table}");
+            DB::statement("CREATE TEMPORARY TABLE {$table} AS " . $people->toRawSql());
+
+            return $table;
+        });
+    }
+
+    /** @return array{entered: int, confirmed: int} số thật, chưa ẩn: chỉ cho ConfirmationTally */
+    public function tally(ReportingPeriod $period): array
+    {
+        $row = DB::table($this->copyPeople($period, null))->selectRaw('COUNT(*) entered, COALESCE(SUM(status = ?), 0) confirmed', [LaborProfileStatus::Confirmed->value])->first();
+
+        return ['entered' => (int) $row->entered, 'confirmed' => (int) $row->confirmed];
     }
 
     /**

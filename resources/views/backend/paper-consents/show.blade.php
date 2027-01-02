@@ -11,7 +11,7 @@
     $allowed  = $consent->scopes->where('is_allowed', true);
     $labels   = collect(\App\Enums\DataCategory::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()]);
     $twin     = $consent->purpose === \App\Enums\ConsentPurpose::CompetencyTwin;
-    $back     = $twin ? route('backend.twin-consents.index') : route('backend.paper-consents.index', ['purpose' => $consent->purpose->value]);
+    $back     = $twin ? route('backend.people.index') : route('backend.paper-consents.index', ['purpose' => $consent->purpose->value]);
     $rows     = [
         'Số định danh'        => $consent->allows(\App\Enums\DataCategory::NationalId) ? $consent->person->identifiers->first()?->masked() : 'Không còn được dùng',
         'Tổ chức'             => $consent->organization->name,

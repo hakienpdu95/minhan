@@ -17,6 +17,7 @@ use App\Enums\SocialInsurance;
 use App\Enums\SubmissionStream;
 use App\Models\Concerns\BelongsToReportingPeriod;
 use App\Models\Concerns\ValidatesMajors;
+use App\Support\BatchMemo;
 use App\Support\RealDataGate;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -85,7 +86,7 @@ class LaborProfile extends Model
 
                 return;
             }
-            $period = ReportingPeriod::findOrFail($profile->period_id);
+            $period = BatchMemo::get("period:{$profile->period_id}", fn () => ReportingPeriod::find($profile->period_id)) ?? ReportingPeriod::findOrFail($profile->period_id);
             $profile->guardUnit();
             $profile->takeSnapshots($period);
             $profile->guardExperience($period);
@@ -103,11 +104,11 @@ class LaborProfile extends Model
                 throw new DomainException('Chỉ người đang làm việc hoặc thất nghiệp (nghề đang tìm) mới ghi nghề.');
             }
             if ($profile->job_category_id !== null && $profile->isDirty('job_category_id')
-                && ! JobCategory::whereKey($profile->job_category_id)->whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->exists()) {
+                && ! BatchMemo::get("nghe:{$profile->job_category_id}", fn () => JobCategory::whereKey($profile->job_category_id)->whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->exists())) {
                 throw new DomainException('Nghề phải ở cấp 4 hoặc cấp 5 của danh mục nghề nghiệp.');
             }
             if ($profile->ward_code !== null && $profile->isDirty('ward_code')
-                && ! Ward::where('ward_code', $profile->ward_code)->where('is_active', true)->exists()) {
+                && ! BatchMemo::get("xa:{$profile->ward_code}", fn () => Ward::where('ward_code', $profile->ward_code)->where('is_active', true)->exists())) {
                 throw new DomainException('Mã xã không có trong danh mục đang dùng.');
             }
 
@@ -127,18 +128,29 @@ class LaborProfile extends Model
             }
 
             // Người chưa có số định danh cũng bị coi là dữ liệu thật.
-            $profile->is_synthetic = PersonIdentifier::where('person_id', $profile->person_id)->where('is_synthetic', true)->exists();
+            $profile->is_synthetic = BatchMemo::get("gia-lap:{$profile->person_id}", fn () => PersonIdentifier::where('person_id', $profile->person_id)->where('is_synthetic', true)->exists());
             RealDataGate::assertAllowed($profile->is_synthetic);
 
-            $person = Person::findOrFail($profile->person_id);
-            $person->assertAllows(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics);
+            $person = $profile->subject();
+            self::assertSigned($person, DataCategory::LaborProfile);
             foreach (self::SENSITIVE as $field => $category) {
                 // Xóa dữ liệu nhạy cảm (đặt null) thì luôn được phép.
                 if ($profile->{$field} !== null) {
-                    $person->assertAllows($category, ConsentPurpose::LaborStatistics);
+                    self::assertSigned($person, $category);
                 }
             }
         });
+    }
+
+    private function subject(): Person
+    {
+        return BatchMemo::get("nguoi:{$this->person_id}", fn () => Person::findOrFail($this->person_id));
+    }
+
+    private static function assertSigned(Person $person, DataCategory $category): void
+    {
+        BatchMemo::get("dong-y:{$person->id}:{$category->value}", fn () => $person->allows($category, ConsentPurpose::LaborStatistics))
+            || $person->assertAllows($category, ConsentPurpose::LaborStatistics);
     }
 
     public function confirm(User $user): void
@@ -173,7 +185,7 @@ class LaborProfile extends Model
     {
         PeriodSubmission::assertOpen($this->period_id, SubmissionStream::Labor, $this->getRawOriginal('ward_code'), $this->ward_code);
         if ($this->isDirty(['person_id', 'period_id'])) {
-            $others = array_diff(Person::findOrFail($this->person_id)->groupIds(), [$this->person_id]);
+            $others = array_diff(BatchMemo::get("cac-dong:{$this->person_id}", fn () => $this->subject()->groupIds()), [$this->person_id]);
             if ($others === []) {
                 return; // khóa duy nhất (người, kỳ) đã đủ chặn trùng
             }
@@ -188,9 +200,9 @@ class LaborProfile extends Model
     /** Giới tính và địa bàn là bản chụp: gốc ở persons và area_classifications. ReportingPeriod::submit() chụp lại lần cuối. */
     private function takeSnapshots(ReportingPeriod $period): void
     {
-        $this->gender    = Person::find($this->person_id)?->gender;
+        $this->gender    = $this->subject()->gender;
         $this->area_type = $this->ward_code === null ? null
-            : AreaClassification::where('ward_code', $this->ward_code)->where('type', AreaClassificationType::UrbanRural)->effectiveOn($period->ends_on)->value('value');
+            : BatchMemo::get("dia-ban:{$this->ward_code}:{$period->id}", fn () => AreaClassification::where('ward_code', $this->ward_code)->where('type', AreaClassificationType::UrbanRural)->effectiveOn($period->ends_on)->value('value'));
     }
 
     private function guardExperience(ReportingPeriod $period): void
@@ -238,8 +250,11 @@ class LaborProfile extends Model
     /** Chỉ những hồ sơ mà người lao động đang đồng ý cho tổ chức này (null = bất kỳ tổ chức nào) xử lý. */
     public function scopeVisibleTo(Builder $query, ?string $organizationId): Builder
     {
-        return $query->whereHas('person.consents',
-            fn ($q) => $q->covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics, $organizationId));
+        $signed = fn ($q) => $q->covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics, $organizationId);
+
+        // Của một đơn vị: đi từ phiếu đồng ý của đơn vị tới hồ sơ, không duyệt hồ sơ của mọi đơn vị. Của mọi đơn vị thì đi từ hồ sơ nhanh hơn.
+        return $organizationId === null ? $query->whereHas('person.consents', $signed)
+            : $query->whereIn('labor_profiles.person_id', $signed(Consent::query())->select('consents.person_id'));
     }
 
     public function jobCategory(): BelongsTo

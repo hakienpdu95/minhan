@@ -42,16 +42,15 @@ class CollectionProgress
      */
     public function wards(ReportingPeriod $period): Collection
     {
+        if (config('reporting.province_code') === null) {
+            return collect(); // không triển khai theo tỉnh thì không có luồng theo xã
+        }
         $covered  = LaborProfile::visibleTo(null)->where('period_id', $period->id)->whereNotNull('ward_code')->toBase()
             ->groupBy('ward_code')->selectRaw('ward_code, SUM(labor_profiles.status = ?) pending', [LaborProfileStatus::Pending->value])->pluck('pending', 'ward_code');
         $handed   = $this->submissions($period, SubmissionStream::Labor);
         $officers = DB::table('user_wards')->join('users', 'users.id', '=', 'user_wards.user_id')
             ->whereIn('users.id', $this->accounts(RoleEnum::WardOfficer)->select('users.id'))
             ->orderBy('users.name')->get(['user_wards.ward_code', 'users.name'])->groupBy('ward_code');
-
-        if (config('reporting.province_code') === null) {
-            return collect(); // không triển khai theo tỉnh thì không có luồng theo xã
-        }
 
         return Ward::where('province_code', config('reporting.province_code'))->where('is_active', true)->orderBy('name')->get(['ward_code', 'name'])
             ->toBase()->map(fn (Ward $ward) => [

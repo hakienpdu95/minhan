@@ -6,7 +6,7 @@
 <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
     <div class="max-w-3xl">
         <h1 class="text-2xl font-bold">Đính chính số liệu</h1>
-        <p class="text-sm text-base-content/70 mt-1">Sửa số tổng hợp toàn tỉnh của kỳ đã chốt. Số gốc luôn được giữ lại; một người lập, người khác duyệt.</p>
+        <p class="text-sm text-base-content/70 mt-1">Sửa số tổng hợp {{ \App\Support\Wording::scopeInline() }} của kỳ đã chốt. Số gốc luôn được giữ lại; một người lập, người khác duyệt.</p>
     </div>
     @if ($mayCreate)<a href="{{ route('backend.period-corrections.create', ['period' => $period->id]) }}" class="btn btn-primary btn-sm">Lập đính chính</a>@endif
 </div>

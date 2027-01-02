@@ -11,7 +11,7 @@
     <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div class="max-w-2xl">
             <h1 class="text-2xl font-bold">Kỳ báo cáo</h1>
-            <p class="text-sm text-base-content/70 mt-1">Mỗi kỳ gom số liệu lao động, tuyển dụng và đào tạo của toàn tỉnh trong một khoảng thời gian. Kỳ được duyệt thì chốt số: số liệu giữ cố định để lập báo cáo và so sánh giữa các kỳ.</p>
+            <p class="text-sm text-base-content/70 mt-1">Mỗi kỳ gom số liệu lao động, tuyển dụng và đào tạo của {{ \App\Support\Wording::scopeInline() }} trong một khoảng thời gian. Kỳ được duyệt thì chốt số: số liệu giữ cố định để lập báo cáo và so sánh giữa các kỳ.</p>
         </div>
         @can('reporting_period.submit')<button type="button" class="btn btn-primary btn-sm" x-show="!adding" @click="adding = true">Lập kỳ mới</button>@endcan
     </div>

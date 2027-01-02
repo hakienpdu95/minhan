@@ -23,13 +23,14 @@ return [
      *   policy       [hành động, model]
      *   when         [lớp, phương thức tĩnh nhận User]
      *   phase        2 = chỉ hiện khi bật show_phase_two
+     * Của nhóm: collapsed = thu gọn, tự mở khi đang ở một trang trong nhóm; hide_from_super_admin = tài khoản quản trị không phải người lao động.
      * step = tên bước trong thanh quy trình ở đầu các trang của nhóm 'data'; mục không có step chỉ hiện ở menu.
      */
     'groups' => [
         'overview' => [
             'label' => 'Tổng quan',
             'items' => [
-                ['label' => 'Dashboard', 'route' => 'backend.dashboard',
+                ['label' => 'Trang chủ', 'route' => 'backend.dashboard',
                     'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
                 ['label' => 'Trang điều hành', 'route' => 'backend.executive-dashboard.index', 'permissions' => ['labor.statistics'],
                     'icon' => 'M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z'],
@@ -41,6 +42,7 @@ return [
         ],
         'mine' => [
             'label' => 'Của tôi',
+            'hide_from_super_admin' => true,
             'items' => [
                 ['label' => 'Đồng ý của tôi', 'route' => 'backend.my-consents.index',
                     'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
@@ -100,7 +102,7 @@ return [
         'assess' => [
             'label' => 'Đánh giá & phát triển',
             'items' => [
-                ['label' => 'Đồng ý Bản sao số', 'route' => 'backend.twin-consents.index', 'permissions' => ['consent.record_twin'], 'phase' => 2,
+                ['label' => 'Nhân sự và vị trí', 'route' => 'backend.people.index', 'permissions' => ['consent.record_twin'], 'phase' => 2,
                     'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z'],
                 ['label' => 'Minh chứng', 'route' => 'backend.evidences.index', 'policy' => ['viewAny', Evidence::class], 'phase' => 2,
                     'icon' => 'M9 12h6m-6 4h3m-7 5h10a2 2 0 002-2V7.414a1 1 0 00-.293-.707l-3.414-3.414A1 1 0 0012.586 3H6a2 2 0 00-2 2v13a2 2 0 002 2z'],
@@ -116,6 +118,7 @@ return [
         ],
         'catalogs' => [
             'label' => 'Danh mục dùng chung',
+            'collapsed' => true,
             'items' => [
                 ['label' => 'Danh mục nghề nghiệp', 'route' => 'backend.job-categories.index', 'permissions' => ['cfm.full', 'role_profile.manage_own'],
                     'icon' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'],

@@ -7,7 +7,6 @@ use App\Enums\EmploymentStatus;
 use App\Enums\ExchangeStatus;
 use App\Enums\QualificationLevel;
 use App\Enums\RecruitmentDemandStatus;
-use App\Models\LaborProfile;
 use App\Models\Membership;
 use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
@@ -33,6 +32,8 @@ class IndicatorCalculator
 
     public const ORDER_ORGANIZATION = 'order_organization';
 
+    public function __construct(private readonly SupplyDemandReport $report) {}
+
     /** @return Collection<int, object> code, dimension_type, dimension_key, numerator, denominator (null = 0), covered_count, population_count, is_synthetic, details */
     public function compute(ReportingPeriod $period): Collection
     {
@@ -49,7 +50,7 @@ class IndicatorCalculator
     {
         [$works, $seeks, $none, $noDegree, $noDigital] = [EmploymentStatus::Employed->value, EmploymentStatus::Unemployed->value, QualificationLevel::Untrained->value, QualificationLevel::TrainedUncertified->value, DigitalSkillLevel::None->value];
         $force  = "employment_status IN ('{$works}', '{$seeks}')";
-        $people = LaborProfile::counted(null)->where('period_id', $period->id)->toBase()->selectRaw("COUNT(*) total, COUNT(employment_status) stated, SUM({$force}) labor, SUM(employment_status = '{$seeks}') seeking,
+        $people = $this->report->confirmedPeople($period)->selectRaw("COUNT(*) total, COUNT(employment_status) stated, SUM({$force}) labor, SUM(employment_status = '{$seeks}') seeking,
             SUM({$force} AND qualification_level IS NOT NULL) known, SUM({$force} AND qualification_level <> '{$none}') trained, SUM({$force} AND qualification_level NOT IN ('{$none}', '{$noDegree}')) certified,
             SUM({$force} AND digital_skill_level IS NOT NULL) digital_known, SUM({$force} AND digital_skill_level <> '{$noDigital}') digital, SUM(labor_profiles.is_synthetic) synthetic")->first();
         $n      = array_map(intval(...), (array) $people);

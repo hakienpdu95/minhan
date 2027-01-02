@@ -19,7 +19,8 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
         // Phần lớn test kiểm công thức bằng số đúng. Làm tròn ở kỳ mở có test riêng (OpenPeriodEstimateTest).
-        config(['reporting.open_period_rounding' => 1]);
+        // Số dùng chung trong một phút cũng vậy (LoadSafetyTest).
+        config(['reporting.open_period_rounding' => 1, 'reporting.shared_seconds' => 0]);
         ActivityLogger::$outerLevel = DB::transactionLevel();
     }
 

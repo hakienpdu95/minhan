@@ -488,6 +488,8 @@ LARAVEL_PDF_NODE_MODULES_PATH=/var/www/minhan/node_modules
 APP_LOCALE=vi
 REPORTING_PROVINCE_CODE=25
 REPORTING_SCOPE_LABEL="Toàn tỉnh"
+REPORTING_REVIEWER_LABEL="Sở Nội vụ"
+REPORTING_AREA_OFFICER_LABEL="Cán bộ xã, phường"
 SHOW_PHASE_TWO_MENU=true
 EVIDENCE_SCANNER=none
 ```
@@ -497,6 +499,8 @@ EVIDENCE_SCANNER=none
 | `APP_LOCALE` | Ngôn ngữ của thông báo lỗi. Để `vi`. |
 | `REPORTING_PROVINCE_CODE` | Mã tỉnh triển khai, hai chữ số. Quyết định danh sách xã, khu công nghiệp và tỉnh chọn sẵn trên biểu mẫu. Để trống khi dùng cho doanh nghiệp: không có luồng thu thập theo xã. Phải khai trước lần **chốt kỳ** đầu tiên, vì chỉ số lưu theo tỉnh. |
 | `REPORTING_SCOPE_LABEL` | Tên gọi của số tổng hợp mọi đơn vị, ví dụ "Toàn tỉnh", "Toàn doanh nghiệp". |
+| `REPORTING_REVIEWER_LABEL` | Cơ quan kiểm tra, xác nhận số liệu các đơn vị nộp; cũng là tên vai trò của cơ quan đó. |
+| `REPORTING_AREA_OFFICER_LABEL` | Tên vai trò của người thu thập số liệu theo địa bàn được gán, ví dụ "Cán bộ xã, phường". |
 | `SHOW_PHASE_TWO_MENU` | `true` để hiện menu và việc cần làm của quy trình đánh giá năng lực. |
 | `EVIDENCE_SCANNER` | `none`: không quét virus tự động, giao diện ghi đúng như vậy. Tệp vẫn bị kiểm phần mở rộng, định dạng thật, macro và dung lượng. |
 
@@ -1170,15 +1174,59 @@ sudo systemctl reload php8.5-fpm
 ### Backup database
 
 ```bash
+# Tài khoản và mật khẩu CSDL nằm trong /root/.minhan-backup.cnf (chmod 600), không viết vào crontab:
+#   [client]
+#   user=minhan
+#   password=...
 # Thêm vào crontab — backup hàng ngày 3AM, giữ 7 ngày
 sudo crontab -e
 ```
 
 ```
-0 3 * * * mysqldump -u minhan -p'MK_DB_Manh@2025!' minhan \
+0 3 * * * mysqldump --defaults-extra-file=/root/.minhan-backup.cnf --single-transaction --routines --triggers minhan \
   | gzip > /var/backups/minhan_$(date +\%Y\%m\%d).sql.gz \
   && find /var/backups/minhan_*.sql.gz -mtime +7 -delete
 ```
+
+### Thử tải và khôi phục sao lưu
+
+**Thử tải ngày 02/01/2027** trên máy phát triển (12 nhân, 20 tiến trình PHP, MariaDB 10.6.23 với bộ nhớ đệm 128 MB), 150 đơn vị × 500 hồ sơ. Cách chạy: `tests/load/README.md`.
+
+| Việc | p50 | p95 | Lâu nhất | Lỗi | Mục tiêu p95 |
+|------|-----|-----|----------|-----|--------------|
+| Chép kỳ trước, 150 đơn vị trong 2 phút | 0,89 s | 2,21 s | 3,64 s | 0%, không lỗi đăng nhập (1) | 10 s |
+| Xác nhận hàng loạt, 150 đơn vị trong 2 phút | 0,70 s | 1,63 s | 3,06 s | 0% | 5 s |
+| Lập bản tổng hợp, 50 đơn vị cùng lúc | 5,23 s | 8,38 s | 8,98 s | 0% | 10 s |
+| 50 người xem số toàn hệ thống, chưa ai tính số | 0,07 s | 8,85 s | 9,78 s | 0% | 2 s, chưa đạt (2) |
+| 50 người xem, đã có số dùng chung | 0,06 s | 0,41 s | 1,19 s | 0% | 2 s |
+| Chốt kỳ khi 20 người đang xem | – | – | 31,7 s | 0% | 120 s |
+
+1. Sau khi 150 đơn vị chép cùng lúc: 75.000 hồ sơ khớp 1–1 với 75.000 dòng nhật ký, không thiếu, không thừa, đúng người ghi, đủ chi tiết kèm theo.
+2. Chỉ xảy ra khi chưa có số nào để đưa ra (vừa triển khai, vừa xóa bộ đệm, vừa mở kỳ mới). `figures:warm` chạy mỗi 10 phút từ 6 giờ tới 22 giờ tính trước, nên **máy chủ phải bật scheduler**; triển khai xong thì chạy tay một lần `php artisan figures:warm`.
+
+Nên làm trên máy chủ thật:
+
+- Tăng `innodb_buffer_pool_size` lên ít nhất 1 GB. Dữ liệu thử 691 MB trong khi bộ nhớ đệm mặc định chỉ 128 MB.
+- Ít nhất 20 tiến trình php-fpm; `fastcgi_read_timeout` của Nginx giữ 120 giây.
+- Hẹn các đơn vị chép kỳ rải trong ngày, không dồn vào cùng vài phút.
+- Đo lại một lượt trên máy chủ thử trước khi mở cho cả 150 đơn vị.
+
+**Diễn tập khôi phục ngày 02/01/2027**, vào CSDL trống:
+
+- Bản sao lưu 31/12/2026 (1,3 MB nén) nạp trong 48 giây lúc máy đang chạy test, chạy tiếp 7 migration mới không lỗi. 127 bảng, 82 trigger, 69 `CHECK`, 230 khóa ngoại: bằng CSDL đang dùng. `reference:check` khớp.
+- Bản sao lưu mới cùng ngày nạp trong 55 giây, `CHECKSUM TABLE` khớp 126/127 bảng. Bảng còn lại (`appraisal_assignments`) lệch checksum do cột tự tính, so từng dòng thì giống hệt. Trigger khóa kỳ đã chốt vẫn chặn sửa.
+
+Cách khôi phục:
+
+```bash
+mysql -e "CREATE DATABASE minhan_khoi_phuc CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+zcat /var/backups/minhan_YYYYMMDD.sql.gz | mysql minhan_khoi_phuc
+DB_DATABASE=minhan_khoi_phuc php artisan migrate --force      # khi bản sao lưu cũ hơn mã đang chạy
+DB_DATABASE=minhan_khoi_phuc php artisan reference:check
+# đúng rồi mới đổi DB_DATABASE trong .env, chạy config:cache và khởi động lại queue worker
+```
+
+Bản sao lưu CSDL không gồm tệp minh chứng trong `storage/app` và `APP_KEY` trong `.env`. Phải sao lưu riêng hai thứ này: mất `APP_KEY` thì không đọc lại được số định danh.
 
 ---
 

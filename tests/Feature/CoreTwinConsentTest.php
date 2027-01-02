@@ -90,7 +90,7 @@ class CoreTwinConsentTest extends TestCase
         $old      = Person::where('merged_into_person_id', $main->id)->sole();
         $evidence = Evidence::where('person_id', $old->id)->sole();
         $this->assertTrue(TwinConsent::allows($main->id, $this->unit()->id));
-        $this->refusesConsent(TwinConsent::ROW_MISSING . " Mã dòng: {$old->id}.", fn () => $evidence->assertConsent());
+        $this->refusesConsent(TwinConsent::rowMissing($old->id), fn () => $evidence->assertConsent());
         $this->as('quan-ly-1')->get(route('backend.evidences.show', $evidence))->assertForbidden();
 
         app(PaperConsentRecorder::class)->recordTwin($this->unit(), $this->user('quan-ly-1'), $old, 'T-P15', today());

@@ -57,7 +57,7 @@
     <div class="card-body p-4">
         <h2 class="font-semibold">Đặt hàng: {{ $chosen->jobCategory->code }} – {{ $chosen->jobCategory->name }}, {{ $chosen->ward->fullName() }}</h2>
         @if ($offerings->isEmpty())
-        <p class="text-sm">Chưa có cơ sở đào tạo nào dạy nghề này với số liệu đã được Sở Nội vụ xác nhận trong kỳ {{ $period->code }}.</p>
+        <p class="text-sm">Chưa có cơ sở đào tạo nào dạy nghề này với số liệu đã được {{ \App\Support\Wording::reviewer() }} xác nhận trong kỳ {{ $period->code }}.</p>
         <div><a href="{{ route('backend.training-orders.index', ['period' => $period->id]) }}" class="btn btn-ghost btn-sm">Quay lại</a></div>
         @else
         <form method="POST" action="{{ route('backend.training-orders.store') }}" class="grid gap-3 items-end md:grid-cols-6">
@@ -91,10 +91,10 @@
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-5 overflow-x-auto">
     <div class="px-4 pt-4">
         <h2 class="font-semibold">Nhu cầu có thể đặt hàng</h2>
-        <p class="text-xs text-base-content/60">Chỉ gồm nhu cầu đã được xác nhận. "Toàn tỉnh còn thiếu" là số cần tuyển trừ số người đang tìm việc và các đơn đã đặt cho nghề đó.@if (\App\Support\OpenPeriodEstimate::applies($period)) <b>{{ \App\Support\OpenPeriodEstimate::label() }}.</b>@endif</p>
+        <p class="text-xs text-base-content/60">Chỉ gồm nhu cầu đã được xác nhận. "{{ \App\Support\Wording::scope() }} còn thiếu" là số cần tuyển trừ số người đang tìm việc và các đơn đã đặt cho nghề đó.@if (\App\Support\OpenPeriodEstimate::applies($period)) <b>{{ \App\Support\OpenPeriodEstimate::label() }}.</b>@endif</p>
     </div>
     <table class="table table-sm">
-        <thead><tr>@if ($demands->pluck('organization_id')->unique()->count() > 1)<th>Tổ chức</th>@endif<th>Nghề</th><th>Xã, phường</th><th class="text-right">Cần tuyển</th><th class="text-right">Chưa đặt</th><th class="text-right">Toàn tỉnh còn thiếu</th><th></th></tr></thead>
+        <thead><tr>@if ($demands->pluck('organization_id')->unique()->count() > 1)<th>Tổ chức</th>@endif<th>Nghề</th><th>Xã, phường</th><th class="text-right">Cần tuyển</th><th class="text-right">Chưa đặt</th><th class="text-right">{{ \App\Support\Wording::scope() }} còn thiếu</th><th></th></tr></thead>
         <tbody>
             @forelse ($demands as $demand)
             @php([$own, $short] = [$writer->unordered($demand), $left($demand)])

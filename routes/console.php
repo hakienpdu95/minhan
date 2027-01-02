@@ -46,6 +46,14 @@ Schedule::command('periods:remind-deadlines')
     ->dailyAt('07:30')
     ->onOneServer();
 
+// Số toàn hệ thống của kỳ chưa chốt, tính trước để người mở trang không phải chờ
+Schedule::command('figures:warm')
+    ->name('figures:warm')
+    ->everyTenMinutes()
+    ->between('6:00', '22:00')
+    ->withoutOverlapping()
+    ->onOneServer();
+
 // File CSV tải lên rồi bỏ dở ở bước xem trước
 Schedule::call(fn () => app(WebImport::class)->purge())->hourly()->name('imports:purge-staged');
 

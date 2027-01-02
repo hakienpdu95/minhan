@@ -23,6 +23,9 @@ use Modules\RoleProfile\Models\RoleProfile;
 /** Lập, chốt, bỏ bản tổng hợp khoảng cách. Luôn chạy lại phân tích cho mọi người rồi mới đếm, nên không dùng nhầm kết quả cũ. */
 class GapSummaryBuilder
 {
+    /** Nhiều đơn vị lập cùng lúc mà CSDL báo khóa chéo thì chạy lại. */
+    private const ATTEMPTS = 3;
+
     public function draft(string $organizationId, string $positionId, User $actor): GapSummary
     {
         return DB::transaction(function () use ($organizationId, $positionId, $actor) {
@@ -42,7 +45,7 @@ class GapSummaryBuilder
             $this->log('created', $summary, $actor);
 
             return $summary;
-        });
+        }, self::ATTEMPTS);
     }
 
     /** Đếm lại tại thời điểm chốt rồi khóa. */
@@ -60,7 +63,7 @@ class GapSummaryBuilder
             $this->count($fresh);
             $fresh->forceFill(['status' => GapSummary::FINALIZED, 'finalized_by' => $actor->id, 'finalized_at' => now()])->save();
             $this->log('finalized', $fresh, $actor);
-        });
+        }, self::ATTEMPTS);
         $summary->refresh();
     }
 
@@ -106,9 +109,10 @@ class GapSummaryBuilder
         $empty = ['columns' => array_fill_keys(array_values(GapSummaryItem::COLUMNS), 0), 'levels' => array_fill_keys([0, ...array_map(fn ($level) => $level->value, ProficiencyScale::cases())], 0)];
         $tally = $needed->mapWithKeys(fn ($row) => [$row->id => $empty])->all();
         [$assessed, $meeting] = [0, 0];
+        $inputs = RunGapAnalysisAction::prepare($people, $profile);
         foreach ($people as $person) {
             $seen = [];
-            foreach (app(RunGapAnalysisAction::class)->handle($person, $profile)->items()->with('currentSnapshot.proficiencyLevel')->get() as $item) {
+            foreach (app(RunGapAnalysisAction::class)->handle($person, $profile, $inputs)->items as $item) {
                 $column = GapSummaryItem::COLUMNS[$item->gap_category->value];
                 $tally[$item->role_profile_competency_id]['columns'][$column]++;
                 $seen[] = $column;
@@ -141,7 +145,7 @@ class GapSummaryBuilder
     {
         return Membership::where('organization_id', $summary->organization_id)->where('position_id', $summary->job_position_id)->activeNow()->with('person')->get()
             ->map(fn (Membership $membership) => $membership->person->canonical())->unique('id')
-            ->filter(fn (Person $person) => TwinConsent::allows($person->id, $summary->organization_id))->values();
+            ->pipe(fn (Collection $people) => $people->whereIn('id', TwinConsent::peopleIn($summary->organization_id, $people->pluck('id'))))->values();
     }
 
     /** Nhật ký chỉ ghi phiên bản và vị trí, không ghi số người. */

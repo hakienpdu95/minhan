@@ -66,6 +66,8 @@ class LaborProfileController extends Controller
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('employment_status', $status))
             ->when($filters['confirmation'] ?? null, fn ($q, $status) => $q->where('labor_profiles.status', $status));
         $mine      = fn () => $this->area()->limitLaborProfiles(LaborProfile::visibleTo($org))->where('period_id', $period?->id);
+        // Từng ký với đơn vị này, kể cả đã rút. Đi từ phiếu của đơn vị, không duyệt hồ sơ của mọi đơn vị.
+        $signed    = fn ($q) => $org === null ? $q->whereHas('person.consents') : $q->whereIn('labor_profiles.person_id', Consent::where('organization_id', $org)->select('person_id'));
         $open      = $period?->status === ReportingPeriodStatus::Draft;
         $mayManage = $open && $this->holds($request, PermissionEnum::LABOR_MANAGE);
         $from      = $mayManage ? $carrier->sourceOf($period, $request->user(), $org) : null;
@@ -77,7 +79,7 @@ class LaborProfileController extends Controller
 
         return view('backend.labor-profiles.index', [
             'profiles'    => $profiles,
-            'hiddenCount' => (clone $query)->whereHas('person.consents', fn ($q) => $q->when($org, fn ($c) => $c->where('organization_id', $org)))->count() - (clone $query)->visibleTo($org)->count(),
+            'hiddenCount' => $signed(clone $query)->count() - (clone $query)->visibleTo($org)->count(),
             'period'      => $period,
             'filters'     => $filters,
             'mayManage'   => $mayManage,

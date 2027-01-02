@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Support\AreaScope;
 use App\Support\Navigation;
 use App\Support\TwinConsent;
+use App\Support\UnitPeople;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Appraisal\Enums\AppraisalCycleStatus;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
@@ -43,10 +44,10 @@ class AssessmentFlow
         $worker  = ! $all && $this->has($user, P::EVIDENCE_CRUD);
         $helper  = $this->helper($user);
         $manager = Navigation::link('backend.twin.nodes.index', $user);
-        $consent = Navigation::link('backend.twin-consents.index', $user);
+        $consent = Navigation::link('backend.people.index', $user);
         $order   = Navigation::link('backend.training-orders.index', $user);
         $steps   = [
-            ['Đồng ý', 'Người lao động ký, cán bộ ghi phiếu', $worker ? route('backend.my-consents.index') : $consent, ['backend.my-consents.*', 'backend.twin-consents.*', 'backend.paper-consents.*'],
+            ['Đồng ý', 'Người lao động ký, cán bộ ghi phiếu', $worker ? route('backend.my-consents.index') : $consent, ['backend.my-consents.*', 'backend.people.*', 'backend.paper-consents.*'],
                 fn () => $worker && ($mine = $this->ownConsent($user, $own)) && ($mine[0]['todo'] || ! $consent) ? $mine : ($manager || $consent ? $this->missingConsents($own, $consent !== null) : [])],
             ['Nộp minh chứng', 'Người lao động làm', $worker || $helper ? route('backend.evidences.index') : null, 'backend.evidences.*', fn () => $worker || $helper ? $this->evidences($user, $worker) : []],
             ['Xác minh', 'Chuyên gia làm', $verify = Navigation::link('backend.evidence-verifications.index', $user), 'backend.evidence-verifications.*', fn () => $verify ? $this->verifications($user) : []],
@@ -82,7 +83,7 @@ class AssessmentFlow
         $can    = fn (string $route) => Navigation::link($route, $user) !== null;
         $gaps   = $can('backend.gap-summaries.index');
         $steps  = [
-            'Đồng ý'               => [...($worker ? $this->ownConsent($user, $own) : []), ...($can('backend.twin-consents.index') ? $this->missingConsents($own, true) : [])],
+            'Đồng ý'               => [...($worker ? $this->ownConsent($user, $own) : []), ...($can('backend.people.index') ? $this->missingConsents($own, true) : [])],
             'Nộp minh chứng'       => $agreed || (! $worker && $this->helper($user)) ? $this->evidences($user, $worker) : [], // chưa đồng ý thì chưa nộp được
             'Xác minh'             => $can('backend.evidence-verifications.index') ? $this->verifications($user) : [],
             'Đợt đánh giá'         => $can('backend.appraisal-cycles.index') ? $this->cycles($own) : [],
@@ -111,7 +112,7 @@ class AssessmentFlow
 
         return [match (true) {
             $missing === 0 => $this->note('Mọi người đã đồng ý'),
-            $mayRecord     => $this->todo($hint, "{$hint} dùng thông tin năng lực", route('backend.twin-consents.index', ['state' => 'missing'])),
+            $mayRecord     => $this->todo($hint, "{$hint} dùng thông tin năng lực", route('backend.people.index', ['state' => UnitPeople::NO_CONSENT])),
             default        => $this->note($hint),
         }];
     }
@@ -215,10 +216,18 @@ class AssessmentFlow
         return array_values(array_filter([
             $this->has($user, P::TRAINING_ORDER_APPROVE) ? $this->pending($orders()->where('status', ExchangeStatus::PendingApproval)->where('sent_by', '!=', $user->id),
                 'đơn chờ duyệt', 'đơn đào tạo nâng cao chờ bạn duyệt', 'backend.training-orders.show', $list(ExchangeStatus::PendingApproval)) : null,
-            $this->pending($orders()->where('status', ExchangeStatus::Completed)->whereDoesntHave('cycle')->whereHas('participants', fn ($q) => $q->where('status', ParticipantStatus::Completed)),
-                'đơn cần đánh giá lại', 'đơn đào tạo đã học xong, cần lập đợt đánh giá lại', 'backend.training-orders.show', $list(ExchangeStatus::Completed)),
+            ...$this->ordersToReassess($orders()),
             $this->note($open ? $this->count($open, 'đơn đang mở') : 'Không có đơn đang mở'),
         ]));
+    }
+
+    /** Mỗi đơn một việc, mở thẳng biểu mẫu lập đợt của đúng đơn đó. @return list<array> */
+    private function ordersToReassess(Builder $orders): array
+    {
+        $done = $orders->where('status', ExchangeStatus::Completed)->whereDoesntHave('cycle')->whereHas('participants', fn ($q) => $q->where('status', ParticipantStatus::Completed))->oldest()->get(['id', 'course_name']);
+
+        return $done->map(fn (TrainingOrder $order) => $this->todo($this->count($done->count(), 'đơn cần đánh giá lại'), 'Đơn đã hoàn thành cần lập đợt đánh giá lại' . ($order->course_name ? ": {$order->course_name}" : ''),
+            route('backend.training-orders.show', $order) . '#danh-gia-lai'))->all();
     }
 
     /** Việc tính theo bản ghi: không có thì null, chỉ một thì mở thẳng bản ghi đó, nhiều thì mở danh sách đã lọc. */

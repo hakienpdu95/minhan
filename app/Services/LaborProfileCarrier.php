@@ -3,14 +3,20 @@
 namespace App\Services;
 
 use App\Enums\ConsentPurpose;
+use App\Enums\DataCategory;
+use App\Models\Consent;
 use App\Models\LaborProfile;
+use App\Models\Person;
+use App\Models\PersonIdentifier;
 use App\Models\ReportingPeriod;
 use App\Models\User;
 use App\Support\AreaScope;
+use App\Support\BatchMemo;
 use App\Support\PeriodLock;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Modules\ActivityLog\Core\ActivityLogger;
 
 /**
@@ -48,10 +54,11 @@ class LaborProfileCarrier
         $wards = AreaScope::for($actor)->wardCodes;
         $unit  = ($organizationId ?? 'moi-don-vi') . ($wards === null ? '' : ':' . collect($wards)->sort()->join(','));
 
-        return PeriodLock::forUnit($period->id, $unit, function () use ($period, $actor, $organizationId) {
+        return PeriodLock::forUnit($period->id, $unit, fn () => BatchMemo::during(function () use ($period, $actor, $organizationId) {
             $source = $this->sourceOf($period, $actor, $organizationId) ?? throw new DomainException('Chưa có kỳ trước nào để chép.');
             $total  = $this->candidates($period, $source, $actor, $organizationId)->count();
             $rows   = $this->candidates($period, $source, $actor, $organizationId)->with('person')->orderBy('labor_profiles.id')->limit(self::LIMIT)->get();
+            $this->prime($rows->pluck('person')->keyBy('id'));
             $failed = $taken = 0;
             foreach ($rows as $old) {
                 try {
@@ -64,7 +71,25 @@ class LaborProfileCarrier
             }
 
             return ['carried' => $rows->count() - $failed - $taken, 'failed' => $failed, 'left' => $total - $rows->count(), 'from' => $source->name];
-        });
+        }));
+    }
+
+    /** Đọc một lần cho cả lượt những gì LaborProfile sẽ kiểm ở từng dòng. @param Collection<string, Person> $people */
+    private function prime(Collection $people): void
+    {
+        $ids       = $people->keys();
+        $roots     = $people->map(fn (Person $person) => $person->merged_into_person_id ?? $person->id);
+        $merged    = Person::whereIn('merged_into_person_id', $roots->unique()->values())->orderBy('id')->get(['id', 'merged_into_person_id'])->groupBy('merged_into_person_id');
+        $synthetic = PersonIdentifier::whereIn('person_id', $ids)->where('is_synthetic', true)->pluck('person_id')->flip();
+        $signed    = Consent::covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics, null)->whereIn('person_id', $ids)->pluck('person_id')->flip();
+        $known     = [];
+        foreach ($people as $id => $person) {
+            $known["nguoi:{$id}"]    = $person;
+            $known["cac-dong:{$id}"] = [$roots[$id], ...($merged[$roots[$id]] ?? collect())->pluck('id')->all()];
+            $known["gia-lap:{$id}"]  = $synthetic->has($id);
+            $known["dong-y:{$id}:" . DataCategory::LaborProfile->value] = $signed->has($id);
+        }
+        BatchMemo::prime($known);
     }
 
     private function copy(LaborProfile $old, ReportingPeriod $period, User $actor, ?string $organizationId): void
@@ -82,11 +107,16 @@ class LaborProfileCarrier
     /** @return Builder<LaborProfile> hồ sơ kỳ trước của người chưa có hồ sơ trong kỳ này */
     private function candidates(ReportingPeriod $period, ReportingPeriod $source, User $actor, ?string $organizationId): Builder
     {
-        $root = fn (string $alias) => "COALESCE({$alias}.merged_into_person_id, {$alias}.id)";
+        // Người đã có hồ sơ trong kỳ này, kể cả ở dòng khác của cùng người (dòng chính, dòng đã gộp, hoặc hai dòng cùng gộp vào một). Tách từng trường hợp
+        // để CSDL dùng được chỉ mục: gộp thành một phép so COALESCE thì phải so mọi hồ sơ của kỳ với mọi người.
+        $taken = fn ($q) => $q->selectRaw('1')->from('labor_profiles as mine')->where('mine.period_id', $period->id);
 
-        return $this->visible($actor, $organizationId)->where('labor_profiles.period_id', $source->id)
-            ->whereNotExists(fn ($q) => $q->from('persons as me')->join('persons as same', fn ($j) => $j->whereRaw("{$root('same')} = {$root('me')}"))
-                ->join('labor_profiles as mine', 'mine.person_id', '=', 'same.id')->whereColumn('me.id', 'labor_profiles.person_id')->where('mine.period_id', $period->id));
+        return $this->visible($actor, $organizationId)->where('labor_profiles.period_id', $source->id)->select('labor_profiles.*')
+            ->leftJoin('labor_profiles as already', fn ($j) => $j->on('already.person_id', '=', 'labor_profiles.person_id')->where('already.period_id', $period->id))->whereNull('already.id')
+            ->whereNotExists(fn ($q) => $taken($q)->join('persons as same', 'same.id', '=', 'mine.person_id')->whereNotNull('same.merged_into_person_id')->whereColumn('same.merged_into_person_id', 'labor_profiles.person_id'))
+            ->whereNotExists(fn ($q) => $taken($q)->join('persons as me', 'me.merged_into_person_id', '=', 'mine.person_id')->whereNotNull('me.merged_into_person_id')->whereColumn('me.id', 'labor_profiles.person_id'))
+            ->whereNotExists(fn ($q) => $taken($q)->join('persons as same', 'same.id', '=', 'mine.person_id')->join('persons as me', 'me.merged_into_person_id', '=', 'same.merged_into_person_id')
+                ->whereNotNull('me.merged_into_person_id')->whereColumn('me.id', 'labor_profiles.person_id'));
     }
 
     /** @return Builder<LaborProfile> */

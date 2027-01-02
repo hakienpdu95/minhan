@@ -289,9 +289,9 @@ class TrainingExchangeTest extends TestCase
         $this->assertSame([null, 0, 'unordered'], [$row['shortage'], $row['ordered'], $row['state']]);
 
         $url = route('backend.training-orders.index', ['period' => $this->period->id]);
-        $this->as($this->member($this->company, 'labor_department'))->get($url)->assertOk()->assertSee('Theo dõi theo nghề, toàn tỉnh')->assertSee('Không công bố')->assertSee('1 nghề chưa có đơn');
+        $this->as($this->member($this->company, 'labor_department'))->get($url)->assertOk()->assertSee('Theo dõi theo nghề, toàn hệ thống')->assertSee('Không công bố')->assertSee('1 nghề chưa có đơn');
         foreach ([$this->buyer, $this->teacher] as $user) {
-            $this->as($user)->get($url)->assertOk()->assertDontSee('Theo dõi theo nghề, toàn tỉnh');
+            $this->as($user)->get($url)->assertOk()->assertDontSee('Theo dõi theo nghề, toàn hệ thống');
         }
     }
 

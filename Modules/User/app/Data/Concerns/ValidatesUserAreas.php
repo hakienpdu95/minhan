@@ -21,10 +21,10 @@ trait ValidatesUserAreas
     protected static function areaMessages(): array
     {
         return [
-            'ward_codes.required_if' => 'Chọn ít nhất một xã cho cán bộ xã.',
-            'ward_codes.*.exists'    => 'Xã không có trong danh mục đang dùng của tỉnh.',
+            'ward_codes.required_if' => 'Chọn ít nhất một xã, phường phụ trách.',
+            'ward_codes.*.exists'    => 'Xã không có trong danh mục đang dùng.',
             'zone_ids.required_if'   => 'Chọn ít nhất một khu công nghiệp cho cán bộ ban quản lý.',
-            'zone_ids.*.exists'      => 'Khu công nghiệp không có trong danh mục đang dùng của tỉnh.',
+            'zone_ids.*.exists'      => 'Khu công nghiệp không có trong danh mục đang dùng.',
         ];
     }
 }

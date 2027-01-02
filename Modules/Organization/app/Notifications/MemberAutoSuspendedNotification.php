@@ -30,7 +30,7 @@ class MemberAutoSuspendedNotification extends Notification implements ShouldQueu
             ->line("Tài khoản của **{$user->name}** ({$user->email}) đã bị tạm khóa tự động.")
             ->line("Lý do: ngày hết hợp đồng ({$this->member->contract_end_date?->format('d/m/Y')}) đã qua.")
             ->line("Vui lòng xác nhận offboarding hoặc gia hạn hợp đồng trên hệ thống.")
-            ->action('Mở HR Dashboard', url('/workforce/members'));
+            ->action('Mở danh sách tài khoản', route('backend.users.index'));
     }
 
     public function toArray(object $notifiable): array

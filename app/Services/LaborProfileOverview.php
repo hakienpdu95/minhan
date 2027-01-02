@@ -242,7 +242,7 @@ class LaborProfileOverview
     private function scope(): ?array
     {
         if ($this->user->hasRole('super-admin') || $this->user->checkPermissionTo(PermissionEnum::LABOR_STATISTICS->value)) {
-            return ['id' => null, 'name' => 'Toàn tỉnh'];
+            return ['id' => null, 'name' => \App\Support\Wording::scope()];
         }
 
         return AreaScope::for($this->user)->wardCodes === null && TenantContext::isSet() ? ['id' => TenantContext::getOrganizationId(), 'name' => 'Tổ chức của bạn'] : null;
