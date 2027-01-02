@@ -7,24 +7,26 @@
 @includeUnless($consent->purpose === \App\Enums\ConsentPurpose::CompetencyTwin, 'backend.partials.data-process')
 @includeWhen($consent->purpose === \App\Enums\ConsentPurpose::CompetencyTwin, 'backend.partials.assessment-process')
 @php
-    $next     = $consent->replacement();
-    $allowed  = $consent->scopes->where('is_allowed', true);
-    $labels   = collect(\App\Enums\DataCategory::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()]);
-    $twin     = $consent->purpose === \App\Enums\ConsentPurpose::CompetencyTwin;
-    $back     = $twin ? route('backend.people.index') : route('backend.paper-consents.index', ['purpose' => $consent->purpose->value]);
-    $rows     = [
-        'Số định danh'        => $consent->allows(\App\Enums\DataCategory::NationalId) ? $consent->person->identifiers->first()?->masked() : 'Không còn được dùng',
-        'Tổ chức'             => $consent->organization->name,
-        'Mục đích'            => $consent->purpose->label(),
-        'Căn cứ'              => $consent->legal_basis->label(),
-        'Bản điều khoản'      => $consent->policy_version,
-        'Ngày ký'             => $consent->granted_at->format('d/m/Y'),
-        'Hết hạn'             => $consent->expires_at?->format('d/m/Y') ?? 'Không thời hạn',
-        'Người ghi nhận'      => trim(($consent->recorder?->name ?? 'Không rõ') . ', ' . $consent->created_at?->format('H:i d/m/Y'), ', '),
-    ];
-    if ($twin) {
-        unset($rows['Số định danh']); // phiếu này không cho dùng số định danh
-    }
+    use App\Enums\ConsentPurpose;
+    use App\Enums\DataCategory;
+    use App\Enums\LegalBasis;
+
+    $next      = $consent->replacement();
+    $allowed   = $consent->scopes->where('is_allowed', true);
+    $labels    = collect(DataCategory::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()]);
+    $twin      = $consent->purpose === ConsentPurpose::CompetencyTwin;
+    $back      = $twin ? route('backend.people.index') : route('backend.paper-consents.index', ['purpose' => $consent->purpose->value]);
+    $byConsent = $consent->legal_basis === LegalBasis::Consent;
+    $twinForm  = $consent->person->consents->first(fn ($other) => $other->purpose === ConsentPurpose::CompetencyTwin && $other->organization_id === $consent->organization_id && $other->isActive());
+    $mayJoin   = ! $isMember && ! $twin && $consent->isActive() && $consent->person->user_id === null;
+    $rows      = array_filter([
+        'Đơn vị'         => $consent->organization->name,
+        'Dùng để'        => $consent->purpose->label(),
+        'Căn cứ'         => $byConsent ? null : $consent->legal_basis->label(),
+        'Hiệu lực'       => 'Từ ' . $consent->granted_at->format('d/m/Y') . ($consent->expires_at ? ' đến ' . $consent->expires_at->format('d/m/Y') : ', không thời hạn'),
+        'Bản điều khoản' => $consent->policy_version,
+        'Ghi nhận'       => implode(', ', array_filter([$consent->recorder?->name, $consent->created_at?->format('H:i d/m/Y')])),
+    ]);
 @endphp
 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
     <div>
@@ -33,7 +35,7 @@
     </div>
     <div class="flex flex-wrap gap-2">
         <a href="{{ $back }}" class="btn btn-ghost btn-sm">Về danh sách</a>
-        @if ($consent->isActive() && $consent->legal_basis === \App\Enums\LegalBasis::Consent)<button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('withdraw').showModal()">Rút lại đồng ý</button>@endif
+        @if ($consent->isActive() && $byConsent)<button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('withdraw').showModal()">Rút lại đồng ý</button>@endif
         @if ($mayEnter)<a href="{{ route('backend.labor-profiles.create', ['consent' => $consent->id, 'period' => $period->id]) }}" class="btn btn-primary btn-sm">Nhập hồ sơ</a>@endif
     </div>
 </div>
@@ -42,81 +44,86 @@
 <div class="alert alert-error py-3 px-4 mb-4 text-sm">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
 @endif
 
-<div class="grid gap-4 lg:grid-cols-2 items-start">
-    <div class="grid gap-4">
-    <section class="card bg-base-100 border border-base-200 p-5">
-        <h2 class="font-semibold mb-3">Thông tin phiếu</h2>
-        <dl class="grid grid-cols-[9rem_1fr] gap-x-4 gap-y-2 text-sm">
-            @foreach ($rows as $label => $value)<dt class="text-base-content/70">{{ $label }}</dt><dd class="wrap-anywhere">{{ $value }}</dd>@endforeach
-        </dl>
-    </section>
+<div class="grid gap-4 lg:grid-cols-3 items-start">
+    <div class="grid gap-4 lg:col-span-2">
+        <section class="card bg-base-100 border border-base-200 p-5">
+            <h2 class="font-semibold mb-1">Dữ liệu được dùng</h2>
+            <ul class="text-sm divide-y divide-base-200">
+                @foreach ($consent->purpose->categories() as $category)
+                @php($scope = $consent->scopes->firstWhere('data_category', $category))
+                <li class="flex items-center justify-between gap-3 py-2.5"><span>{{ $category->label() }}@if ($category === DataCategory::NationalId && $consent->allows($category)) <span class="text-base-content/70 tabular-nums">{{ $consent->person->identifiers->first()?->masked() }}</span>@endif</span>
+                    @if ($consent->allows($category))<span class="badge badge-sm badge-success">Được dùng</span>
+                    @else<span class="text-base-content/70">{{ $scope ? ($scope->is_allowed ? 'Hết hiệu lực' : 'Đã rút ' . $scope->updated_at->format('d/m/Y')) : 'Không đồng ý' }}</span>@endif</li>
+                @endforeach
+            </ul>
+        </section>
 
-    @if ($consent->purpose === \App\Enums\ConsentPurpose::LaborStatistics)
-    <section class="card bg-base-100 border border-base-200 p-5">
-        <h2 class="font-semibold mb-3">Hồ sơ lao động</h2>
-        @if ($profiles === null)<p class="text-sm text-base-content/70">{{ auth()->user()->can('labor.view') ? 'Không xem được, vì phiếu này không còn cho dùng thông tin lao động.' : 'Bạn chưa được cấp quyền xem hồ sơ lao động.' }}</p>
-        @elseif ($profiles->isEmpty())<p class="text-sm text-base-content/70">Chưa có hồ sơ ở kỳ nào.</p>
-        @else
-        <ul class="text-sm divide-y divide-base-200">
-            @foreach ($profiles as $profile)<li class="flex items-center justify-between gap-3 py-2"><span>{{ $profile->period->name }}</span><a href="{{ route('backend.labor-profiles.show', $profile) }}" class="link shrink-0">Xem hồ sơ</a></li>@endforeach
-        </ul>
-        @endif
-    </section>
-    @endif
-
-    <section class="card bg-base-100 border border-base-200 p-5">
-        <h2 class="font-semibold mb-3">Thuộc đơn vị và Bản sao số</h2>
-        @if ($isMember)
-        <p class="text-sm">Đang thuộc {{ $consent->organization->name }}.</p>
-        @if ($consent->purpose === \App\Enums\ConsentPurpose::LaborStatistics)
-        <p class="mt-3"><a href="{{ route('backend.paper-consents.create-twin', ['person' => $consent->person_id, 'organization_id' => $consent->organization_id]) }}" class="btn btn-outline btn-sm">Ghi phiếu Bản sao số</a></p>
-        @endif
-        @elseif (! $twin && $consent->isActive() && $consent->person->user_id === null)
-        <p class="text-sm text-base-content/70 mb-3">Chưa thuộc {{ $consent->organization->name }}. Chỉ thêm khi đơn vị đã xác nhận bằng giấy.</p>
-        <form method="POST" action="{{ route('backend.paper-consents.add-member', $consent) }}" class="grid gap-3">@csrf
-            <label class="flex flex-col"><span class="text-xs font-medium mb-1">Mã giấy xác nhận của đơn vị</span><input name="reference" required maxlength="255" class="input input-bordered input-sm w-full"></label>
-            <div class="flex flex-col"><label for="position_id" class="text-xs font-medium mb-1">Vị trí việc làm (nếu có)</label>
-                <select id="position_id" name="position_id" class="select select-bordered select-sm w-full ts-init"><option value="">Chưa xác định</option>
-                    @foreach ($positions as $position)<option value="{{ $position->id }}">{{ $position->name }}</option>@endforeach</select></div>
-            <div class="text-right"><button class="btn btn-outline btn-sm">Thêm vào đơn vị</button></div>
-        </form>
-        @else
-        <p class="text-sm text-base-content/70">Không thuộc {{ $consent->organization->name }}.</p>
-        @endif
-    </section>
+        <section class="card bg-base-100 border border-base-200 p-5">
+            <h2 class="font-semibold mb-1">Hồ sơ và đơn vị</h2>
+            <dl class="text-sm divide-y divide-base-200">
+                @unless ($twin)
+                <div class="grid sm:grid-cols-[9rem_1fr] gap-x-4 gap-y-1 py-2.5"><dt class="text-base-content/70">Hồ sơ lao động</dt>
+                    <dd class="min-w-0">@if ($profiles === null)<span class="text-base-content/70">{{ auth()->user()->can('labor.view') ? 'Phiếu không còn cho dùng thông tin lao động' : 'Bạn chưa có quyền xem' }}</span>
+                        @elseif ($profiles->isEmpty())<span class="text-base-content/70">Chưa có</span>
+                        @else<ul class="grid gap-1">@foreach ($profiles as $profile)<li><a href="{{ route('backend.labor-profiles.show', $profile) }}" class="link">{{ $profile->period->name }}</a></li>@endforeach</ul>@endif</dd></div>
+                @endunless
+                <div class="grid sm:grid-cols-[9rem_1fr] gap-x-4 gap-y-1 py-2.5"><dt class="text-base-content/70">Thuộc đơn vị</dt>
+                    <dd class="flex flex-wrap items-center justify-between gap-2"><span>{{ $isMember ? 'Đã thuộc' : 'Chưa thuộc' }} {{ $consent->organization->name }}</span>
+                        @if ($mayJoin)<button type="button" class="btn btn-outline btn-xs" onclick="document.getElementById('join').showModal()">Thêm vào đơn vị</button>@endif</dd></div>
+                @if (! $twin && $isMember)
+                <div class="grid sm:grid-cols-[9rem_1fr] gap-x-4 gap-y-1 py-2.5"><dt class="text-base-content/70">Bản sao số</dt>
+                    <dd class="flex flex-wrap items-center justify-between gap-2">@if ($twinForm)<a href="{{ route('backend.paper-consents.show', $twinForm) }}" class="link">Đã đồng ý, phiếu {{ $twinForm->proof_reference }}</a>
+                        @else<span>Chưa có phiếu đồng ý</span><a href="{{ route('backend.paper-consents.create-twin', ['person' => $consent->person_id, 'organization_id' => $consent->organization_id]) }}" class="btn btn-outline btn-xs">Ghi phiếu Bản sao số</a>@endif</dd></div>
+                @endif
+            </dl>
+        </section>
     </div>
-    <div class="grid gap-4">
-    <section class="card bg-base-100 border border-base-200 p-5">
-        <h2 class="font-semibold mb-3">Dữ liệu được đồng ý cho dùng</h2>
-        <ul class="text-sm divide-y divide-base-200">
-            @foreach ($consent->purpose->categories() as $category)
-            @php($scope = $consent->scopes->firstWhere('data_category', $category))
-            <li class="flex items-center justify-between gap-3 py-2"><span>{{ $category->label() }}</span>
-                @if ($consent->allows($category))<span class="badge badge-sm badge-success">Được dùng</span>
-                @else<span class="text-base-content/70">{{ $scope ? ($scope->is_allowed ? 'Hết hiệu lực' : 'Đã rút ' . $scope->updated_at->format('d/m/Y')) : 'Không đồng ý' }}</span>@endif</li>
-            @endforeach
-        </ul>
-    </section>
 
-    <section class="card bg-base-100 border border-base-200 p-5">
-        <h2 class="font-semibold mb-3">Lịch sử đồng ý</h2>
-        <ul class="text-sm divide-y divide-base-200">
-            <li class="py-2">{{ $consent->granted_at->format('d/m/Y') }}: ký phiếu {{ $consent->proof_reference }}</li>
-            @foreach ($withdrawals as $log)
-            @php($parts = $log->context_map)
-            <li class="py-2">{{ $log->created_at->format('d/m/Y') }}: rút lại {{ ($parts['categories'] ?? 'all') === 'all' ? 'toàn bộ' : mb_strtolower(collect(explode(',', $parts['categories']))->map(fn ($key) => $labels[$key] ?? $key)->join(', ')) }}{{ empty($parts['reference']) ? '' : ', phiếu yêu cầu ' . $parts['reference'] }}{{ $log->causer ? ', ' . $log->causer->name . ' ghi nhận' : '' }}</li>
-            @endforeach
-            @if ($next)<li class="py-2">{{ $next->granted_at->format('d/m/Y') }}: thay bằng phiếu {{ $next->proof_reference }}</li>@endif
-        </ul>
-        @if ($others->isNotEmpty())
-        <h3 class="text-sm font-medium mt-3 mb-1">Phiếu khác của người này</h3>
-        <ul class="text-sm divide-y divide-base-200">
-            @foreach ($others as $other)<li class="flex items-center justify-between gap-3 py-2"><a href="{{ route('backend.paper-consents.show', $other) }}" class="link">{{ $other->proof_reference }}</a><span class="flex items-center gap-2">Ký {{ $other->granted_at->format('d/m/Y') }} @include('backend.paper-consents._status', ['consent' => $other])</span></li>@endforeach
-        </ul>
+    <div class="grid gap-4">
+        <section class="card bg-base-100 border border-base-200 p-5">
+            <h2 class="font-semibold mb-3">Thông tin phiếu</h2>
+            <dl class="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-2 text-sm">
+                @foreach ($rows as $label => $value)<dt class="text-base-content/70">{{ $label }}</dt><dd class="wrap-anywhere">{{ $value }}</dd>@endforeach
+            </dl>
+        </section>
+
+        @if ($withdrawals->isNotEmpty() || $next)
+        <section class="card bg-base-100 border border-base-200 p-5">
+            <h2 class="font-semibold mb-1">Thay đổi</h2>
+            <ul class="text-sm divide-y divide-base-200">
+                @foreach ($withdrawals as $log)
+                @php($parts = $log->context_map)
+                <li class="py-2">{{ $log->created_at->format('d/m/Y') }}: rút lại {{ ($parts['categories'] ?? 'all') === 'all' ? 'toàn bộ' : mb_strtolower(collect(explode(',', $parts['categories']))->map(fn ($key) => $labels[$key] ?? $key)->join(', ')) }}{{ empty($parts['reference']) ? '' : ', phiếu yêu cầu ' . $parts['reference'] }}{{ $log->causer ? ', ' . $log->causer->name . ' ghi nhận' : '' }}</li>
+                @endforeach
+                @if ($next)<li class="py-2">{{ $next->granted_at->format('d/m/Y') }}: thay bằng phiếu {{ $next->proof_reference }}</li>@endif
+            </ul>
+        </section>
         @endif
-    </section>
+
+        @if ($others->isNotEmpty())
+        <section class="card bg-base-100 border border-base-200 p-5">
+            <h2 class="font-semibold mb-1">Phiếu khác của người này</h2>
+            <ul class="text-sm divide-y divide-base-200">
+                @foreach ($others as $other)<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span><a href="{{ route('backend.paper-consents.show', $other) }}" class="link">{{ $other->proof_reference }}</a> <span class="text-base-content/70">{{ $other->granted_at->format('d/m/Y') }}</span></span>@include('backend.paper-consents._status', ['consent' => $other])</li>@endforeach
+            </ul>
+        </section>
+        @endif
     </div>
 </div>
+
+@if ($mayJoin)
+<dialog id="join" class="modal" aria-labelledby="join-title">
+    <form method="POST" action="{{ route('backend.paper-consents.add-member', $consent) }}" class="modal-box max-w-sm overflow-visible">@csrf
+        <h3 id="join-title" class="font-semibold text-lg">Thêm vào đơn vị</h3>
+        <p class="text-sm mt-1">Chỉ thêm khi {{ $consent->organization->name }} đã xác nhận bằng giấy.</p>
+        <label class="flex flex-col mt-3"><span class="text-xs font-medium mb-1">Mã giấy xác nhận của đơn vị</span><input name="reference" required maxlength="255" class="input input-bordered input-sm w-full"></label>
+        <div class="flex flex-col mt-3"><label for="position_id" class="text-xs font-medium mb-1">Vị trí việc làm (nếu có)</label>
+            <select id="position_id" name="position_id" class="select select-bordered select-sm w-full ts-init"><option value="">Chưa xác định</option>
+                @foreach ($positions as $position)<option value="{{ $position->id }}">{{ $position->name }}</option>@endforeach</select></div>
+        <div class="modal-action mt-4"><button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('dialog').close()">Hủy</button><button class="btn btn-primary btn-sm">Thêm</button></div>
+    </form>
+</dialog>
+@endif
 
 @if ($consent->isActive() && $consent->legal_basis === \App\Enums\LegalBasis::Consent)
 <dialog id="withdraw" class="modal" aria-labelledby="withdraw-title">
