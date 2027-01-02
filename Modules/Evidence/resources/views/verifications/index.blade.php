@@ -2,6 +2,7 @@
 @section('title', 'Hàng chờ xác minh minh chứng')
 
 @section('content')
+@include('backend.partials.assessment-process')
 <div class="mb-4">
     <h1 class="text-2xl font-bold text-base-content">Hàng chờ xác minh</h1>
     <p class="text-sm text-base-content/70 mt-0.5">{{ $evidences->total() }} minh chứng đang chờ, bản nộp trước đứng trước. Mở từng minh chứng để xem tệp, tiêu chí và ra quyết định.</p>

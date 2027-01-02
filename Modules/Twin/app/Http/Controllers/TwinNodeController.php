@@ -8,7 +8,6 @@ use App\Models\Person;
 use App\Shared\Tenancy\Models\Organization;
 use App\Support\AreaScope;
 use App\Support\TwinConsent;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
@@ -53,7 +52,7 @@ class TwinNodeController extends Controller
         // Chuỗi rỗng = không khớp gì: null nghĩa là không giới hạn.
         $organizationId = $canViewAll ? ($cycle?->organization_id ?? ($filter('organization_id') ?: null)) : (string) $request->user()->organization_id;
 
-        $people = TwinOverview::people($this->visibleIn($organizationId)
+        $people = TwinOverview::people(TwinStateNode::query()->visibleIn($organizationId)
             ->when($cycle, fn ($q) => $q->whereIn('twin_state_nodes.person_id', $cycle->personIds())));
 
         $search = Str::lower(Str::ascii($filter('q')));
@@ -81,13 +80,6 @@ class TwinNodeController extends Controller
         ]);
     }
 
-    /** Kết quả chính thức, còn đồng ý, của người đang thuộc đơn vị; null là mọi đơn vị. */
-    private function visibleIn(?string $organizationId): Builder
-    {
-        return TwinStateNode::query()->official()->consented()
-            ->when($organizationId !== null, fn ($q) => $q->where('twin_state_nodes.organization_id', $organizationId)->whereHas('person', fn ($p) => $p->activeIn($organizationId)));
-    }
-
     /** Một năng lực của một người, đặt cạnh các năng lực khác của người đó. */
     public function show(Request $request, TwinStateNode $node, GetTwinNodeTimelineHandler $timeline)
     {
@@ -106,7 +98,7 @@ class TwinNodeController extends Controller
         $guide     = collect(SubmissionGuide::for($group, [$node->organization_id])['profiles'])->flatMap(fn (array $p) => $p['competencies'])->flatMap(fn (array $c) => $c['criteria']);
 
         return view('twin::nodes.show', [
-            'colleagues'    => ! $isSubject && $user->can('viewAny', TwinStateNode::class) ? TwinOverview::people($this->visibleIn($node->organization_id)) : collect(),
+            'colleagues'    => ! $isSubject && $user->can('viewAny', TwinStateNode::class) ? TwinOverview::people(TwinStateNode::query()->visibleIn($node->organization_id)) : collect(),
             'maySubmit'     => $maySubmit,
             'suggestions'   => $guide->pluck('suggestions', 'id'),
             'node'          => $node,

@@ -48,6 +48,12 @@ class TwinStateNode extends Model
         TwinConsent::limit($query, 'twin_state_nodes.person_id', 'twin_state_nodes.organization_id');
     }
 
+    /** Kết quả chính thức, còn đồng ý, của người đang thuộc đơn vị; null là mọi đơn vị. */
+    public function scopeVisibleIn(Builder $query, ?string $organizationId): void
+    {
+        $query->official()->consented()->when($organizationId !== null, fn ($q) => $q->where('twin_state_nodes.organization_id', $organizationId)->whereHas('person', fn ($p) => $p->activeIn($organizationId)));
+    }
+
     public function hasConsent(): bool
     {
         return TwinConsent::allows($this->person_id, $this->organization_id);

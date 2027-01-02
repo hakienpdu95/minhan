@@ -2,6 +2,7 @@
 @section('title', 'Minh chứng')
 
 @section('content')
+@include('backend.partials.assessment-process')
 <div x-data="evidenceListPage({{ Js::from([
     'apiUrl'               => route('backend.api.evidences'),
     'intakeStatuses'       => $intakeStatuses,

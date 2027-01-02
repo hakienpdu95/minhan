@@ -2,6 +2,7 @@
 @section('title', 'Bản sao số năng lực')
 
 @section('content')
+@include('backend.partials.assessment-process')
 @php($link = fn (array $change) => route('backend.twin.nodes.index', array_filter([...request()->only('q', 'organization_id', 'cycle', 'group', 'size', 'sort', 'dir'), ...$change])))
 
 <div class="mb-4">

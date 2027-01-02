@@ -18,17 +18,7 @@
         @if ($flowPeriod->status !== \App\Enums\ReportingPeriodStatus::Draft)<span class="text-base-content/70">Chỉ xem, không sửa được số liệu</span>@endif
     </div>
     @endif
-    <ol class="flex overflow-x-auto p-2 text-sm" x-data x-init="$el.scrollLeft = ($el.querySelector('[aria-current]')?.offsetLeft ?? 0) - $el.offsetLeft - 40">
-        @foreach ($flow->steps(auth()->user(), $flowPeriod) as $step)
-        <li class="flex-1 min-w-32 shrink-0">
-            <{{ $step['url'] ? 'a' : 'span' }} @if ($step['url']) href="{{ $step['url'] }}" @else title="Bước này do vai trò khác thực hiện" @endif @if ($step['active']) aria-current="step" @endif
-                class="block h-full rounded-lg px-2 py-1.5 {{ $step['active'] ? 'bg-primary/10' : ($step['url'] ? 'hover:bg-base-200' : '') }}">
-                <span class="block {{ $step['active'] ? 'font-medium text-primary' : ($step['url'] ? 'font-medium' : 'text-base-content/60') }}">{{ $loop->iteration }}. {{ $step['label'] }}</span>
-                @if ($step['hint'])<span class="flex items-baseline gap-1.5 text-xs text-base-content/70">@if ($step['todo'])<span class="size-2 shrink-0 rounded-full bg-warning" title="Còn việc"></span>@endif{{ $step['hint'] }}</span>@endif
-            </{{ $step['url'] ? 'a' : 'span' }}>
-        </li>
-        @endforeach
-    </ol>
+    <x-process-steps :steps="$flow->steps(auth()->user(), $flowPeriod)" />
 </section>
 
 {{-- Mọi trang trong quy trình đều có ô chọn tìm được và ô chọn ngày. --}}

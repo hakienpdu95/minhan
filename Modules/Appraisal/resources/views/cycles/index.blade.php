@@ -2,6 +2,7 @@
 @section('title', 'Đợt đánh giá năng lực')
 
 @section('content')
+@include('backend.partials.assessment-process')
 <div x-data="appraisalCycleList({{ Js::from(route('backend.api.appraisal-cycles')) }})">
 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
     <div class="max-w-3xl">

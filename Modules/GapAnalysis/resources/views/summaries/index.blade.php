@@ -2,6 +2,7 @@
 @section('title', 'Tổng hợp khoảng cách')
 
 @section('content')
+@include('backend.partials.assessment-process')
 @php use Illuminate\Support\Str; @endphp
 <div class="mb-4">
     <h1 class="text-2xl font-bold text-base-content">Tổng hợp khoảng cách</h1>
