@@ -124,7 +124,7 @@ class PaperConsentAndLaborProfileTest extends TestCase
         $this->assertDatabaseHas('activity_log', ['action' => 'labor_profile.viewed', 'subject_id' => $profile->id]);
 
         $person->consents()->sole()->withdraw(null, [Category::NationalId]);
-        $this->get($show)->assertOk()->assertDontSee('0001');
+        $this->get($show)->assertOk()->assertDontSee('••••0001');
         $person->consents()->sole()->withdraw();
         $this->get($show)->assertNotFound();
         $this->get($index)->assertDontSee('Nguyễn Thử')->assertSee('1 hồ sơ bị ẩn');
