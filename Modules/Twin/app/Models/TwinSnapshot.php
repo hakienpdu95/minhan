@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\CompetencyFramework\Enums\ProficiencyScale;
 use Modules\CompetencyFramework\Models\CompetencyFramework;
 use Modules\CompetencyFramework\Models\FrameworkCompetency;
 use Modules\CompetencyFramework\Models\ProficiencyLevel;
@@ -102,7 +103,7 @@ class TwinSnapshot extends Model
         return $this->belongsTo(ProficiencyLevel::class);
     }
 
-    /** Cấp đạt được. 0 = đã chấm và chưa đạt L1; null = chưa đủ dữ liệu để chấm. Hai trường hợp không được gộp. */
+    /** Cấp đạt được. 0 = đã chấm và chưa đạt cấp nào; null = chưa đủ dữ liệu để chấm. Hai trường hợp không được gộp. */
     public function levelValue(): ?int
     {
         return self::levelOf($this->proficiencyLevel?->level_value, $this->numeric_score);
@@ -115,11 +116,7 @@ class TwinSnapshot extends Model
 
     public function levelLabel(): string
     {
-        return match ($this->levelValue()) {
-            null    => 'Chưa đủ dữ liệu',
-            0       => 'Chưa đạt L1',
-            default => $this->proficiencyLevel->level_code,
-        };
+        return ProficiencyScale::text($this->levelValue());
     }
 
     /** Thang cấp độ của đúng phiên bản khung đã dùng để chấm, kèm tiêu chí từng cấp. @return Collection<int, ProficiencyLevel> */

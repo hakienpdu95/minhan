@@ -143,7 +143,7 @@ class SeedUpskilling extends Command
     /** @return list<Person> */
     private function people(Organization $enterprise, CompetencyFramework $framework, RoleProfile $profile, Collection $standards, User $manager): array
     {
-        $cycle   = AppraisalCycle::create(['organization_id' => $enterprise->id, 'name' => 'Đợt mẫu T0, vị trí kho', 'start_date' => today()->subDays(20), 'end_date' => today()->addDays(10), 'status' => 'active']);
+        $cycle   = AppraisalCycle::create(['organization_id' => $enterprise->id, 'name' => 'Đợt mẫu lần 1, vị trí kho', 'start_date' => today()->subDays(20), 'end_date' => today()->addDays(10), 'status' => 'active']);
         $targets = $profile->competencies()->with('competency')->get()->mapWithKeys(fn ($row) => [substr($row->competency->code, 4) => $row->target_level])->all();
         $people  = [];
         foreach (self::LEVELS as $index => $level) {
@@ -235,7 +235,7 @@ class SeedUpskilling extends Command
         DB::table('gap_summaries')->where('organization_id', $enterprise)->delete();
         $this->deleteResults($people);
         $since && $this->restoreAnalyses($enterprise, $since);
-        AppraisalCycle::where('organization_id', $enterprise)->where('name', 'Đợt mẫu T0, vị trí kho')->whereDoesntHave('assignments')->forceDelete();
+        AppraisalCycle::where('organization_id', $enterprise)->where('name', 'Đợt mẫu lần 1, vị trí kho')->whereDoesntHave('assignments')->forceDelete();
 
         DB::table('training_offerings')->whereIn('organization_id', $centers)->delete();
         DB::table('consents')->whereIn('person_id', $people)->delete();

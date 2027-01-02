@@ -66,16 +66,16 @@ class TwinOverviewTest extends TestCase
     {
         $this->as('quan-ly-1');
         $this->get(route('backend.twin.nodes.show', $this->node('P05', 'LOI-01')))->assertOk()
-            ->assertSee('còn thiếu')->assertSee('Vị trí cần')->assertSee('Cần làm được ở L')->assertSee('Vì sao có kết quả này')
+            ->assertSee('còn thiếu')->assertSee('Vị trí cần')->assertSee('Cần làm được ở cấp')->assertSee('Vì sao có kết quả này')
             ->assertSee(route('backend.twin.nodes.show', $this->node('P05', 'LOI-02')))->assertDontSee('Kiểm tra bản ghi');
         $this->get(route('backend.twin.nodes.show', $this->node('P16', 'LOI-02')))->assertOk()->assertSee('không còn hiệu lực')->assertSee('chấm lại');
         $this->get(route('backend.twin.nodes.show', $this->node('P08', 'LOI-03')))->assertOk()->assertSee('Chưa đủ dữ liệu để xếp cấp');
-        $this->get(route('backend.twin.nodes.show', $this->node('P02', 'LOI-01')))->assertOk()->assertSee('Chi tiết bản T0')->assertSee('Chi tiết bản T1');
+        $this->get(route('backend.twin.nodes.show', $this->node('P02', 'LOI-01')))->assertOk()->assertSee('Chi tiết kết quả lần 1')->assertSee('Chi tiết kết quả lần 2');
     }
 
     public function test_next_steps_lead_to_prefilled_forms(): void
     {
-        $page = $this->as('P11')->get(route('backend.twin.nodes.show', $this->node('P11', 'LOI-03')))->assertOk()->assertSee('Đang làm được ở L3')
+        $page = $this->as('P11')->get(route('backend.twin.nodes.show', $this->node('P11', 'LOI-03')))->assertOk()->assertSee('Đang làm được ở cấp Thành thạo (3/5)')
             ->assertSee('Tự đánh giá cao hơn kết quả 2 điểm')->assertDontSee('Tổng hợp để đặt lớp')->assertDontSee('Xem người khác trong đơn vị');
         $url = route('backend.evidences.create', ['criterion_id' => $this->criterion('LOI-03', 4)]);
         $page->assertSee($url);

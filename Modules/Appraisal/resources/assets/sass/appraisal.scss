@@ -1,4 +1,4 @@
 @use 'tom-select';
 @use 'list-table' as *;
 
-.cycle-people { @include list-table; }
+.cycle-people, .twin-people { @include list-table; }

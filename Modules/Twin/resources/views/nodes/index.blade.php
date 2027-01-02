@@ -2,6 +2,7 @@
 @section('title', 'Bản sao số năng lực')
 
 @section('content')
+@php($level = \Modules\CompetencyFramework\Enums\ProficiencyScale::class)
 @include('backend.partials.assessment-process')
 @php($link = fn (array $change) => route('backend.twin.nodes.index', array_filter([...request()->only('q', 'organization_id', 'cycle', 'group', 'size', 'sort', 'dir'), ...$change])))
 
@@ -48,7 +49,7 @@
         @endif
         <button class="btn btn-sm">Tìm</button>
     </form>
-    <div class="overflow-x-auto border-t border-base-200 tabulator-daisy" data-list-holder>
+    <div class="overflow-x-auto border-t border-base-200 tabulator-daisy twin-people" data-list-holder>
         <table class="table table-sm" data-list-table data-page="{{ $people->currentPage() }}" data-last-page="{{ $people->lastPage() }}" data-total="{{ $people->total() }}" data-size="{{ $people->perPage() }}">
             <thead><tr>
                 <th data-sort="name" data-min="200" data-grow="2" data-rank="0">Người, vị trí</th>
@@ -59,7 +60,7 @@
             </tr></thead>
             <tbody>
                 @forelse ($people as $person)
-                @php($notes = $person->gaps->map(fn ($i) => "{$i->name}: {$i->label}, cần L{$i->target}")->concat($person->unclear->map(fn ($i) => "{$i->name}: " . Str::lcfirst($i->category?->label() ?? $i->label))))
+                @php($notes = $person->gaps->map(fn ($i) => "{$i->name}: {$i->label}, cần " . $level::text($i->target))->concat($person->unclear->map(fn ($i) => "{$i->name}: " . Str::lcfirst($i->category?->label() ?? $i->label))))
                 <tr>
                     <td><a href="{{ route('backend.twin.nodes.show', $person->firstNodeId) }}" class="font-semibold link link-hover">{{ $person->name }}</a>
                         <span class="block text-xs text-base-content/70">{{ $person->position ?? 'Chưa có hồ sơ vị trí' }}{{ $canViewAll ? ' · ' . $person->organization : '' }}</span></td>

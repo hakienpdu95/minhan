@@ -75,7 +75,7 @@ class PeriodReport
             $this->supplyDemand('Theo nhóm nghề', 'Cung – cầu theo nhóm nghề', 'Người đang tìm việc tính theo nghề họ muốn làm.', 'Nhóm nghề', $report['jobs'], true),
             ...($report['matches'] === null ? [] : [
                 $this->supplyDemand('Theo nghề', 'So khớp theo nghề', 'Chỉ gồm nghề đang có nhu cầu tuyển. So về số người, chưa xét trình độ hay năng lực.', 'Nghề', $report['matches'], false),
-                $this->section('Năng lực yêu cầu', 'Năng lực được yêu cầu', 'Một người cần tuyển có thể tính ở nhiều năng lực. "Nháp" là bộ chuẩn chưa được duyệt.', ['Năng lực', 'Số người cần tuyển', 'Yêu cầu từ L3'],
+                $this->section('Năng lực yêu cầu', 'Năng lực được yêu cầu', 'Một người cần tuyển có thể tính ở nhiều năng lực. "Nháp" là bộ chuẩn chưa được duyệt.', ['Năng lực', 'Số người cần tuyển', 'Yêu cầu từ cấp Thành thạo'],
                     array_map(fn ($row) => [$row['name'], $row['needed'], $row['advanced']], $report['skills'])),
             ]),
             ...$this->trainingSections($report),

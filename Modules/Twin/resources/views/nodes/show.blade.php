@@ -28,9 +28,9 @@
         $current === null                       => 'Chưa có kết quả.',
         $item?->category === GapCategory::Expired => "Kết quả đang ghi là {$current->levelLabel()}, nhưng minh chứng dùng để chấm không còn hiệu lực.",
         $level === null                         => 'Chưa đủ dữ liệu để xếp cấp.',
-        $target === null                        => ($level === 0 ? 'Chưa đạt L1.' : "Đang ở cấp {$current->levelLabel()}.") . ($item ? ' Vị trí hiện tại không bắt buộc năng lực này.' : ''),
-        $level >= $target                       => "Đang ở cấp {$current->levelLabel()}, đáp ứng mức L{$target} vị trí cần.",
-        default                                 => ($level === 0 ? 'Chưa đạt L1' : "Đang ở cấp {$current->levelLabel()}") . ", vị trí cần L{$target}: còn thiếu " . ($target - $level) . ' cấp.',
+        $target === null                        => ($level === 0 ? 'Chưa đạt cấp nào.' : "Đang ở cấp {$current->levelLabel()}.") . ($item ? ' Vị trí hiện tại không bắt buộc năng lực này.' : ''),
+        $level >= $target                       => "Đang ở cấp {$current->levelLabel()}, đáp ứng yêu cầu của vị trí (" . TwinOverview::levelLabel($target) . ').',
+        default                                 => ($level === 0 ? 'Chưa đạt cấp nào' : "Đang ở cấp {$current->levelLabel()}") . ', vị trí cần ' . TwinOverview::levelLabel($target) . ': còn thiếu ' . ($target - $level) . ' cấp.',
     };
     $expired  = $item?->category === GapCategory::Expired;
     $aim      = $lacking->first()?->criteria->first(); // tiêu chí của cấp kế tiếp
@@ -45,7 +45,7 @@
         $expired => [['Nộp minh chứng thay thế', 'Bản cũ đã hết hạn, bị thu hồi hoặc bị bác bỏ.', $submit, 'Nộp minh chứng'], $rescore],
         $current === null || $level === null => [['Bổ sung minh chứng', 'Người chấm chưa đủ căn cứ để xếp cấp.', $submit, 'Nộp minh chứng'], $rescore],
         $lacking->isNotEmpty() => [
-            ['Rèn luyện để làm được các việc của ' . $lacking->first()->level_code, $training ? 'Gộp với những người cùng thiếu để đặt lớp.' : null, $training, 'Tổng hợp để đặt lớp'],
+            ['Rèn luyện để làm được các việc của cấp ' . $lacking->first()->label(), $training ? 'Gộp với những người cùng thiếu để đặt lớp.' : null, $training, 'Tổng hợp để đặt lớp'],
             ['Nộp minh chứng đã làm được', $advice ? "Ví dụ: {$advice[0]}." : null, $submit, 'Nộp minh chứng'],
             $rescore,
         ],
@@ -113,7 +113,7 @@
                 @if ($row->nodeId)<a href="{{ route('backend.twin.nodes.show', $row->nodeId) }}" @if ($selected) aria-current="page" @endif class="block rounded-lg px-3 py-2 hover:bg-base-200 {{ $selected ? 'bg-base-200' : '' }}">@else<div class="px-3 py-2">@endif
                     <span class="block text-sm {{ $selected ? 'font-semibold' : '' }}">{{ $row->name }}</span>
                     @include('twin::nodes._ladder', ['level' => $row->level, 'target' => $row->target])
-                    <span class="block mt-0.5 text-xs text-base-content/70">{{ $row->category === GapCategory::Expired ? 'Cần chấm lại' : ($row->nodeId ? $row->label : 'Chưa có kết quả') }}{{ $row->target ? " · cần L{$row->target}" : '' }}</span>
+                    <span class="block mt-0.5 text-xs text-base-content/70">{{ $row->category === GapCategory::Expired ? 'Cần chấm lại' : ($row->nodeId ? $row->label : 'Chưa có kết quả') }}{{ $row->target ? ' · cần ' . TwinOverview::levelLabel($row->target) : '' }}</span>
                 @if ($row->nodeId)</a>@else</div>@endif
             </li>
             @endforeach
@@ -142,8 +142,8 @@
                 @php $tone = $level !== null && $step->level_value <= $level ? 'border-primary' : ($lacking->contains($step) ? 'border-warning' : 'border-base-300'); @endphp
                 <button type="button" @click="shown = {{ $step->level_value }}" :aria-pressed="shown === {{ $step->level_value }}" aria-pressed="{{ $shownLevel === $step->level_value ? 'true' : 'false' }}"
                     class="flex flex-col items-start text-left min-w-0 border-t-4 p-2 cursor-pointer hover:bg-base-200 aria-pressed:bg-base-200 {{ $tone }}">
-                    <span class="font-semibold">{{ $step->level_code }}</span>
-                    <span class="hidden sm:block text-xs text-base-content/70">{{ Str::limit(Str::before($step->general_behavior, ':'), 40) }}</span>
+                    <span class="font-semibold max-sm:text-xs">{{ Str::before($step->label(), ' (') }}</span>
+                    <span class="text-xs text-base-content/70">{{ $step->level_value }}/5</span>
                     @if ($step->level_value === $level)<span class="text-xs font-semibold mt-1">{{ $expired ? 'Đang ghi' : 'Hiện có' }}</span>@endif
                     @if ($step->level_value === $target)<span class="text-xs font-semibold mt-1">Vị trí cần</span>@endif
                 </button>
@@ -152,9 +152,9 @@
             @foreach ($levels as $step)
             <div x-show="shown === {{ $step->level_value }}" @if ($shownLevel !== $step->level_value) style="display: none" @endif class="rounded-lg bg-base-200 p-4 mt-1.5 text-sm">
                 <h3 class="font-semibold">{{ match (true) {
-                    $step->level_value === $level => ($expired ? 'Được ghi nhận ở ' : 'Đang làm được ở ') . $step->level_code,
-                    $lacking->contains($step)     => "Cần làm được ở {$step->level_code}",
-                    default                       => "Tiêu chí {$step->level_code}",
+                    $step->level_value === $level => ($expired ? 'Được ghi nhận ở cấp ' : 'Đang làm được ở cấp ') . $step->label(),
+                    $lacking->contains($step)     => "Cần làm được ở cấp {$step->label()}",
+                    default                       => "Tiêu chí cấp {$step->label()}",
                 } }}</h3>
                 @foreach ($step->criteria as $criterion)<x-criterion-text :text="$criterion->description" class="mt-1" />@endforeach
             </div>

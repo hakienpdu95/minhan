@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\CompetencyFramework\Enums\ProficiencyScale;
 
 /** Một năng lực trong đơn nâng cao: học từ cấp nào tới cấp nào, bao nhiêu người. */
 class TrainingOrderCompetency extends Model
@@ -37,7 +38,7 @@ class TrainingOrderCompetency extends Model
 
     public static function levelLabel(int $level): string
     {
-        return $level === 0 ? 'chưa đạt L1' : "L{$level}";
+        return $level === 0 ? 'chưa đạt cấp nào' : ProficiencyScale::text($level);
     }
 
     public function rangeLabel(): string

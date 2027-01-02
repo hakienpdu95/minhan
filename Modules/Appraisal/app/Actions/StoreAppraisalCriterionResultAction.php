@@ -42,7 +42,7 @@ class StoreAppraisalCriterionResultAction
             // Ghi vào tiêu chí L1 với điểm 0 và không gắn cấp độ: đã chấm và chưa đạt, khác hẳn "chưa đủ dữ liệu".
             $criterion = Criterion::with('proficiencyLevel.competencyVersion')->whereHas('proficiencyLevel', fn ($q) => $q
                 ->where('competency_version_id', $criterion->proficiencyLevel->competency_version_id)->where('level_value', 1))->orderBy('order_column')->orderBy('id')->first()
-                ?? throw new \DomainException('Năng lực này chưa có tiêu chí L1 nên chưa ghi được "Chưa đạt L1".');
+                ?? throw new \DomainException('Năng lực này chưa có tiêu chí cấp Nhận biết nên chưa ghi được "Chưa đạt cấp nào".');
         }
 
         $mappingIds = array_values(array_filter($data->mapping_ids));

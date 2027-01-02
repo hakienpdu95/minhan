@@ -15,7 +15,7 @@
         'at_min_below_target' => ['Đạt tối thiểu', fn (array $row, int $level) => $level >= $row['min_level'] && $level < $row['target_level']],
         'meets_target'        => ['Đạt mục tiêu', fn (array $row, int $level) => $level >= $row['target_level']],
     ];
-    $levelName = fn (int $level) => $level === 0 ? 'Chưa đạt L1' : "L{$level}";
+    $levelName = fn (int $level) => \Modules\CompetencyFramework\Enums\ProficiencyScale::text($level);
     $rows      = collect($table['rows'])->sortByDesc(fn (array $row) => $row['needs'] ?? 0)->values();
     $lacking   = $rows->filter(fn (array $row) => $row['needs'] > 0);
     $left      = $quotas ? collect($quotas)->sum('left') : 0;
@@ -86,7 +86,7 @@
             @foreach ($rows as $row)
             <tr class="align-top">
                 <td class="min-w-56"><span class="{{ $row['needs'] === 0 ? '' : 'font-semibold' }}">{{ Str::after($row['competency'], ' – ') }}</span>
-                    <span class="block text-xs text-base-content/70">Tối thiểu L{{ $row['min_level'] }}, mục tiêu L{{ $row['target_level'] }}</span></td>
+                    <span class="block text-xs text-base-content/70">Tối thiểu {{ $levelName($row['min_level']) }}, mục tiêu {{ $levelName($row['target_level']) }}</span></td>
                 <td class="text-right tabular-nums text-base font-bold">@if ($row['needs'] === null)<span class="text-sm text-base-content/70 font-normal" title="Có ô thành phần bị ẩn">Ẩn</span>@else{{ $cell($row['needs']) }}@endif</td>
                 @if ($quotas)
                 @php $quota = $quotas[$row['competency_id']]; @endphp

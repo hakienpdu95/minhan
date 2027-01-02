@@ -88,7 +88,7 @@
 @include('backend.supply-demand._table', ['title' => 'So khớp theo nghề', 'column' => 'Nghề', 'rows' => $report['matches'], 'showEmployed' => false,
     'note' => 'Chỉ gồm nghề cấp 4 đang có nhu cầu tuyển. So về số người, chưa xét trình độ hay năng lực của người tìm việc.'])
 @include('backend.supply-demand._compare', ['title' => 'Năng lực được yêu cầu nhiều nhất', 'column' => 'Năng lực', 'rows' => array_slice($report['skills'], 0, 15), 'unknown' => '',
-    'series' => ['needed' => ['Số người cần tuyển', 'demand'], 'advanced' => ['Yêu cầu từ L3', 'graduates']],
+    'series' => ['needed' => ['Số người cần tuyển', 'demand'], 'advanced' => ['Yêu cầu từ cấp Thành thạo', 'graduates']],
     'note' => number_format($report['demand_with_skills'], 0, ',', '.') . '/' . number_format($report['demand'], 0, ',', '.') . ' người cần tuyển có khai năng lực yêu cầu. Một người có thể tính ở nhiều năng lực. "Nháp" là bộ chuẩn chưa được duyệt.'])
 @endif
 @if ($report['profile'] !== null)

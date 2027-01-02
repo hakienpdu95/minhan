@@ -49,6 +49,23 @@ final class CyclePeople
         })->sortBy(fn (object $person) => [$rank[$person->group], $person->name ?? ''])->values();
     }
 
+    /** Tình trạng của một người, cũng là việc cần làm tiếp. */
+    public static function standing(object $person): string
+    {
+        $late = $person->group === 'overdue';
+        $who  = fn () => $person->tasks->filter(fn (AppraisalAssignment $task) => $late ? $task->isOverdue() : $task->isOpen())->map(fn (AppraisalAssignment $task) => $task->assessor->full_name)->unique()->join(', ');
+
+        return match ($person->group) {
+            'waiting' => 'Xem và chốt ' . $person->tasks->where('form.status', Status::Submitted)->count() . ' phiếu đã nộp.',
+            'overdue' => "Nhắc {$who()} nộp phiếu đã quá hạn.",
+            'open'    => "Chờ {$who()} nộp phiếu.",
+            'gap'     => "Còn thiếu {$person->result->gaps->count()} năng lực bắt buộc của vị trí.",
+            'unclear' => $person->result->unclear->isEmpty() ? 'Có kết quả, chưa có yêu cầu của vị trí để so.' : "{$person->result->unclear->count()} năng lực chưa kết luận được.",
+            'met'     => 'Đáp ứng đủ năng lực bắt buộc của vị trí.',
+            default   => $person->closed ? 'Mới có phiếu tự đánh giá. Giao thêm quản lý hoặc chuyên gia chấm.' : 'Phiếu đã hủy, chưa có kết quả. Giao lại trong trang của đợt.',
+        };
+    }
+
     /** Người đã ẩn tên thì không tìm ra được. */
     public static function matches(object $person, string $term): bool
     {

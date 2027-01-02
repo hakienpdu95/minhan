@@ -178,7 +178,7 @@ class GapSummaryTest extends TestCase
 
     private function assignWorker(int $number): AppraisalForm
     {
-        $cycle = AppraisalCycle::where('organization_id', $this->unit()->id)->where('name', 'Đợt mẫu T1')->firstOrFail();
+        $cycle = AppraisalCycle::where('organization_id', $this->unit()->id)->where('name', 'Đợt mẫu lần 2')->firstOrFail();
 
         return app(StoreAppraisalAssignmentAction::class)->handle($cycle, new StoreAppraisalAssignmentData($this->worker($number)->id, $this->user('quan-ly-1')->person->id,
             $this->summary()->role_profile_id, 'manager', $this->summary()->framework_version_id, $cycle->end_date->format('Y-m-d')))->form->fresh();

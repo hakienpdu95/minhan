@@ -58,14 +58,14 @@ class CoreTwinSampleTest extends TestCase
         });
         $item = $analysis->items()->whereRelation('roleProfileCompetency.competency', 'code', 'MAU-LOI-01')->firstOrFail();
         $this->assertSame(['unmet', 3], [$item->getRawOriginal('gap_category'), (int) $item->numeric_gap]);
-        $this->as('quan-ly-1')->get(route('backend.twin.nodes.show', $this->node('P05', 'LOI-01')))->assertOk()->assertSee('Chưa đạt L1');
+        $this->as('quan-ly-1')->get(route('backend.twin.nodes.show', $this->node('P05', 'LOI-01')))->assertOk()->assertSee('Chưa đạt cấp nào');
     }
 
     public function test_self_assessment_alone_gives_no_level_and_keeps_the_old_result(): void
     {
         $this->assertSame([], $this->history('P17', 'LOI-01'));
         $this->assertSame(['insufficient_data'], array_values(array_unique($this->gaps('P17'))));
-        $cycle = AppraisalCycle::withoutGlobalScopes()->where('organization_id', $this->unit()->id)->where('name', 'Đợt mẫu T0')->firstOrFail();
+        $cycle = AppraisalCycle::withoutGlobalScopes()->where('organization_id', $this->unit()->id)->where('name', 'Đợt mẫu lần 1')->firstOrFail();
         $this->as('quan-ly-1')->get(route('backend.appraisal-cycles.subjects.show', [$cycle, $this->person('P17')]))->assertOk()->assertSee('Chờ quản lý hoặc chuyên gia chấm');
 
         // P01 đã có kết quả từ đợt trước: đợt sau chỉ tự đánh giá thì kết quả cũ còn nguyên.
@@ -117,6 +117,6 @@ class CoreTwinSampleTest extends TestCase
         $this->assertSame(3, RoleProfile::whereRelation('jobPosition', 'code', 'like', 'LOI-VT-%')->where('status', 'draft')->count());
 
         $form = $this->assign('P01', 'T1')->form;
-        $this->as('quan-ly-1')->get(route('backend.appraisal-forms.show', $form))->assertOk()->assertSee('Chưa đạt L1')->assertSee('Gợi ý minh chứng');
+        $this->as('quan-ly-1')->get(route('backend.appraisal-forms.show', $form))->assertOk()->assertSee('Chưa đạt cấp nào')->assertSee('Gợi ý minh chứng');
     }
 }

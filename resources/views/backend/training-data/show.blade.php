@@ -1,5 +1,6 @@
 @extends('layouts.backend')
 @php
+    $scale = \Modules\CompetencyFramework\Enums\ProficiencyScale::class;
     $offerings = $type === 'offerings';
     $name      = $offerings ? $record->academicMajor->name : $record->name;
 @endphp
@@ -122,7 +123,7 @@
                 @foreach ($taught as $row)
                 <li class="flex items-center justify-between gap-3 py-2">
                     <span>{{ $row->competency->code }} – {{ $row->competency->name }}<span class="block text-xs text-base-content/70">Khung {{ $row->framework->code }} {{ $row->framework->version }}</span></span>
-                    <span class="flex items-center gap-2 shrink-0">{{ $row->entry_level === 0 ? 'Chưa đạt L1' : "L{$row->entry_level}" }} → L{{ $row->exit_level }}
+                    <span class="flex items-center gap-2 shrink-0">{{ $scale::text($row->entry_level) }} → {{ $scale::text($row->exit_level) }}
                         @if ($standards !== null)<form method="POST" action="{{ route('backend.training-data.competencies.destroy', [$record, $row]) }}">@csrf @method('DELETE')<button class="btn btn-ghost btn-xs text-error">Xóa</button></form>@endif</span>
                 </li>
                 @endforeach
@@ -138,9 +139,9 @@
                         @foreach ($standards as $framework)<optgroup label="{{ $framework->code }} {{ $framework->version }}">@foreach ($framework->taught as $competency)<option value="{{ $framework->id }}:{{ $competency->id }}" @selected(old('standard') === "{$framework->id}:{$competency->id}")>{{ $competency->code }} – {{ $competency->name }}</option>@endforeach</optgroup>@endforeach
                     </select></label>
                 <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Nhận người từ cấp</span>
-                    <select name="entry_level" class="select select-bordered select-sm">@foreach (range(0, 4) as $level)<option value="{{ $level }}" @selected((int) old('entry_level', 0) === $level)>{{ $level === 0 ? 'Chưa đạt L1' : "L{$level}" }}</option>@endforeach</select></label>
+                    <select name="entry_level" class="select select-bordered select-sm">@foreach (range(0, 4) as $level)<option value="{{ $level }}" @selected((int) old('entry_level', 0) === $level)>{{ $scale::text($level) }}</option>@endforeach</select></label>
                 <label class="flex flex-col"><span class="label-text text-xs font-medium mb-1">Dạy tới cấp</span>
-                    <select name="exit_level" class="select select-bordered select-sm">@foreach (range(1, 5) as $level)<option value="{{ $level }}" @selected((int) old('exit_level', 3) === $level)>L{{ $level }}</option>@endforeach</select></label>
+                    <select name="exit_level" class="select select-bordered select-sm">@foreach (range(1, 5) as $level)<option value="{{ $level }}" @selected((int) old('exit_level', 3) === $level)>{{ $scale::text($level) }}</option>@endforeach</select></label>
                 <div class="sm:col-span-2 text-right"><button class="btn btn-outline btn-sm">Thêm năng lực</button></div>
             </form>
             @endif

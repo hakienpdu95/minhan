@@ -26,7 +26,7 @@
                 <tr>
                     <td class="font-medium">@if ($item->nodeId)<a href="{{ route('backend.twin.nodes.show', $item->nodeId) }}" class="link link-hover">{{ $item->name }}</a>@else{{ $item->name }}@endif</td>
                     <td>{{ $item->nodeId ? $item->label : 'Chưa có' }}</td>
-                    <td>{{ $item->target ? "L{$item->target}" : 'Không bắt buộc' }}</td>
+                    <td>{{ $item->target ? \Modules\CompetencyFramework\Enums\ProficiencyScale::text($item->target) : 'Không bắt buộc' }}</td>
                     <td>@include('twin::nodes._verdict')</td>
                     <td>{{ $item->previous ?? ($item->nodeId ? 'Lần đầu' : '') }}</td>
                     <td>{{ $item->nodeId ? \Modules\Twin\Support\TwinOverview::confidenceLabel($item->confidence) : '' }}</td>

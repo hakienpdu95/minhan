@@ -34,7 +34,7 @@ class UpskillingOrderTest extends TestCase
         $this->refuses('chỉ còn đặt được 6', fn () => $this->place('K1', ['LOI-01' => [0, 3, 7]]));
         $this->refuses('chỉ có 4 người đang ở khoảng cấp', fn () => $this->place('K3', ['LOI-01' => [1, 2, 5]]));
         $this->refuses('cấp bắt đầu phải thấp hơn', fn () => $this->place('K1', ['LOI-01' => [2, 2, 1]]));
-        $this->refuses('không quá mục tiêu L3', fn () => $this->place('K2', ['LOI-01' => [2, 4, 1]]));
+        $this->refuses('không quá mục tiêu Thành thạo (3/5)', fn () => $this->place('K2', ['LOI-01' => [2, 4, 1]]));
         $this->refuses('Số người của đơn phải từ 3', fn () => $this->place('K1', ['LOI-01' => [0, 3, 3]], 2));
         $this->refuses('Số người của đơn phải từ 3', fn () => $this->place('K1', ['LOI-01' => [0, 3, 3]], 4));
 
@@ -121,7 +121,7 @@ class UpskillingOrderTest extends TestCase
         $this->refuses('chưa được xác nhận', fn () => $this->place('K7', ['LOI-01' => [0, 3, 1]]));
         $this->refuses('chưa khai năng lực đầu ra', fn () => $this->place('K8', ['LOI-01' => [0, 3, 1]]));
         $this->refuses('Không dạy', fn () => $this->place('K5', ['LOI-01' => [2, 3, 1]]));
-        $this->refuses('khóa dạy từ L1 tới L2', fn () => $this->place('K3', ['LOI-01' => [0, 2, 1]]));
+        $this->refuses('khóa dạy từ Nhận biết (1/5) tới Thực hành (2/5)', fn () => $this->place('K3', ['LOI-01' => [0, 2, 1]]));
 
         // Đơn vị mẫu không ghép với cơ sở thật.
         DB::table('organizations')->where('id', $this->course('K1')->organization_id)->update(['is_synthetic' => false]);
@@ -210,7 +210,7 @@ class UpskillingOrderTest extends TestCase
         $twin = TrainingOrder::where('organization_id', $this->unit()->id)->where('status', 'sent')->whereKeyNot($order->id)->sole();
         DB::table('training_order_competencies')->where('training_order_id', $twin->id)->update(['quantity' => 2, 'to_level' => 3, 'from_level' => 1]); // K3 chỉ dạy tới L2
         $this->as('boi-duong-2')->post(route('backend.training-orders.accept', $twin))->assertSessionHasErrors();
-        $this->assertStringNotContainsString('L2', session('errors')->first());
+        $this->assertStringNotContainsString('Thực hành', session('errors')->first());
 
         $this->as('boi-duong-1')->post(route('backend.training-orders.accept', $order))->assertSessionHasNoErrors();
         $line = $order->lines()->sole();
@@ -226,7 +226,7 @@ class UpskillingOrderTest extends TestCase
         $this->get(route('backend.training-orders.upskilling.create', $query))->assertOk()->assertSee('Khớp mọi năng lực đã chọn')->assertSee('Khóa chưa khai năng lực đầu ra');
         $this->post(route('backend.training-orders.upskilling.store'), $query + ['offering_id' => $this->course('K2')->id, 'quantity' => 3, 'needed_by' => today()->addMonth()->format('Y-m-d')])->assertSessionHasNoErrors();
         $order = TrainingOrder::where('training_offering_id', $this->course('K2')->id)->sole();
-        $this->get(route('backend.training-orders.show', $order))->assertOk()->assertSee('L2 → L3');
+        $this->get(route('backend.training-orders.show', $order))->assertOk()->assertSee('Thực hành (2/5) → Thành thạo (3/5)');
         $this->get(route('backend.training-orders.index'))->assertOk()->assertSee('Đơn đào tạo nâng cao');
         $this->assertNull($order->period_id);
 

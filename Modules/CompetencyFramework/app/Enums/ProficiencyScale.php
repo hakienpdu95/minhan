@@ -16,12 +16,30 @@ enum ProficiencyScale: int
         return 'L' . $this->value;
     }
 
-    /** Chữ hiển thị của mã trong file: "L3" thành "Thành thạo (mức 3/5)". */
+    /** Chữ hiển thị của mã trong file: "L3" thành "Thành thạo (3/5)". */
     public static function name(string $code): string
     {
         $level = self::from((int) substr($code, 1));
 
-        return "{$level->label()} (mức {$level->value}/5)";
+        return "{$level->label()} ({$level->value}/5)";
+    }
+
+    /**
+     * Cách viết cấp độ duy nhất trên giao diện và báo cáo: "Thành thạo (3/5)". Mã L1–L5 chỉ dùng trong file nhập xuất và API.
+     * 0 = đã chấm mà chưa đạt cấp thấp nhất; null = chưa đủ dữ liệu để chấm. Hai trường hợp không được gộp.
+     */
+    public static function text(?int $level): string
+    {
+        return match ($level) {
+            null    => 'Chưa đủ dữ liệu',
+            0       => 'Chưa đạt cấp nào',
+            default => self::from($level)->shortLabel() . " ({$level}/5)",
+        };
+    }
+
+    public function shortLabel(): string
+    {
+        return $this === self::Leading ? 'Dẫn dắt' : $this->label();
     }
 
     /** @return list<string> L1…L5 */
@@ -53,10 +71,10 @@ enum ProficiencyScale: int
         };
     }
 
-    /** Một dòng đủ nghĩa: "Thành thạo (mức 3/5): Làm việc độc lập". */
+    /** Một dòng đủ nghĩa: "Thành thạo (3/5): Làm việc độc lập". */
     public function line(): string
     {
-        return "{$this->label()} (mức {$this->value}/5): {$this->standard()}";
+        return "{$this->label()} ({$this->value}/5): {$this->standard()}";
     }
 
     /** "2 đến 3" hoặc "2-3" thành "Thực hành đến Thành thạo"; không phải cấp độ thì giữ nguyên chữ. */

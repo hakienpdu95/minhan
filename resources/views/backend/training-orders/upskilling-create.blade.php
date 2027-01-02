@@ -4,7 +4,7 @@
 @section('content')
 @php
     $number = fn ($n) => number_format((int) $n, 0, ',', '.');
-    $level  = fn (int $n) => $n === 0 ? 'Chưa đạt L1' : "L{$n}";
+    $level  = fn (int $n) => \Modules\CompetencyFramework\Enums\ProficiencyScale::text($n);
     $here   = route('backend.training-orders.upskilling.create');
 @endphp
 <div class="mb-5">
@@ -24,12 +24,12 @@
             @php([$quota, $line, $key] = [$quotas[$item->competency_id], $lines[$item->competency_id] ?? null, $item->competency_id])
             <tr>
                 <td><input type="checkbox" name="lines[{{ $key }}][on]" value="1" class="checkbox checkbox-sm" aria-label="Chọn {{ $item->competency_label }}" @checked($line) @disabled($quota['left'] === 0)></td>
-                <td class="min-w-48">{{ $item->competency_label }}<p class="text-xs text-base-content/70">Tối thiểu L{{ $item->min_level }}, mục tiêu L{{ $item->target_level }}</p></td>
-                <td class="text-xs">{{ collect($item->levelCounts())->filter()->map(fn ($people, $n) => $level($n) . ": {$people}")->join(', ') ?: 'Chưa có' }}</td>
+                <td class="min-w-48">{{ $item->competency_label }}<p class="text-xs text-base-content/70">Tối thiểu {{ $level($item->min_level) }}, mục tiêu {{ $level($item->target_level) }}</p></td>
+                <td class="text-xs whitespace-nowrap">@forelse (collect($item->levelCounts())->filter() as $n => $people)<span class="block">{{ $level($n) }}: {{ $people }}</span>@empty Chưa có @endforelse</td>
                 <td class="text-right tabular-nums">{{ $number($quota['needs']) }}</td>
-                <td class="text-right tabular-nums">{{ $number($quota['left']) }}@if ($quota['open'] || $quota['trained'])<p class="text-xs text-base-content/70 whitespace-nowrap">Đã trừ {{ $quota['open'] }} đang mở, {{ $quota['trained'] }} chờ đánh giá lại</p>@endif</td>
-                <td><select name="lines[{{ $key }}][from_level]" class="select select-bordered select-xs min-w-28" aria-label="Từ cấp">@foreach (range(0, $item->target_level - 1) as $n)<option value="{{ $n }}" @selected(($line['from_level'] ?? 0) === $n)>{{ $level($n) }}</option>@endforeach</select></td>
-                <td><select name="lines[{{ $key }}][to_level]" class="select select-bordered select-xs min-w-16" aria-label="Tới cấp">@foreach (range(1, $item->target_level) as $n)<option value="{{ $n }}" @selected(($line['to_level'] ?? $item->target_level) === $n)>L{{ $n }}</option>@endforeach</select></td>
+                <td class="text-right tabular-nums">{{ $number($quota['left']) }}@if ($quota['open'] || $quota['trained'])<p class="text-xs text-base-content/70">Đã trừ {{ $quota['open'] }} đang mở, {{ $quota['trained'] }} chờ đánh giá lại</p>@endif</td>
+                <td><select name="lines[{{ $key }}][from_level]" class="select select-bordered select-xs min-w-36" aria-label="Từ cấp">@foreach (range(0, $item->target_level - 1) as $n)<option value="{{ $n }}" @selected(($line['from_level'] ?? 0) === $n)>{{ $level($n) }}</option>@endforeach</select></td>
+                <td><select name="lines[{{ $key }}][to_level]" class="select select-bordered select-xs min-w-36" aria-label="Tới cấp">@foreach (range(1, $item->target_level) as $n)<option value="{{ $n }}" @selected(($line['to_level'] ?? $item->target_level) === $n)>{{ $level($n) }}</option>@endforeach</select></td>
                 <td><input type="number" name="lines[{{ $key }}][quantity]" min="0" max="{{ $quota['left'] }}" value="{{ $line['quantity'] ?? $quota['left'] }}" class="input input-bordered input-xs w-20" aria-label="Số người"></td>
             </tr>
             @endforeach

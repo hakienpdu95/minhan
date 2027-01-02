@@ -189,7 +189,7 @@ class JobDescriptionTest extends TestCase
     {
         $profile = $this->profile('CMNV-16');
         $page    = fn ($profile) => $this->actingAs($this->admin)->get(route('backend.role-profiles.edit', $profile))->assertOk();
-        $page($profile)->assertSee('Giữ mức này')->assertSee('Thực hành (mức 2/5): Thực hiện được công việc cơ bản')->assertSee('Thành thạo (mức 3/5): Làm việc độc lập')
+        $page($profile)->assertSee('Giữ mức này')->assertSee('Thực hành (2/5): Thực hiện được công việc cơ bản')->assertSee('Thành thạo (3/5): Làm việc độc lập')
             ->assertSee('Khung chưa mô tả riêng từng năng lực')->assertDontSee('L2 đến L3')->assertSee('Đã kiểm tra')->assertSee('Đã xử lý 0/2');
 
         $edited = $this->profile('CMNV-28');
