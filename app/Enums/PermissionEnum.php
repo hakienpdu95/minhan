@@ -23,6 +23,7 @@ enum PermissionEnum: string
     case RESTRICTED_EVIDENCE_VIEW = 'evidence.restricted_view';
     case CLARIFICATION_REQUEST = 'clarification.request';
     case EVIDENCE_VERIFY = 'evidence.verify';
+    case EVIDENCE_SUBMIT_FOR = 'evidence.submit_for';
 
     case CFM_FULL = 'cfm.full';
     case CFM_APPROVE = 'cfm.approve';
@@ -42,6 +43,7 @@ enum PermissionEnum: string
     case REPORTING_PERIOD_SUBMIT = 'reporting_period.submit';
     case REPORTING_PERIOD_APPROVE = 'reporting_period.approve';
     case CONSENT_RECORD = 'consent.record';
+    case CONSENT_RECORD_TWIN = 'consent.record_twin';
     case CONSENT_STATUS_VIEW = 'consent.status_view';
     case LABOR_VIEW = 'labor.view';
     case LABOR_MANAGE = 'labor.manage';
@@ -82,6 +84,7 @@ enum PermissionEnum: string
             self::RESTRICTED_EVIDENCE_VIEW => 'Xem minh chứng được phân công (giới hạn)',
             self::CLARIFICATION_REQUEST => 'Gửi yêu cầu làm rõ minh chứng',
             self::EVIDENCE_VERIFY => 'Xác minh/thẩm định minh chứng',
+            self::EVIDENCE_SUBMIT_FOR => 'Nộp minh chứng thay người trong đơn vị (khi đơn vị cho phép)',
             self::CFM_FULL => 'Quản trị Khung năng lực (CFM)',
             self::CFM_APPROVE => 'Duyệt ban hành khung năng lực',
             self::ROLE_PROFILE_MANAGE_OWN => 'Quản lý Hồ sơ vị trí nội bộ tổ chức',
@@ -97,6 +100,7 @@ enum PermissionEnum: string
             self::REPORTING_PERIOD_SUBMIT => 'Lập và gửi duyệt kỳ báo cáo',
             self::REPORTING_PERIOD_APPROVE => 'Duyệt chốt kỳ báo cáo',
             self::CONSENT_RECORD => 'Ghi nhận phiếu đồng ý giấy',
+            self::CONSENT_RECORD_TWIN => 'Ghi phiếu đồng ý Bản sao số trong đơn vị',
             self::CONSENT_STATUS_VIEW => 'Xem trạng thái rút đồng ý (không xem dữ liệu)',
             self::LABOR_VIEW => 'Xem hồ sơ lao động',
             self::LABOR_MANAGE => 'Nhập, sửa hồ sơ lao động',
@@ -123,7 +127,7 @@ enum PermissionEnum: string
     {
         return match ($this) {
             self::PROFILE_MANAGE => 'Hồ sơ cá nhân',
-            self::EVIDENCE_CRUD, self::RESTRICTED_EVIDENCE_VIEW, self::EVIDENCE_VERIFY => 'Minh chứng (EVM)',
+            self::EVIDENCE_CRUD, self::RESTRICTED_EVIDENCE_VIEW, self::EVIDENCE_VERIFY, self::EVIDENCE_SUBMIT_FOR => 'Minh chứng (EVM)',
             self::TWIN_VIEW, self::TWIN_MANAGE, self::TWIN_MANAGE_OWN => 'Bản sao số (TWE)',
             self::CONSENT_MANAGE => 'Quyền riêng tư (PRV)',
             self::USERS_VIEW, self::USERS_HR, self::USERS_MANAGE, self::IAM_FULL => 'Tài khoản (IAM)',
@@ -131,7 +135,7 @@ enum PermissionEnum: string
             self::GAP_DEV_MANAGE, self::DEV_ACTIVITY_MANAGE, self::INTERVENTION_RESULT_VIEW,
             self::TRAINING_ORDER_PLACE, self::TRAINING_ORDER_RESPOND, self::TRAINING_ORDER_APPROVE, self::TRAINING_ORDER_OVERSEE => 'Phát triển (DEV)',
             self::CLARIFICATION_REQUEST => 'Xử lý minh chứng',
-            self::CONSENT_RECORD, self::CONSENT_STATUS_VIEW, self::LABOR_VIEW, self::LABOR_MANAGE, self::LABOR_CONFIRM, self::LABOR_SENSITIVE_VIEW, self::PERSON_LINK => 'Quyền riêng tư (PRV)',
+            self::CONSENT_RECORD, self::CONSENT_RECORD_TWIN, self::CONSENT_STATUS_VIEW, self::LABOR_VIEW, self::LABOR_MANAGE, self::LABOR_CONFIRM, self::LABOR_SENSITIVE_VIEW, self::PERSON_LINK => 'Quyền riêng tư (PRV)',
             self::REPORTING_PERIOD_SUBMIT, self::REPORTING_PERIOD_APPROVE, self::LABOR_STATISTICS, self::INDICATOR_APPROVE,
             self::DEMAND_MANAGE, self::DEMAND_CONFIRM, self::TRAINING_DATA_MANAGE, self::TRAINING_DATA_VIEW, self::TRAINING_DATA_CONFIRM,
             self::CEO_DASH_FULL, self::REPORTS_VIEW, self::FORECAST_VIEW => 'Báo cáo (PRV)',

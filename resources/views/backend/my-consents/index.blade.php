@@ -11,6 +11,27 @@
 <div class="alert alert-error py-3 px-4 mb-5 text-sm">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
 @endif
 
+@foreach ($pending as $unit)
+<section class="card bg-base-100 border border-warning p-5 mb-4" aria-labelledby="unit-{{ $unit->id }}">
+    <h2 id="unit-{{ $unit->id }}" class="font-semibold">{{ $unit->name }}: bạn chưa đồng ý Bản sao số năng lực</h2>
+    <dl class="grid sm:grid-cols-[9rem_1fr] gap-x-4 gap-y-1.5 text-sm mt-3">
+        <dt class="text-base-content/70">Dữ liệu được dùng</dt><dd>Minh chứng bạn nộp, kết quả chấm, cấp độ năng lực và phần còn thiếu so với vị trí.</dd>
+        <dt class="text-base-content/70">Để làm gì</dt><dd>Đánh giá năng lực và chọn khóa đào tạo phù hợp cho bạn.</dd>
+        <dt class="text-base-content/70">Ai xem được</dt><dd>Người quản lý, người xác minh và người chấm của đơn vị này. Cơ sở đào tạo không biết tên bạn.</dd>
+        <dt class="text-base-content/70">Nếu không đồng ý</dt><dd>Đơn vị không nhận minh chứng và không chấm năng lực của bạn. Hồ sơ thống kê lao động không đổi.</dd>
+    </dl>
+    @if ($unit->blocked)
+    <p class="alert alert-warning py-2 px-4 mt-4 text-sm">Chưa đồng ý được: hệ thống đang chạy thử, chỉ nhận tài khoản và đơn vị giả lập.</p>
+    @else
+    <form method="POST" action="{{ route('backend.my-consents.grant-twin') }}" class="flex flex-wrap items-center justify-between gap-3 mt-4">@csrf
+        <input type="hidden" name="organization_id" value="{{ $unit->id }}">
+        <label class="flex items-start gap-2 text-sm cursor-pointer"><input type="checkbox" name="agree" value="1" required class="checkbox checkbox-sm"><span>Tôi đã đọc và đồng ý. Tôi biết mình rút lại được bất cứ lúc nào.</span></label>
+        <button class="btn btn-primary btn-sm">Đồng ý</button>
+    </form>
+    @endif
+</section>
+@endforeach
+
 <div class="space-y-4">
     @forelse ($consents as $consent)
     @php($canWithdraw = $consent->statusLabel() === 'Đang hiệu lực' && $consent->legal_basis === \App\Enums\LegalBasis::Consent)
@@ -45,7 +66,7 @@
         </div>
     </div>
     @empty
-    <div class="card bg-base-100 border border-base-200 p-8 text-center text-base-content/50">Bạn chưa có ghi nhận đồng ý nào.</div>
+    @if ($pending->isEmpty())<div class="card bg-base-100 border border-base-200 p-8 text-center text-base-content/70">Bạn chưa có ghi nhận đồng ý nào. Khi bạn thuộc một đơn vị, mục để đồng ý sẽ hiện ở đây.</div>@endif
     @endforelse
 </div>
 @endsection

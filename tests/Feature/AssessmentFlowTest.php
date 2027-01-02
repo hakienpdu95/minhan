@@ -33,7 +33,7 @@ class AssessmentFlowTest extends TestCase
     {
         $steps = $this->steps('quan-ly-1');
         $this->assertSame([true, 'Không có gì chờ', false], $steps['Xác minh']); // tài khoản mẫu này kiêm chuyên gia
-        $this->assertSame([false, $steps['Đồng ý'][1], false], $steps['Đồng ý']);
+        $this->assertSame([true, $steps['Đồng ý'][1], true], $steps['Đồng ý']); // quản lý ghi được phiếu
         $this->assertMatchesRegularExpression('/^\d+ người chưa đồng ý$/', $steps['Đồng ý'][1]); // P13, P14
         $this->assertSame([true, '1 vị trí đã chốt', false], $steps['Tổng hợp khoảng cách']);
         $this->assertSame([true, '2 đơn đang mở', false], $steps['Đặt đào tạo']);

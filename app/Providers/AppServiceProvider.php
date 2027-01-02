@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\DefaultPassword;
+use Illuminate\Validation\Rules\Password;
 use App\Models\User;
 use App\Notifications\Channels\WebPushChannel;
 use App\Services\WebPushService;
@@ -37,6 +39,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::shouldBeStrict(!app()->isProduction());
+
+        // Mọi chỗ đặt mật khẩu (tạo, sửa tài khoản, đăng ký, đặt lại) dùng chung luật này.
+        Password::defaults(fn () => Password::min(app()->isProduction() ? 12 : 8)->letters()->mixedCase()->numbers()->rules([
+            fn (string $attribute, mixed $value, \Closure $fail) => app()->isProduction() && DefaultPassword::matches((string) $value) ? $fail('Mật khẩu này từng dùng làm mật khẩu mẫu. Hãy chọn mật khẩu khác.') : null,
+        ]));
 
         if (app()->isProduction()) {
             DB::disableQueryLog();

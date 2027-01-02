@@ -104,6 +104,8 @@ Chạy trên máy chủ thử, đăng nhập thật (có CSRF, phiên), 2 đơn 
 
 ### 1.3 Quét mã độc cho minh chứng
 
+> **Đã quyết lại ngày 02/01/2027: không cài, không dùng ClamAV.** Thay bằng kiểm tệp trực tiếp (`AllowedMimeTypes`, `SafeEvidenceFile`): phần mở rộng trong danh sách và khớp định dạng thật, chặn html, svg, js, php, tệp chạy, macro; tên lưu là UUID ngoài thư mục public; tải xuống luôn kiểm quyền, kèm `attachment` và `nosniff`. Nhãn "Chưa quét virus tự động" giữ nguyên. Phần đề xuất dưới đây chỉ để tra cứu.
+
 Hiện trạng: `ScanEvidenceFileJob` chỉ kiểm MIME từ nội dung, ghi kết quả "chưa quét" và giao diện nói đúng như vậy (từ D0). File đã nằm ngoài webroot (`storage/app/private`) và chỉ tải được qua kiểm quyền. Chưa giới hạn đuôi file lúc tải lên. Máy này chưa cài ClamAV.
 
 Đề xuất: thêm `ClamAvScanner` cài `FileScannerInterface` đã có, khai ở `EvidenceServiceProvider`, chọn bằng `EVIDENCE_SCANNER`. Khi bật, bỏ `SkippedInPhase0` khỏi `EvidenceScanResult::allowsAccess()` trên production để tệp cũ chưa quét cũng bị giữ lại.
@@ -183,6 +185,6 @@ Không thêm bảng, thêm 4 cột vào `training_orders`: `satisfaction_score` 
 |---|---|
 | Q1 | Làm tròn đến 5 cho người xem ngoài đơn vị khi kỳ chưa chốt, có nhãn, vẫn ẩn nhóm dưới 5 |
 | Q2 | **Không làm MFA**, gỡ phần đang có |
-| Q3 | ClamAV trên máy chủ, quét hỏng thì không cho qua; k6 chỉ trên máy thử; thu hẹp khóa trước khi đo |
+| Q3 | ~~ClamAV trên máy chủ~~ không dùng ClamAV (02/01/2027, xem 1.3); k6 chỉ trên máy thử; thu hẹp khóa trước khi đo |
 | Q4 | C7 bản đầu chỉ cho đơn nâng cao |
 | Q5 | C8 chấm 1–5 theo từng đơn `completed`, chỉ đơn vị đặt hàng chấm; cộng lên kỳ và cơ sở kèm số mẫu `n` |

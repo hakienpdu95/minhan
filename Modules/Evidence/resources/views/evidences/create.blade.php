@@ -50,8 +50,8 @@
         <p class="text-sm">Minh chứng luôn nộp cho một đơn vị. Hãy đề nghị đơn vị thêm bạn làm thành viên.</p>
         @else
         <h2 class="font-semibold">Chưa nộp được: chưa có đồng ý của bạn</h2>
-        <p class="text-sm">{{ $organizations->pluck('name')->join(', ', ' và ') }} chỉ được dùng thông tin năng lực khi bạn đã đồng ý. Hãy ký phiếu đồng ý với người phụ trách của đơn vị rồi quay lại trang này.</p>
-        <div><a href="{{ route('backend.my-consents.index') }}" class="btn btn-outline btn-sm">Xem đồng ý của tôi</a></div>
+        <p class="text-sm">{{ $organizations->pluck('name')->join(', ', ' và ') }} chỉ được dùng thông tin năng lực khi bạn đã đồng ý. Bạn đồng ý được ngay trên hệ thống, hoặc ký phiếu giấy với người phụ trách của đơn vị.</p>
+        <div><a href="{{ route('backend.my-consents.index') }}" class="btn btn-primary btn-sm">Đọc và đồng ý</a></div>
         @endif
     </div>
 </div>

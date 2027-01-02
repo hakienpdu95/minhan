@@ -159,6 +159,8 @@ sudo mv composer.phar /usr/local/bin/composer
 
 ### 3.3 MySQL 8
 
+> Mọi chỗ `<MAT_KHAU_CSDL>` và `<MAT_KHAU_REDIS>` trong tài liệu này là chỗ điền. Tạo mỗi mật khẩu bằng `openssl rand -base64 24`, mỗi máy chủ một mật khẩu khác nhau, chỉ lưu trong `.env` của máy chủ và kho mật khẩu của đơn vị, không ghi vào tài liệu hay git.
+
 ```bash
 sudo apt install -y mysql-server
 sudo mysql_secure_installation
@@ -167,7 +169,7 @@ sudo mysql_secure_installation
 ```sql
 -- Tạo database và user
 CREATE DATABASE thuchocvn CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'thuchocvn'@'localhost' IDENTIFIED BY 'Thuchocvn@2026!';
+CREATE USER 'thuchocvn'@'localhost' IDENTIFIED BY '<MAT_KHAU_CSDL>';
 GRANT ALL PRIVILEGES ON thuchocvn.* TO 'thuchocvn'@'localhost';
 FLUSH PRIVILEGES;
 ```
@@ -182,14 +184,14 @@ Sửa `/etc/redis/redis.conf`:
 
 ```
 bind 127.0.0.1
-requirepass Thuchocvn@2026!
+requirepass <MAT_KHAU_REDIS>
 maxmemory 512mb
 maxmemory-policy allkeys-lru
 ```
 
 ```bash
 sudo systemctl enable redis-server && sudo systemctl restart redis-server
-redis-cli -a 'Thuchocvn@2026!' ping   # → PONG
+redis-cli -a '<MAT_KHAU_REDIS>' ping   # → PONG
 ```
 
 ### 3.5 Node.js 22 LTS
@@ -431,9 +433,9 @@ APP_URL=https://thuchocvn.vn
 
 DB_DATABASE=thuchocvn
 DB_USERNAME=thuchocvn
-DB_PASSWORD=Thuchocvn@2026!
+DB_PASSWORD="<MAT_KHAU_CSDL>"
 
-REDIS_PASSWORD=Thuchocvn@2026!
+REDIS_PASSWORD="<MAT_KHAU_REDIS>"
 QUEUE_CONNECTION=redis
 CACHE_STORE=redis
 SESSION_DRIVER=redis
@@ -465,9 +467,9 @@ APP_URL=https://quantri.thuchocvn.vn
 
 DB_DATABASE=minhan
 DB_USERNAME=thuchocvn
-DB_PASSWORD=Thuchocvn@2026!
+DB_PASSWORD="<MAT_KHAU_CSDL>"
 
-REDIS_PASSWORD=Thuchocvn@2026!
+REDIS_PASSWORD="<MAT_KHAU_REDIS>"
 QUEUE_CONNECTION=redis
 CACHE_STORE=redis
 SESSION_DRIVER=redis
@@ -482,7 +484,25 @@ VITE_REVERB_SCHEME=https
 
 LARAVEL_PDF_CHROME_PATH=/usr/bin/google-chrome
 LARAVEL_PDF_NODE_MODULES_PATH=/var/www/minhan/node_modules
+
+APP_LOCALE=vi
+REPORTING_PROVINCE_CODE=25
+REPORTING_SCOPE_LABEL="Toàn tỉnh"
+SHOW_PHASE_TWO_MENU=true
+EVIDENCE_SCANNER=none
 ```
+
+| Biến | Ý nghĩa |
+|---|---|
+| `APP_LOCALE` | Ngôn ngữ của thông báo lỗi. Để `vi`. |
+| `REPORTING_PROVINCE_CODE` | Mã tỉnh triển khai, hai chữ số. Quyết định danh sách xã, khu công nghiệp và tỉnh chọn sẵn trên biểu mẫu. Để trống khi dùng cho doanh nghiệp: không có luồng thu thập theo xã. Phải khai trước lần **chốt kỳ** đầu tiên, vì chỉ số lưu theo tỉnh. |
+| `REPORTING_SCOPE_LABEL` | Tên gọi của số tổng hợp mọi đơn vị, ví dụ "Toàn tỉnh", "Toàn doanh nghiệp". |
+| `SHOW_PHASE_TWO_MENU` | `true` để hiện menu và việc cần làm của quy trình đánh giá năng lực. |
+| `EVIDENCE_SCANNER` | `none`: không quét virus tự động, giao diện ghi đúng như vậy. Tệp vẫn bị kiểm phần mở rộng, định dạng thật, macro và dung lượng. |
+
+**Khi cập nhật từ bản trước 02/01/2027:** mã tỉnh không còn ghi trong mã nguồn. Thêm `REPORTING_PROVINCE_CODE=25` vào `.env` **trước** khi chạy `config:cache`, nếu không danh sách xã sẽ trống.
+
+**Đăng nhập và mật khẩu:** mỗi email chỉ được thử 5 lần một phút từ một địa chỉ mạng, mỗi địa chỉ mạng 60 lần một phút. Với `APP_ENV=production`, mật khẩu mới phải có ít nhất 12 ký tự, gồm chữ hoa, chữ thường và chữ số; mật khẩu mẫu không đăng nhập được.
 
 > Tạo thêm database `minhan` nếu chưa có:
 > ```sql

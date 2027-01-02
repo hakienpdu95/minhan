@@ -3,6 +3,8 @@
 namespace Modules\Evidence\Data;
 
 use Illuminate\Http\UploadedFile;
+use Modules\Evidence\Rules\SafeEvidenceFile;
+use Modules\Evidence\Support\AllowedMimeTypes;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Attributes\Validation\StringType;
 use Spatie\LaravelData\Data;
@@ -19,7 +21,7 @@ class ReplyClarificationRequestData extends Data
     public static function rules(): array
     {
         return [
-            'file' => ['nullable', 'file', 'max:51200'],
+            'file' => ['bail', 'nullable', 'file', 'max:' . AllowedMimeTypes::MAX_KB, new SafeEvidenceFile],
         ];
     }
 

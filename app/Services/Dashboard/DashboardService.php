@@ -4,43 +4,38 @@ namespace App\Services\Dashboard;
 
 use App\Enums\RoleEnum;
 use App\Models\User;
-use App\Shared\Tenancy\TenantContext;
+use App\Services\AssessmentFlow;
 use Illuminate\Support\Collection;
 use App\Enums\AuditResult;
 use Modules\ActivityLog\Models\ActivityLog;
 
-/**
- * Các thẻ KPI/action-feed dựa trên Lead/Task/Leave/Recruitment/WorkflowAutomation/Employee
- * đã bị gỡ cùng các module đó (cleanup/remove-non-competency-modules) — chỉ còn Recent
- * Activity (ActivityLog, giữ lại). kpi_cards tạm rỗng cho tới khi có nguồn dữ liệu mới
- * (Competency/TCD) để build lại; action_feed lấy từ các kỳ số liệu đang mở.
- */
+/** Trang chủ: việc đang chờ người này và, với người được đọc nhật ký, các hoạt động gần đây trong phạm vi của họ. */
 class DashboardService
 {
-    public function __construct(private readonly CollectionTodos $todos) {}
+    public function __construct(private readonly CollectionTodos $todos, private readonly AssessmentFlow $assessment) {}
 
     public function getData(User $user): array
     {
-        $orgId       = TenantContext::getOrganizationId();
-        $primaryRole = $user->getRoleNames()->first() ?? RoleEnum::Regulator->value;
-
         return [
-            'kpi_cards'       => [],
-            'action_feed'     => $this->todos->for($user),
-            'recent_activity' => $this->recentActivity($orgId),
-            'primary_role'    => $primaryRole,
+            'action_feed'     => [...$this->todos->for($user), ...$this->assessmentTodos($user)],
+            'recent_activity' => ActivityLog::mayRead($user) ? $this->recentActivity($user) : null,
+            'primary_role'    => $user->getRoleNames()->first() ?? RoleEnum::Regulator->value,
         ];
     }
 
-    // ── Recent Activity ───────────────────────────────────────────────────────
+    /** @return list<array{type: string, title: string, subtitle: string, link: string, badge: string, badge_color: string}> */
+    private function assessmentTodos(User $user): array
+    {
+        return array_map(fn (array $todo) => [
+            'type' => $todo['late'] ? 'task_overdue' : 'workflow_approval', 'title' => $todo['title'], 'subtitle' => "Đánh giá năng lực, bước {$todo['step']}",
+            'link' => $todo['url'], 'badge' => $todo['late'] ? 'Quá hạn' : 'Cần làm', 'badge_color' => $todo['late'] ? 'error' : 'info',
+        ], $this->assessment->todos($user));
+    }
 
-    private function recentActivity(?string $orgId): Collection
+    private function recentActivity(User $user): Collection
     {
         // Lần bị từ chối quyền chỉ là mã quyền, để ở trang nhật ký; bảng này chỉ kể việc đã làm.
-        return ActivityLog::result(AuditResult::Allowed)->where(function ($q) use ($orgId) {
-                $q->where('organization_id', $orgId)
-                  ->orWhereNull('organization_id');
-            })
+        return ActivityLog::result(AuditResult::Allowed)->readableBy($user)
             ->with('causer:id,name')
             ->orderByDesc('created_at')
             ->limit(8)

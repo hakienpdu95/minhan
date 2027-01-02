@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false, // không mở đường dẫn /storage tới tệp riêng; tệp minh chứng chỉ tải qua trang có kiểm quyền
             'throw' => false,
             'report' => false,
         ],

@@ -71,8 +71,8 @@ class EvidenceScanTest extends TestCase
     {
         $file = $this->upload();
         $this->assertSame([EvidenceIntakeStatus::FormatChecked, 'none', EvidenceScanResult::SkippedInPhase0], [$file->evidence->intake_status, $file->latestScan->scan_provider, $file->latestScan->scan_result]);
-        $this->assertSame(['Đúng định dạng, chưa quét mã độc', 'badge-warning'], [$file->evidence->intakeLabel(), $file->evidence->intakeBadge()]);
-        $this->page($file)->assertSee('Chưa quét mã độc')->assertDontSee('Sạch');
+        $this->assertSame(['Đúng định dạng, chưa quét virus tự động', 'badge-warning'], [$file->evidence->intakeLabel(), $file->evidence->intakeBadge()]);
+        $this->page($file)->assertSee('Chưa quét virus tự động')->assertDontSee('Sạch');
         $this->download($file)->assertOk();
         foreach (EvidenceIntakeStatus::cases() as $case) {
             $this->assertStringNotContainsString('an toàn', $case->label());

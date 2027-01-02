@@ -8,8 +8,8 @@ Route::prefix('dashboard/activity-logs')
     ->group(function () {
         Route::get('/',                      [ActivityLogController::class, 'index'])          ->name('index');
         Route::get('/{log}',                 [ActivityLogController::class, 'show'])           ->name('show');
-        Route::post('/export',               [ActivityLogController::class, 'export'])         ->name('export');
-        Route::get('/export/download/{key}', [ActivityLogController::class, 'downloadExport'])->name('export.download');
+        Route::post('/export',               [ActivityLogController::class, 'export'])         ->name('export')->middleware('can:activitylog.export');
+        Route::get('/export/download/{key}', [ActivityLogController::class, 'downloadExport'])->name('export.download')->middleware('can:activitylog.export');
     });
 
 Route::prefix('backend/api/activity-logs')

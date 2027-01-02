@@ -7,17 +7,15 @@ use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Spatie\Permission\PermissionRegistrar;
+use Modules\User\Support\SystemRoles;
 
 class UserListResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        // Role lookup must use the target user's org as team context, not the
-        // current viewer's. A super-admin (null context) viewing org-scoped
-        // users would otherwise get empty results.
-        $spatiRole = $this->resolveSystemRole();
-        $roleEnum  = $spatiRole ? RoleEnum::tryFrom($spatiRole) : null;
+        $roles    = SystemRoles::of($this->resource);
+        $roleEnum = RoleEnum::tryFrom($roles[0] ?? '');
+        $labels   = array_map(fn (string $name) => RoleEnum::tryFrom($name)?->label() ?? $name, $roles);
 
         return [
             'id'                => $this->id,
@@ -30,8 +28,8 @@ class UserListResource extends JsonResource
             'organization_id'   => $this->organization_id,
             'organization_name' => $this->organization?->name,
 
-            'role'              => $roleEnum?->value ?? $spatiRole,
-            'role_label'        => $roleEnum?->label() ?? ($spatiRole ?? '—'),
+            'role'              => $roles[0] ?? null,
+            'role_label'        => $labels === [] ? '—' : implode(', ', $labels),
             'role_badge'        => $roleEnum?->badgeClass() ?? 'badge-ghost',
 
             'is_active'         => $this->status === AccountLifecycleStatus::Active,
@@ -45,31 +43,5 @@ class UserListResource extends JsonResource
             'edit_url'          => route('backend.users.edit',    $this->resource),
             'delete_url'        => route('backend.users.destroy', $this->resource),
         ];
-    }
-
-    /**
-     * Get the user's system role (RoleEnum) name without being affected by
-     * the current request's team context. We temporarily scope to THIS user's
-     * organisation so the query matches regardless of who is viewing the list
-     * (e.g. a super-admin whose own team context is null).
-     */
-    private function resolveSystemRole(): ?string
-    {
-        $registrar   = app(PermissionRegistrar::class);
-        $savedTeamId = getPermissionsTeamId();
-
-        try {
-            // Clear any cached roles loaded under the viewer's team context.
-            $this->unsetRelation('roles');
-
-            // Scope to the target user's own organisation.
-            setPermissionsTeamId($this->organization_id);
-
-            return $this->getRoleNames()->first();
-        } finally {
-            // Always restore — even on exception — so nothing downstream breaks.
-            setPermissionsTeamId($savedTeamId);
-            $this->unsetRelation('roles');
-        }
     }
 }

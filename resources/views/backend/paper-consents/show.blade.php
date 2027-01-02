@@ -4,11 +4,14 @@
 @section('crumb', $consent->person->full_name)
 
 @section('content')
-@include('backend.partials.data-process')
+@includeUnless($consent->purpose === \App\Enums\ConsentPurpose::CompetencyTwin, 'backend.partials.data-process')
+@includeWhen($consent->purpose === \App\Enums\ConsentPurpose::CompetencyTwin, 'backend.partials.assessment-process')
 @php
     $next     = $consent->replacement();
     $allowed  = $consent->scopes->where('is_allowed', true);
     $labels   = collect(\App\Enums\DataCategory::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()]);
+    $twin     = $consent->purpose === \App\Enums\ConsentPurpose::CompetencyTwin;
+    $back     = $twin ? route('backend.twin-consents.index') : route('backend.paper-consents.index', ['purpose' => $consent->purpose->value]);
     $rows     = [
         'Số định danh'        => $consent->allows(\App\Enums\DataCategory::NationalId) ? $consent->person->identifiers->first()?->masked() : 'Không còn được dùng',
         'Tổ chức'             => $consent->organization->name,
@@ -19,6 +22,9 @@
         'Hết hạn'             => $consent->expires_at?->format('d/m/Y') ?? 'Không thời hạn',
         'Người ghi nhận'      => trim(($consent->recorder?->name ?? 'Không rõ') . ', ' . $consent->created_at?->format('H:i d/m/Y'), ', '),
     ];
+    if ($twin) {
+        unset($rows['Số định danh']); // phiếu này không cho dùng số định danh
+    }
 @endphp
 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
     <div>
@@ -26,7 +32,7 @@
         <p class="text-sm text-base-content/70 mt-0.5">Phiếu {{ $consent->proof_reference }}{{ $consent->person->merged_into_person_id ? ', dòng hồ sơ đã gộp, mã ' . $consent->person_id : '' }}</p>
     </div>
     <div class="flex flex-wrap gap-2">
-        <a href="{{ route('backend.paper-consents.index', ['purpose' => $consent->purpose->value]) }}" class="btn btn-ghost btn-sm">Về danh sách</a>
+        <a href="{{ $back }}" class="btn btn-ghost btn-sm">Về danh sách</a>
         @if ($consent->isActive() && $consent->legal_basis === \App\Enums\LegalBasis::Consent)<button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('withdraw').showModal()">Rút lại đồng ý</button>@endif
         @if ($mayEnter)<a href="{{ route('backend.labor-profiles.create', ['consent' => $consent->id, 'period' => $period->id]) }}" class="btn btn-primary btn-sm">Nhập hồ sơ</a>@endif
     </div>
@@ -63,9 +69,9 @@
         @if ($isMember)
         <p class="text-sm">Đang thuộc {{ $consent->organization->name }}.</p>
         @if ($consent->purpose === \App\Enums\ConsentPurpose::LaborStatistics)
-        <p class="mt-3"><a href="{{ route('backend.paper-consents.create', ['purpose' => \App\Enums\ConsentPurpose::CompetencyTwin->value, 'person' => $consent->person_id, 'organization_id' => $consent->organization_id]) }}" class="btn btn-outline btn-sm">Ghi phiếu Bản sao số</a></p>
+        <p class="mt-3"><a href="{{ route('backend.paper-consents.create-twin', ['person' => $consent->person_id, 'organization_id' => $consent->organization_id]) }}" class="btn btn-outline btn-sm">Ghi phiếu Bản sao số</a></p>
         @endif
-        @elseif ($consent->isActive() && $consent->person->user_id === null)
+        @elseif (! $twin && $consent->isActive() && $consent->person->user_id === null)
         <p class="text-sm text-base-content/70 mb-3">Chưa thuộc {{ $consent->organization->name }}. Chỉ thêm khi đơn vị đã xác nhận bằng giấy.</p>
         <form method="POST" action="{{ route('backend.paper-consents.add-member', $consent) }}" class="grid gap-3">@csrf
             <label class="flex flex-col"><span class="text-xs font-medium mb-1">Mã giấy xác nhận của đơn vị</span><input name="reference" required maxlength="255" class="input input-bordered input-sm w-full"></label>
@@ -125,4 +131,5 @@
     </form>
 </dialog>
 @endif
+<x-form-widgets />
 @endsection

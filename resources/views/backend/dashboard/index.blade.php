@@ -12,27 +12,6 @@
     $greeting  = $greeting  ?? (function () { $h = (int) now()->format('H'); return $h < 12 ? 'Chào buổi sáng' : ($h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'); })();
     $today_str = $today_str ?? \Illuminate\Support\Carbon::now()->isoFormat('dddd, D MMMM YYYY');
 
-    // KPI card icon paths (Heroicons outline)
-    $iconPaths = [
-        'approval'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-        'task_overdue'=> '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-        'employees'   => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>',
-        'leads'       => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>',
-        'leads_won'   => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>',
-        'workflow'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/>',
-        'leave'       => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>',
-        'recruitment' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>',
-    ];
-
-    $colorMap = [
-        'success'   => ['bg' => 'bg-success/10',   'text' => 'text-success',   'icon' => 'text-success'],
-        'error'     => ['bg' => 'bg-error/10',     'text' => 'text-error',     'icon' => 'text-error'],
-        'warning'   => ['bg' => 'bg-warning/10',   'text' => 'text-warning',   'icon' => 'text-warning'],
-        'info'      => ['bg' => 'bg-info/10',       'text' => 'text-info',      'icon' => 'text-info'],
-        'secondary' => ['bg' => 'bg-secondary/10', 'text' => 'text-secondary', 'icon' => 'text-secondary'],
-        'ghost'     => ['bg' => 'bg-base-200',      'text' => 'text-base-content/60', 'icon' => 'text-base-content/40'],
-    ];
-
     $feedIconMap = [
         'workflow_approval' => ['icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>', 'bg' => 'bg-warning/10', 'text' => 'text-warning'],
         'task_overdue'      => ['icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>', 'bg' => 'bg-error/10', 'text' => 'text-error'],
@@ -77,38 +56,10 @@
     </div>
 </div>
 
-{{-- ── KPI Cards ─────────────────────────────────────────────────────────── --}}
-<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mb-6">
-    @foreach($kpi_cards as $card)
-    @php $c = $colorMap[$card['color']] ?? $colorMap['ghost']; @endphp
-    <a href="{{ $card['link'] }}"
-       class="card bg-base-100 border {{ $card['urgent'] ? 'border-' . ($card['color'] === 'error' ? 'error' : 'warning') . '/40' : 'border-base-200' }}
-              shadow-sm hover:shadow-md hover:border-primary/30 transition-all group">
-        <div class="card-body p-4">
-            <div class="flex items-start justify-between mb-3">
-                <div class="w-9 h-9 rounded-xl {{ $c['bg'] }} flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5 {{ $c['icon'] }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        {!! $iconPaths[$card['icon']] ?? $iconPaths['task_overdue'] !!}
-                    </svg>
-                </div>
-                @if($card['urgent'])
-                <span class="w-2 h-2 rounded-full {{ $card['color'] === 'error' ? 'bg-error' : 'bg-warning' }} animate-pulse mt-1 shrink-0"></span>
-                @endif
-            </div>
-            <p class="text-2xl font-bold {{ $c['text'] }} leading-none tabular-nums">{{ number_format($card['value']) }}</p>
-            <p class="text-xs text-base-content/60 mt-1 leading-snug">{{ $card['label'] }}</p>
-            @if(!empty($card['hint']))
-            <p class="text-xs text-base-content/35 mt-0.5 truncate">{{ $card['hint'] }}</p>
-            @endif
-        </div>
-    </a>
-    @endforeach
-</div>
-
 {{-- ════════════════════════════════════════════════════════════════════════
      Phase 1 — Action Feed + Activity
 ════════════════════════════════════════════════════════════════════════ --}}
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+<div @class(['grid grid-cols-1 gap-5 mb-5', 'lg:grid-cols-2' => $recent_activity !== null])>
 
     {{-- Action Feed --}}
     <div class="card bg-base-100 border border-base-200 shadow-sm">
@@ -131,8 +82,7 @@
                 <svg class="w-12 h-12 text-base-content/15 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                <p class="text-sm font-medium text-base-content/40">Không có gì cần xử lý</p>
-                <p class="text-xs text-base-content/25 mt-0.5">Mọi thứ đang ổn 🎉</p>
+                <p class="text-sm font-medium text-base-content/70">Không có việc nào đang chờ bạn</p>
             </div>
             @else
             <ul class="divide-y divide-base-200">
@@ -146,8 +96,8 @@
                             </svg>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <p class="text-sm font-medium text-base-content truncate group-hover:text-primary transition-colors">{{ $item['title'] }}</p>
-                            <p class="text-xs text-base-content/50 truncate mt-0.5">{{ $item['subtitle'] }}</p>
+                            <p class="text-sm font-medium text-base-content group-hover:text-primary transition-colors">{{ $item['title'] }}</p>
+                            <p class="text-xs text-base-content/70 mt-0.5">{{ $item['subtitle'] }}</p>
                         </div>
                         <span class="badge badge-{{ $item['badge_color'] }} badge-xs shrink-0 mt-0.5">{{ $item['badge'] }}</span>
                     </a>
@@ -158,7 +108,8 @@
         </div>
     </div>
 
-    {{-- Recent Activity --}}
+    {{-- Hoạt động gần đây: chỉ người được đọc nhật ký --}}
+    @if ($recent_activity !== null)
     <div class="card bg-base-100 border border-base-200 shadow-sm">
         <div class="card-body p-0">
             <div class="px-5 py-4 border-b border-base-200 flex items-center justify-between">
@@ -168,7 +119,7 @@
                     </svg>
                     <h2 class="font-semibold text-sm text-base-content">Hoạt động gần đây</h2>
                 </div>
-                <a href="{{ route('activitylog.index') }}" class="text-xs text-primary hover:underline">Xem log đầy đủ</a>
+                <a href="{{ route('activitylog.index') }}" class="text-xs text-primary hover:underline">Xem đầy đủ</a>
             </div>
 
             @if($recent_activity->isEmpty())
@@ -212,19 +163,22 @@
             @endif
         </div>
     </div>
+    @endif
 
 </div>
 
 {{-- ── Quick Links ───────────────────────────────────────────────────────── --}}
-<div>
-    <p class="text-xs font-semibold text-base-content/40 uppercase tracking-wide mb-3">Truy cập nhanh</p>
-    <div class="flex flex-wrap gap-2">
         @php
         $shortcuts = [];
         if (in_array('users', $visibleModules))
             $shortcuts[] = ['label' => 'Người dùng', 'route' => route('backend.users.index'), 'icon' => 'user'];
-        $shortcuts[] = ['label' => 'Activity Log', 'route' => route('activitylog.index'),             'icon' => 'log'];
+        if ($recent_activity !== null)
+            $shortcuts[] = ['label' => 'Nhật ký hoạt động', 'route' => route('activitylog.index'),             'icon' => 'log'];
         @endphp
+@if ($shortcuts !== [])
+<div>
+    <p class="text-xs font-semibold text-base-content/70 uppercase tracking-wide mb-3">Truy cập nhanh</p>
+    <div class="flex flex-wrap gap-2">
         @foreach($shortcuts as $s)
         <a href="{{ $s['route'] }}"
            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-base-200 bg-base-100
@@ -238,6 +192,7 @@
         @endforeach
     </div>
 </div>
+@endif
 
 @endsection
 

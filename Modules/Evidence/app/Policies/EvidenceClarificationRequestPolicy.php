@@ -10,12 +10,12 @@ class EvidenceClarificationRequestPolicy
 {
     public function view(User $user, EvidenceClarificationRequest $request): bool
     {
-        return $this->isOwner($user, $request) || ($user->can(P::RESTRICTED_EVIDENCE_VIEW->value) && $request->evidence->isReviewableBy($user));
+        return $this->isOwner($user, $request) || $request->evidence->isSubmittedFor($user) || ($user->can(P::RESTRICTED_EVIDENCE_VIEW->value) && $request->evidence->isReviewableBy($user));
     }
 
     public function reply(User $user, EvidenceClarificationRequest $request): bool
     {
-        return $this->isOwner($user, $request) || ($user->can(P::EVIDENCE_VERIFY->value) && $request->evidence->isReviewableBy($user));
+        return $this->isOwner($user, $request) || $request->evidence->isSubmittedFor($user) || ($user->can(P::EVIDENCE_VERIFY->value) && $request->evidence->isReviewableBy($user));
     }
 
     public function resolve(User $user, EvidenceClarificationRequest $request): bool

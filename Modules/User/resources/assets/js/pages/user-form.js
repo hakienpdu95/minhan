@@ -18,6 +18,9 @@ const ALL_PRESETS = Object.freeze([
     { role: 'ai_agent',        label: 'Dịch vụ AI',                  icon: '🤖' },
 ]);
 
+/** Độ dài tối thiểu do máy chủ quyết định, trang đặt lại khi mở. */
+let minPassword = 8;
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const PW_LEVELS = Object.freeze([
@@ -44,7 +47,7 @@ function _genPassword() {
 
 function _pwChecks(pw) {
     return {
-        length:  pw.length >= 8,
+        length:  pw.length >= minPassword,
         upper:   /[A-Z]/.test(pw),
         lower:   /[a-z]/.test(pw),
         number:  /[0-9]/.test(pw),
@@ -58,10 +61,18 @@ function _strength(pw) {
     return PW_LEVELS[Math.min(score, 5)];
 }
 
-function _buildMatrix(matrix, role) {
-    if (!role) return [];
+function _isCombinable(roles, role) {
+    return !!roles.find(r => r.value === role)?.combinable;
+}
+
+/** Vai chính và các vai kiêm thêm đang có hiệu lực. */
+function _heldRoles(roles, role, extra) {
+    return role ? [role, ...(_isCombinable(roles, role) ? extra.filter(r => r !== role) : [])] : [];
+}
+
+function _buildMatrix(matrix, held) {
     return Object.values(matrix)
-        .filter(p => p.roles.includes(role))
+        .filter(p => p.roles.some(r => held.includes(r)))
         .map(p => {
             const meta = LEVEL_META[p.level] ?? { cls: 'badge badge-xs badge-ghost', desc: '' };
             return { module: p.group, level: p.level, badgeClass: meta.cls, desc: p.label };
@@ -88,9 +99,8 @@ function _requiresOrg(roles, role) {
     return found ? !!found.requiresOrg : false;
 }
 
-function _moduleList(roles, role) {
-    const found = roles.find(r => r.value === role);
-    return found?.modules ?? [];
+function _moduleList(roles, held) {
+    return [...new Set(roles.filter(r => held.includes(r.value)).flatMap(r => r.modules ?? []))];
 }
 
 function _setupOrgTs(selector, orgs, initial, onChange) {
@@ -160,6 +170,7 @@ document.addEventListener('alpine:init', () => {
 
     Alpine.data('createUserPage', (sd) => {
         const { organizations, roles, orgRoles, matrix, jobPositions } = sd;
+        minPassword = sd.minPassword || 8;
         const filteredPresets = ALL_PRESETS.filter(p => roles.some(r => r.value === p.role));
         let roleTsInst = null;
         let orgRoleTsInst = null;
@@ -178,6 +189,7 @@ document.addEventListener('alpine:init', () => {
             department:       sd.oldDepartment || '',
             selectedRole:     sd.oldRole || '',
             selectedRoleLabel:'',
+            extraRoles:       sd.extraRoles || [],
             rolePresets:      filteredPresets,
 
             touched: {
@@ -198,7 +210,7 @@ document.addEventListener('alpine:init', () => {
                     email: !this.email.trim()           ? 'Email là bắt buộc'
                         : !EMAIL_RE.test(this.email)    ? 'Địa chỉ email không hợp lệ' : null,
                     password: !this.password            ? 'Mật khẩu là bắt buộc'
-                        : this.password.length < 8      ? 'Tối thiểu 8 ký tự'
+                        : this.password.length < minPassword ? `Tối thiểu ${minPassword} ký tự`
                         : !/[A-Z]/.test(this.password)  ? 'Cần ít nhất 1 chữ HOA'
                         : !/[a-z]/.test(this.password)  ? 'Cần ít nhất 1 chữ thường'
                         : !/[0-9]/.test(this.password)  ? 'Cần ít nhất 1 chữ số' : null,
@@ -212,8 +224,10 @@ document.addEventListener('alpine:init', () => {
             },
             get pwChecks()       { return _pwChecks(this.password); },
             get strength()       { return _strength(this.password); },
-            get currentMatrix()  { return _buildMatrix(matrix, this.selectedRole); },
-            get sidebarModules() { return _moduleList(roles, this.selectedRole); },
+            get canCombine()     { return _isCombinable(roles, this.selectedRole); },
+            get heldRoles()      { return _heldRoles(roles, this.selectedRole, this.extraRoles); },
+            get currentMatrix()  { return _buildMatrix(matrix, this.heldRoles); },
+            get sidebarModules() { return _moduleList(roles, this.heldRoles); },
 
             touch(field)  { this.touched[field] = true; },
             showErr(field) {
@@ -305,6 +319,7 @@ document.addEventListener('alpine:init', () => {
 
     Alpine.data('editUserPage', (sd) => {
         const { organizations, roles, orgRoles, matrix, jobPositions } = sd;
+        minPassword = sd.minPassword || 8;
         const filteredPresets = ALL_PRESETS.filter(p => roles.some(r => r.value === p.role));
         let roleTsInst = null;
         let orgRoleTsInst = null;
@@ -318,13 +333,16 @@ document.addEventListener('alpine:init', () => {
             selectedOrgRole:   sd.oldOrgRole || '',
             selectedRole:      sd.oldRole || '',
             selectedRoleLabel: '',
+            extraRoles:        sd.extraRoles || [],
             rolePresets:       filteredPresets,
 
             get orgRequired() { return _requiresOrg(roles, this.selectedRole); },
             get pwChecks()       { return _pwChecks(this.password); },
             get strength()       { return _strength(this.password); },
-            get currentMatrix()  { return _buildMatrix(matrix, this.selectedRole); },
-            get sidebarModules() { return _moduleList(roles, this.selectedRole); },
+            get canCombine()     { return _isCombinable(roles, this.selectedRole); },
+            get heldRoles()      { return _heldRoles(roles, this.selectedRole, this.extraRoles); },
+            get currentMatrix()  { return _buildMatrix(matrix, this.heldRoles); },
+            get sidebarModules() { return _moduleList(roles, this.heldRoles); },
 
             generatePassword() {
                 const pwd = _genPassword();

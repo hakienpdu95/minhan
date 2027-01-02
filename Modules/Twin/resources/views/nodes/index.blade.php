@@ -4,7 +4,7 @@
 @section('content')
 @php($level = \Modules\CompetencyFramework\Enums\ProficiencyScale::class)
 @include('backend.partials.assessment-process')
-@php($link = fn (array $change) => route('backend.twin.nodes.index', array_filter([...request()->only('q', 'organization_id', 'cycle', 'group', 'size', 'sort', 'dir'), ...$change])))
+@php($link = fn (array $change) => route('backend.twin.nodes.index', array_filter([...request()->only('q', 'organization_id', 'cycle', 'recheck', 'group', 'size', 'sort', 'dir'), ...$change])))
 
 <div class="mb-4">
     <h1 class="text-2xl font-bold text-base-content">Bản sao số năng lực</h1>
@@ -15,6 +15,13 @@
 <div class="alert py-2 px-4 mb-4 text-sm flex flex-wrap justify-between gap-2">
     <span>Chỉ hiện người trong đợt <strong>{{ $cycle->name }}</strong>.</span>
     <span class="flex gap-3"><a href="{{ route('backend.appraisal-cycles.edit', $cycle) }}" class="link">Về đợt đánh giá</a><a href="{{ route('backend.twin.nodes.index') }}" class="link">Bỏ lọc</a></span>
+</div>
+@endif
+
+@if ($recheck)
+<div class="alert py-2 px-4 mb-4 text-sm flex flex-wrap justify-between gap-2">
+    <span>Chỉ hiện người <strong>cần chấm lại</strong>: minh chứng làm căn cứ đã bị thu hồi, từ chối hoặc hết hạn. Lập đợt đánh giá mới cho họ.</span>
+    <a href="{{ route('backend.twin.nodes.index') }}" class="link">Bỏ lọc</a>
 </div>
 @endif
 
@@ -33,7 +40,7 @@
 
 <section class="card bg-base-100 border border-base-200" aria-label="Danh sách">
     <form method="GET" data-list-filters class="flex flex-wrap items-end gap-3 p-4">
-        @foreach (['cycle', 'group'] as $keep)
+        @foreach (['cycle', 'recheck', 'group'] as $keep)
         @if (is_string(request($keep)))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif
         @endforeach
         <label class="flex flex-col grow sm:max-w-sm"><span class="text-xs font-semibold mb-1">Họ tên hoặc vị trí</span>

@@ -100,6 +100,8 @@ return [
         'assess' => [
             'label' => 'Đánh giá & phát triển',
             'items' => [
+                ['label' => 'Đồng ý Bản sao số', 'route' => 'backend.twin-consents.index', 'permissions' => ['consent.record_twin'], 'phase' => 2,
+                    'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z'],
                 ['label' => 'Minh chứng', 'route' => 'backend.evidences.index', 'policy' => ['viewAny', Evidence::class], 'phase' => 2,
                     'icon' => 'M9 12h6m-6 4h3m-7 5h10a2 2 0 002-2V7.414a1 1 0 00-.293-.707l-3.414-3.414A1 1 0 0012.586 3H6a2 2 0 00-2 2v13a2 2 0 002 2z'],
                 ['label' => 'Hàng chờ xác minh', 'route' => 'backend.evidence-verifications.index', 'permissions' => ['evidence.verify'], 'phase' => 2,
@@ -134,6 +136,8 @@ return [
                     'icon' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'],
                 ['label' => 'Tài khoản', 'route' => 'backend.users.index', 'policy' => ['viewAny', User::class], 'children' => [['label' => 'Danh sách tài khoản', 'route' => 'backend.users.index'], ['label' => 'Thêm tài khoản', 'route' => 'backend.users.create']],
                     'icon' => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z'],
+                ['label' => 'Cài đặt đơn vị', 'route' => 'backend.unit-settings.index', 'permissions' => ['appraisal.manage', 'appraisal.manage_own'], 'phase' => 2,
+                    'icon' => 'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4'],
                 ['label' => 'Trạng thái rút đồng ý', 'route' => 'backend.consent-status.index', 'permissions' => ['consent.status_view'],
                     'icon' => 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636'],
                 ['label' => 'Nhật ký hoạt động', 'route' => 'activitylog.index', 'permissions' => ['activitylog.view'],

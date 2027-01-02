@@ -22,6 +22,7 @@ use Modules\User\Actions\StoreUserAction;
 use Modules\User\Actions\UpdateUserAction;
 use Modules\User\Data\StoreUserData;
 use Modules\User\Data\UpdateUserData;
+use Modules\User\Support\SystemRoles;
 
 class UserController extends Controller
 {
@@ -73,14 +74,14 @@ class UserController extends Controller
         $jobPositions  = $this->jobPositionsFor();
         $areas         = $this->areasFor();
 
-        return view('user::create', compact('organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'jobPositions', 'areas'));
+        return view('user::create', compact('organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'jobPositions', 'areas') + ['extraRoles' => []]);
     }
 
     public function store(Request $request, StoreUserAction $action): RedirectResponse
     {
         $this->authorize('create', User::class);
 
-        $this->guardRoleEscalation($request->user(), $request->input('system_role'));
+        $this->guardRoleEscalation($request->user(), [$request->input('system_role'), ...(array) $request->input('extra_roles')]);
         $this->guardOrganization($request->user(), $request->input('organization_id'));
         $nationalId = $this->takeNationalId($request);
 
@@ -102,7 +103,9 @@ class UserController extends Controller
         $this->authorize('update', $user);
 
         $isAdmin     = $request->user()->can(P::IAM_FULL->value);
-        $currentRole = $this->resolveUserRole($user);
+        $held        = SystemRoles::of($user);
+        $currentRole = collect($held)->first(fn (string $name) => RoleEnum::tryFrom($name) !== null, '');
+        $extraRoles  = array_values(array_diff($held, [$currentRole]));
 
         $user->load(['organization', 'organizationMembership', 'person']);
 
@@ -116,7 +119,7 @@ class UserController extends Controller
         $areas           = $this->areasFor($user);
 
         return view('user::edit', compact(
-            'user', 'organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'currentRole', 'currentOrgRole',
+            'user', 'organizations', 'roles', 'orgRoles', 'matrix', 'isAdmin', 'currentRole', 'currentOrgRole', 'extraRoles',
             'jobPositions', 'currentPosition', 'areas'
         ));
     }
@@ -125,9 +128,9 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        $this->guardRoleEscalation($request->user(), $request->input('system_role'));
+        $this->guardRoleEscalation($request->user(), [$request->input('system_role'), ...(array) $request->input('extra_roles')]);
         $this->guardOrganization($request->user(), $request->input('organization_id'));
-        $this->guardRoleEscalation($request->user(), $this->resolveUserRole($user));
+        $this->guardRoleEscalation($request->user(), SystemRoles::of($user)); // không sửa được người đang giữ vai mà mình không được gán
 
         $data = UpdateUserData::validateAndCreate($request->all());
         $action->handle($user, $data);
@@ -185,18 +188,21 @@ class UserController extends Controller
                 'value'       => $r->value,
                 'label'       => $r->label(),
                 'requiresOrg' => $r->requiresOrganization(),
+                'combinable'  => $r->isCombinable(),
                 'modules'     => array_map(fn ($m) => RoleEnum::moduleLabel($m), $r->visibleModules()),
             ])
             ->values()
             ->all();
     }
 
-    private function guardRoleEscalation(User $actor, ?string $requestedRole): void
+    /** Kiểm từng vai, kể cả vai kiêm thêm. Tên vai lạ cũng chặn: super-admin không nằm trong danh mục vai của biểu mẫu. */
+    private function guardRoleEscalation(User $actor, array $roles): void
     {
-        if ($requestedRole === null || $actor->can(P::IAM_FULL->value)) return;
-
-        if (RoleEnum::tryFrom($requestedRole)?->assignableBySystemAdminOnly()) {
-            abort(403, 'Bạn không có quyền gán vai trò này.');
+        if ($actor->can(P::IAM_FULL->value)) {
+            return;
+        }
+        foreach (array_filter($roles) as $role) {
+            abort_if(! is_string($role) || (RoleEnum::tryFrom($role)?->assignableBySystemAdminOnly() ?? true), 403, 'Bạn không có quyền gán vai trò này.');
         }
     }
 
@@ -205,22 +211,6 @@ class UserController extends Controller
     {
         abort_if($organizationId !== null && $organizationId !== $actor->current_organization_id && ! $actor->can(P::IAM_FULL->value),
             403, 'Bạn chỉ được gán tài khoản vào tổ chức của mình.');
-    }
-
-    /**
-     * Get the user's current system role scoped to their own organisation,
-     * regardless of the currently logged-in user's team context.
-     */
-    private function resolveUserRole(User $user): string
-    {
-        $prevTeamId = getPermissionsTeamId();
-        setPermissionsTeamId($user->organization_id);
-        $user->unsetRelation('roles');
-        $role = $user->getRoleNames()->first() ?? '';
-        setPermissionsTeamId($prevTeamId);
-        $user->unsetRelation('roles');
-
-        return $role;
     }
 
     private function orgRoles(): array

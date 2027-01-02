@@ -23,7 +23,7 @@ class CycleResultsTest extends TestCase
         $this->as('quan-ly-1')->get(route('backend.dashboard'));
         config(['navigation.show_phase_two' => true]);
         $items  = collect(Navigation::groups(auth()->user())['assess']['items']);
-        $wanted = ['Minh chứng', 'Hàng chờ xác minh', 'Đợt đánh giá', 'Bản sao số trong đơn vị', 'Tổng hợp khoảng cách'];
+        $wanted = ['Đồng ý Bản sao số', 'Minh chứng', 'Hàng chờ xác minh', 'Đợt đánh giá', 'Bản sao số trong đơn vị', 'Tổng hợp khoảng cách'];
         $this->assertSame($items->pluck('label')->all(), array_values(array_intersect($wanted, $items->pluck('label')->all())));
         $this->assertSame([], $items->firstWhere('label', 'Đợt đánh giá')['children']);
         $this->get('/dashboard/gap-analyses')->assertNotFound();

@@ -6,6 +6,7 @@ use App\Enums\RoleEnum;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Modules\Organization\Enums\MemberRole;
+use Modules\User\Data\Concerns\ValidatesExtraRoles;
 use Modules\User\Data\Concerns\ValidatesUserAreas;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
@@ -15,6 +16,7 @@ use Spatie\LaravelData\Data;
 
 class StoreUserData extends Data
 {
+    use ValidatesExtraRoles;
     use ValidatesUserAreas;
 
     public function __construct(
@@ -46,6 +48,9 @@ class StoreUserData extends Data
         public readonly array $ward_codes = [],
 
         public readonly array $zone_ids = [],
+
+        // Các vai kiêm thêm, cùng đơn vị với vai chính
+        public readonly array $extra_roles = [],
     ) {}
 
     public static function rules(): array
@@ -60,13 +65,14 @@ class StoreUserData extends Data
             'email'            => ['required', 'email:rfc,dns', 'max:255', Rule::unique('users', 'email')],
             'password'         => [
                 'required', 'string', 'confirmed',
-                Password::min(8)->letters()->mixedCase()->numbers(),
+                Password::default(),
             ],
             'system_role'      => ['required', 'string', "in:$allowedRoles"],
             'organization_id'  => ["required_unless:system_role,$orgOptionalFor", 'nullable', 'exists:organizations,id'],
             'org_role'         => ['required_with:organization_id', 'nullable', Rule::in(MemberRole::values())],
             'position_id'      => ['nullable', 'exists:job_positions,id'],
             ...self::areaRules(),
+            ...self::extraRoleRules(),
         ];
     }
 
@@ -74,8 +80,9 @@ class StoreUserData extends Data
     {
         return [
             ...self::areaMessages(),
+            ...self::extraRoleMessages(),
             'email.unique'            => 'Email này đã được sử dụng. Nếu user đang ở tổ chức khác, hãy dùng chức năng mời.',
-            'password.min'            => 'Mật khẩu tối thiểu 8 ký tự.',
+            'password.min'            => 'Mật khẩu tối thiểu :min ký tự.',
             'password.mixed_case'     => 'Mật khẩu phải có cả chữ HOA và chữ thường.',
             'password.letters'        => 'Mật khẩu phải chứa ít nhất một chữ cái.',
             'password.numbers'        => 'Mật khẩu phải chứa ít nhất một chữ số.',

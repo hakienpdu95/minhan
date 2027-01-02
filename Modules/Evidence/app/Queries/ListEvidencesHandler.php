@@ -2,7 +2,6 @@
 
 namespace Modules\Evidence\Queries;
 
-use App\Models\Person;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -20,8 +19,10 @@ class ListEvidencesHandler implements QueryHandlerInterface
         $sortDir   = $query->sortDir === 'asc' ? 'asc' : 'desc';
 
         $q = Evidence::query()
-            ->with(['files.latestScan', 'source', 'verification'])
-            ->whereIn('person_id', Person::groupOf($query->personId));
+            ->with(['files.latestScan', 'source', 'verification', 'person:id,full_name'])
+            ->handledBy($query->user)
+            ->when($query->need === 'reply', fn ($q) => $q->needsReply())
+            ->when($query->need === 'resubmit', fn ($q) => $q->needsResubmit($query->user));
 
         if ($query->search !== null && $query->search !== '') {
             $q->where('title', 'like', '%' . $query->search . '%');

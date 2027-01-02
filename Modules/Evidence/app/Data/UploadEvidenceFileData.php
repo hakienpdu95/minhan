@@ -4,6 +4,7 @@ namespace Modules\Evidence\Data;
 
 use Modules\Evidence\Enums\EvidenceCategory;
 use Modules\Evidence\Enums\EvidenceSourceCategory;
+use Modules\Evidence\Rules\SafeEvidenceFile;
 use Modules\Evidence\Support\AllowedMimeTypes;
 use Illuminate\Validation\Rule;
 use Spatie\LaravelData\Attributes\Validation\Enum;
@@ -47,7 +48,7 @@ class UploadEvidenceFileData extends Data
             'description'     => ['required', 'string', 'max:2000'],
             'source_category' => ['required', Rule::in(array_column(EvidenceSourceCategory::forSubmitter(), 'value'))],
             'files'           => ['required', 'array', 'min:1', 'max:10'],
-            'files.*'         => ['file', 'max:51200', AllowedMimeTypes::rule()],
+            'files.*'         => ['bail', 'file', 'max:' . AllowedMimeTypes::MAX_KB, new SafeEvidenceFile],
         ];
     }
 
@@ -62,7 +63,6 @@ class UploadEvidenceFileData extends Data
             'files.required'             => 'Vui lòng chọn ít nhất 1 tệp minh chứng.',
             'source_category.in'         => 'Nguồn gốc minh chứng không hợp lệ.',
             'files.max'                  => 'Mỗi minh chứng tối đa 10 tệp.',
-            'files.*.mimetypes'          => 'Chỉ nhận ' . AllowedMimeTypes::LABEL . '.',
             'files.*.max'                => 'Mỗi tệp không được vượt quá 50MB.',
         ];
     }

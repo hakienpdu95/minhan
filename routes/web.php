@@ -18,6 +18,8 @@ use App\Http\Controllers\Backend\SupplyDemandController;
 use App\Http\Controllers\Backend\TrainingDataController;
 use App\Http\Controllers\Backend\CandidateController;
 use App\Http\Controllers\Backend\TrainingOrderController;
+use App\Http\Controllers\Backend\TwinConsentController;
+use App\Http\Controllers\Backend\UnitSettingController;
 use App\Http\Controllers\Backend\UpskillingOrderController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
 use App\Http\Controllers\Backend\Api\ForeignLanguageCertificateApiController;
@@ -207,15 +209,26 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
     Route::get('supply-demand', SupplyDemandController::class)->name('supply-demand.index')->middleware('permission:labor.statistics|labor.view');
     // breakglass: super-admin phải nêu lý do trước khi vào các trang dữ liệu cá nhân.
     Route::controller(PaperConsentController::class)->prefix('paper-consents')->name('paper-consents.')
-        ->middleware(['breakglass', 'can:consent.record'])->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('create', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
-            Route::post('twin', 'storeTwin')->name('store-twin');
-            Route::get('{consent}', 'show')->name('show')->whereUuid('consent');
-            Route::post('{consent}/member', 'addMember')->name('add-member')->whereUuid('consent');
-            Route::post('{consent}/withdraw', 'withdraw')->name('withdraw')->whereUuid('consent');
+        ->middleware('breakglass')->group(function () {
+            Route::middleware('can:consent.record')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::post('{consent}/member', 'addMember')->name('add-member')->whereUuid('consent');
+            });
+            // Quản lý đơn vị chỉ có quyền này: Consent::onPaperFor() giới hạn họ ở phiếu Bản sao số của đơn vị mình.
+            Route::middleware('can:consent.record_twin')->group(function () {
+                Route::get('twin/create', 'createTwin')->name('create-twin');
+                Route::post('twin', 'storeTwin')->name('store-twin');
+                Route::get('{consent}', 'show')->name('show')->whereUuid('consent');
+                Route::post('{consent}/withdraw', 'withdraw')->name('withdraw')->whereUuid('consent');
+            });
         });
+    Route::controller(UnitSettingController::class)->prefix('unit-settings')->name('unit-settings.')->middleware('permission:appraisal.manage|appraisal.manage_own')->group(function () {
+        Route::get('/', 'edit')->name('index');
+        Route::put('/', 'update')->name('update');
+    });
+    Route::get('twin-consents', TwinConsentController::class)->name('twin-consents.index')->middleware(['breakglass', 'can:consent.record_twin']);
     Route::get('consent-status', ConsentStatusController::class)->name('consent-status.index')->middleware('can:consent.status_view');
     Route::controller(LaborProfileController::class)->prefix('labor-profiles')->name('labor-profiles.')
         ->middleware(['breakglass', 'can:labor.view'])->group(function () {
@@ -235,6 +248,7 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
             Route::post('{profile}/sensitive', 'reveal')->name('reveal');
         });
     Route::get('my-consents', [MyConsentController::class, 'index'])->name('my-consents.index');
+    Route::post('my-consents/twin', [MyConsentController::class, 'grantTwin'])->name('my-consents.grant-twin');
     Route::post('my-consents/{consent}/withdraw', [MyConsentController::class, 'withdraw'])->name('my-consents.withdraw');
 
     // ── Danh mục dùng chung ─────────────────────────────────────────────

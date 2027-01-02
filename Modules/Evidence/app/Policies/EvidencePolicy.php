@@ -11,7 +11,7 @@ class EvidencePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->can(P::EVIDENCE_CRUD->value) || $user->can(P::RESTRICTED_EVIDENCE_VIEW->value);
+        return EvidenceSubmissionPolicy::staffMaySubmit($user) || $user->can(P::EVIDENCE_CRUD->value) || $user->can(P::RESTRICTED_EVIDENCE_VIEW->value);
     }
 
     public function view(User $user, Evidence $evidence): bool
@@ -20,7 +20,7 @@ class EvidencePolicy
             return true;
         }
 
-        return $user->can(P::RESTRICTED_EVIDENCE_VIEW->value) && $evidence->isReviewableBy($user);
+        return $evidence->isSubmittedFor($user) || ($user->can(P::RESTRICTED_EVIDENCE_VIEW->value) && $evidence->isReviewableBy($user));
     }
 
     public function create(User $user): bool

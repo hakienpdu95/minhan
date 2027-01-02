@@ -16,6 +16,7 @@ class EvidenceListResource extends JsonResource
         return [
             'id'    => $this->id,
             'title' => $this->title,
+            'owner' => $request->user()?->person?->owns($this->person_id) ? null : $this->person->full_name, // nộp thay
 
             'category_value' => $category->value,
             'category_label' => $category->label(),

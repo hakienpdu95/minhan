@@ -23,7 +23,7 @@ class EvidenceApiController extends Controller
     {
         $this->authorize('viewAny', Evidence::class);
 
-        $person = $this->membershipSyncService->ensurePerson($request->user());
+        $this->membershipSyncService->ensurePerson($request->user());
 
         $allowedIntake       = implode(',', array_column(EvidenceIntakeStatus::cases(), 'value'));
         $allowedVerification = implode(',', array_column(EvidenceVerificationStatus::cases(), 'value'));
@@ -34,6 +34,7 @@ class EvidenceApiController extends Controller
             'search'              => ['nullable', 'string', 'max:200'],
             'intake_status'       => ['nullable', 'string', "in:$allowedIntake"],
             'verification_status' => ['nullable', 'string', "in:$allowedVerification"],
+            'need'                => ['nullable', 'in:reply,resubmit'],
         ]);
 
         $sortRaw   = $request->input('sort.0');
@@ -41,7 +42,7 @@ class EvidenceApiController extends Controller
         $sortDir   = is_array($sortRaw) && ($sortRaw['dir'] ?? '') === 'asc' ? 'asc' : 'desc';
 
         $query = new ListEvidencesQuery(
-            personId:            $person->id,
+            user:                $request->user(),
             page:                max(1, (int) ($validated['page'] ?? 1)),
             perPage:             min(100, max(5, (int) ($validated['size'] ?? 25))),
             sortField:           $sortField,
@@ -49,6 +50,7 @@ class EvidenceApiController extends Controller
             search:              $validated['search'] ?? null,
             intakeStatus:        $validated['intake_status'] ?? null,
             verificationStatus:  $validated['verification_status'] ?? null,
+            need:                $validated['need'] ?? null,
         );
 
         $paginator = $handler->handle($query);

@@ -6,7 +6,7 @@
 @php
     use App\Services\CollectionProgress as Progress;
     $labels = [
-        'wards'    => ['Hồ sơ lao động', 'xã đã có hồ sơ', 'Xã, phường thuộc ' . \App\Models\Province::where('province_code', config('reporting.province_code'))->value('name'), 'Cán bộ phụ trách'],
+        'wards'    => ['Hồ sơ lao động', 'xã đã có hồ sơ', trim('Xã, phường ' . (($province = \App\Models\Province::where('province_code', config('reporting.province_code'))->value('name')) ? "thuộc {$province}" : '')), 'Cán bộ phụ trách'],
         'demands'  => ['Nhu cầu tuyển dụng', 'tổ chức đã khai', 'Tổ chức', 'Số liệu'],
         'training' => ['Dữ liệu đào tạo', 'cơ sở đã khai', 'Cơ sở đào tạo', 'Số liệu'],
     ];

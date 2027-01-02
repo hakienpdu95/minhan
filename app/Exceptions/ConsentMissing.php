@@ -2,7 +2,6 @@
 
 namespace App\Exceptions;
 
-use App\Enums\ConsentPurpose;
 use App\Enums\PermissionEnum;
 use App\Models\Person;
 use Illuminate\Http\Request;
@@ -41,10 +40,10 @@ class ConsentMissing extends RuntimeException
     private function recordLink(Request $request): ?string
     {
         $user = $request->user();
-        if (! $user?->can(PermissionEnum::CONSENT_RECORD->value) || $user->current_organization_id !== $this->organizationId || ! Person::whereKey($this->personId)->exists()) {
+        if (! $user?->can(PermissionEnum::CONSENT_RECORD_TWIN->value) || $user->current_organization_id !== $this->organizationId || ! Person::whereKey($this->personId)->exists()) {
             return null;
         }
 
-        return route('backend.paper-consents.create', ['purpose' => ConsentPurpose::CompetencyTwin->value, 'person' => $this->personId]);
+        return route('backend.paper-consents.create-twin', ['person' => $this->personId]);
     }
 }
