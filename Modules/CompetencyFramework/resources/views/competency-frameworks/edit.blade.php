@@ -5,6 +5,7 @@
 
 @section('content')
 @php
+    $unscored  = $framework->standardsWithoutCriteria();
     $canUpdate = auth()->user()->can('update', $framework);
     $example   = \Modules\CompetencyFramework\Models\CompetencyFramework::EXAMPLE_DEFINITION;
     $blank     = \Modules\CompetencyFramework\Models\CompetencyFramework::NO_DEFINITION;
@@ -24,44 +25,36 @@
         adding: @js($adding), next: @js((object) $nextRefs), group: @js($addGroup), ref: @js((string) old('ref_code')),
         write(code) { const row = this.rows[code]; if (! row) return; this.row = { ...row, levels: { ...row.levels } }; this.more = Object.values(row.levels).some(Boolean); this.$refs.write.showModal(); this.$nextTick(() => this.$refs.definition.focus()) } }"
     x-init="ref ||= next[group] ?? ''; $watch('group', value => ref = next[value] ?? ''); @if (session('open')) $nextTick(() => write(@js(session('open')))) @endif">
-    <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-        <div class="min-w-0">
+    <div class="flex flex-wrap items-start justify-between gap-3 mt-3 mb-4">
+        <div class="min-w-0 grow basis-80">
             <h1 class="text-2xl font-bold">{{ $framework->name }}</h1>
             <p class="flex flex-wrap items-center gap-x-3 text-sm text-base-content/70 mt-1">
                 <span class="badge badge-sm {{ $framework->status->badgeClass() }}">{{ $framework->status->label() }}</span>
-                <span>Phiên bản {{ $framework->version }}</span><span>Mã {{ $framework->code }}</span><span>{{ $framework->ownerLabel() }}</span><span>{{ $usage->profiles ? "{$usage->profiles} hồ sơ vị trí đang dùng" : 'Chưa có hồ sơ vị trí nào dùng' }}</span>
+                <span>Phiên bản {{ $framework->version }}</span><span>Mã {{ $framework->code }}</span><span>{{ $framework->ownerLabel() }}</span>@if ($editable)<span>{{ $usage->profiles ? "{$usage->profiles} hồ sơ vị trí đang dùng" : 'Chưa có hồ sơ vị trí nào dùng' }}</span>@endif
             </p>
-            @if ($editable && $framework->description)<p class="text-sm mt-1 max-w-prose">{{ $framework->description }}</p>@endif
+            @if ($editable && $framework->description)<p class="text-sm mt-1 max-w-4xl">{{ $framework->description }}</p>@endif
         </div>
         <div class="flex flex-wrap items-center gap-1">
             <div class="dropdown sm:dropdown-end">
-                <button type="button" tabindex="0" class="btn btn-ghost btn-sm">Nhập, xuất file</button>
+                <button type="button" tabindex="0" class="btn btn-ghost btn-sm">{{ $editable ? 'Nhập, xuất file' : 'Xuất file' }}</button>
                 <ul tabindex="0" class="dropdown-content menu bg-base-100 border border-base-300 rounded-box shadow z-10 w-56 p-1">
                     <li><a href="{{ route('backend.competency-frameworks.export', [$framework, 'csv']) }}">Xuất CSV</a></li>
                     <li><a href="{{ route('backend.competency-frameworks.export', [$framework, 'json']) }}">Xuất JSON</a></li>
                     @if ($editable)<li><a href="{{ route('backend.competency-frameworks.import', ['framework' => $framework->id]) }}">Cập nhật bằng file</a></li>@endif
                 </ul>
             </div>
-            @if ($canUpdate && ! $editable)<button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('new-version').showModal()">Tạo phiên bản mới</button>@endif
-            <a href="{{ route('backend.competency-frameworks.index') }}" class="btn btn-ghost btn-sm">Quay lại</a>
         </div>
     </div>
 
     @if ($errors->any())
     <div role="alert" class="alert alert-error py-2 px-4 mb-4 text-sm"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
     @endif
-    @unless ($editable)
-    <div class="alert py-2 px-4 mb-4 text-sm">{{ $canUpdate ? 'Khung ' . mb_strtolower($framework->status->label()) . ' nên chỉ để xem. Muốn đổi nội dung, hãy tạo phiên bản mới.' : 'Bạn chỉ có quyền xem khung này.' }}</div>
-    @endunless
 
     @include('competencyframework::competency-frameworks._review')
 
     <section class="card bg-base-100 border border-base-200" aria-label="Bộ chuẩn"><div class="card-body p-4 sm:p-6 gap-0">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-                <h2 class="font-semibold text-lg">Bộ chuẩn <span class="font-normal text-sm text-base-content/70">({{ $standards->total() }})</span></h2>
-                <p class="text-sm text-base-content/70">Mỗi Bộ chuẩn là một năng lực. Bấm vào tên để xem vị trí nào cần và cần ở mức nào.</p>
-            </div>
+            <h2 class="font-semibold text-lg">Bộ chuẩn <span class="font-normal text-sm text-base-content/70">({{ $standards->total() }})</span></h2>
             @if ($editable)<button type="button" class="btn btn-outline btn-sm" x-show="! adding" @click="adding = true">Thêm Bộ chuẩn</button>@endif
         </div>
         @if ($editable)

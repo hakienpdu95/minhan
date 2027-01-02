@@ -13,11 +13,12 @@
     $defined = $standard['definition'] !== \Modules\CompetencyFramework\Models\CompetencyFramework::NO_DEFINITION;
 @endphp
 <div class="flex flex-wrap items-start gap-x-4 gap-y-1 py-2.5 text-sm" id="{{ $standard['code'] }}">
-    <details class="min-w-0 grow basis-full sm:basis-60">
+    <details class="min-w-0 grow basis-full sm:basis-60" @if ($standards->total() === 1) open @endif>
         <summary class="cursor-pointer">
             <span class="font-medium">{{ $standard['name'] }}</span>
             <span class="font-mono text-xs text-base-content/70 ml-1 whitespace-nowrap">{{ $standard['ref_code'] }}</span>
             @if ($standard['skills'])<span class="text-xs text-base-content/70 ml-1">{{ count($standard['skills']) }} kỹ năng</span>@endif
+            @if (isset($unscored) && $unscored->count() < $framework->framework_competencies_count && $unscored->contains($standard['ref_code']))<span class="badge badge-sm badge-warning ml-1">Chưa có tiêu chí</span>@endif
             @if ($defined)<span class="block text-base-content/70 max-w-prose">{{ $standard['definition'] }}</span>
             @elseif (! $editable)<span class="block text-base-content/70">Chưa có định nghĩa.</span>@endif
         </summary>
@@ -74,7 +75,7 @@
         </div>
     </details>
     @isset ($usage)
-    <span class="grow pl-4 sm:pl-0 sm:grow-0 sm:w-40 text-base-content/70">{{ ($count = $usage->count($standard['code'])) ? "{$count} hồ sơ dùng" : 'Chưa có hồ sơ nào dùng' }}</span>
+    <span class="grow pl-4 sm:pl-0 sm:grow-0 sm:w-52 text-base-content/70">{{ $ranges->count() === 1 ? $usage->lines($standard['code'])[0] : ($ranges->isEmpty() ? 'Chưa dùng' : "{$usage->count($standard['code'])} hồ sơ dùng") }}</span>
     @endisset
     @if ($editable)
     <button type="button" class="btn btn-xs btn-ghost sm:w-32" @click="write(@js($standard['code']))" aria-label="{{ $defined ? 'Sửa' : 'Viết định nghĩa' }}: {{ $standard['name'] }}">{{ $defined ? 'Sửa' : 'Viết định nghĩa' }}</button>
