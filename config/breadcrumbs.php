@@ -21,7 +21,7 @@ return [
     'model_name_attributes' => ['full_name', 'name', 'title', 'subject', 'label', 'code', 'version'],
 
     // Trang sửa cũng là trang chính của bản ghi: không thêm "Chỉnh sửa", và là nơi trang con dẫn về.
-    'main_page_is_edit' => ['appraisal-cycles'],
+    'main_page_is_edit' => ['appraisal-cycles', 'competency-frameworks'],
 
     /*
     |--------------------------------------------------------------------------

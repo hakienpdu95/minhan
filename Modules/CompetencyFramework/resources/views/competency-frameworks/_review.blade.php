@@ -4,7 +4,7 @@
     $period = $framework->effective_from ? 'Từ ' . $framework->effective_from->format('d/m/Y') . ($framework->effective_to ? ' đến ' . $framework->effective_to->format('d/m/Y') : '') : null;
     $facts  = array_filter([
         'Căn cứ ban hành'   => $framework->legal_basis,
-        'Hiệu lực'          => $period,
+        'Hiệu lực'          => $framework->status === Status::Active ? null : $period, // đang hiệu lực thì đã nói ở dòng đầu
         'Mô tả'             => $framework->description,
         'Gửi duyệt'         => $framework->submitter ? $framework->submitter->name . ', ' . $framework->submitted_at->format('d/m/Y H:i') : null,
         'Duyệt'             => $framework->approver ? $framework->approver->name . ', ' . $framework->approved_at->format('d/m/Y H:i') : null,
@@ -21,10 +21,6 @@
 @if ($framework->returned_reason && ($editable || $framework->status === Status::InReview))
 <p class="alert alert-warning py-2 px-4 mb-4 text-sm block">Bị trả lại {{ $framework->returned_at->format('d/m/Y') }}: {{ $framework->returned_reason }}</p>
 @endif
-@php($unscored = $framework->standardsWithoutCriteria())
-@if ($unscored->isNotEmpty())
-<p class="alert alert-warning py-2 px-4 mb-4 text-sm block">{{ $unscored->count() }} Bộ chuẩn chưa có tiêu chí: {{ $unscored->take(8)->implode(', ') }}{{ $unscored->count() > 8 ? ' và ' . ($unscored->count() - 8) . ' Bộ chuẩn khác' : '' }}. Vẫn ban hành được, nhưng chưa giao đánh giá được cho vị trí cần các năng lực này.</p>
-@endif
 @if ($editable)
 <section class="card bg-base-100 border border-base-200 mb-4" aria-label="Việc cần làm trước khi gửi duyệt"><div class="card-body p-4 sm:p-6 gap-0 text-sm">
     <div x-show="! info">
@@ -38,7 +34,8 @@
             </li>
             <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                 <div class="grow basis-60 min-w-0"><h3 class="font-medium">2. Bộ chuẩn và định nghĩa</h3>
-                    @forelse ($listGap as $text)<p class="text-error">{{ $text }}</p>@empty<p class="text-base-content/70">Cả {{ $total }} Bộ chuẩn đã có định nghĩa.</p>@endforelse</div>
+                    @forelse ($listGap as $text)<p class="text-error">{{ $text }}</p>@empty<p class="text-base-content/70">Cả {{ $total }} Bộ chuẩn đã có định nghĩa.</p>@endforelse
+                    @if ($unscored->isNotEmpty() && ! isset($listGap['standards']))<p class="text-base-content/70">{{ $unscored->count() }}/{{ $total }} chưa có tiêu chí: vẫn gửi duyệt được, nhưng chưa giao đánh giá được. <a class="link text-base-content" href="{{ route('backend.competency-frameworks.import', ['framework' => $framework->id]) }}">Bổ sung bằng file</a></p>@endif</div>
                 @if (isset($listGap['standards']))
                 <button type="button" class="{{ $button('list') }}" @click="adding = true; $nextTick(() => $refs.add.scrollIntoView({ block: 'center' }))">Thêm Bộ chuẩn</button>
                 @elseif (isset($listGap['definition']) && $todo->isNotEmpty())
@@ -77,17 +74,27 @@
         </form>
 </div></section>
 @else
+@php
+    $used  = $usage->profiles ? "{$usage->profiles} hồ sơ vị trí đang dùng" : 'chưa có hồ sơ vị trí nào dùng';
+    $state = $framework->status === Status::Active && $period ? 'Đang hiệu lực ' . mb_lcfirst($period) : $framework->status->label();
+@endphp
 <div @class(['grid gap-4 mb-4', 'lg:grid-cols-3' => $framework->status === Status::InReview])>
-    <section class="card bg-base-100 border border-base-200 lg:col-span-2" aria-label="Thông tin ban hành"><div class="card-body p-4 sm:p-6 gap-3">
-        <h2 class="font-semibold text-lg">Thông tin ban hành</h2>
-        <dl class="grid sm:grid-cols-[9rem_1fr] gap-x-4 gap-y-1 text-sm">
-            @forelse ($facts as $label => $value)
-            <dt class="text-base-content/70">{{ $label }}</dt><dd class="max-w-prose mb-2 sm:mb-0 break-words">{{ $value }}</dd>
-            @empty
-            <dd class="text-base-content/70 sm:col-span-2">Chưa có thông tin.</dd>
-            @endforelse
+    <section class="card bg-base-100 border border-base-200 border-l-4 {{ $framework->status !== Status::Active ? 'border-l-base-300' : ($unscored->isEmpty() ? 'border-l-success' : 'border-l-warning') }} p-5 lg:col-span-2 text-sm" aria-label="Tình trạng">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 grow basis-80">
+                <p class="text-lg font-semibold">{{ $state }}, {{ $used }}.</p>
+                @if ($unscored->isNotEmpty())<p class="mt-1">{{ $unscored->count() === $total ? ($total > 1 ? "Cả {$total} Bộ chuẩn" : 'Bộ chuẩn duy nhất') : "{$unscored->count()}/{$total} Bộ chuẩn" }} chưa có tiêu chí nên chưa giao đánh giá được.{{ $canUpdate && $framework->status === Status::Active ? ' Tạo phiên bản mới, rồi bổ sung tiêu chí bằng file.' : '' }}</p>@endif
+            </div>
+            @if ($canUpdate)<button type="button" class="btn btn-sm {{ $framework->status === Status::Active && $unscored->isNotEmpty() ? 'btn-primary' : 'btn-outline' }}" onclick="document.getElementById('new-version').showModal()">Tạo phiên bản mới</button>@endif
+        </div>
+        @if ($facts)
+        <dl class="grid sm:grid-cols-[9rem_1fr] gap-x-4 gap-y-1 mt-3">
+            @foreach ($facts as $label => $value)
+            <dt class="text-base-content/70">{{ $label }}</dt><dd class="max-w-4xl mb-2 sm:mb-0 wrap-anywhere">{{ $value }}</dd>
+            @endforeach
         </dl>
-    </div></section>
+        @endif
+    </section>
     @if ($framework->status === Status::InReview)
     <section class="card bg-base-100 border border-base-200" aria-label="Duyệt khung"><div class="card-body p-4 sm:p-6 gap-3 text-sm">
         <h2 class="font-semibold text-lg">Duyệt khung</h2>

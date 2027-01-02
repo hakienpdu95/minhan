@@ -402,7 +402,7 @@ class OpenFrameworkTest extends TestCase
         }
 
         $this->actingAs($this->sender)->get(route('backend.competency-frameworks.edit', $framework))->assertOk()->assertSee('2 hồ sơ vị trí đang dùng')
-            ->assertSeeInOrder(['1 hồ sơ cần Thành thạo đến Chuyên gia', 'Vị trí thử dùng khung', '1 hồ sơ cần Thực hành đến Thành thạo', '2 hồ sơ dùng', 'Chưa có hồ sơ nào dùng']);
+            ->assertSeeInOrder(['1 hồ sơ cần Thành thạo đến Chuyên gia', 'Vị trí thử dùng khung', '1 hồ sơ cần Thực hành đến Thành thạo', '2 hồ sơ dùng', 'Chưa dùng']);
         $usage = fn (?string $organization) => \Modules\CompetencyFramework\Services\FrameworkUsage::of($framework, $organization)->profiles;
         $this->assertSame([2, 2, 0, 0], [$usage(null), $usage($profile->organization_id), $usage(''), $usage((string) \Illuminate\Support\Str::uuid())]);
         $this->get(route('open-frameworks.index', ['framework' => 'T-OPEN']))->assertOk()->assertDontSee('Vị trí thử dùng khung')->assertDontSee('hồ sơ cần');

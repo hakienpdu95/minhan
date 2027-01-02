@@ -67,8 +67,10 @@ class Breadcrumbs
             }
             // Trang con của một bản ghi: đợt đánh giá › tên đợt › tên người.
             if ($i < count($parts) - 1 && in_array($part, self::mainPageIsEdit(), true)) {
-                $owner = array_slice($params, 0, 1);
-                $crumbs[] = $this->crumb($this->extractModelName($owner, config('breadcrumbs.model_name_attributes')) ?? 'Chi tiết', $this->safeRoute($prefix . 'edit', $params));
+                $owner = $this->extractModelName(array_slice($params, 0, 1), config('breadcrumbs.model_name_attributes'));
+                if ($owner !== null) {
+                    $crumbs[] = $this->crumb($owner, $this->safeRoute($prefix . 'edit', $params));
+                }
             }
         }
 
