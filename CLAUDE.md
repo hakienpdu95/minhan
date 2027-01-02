@@ -204,6 +204,11 @@ Ghi số liệu của kỳ: `PeriodLock::forWriting()` (khóa chia sẻ), thao t
 Kỳ `MOCK-*` đã chốt cũng bị trigger khóa; lệnh gỡ mẫu bọc trong `SamplePeriods::unlocked()`. Số người của kỳ chưa chốt đưa cho người ngoài đơn vị phải qua `OpenPeriodEstimate`
 (làm tròn 5, có nhãn). `TestCase` tắt làm tròn; test cần thì tự bật. Không làm MFA (đã quyết). Luật: `docs/de-xuat-chang-d.md` mục 0.
 
+### Chịu tải
+
+Trong giao dịch không đụng tới `Cache` (bộ đệm nằm trong CSDL, khóa của nó làm người đang đăng nhập phải chờ) và không `UPDATE` theo điều kiện khi có thể không khớp dòng nào: tìm id trước rồi sửa theo khóa chính.
+Số toàn hệ thống của kỳ chưa chốt trên trang xem lấy qua `SharedFigures` (dùng chung 60 giây); đặt đơn, chốt kỳ thì tính từ hồ sơ. Thử tải: `tests/load/README.md`.
+
 ### Menu và quy trình
 
 Menu khai báo trong `config/navigation.php` (nhóm theo việc người dùng làm, không theo module), đọc bởi `App\Support\Navigation`.

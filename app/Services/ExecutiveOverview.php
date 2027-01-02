@@ -7,6 +7,7 @@ use App\Models\RecruitmentDemand;
 use App\Models\ReportingPeriod;
 use App\Models\TrainingOffering;
 use App\Support\ConfirmationTally;
+use App\Support\SharedFigures;
 use Illuminate\Support\Collection;
 
 /**
@@ -33,6 +34,20 @@ class ExecutiveOverview
             ->flatMap(fn ($query) => $query->toBase()->distinct()->pluck('period_id'))->unique();
 
         return ReportingPeriod::whereIn('id', $used)->orderByDesc('starts_on')->orderBy('id')->get();
+    }
+
+    /** Như for(), nhưng những người mở trang trong cùng phút dùng chung một lần tính. Bộ đệm không giữ đối tượng nên kỳ được lưu bằng id rồi gắn lại. */
+    public function shared(ReportingPeriod $period, Collection $periods): array
+    {
+        $known = $periods->keyBy('id');
+        $kept  = SharedFigures::remember("dieu-hanh:{$period->id}", $periods, function () use ($period, $periods) {
+            $data = $this->for($period, $periods);
+
+            return ['history' => array_map(fn (array $row) => ['period' => $row['period']->id] + $row, $data['history'])] + array_diff_key($data, ['now' => 0, 'before' => 0]);
+        });
+        $history = array_map(fn (array $row) => ['period' => $known[$row['period']]] + $row, $kept['data']['history']);
+
+        return ['tally' => SharedFigures::stamp($kept['data']['tally'], $kept['at']), 'now' => $history[0], 'before' => $history[1] ?? null, 'history' => $history] + $kept['data'];
     }
 
     /** @param  Collection<int, ReportingPeriod>  $periods  kết quả của periods() */

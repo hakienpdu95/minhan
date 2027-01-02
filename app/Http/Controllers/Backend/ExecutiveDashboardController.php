@@ -19,7 +19,7 @@ class ExecutiveDashboardController extends Controller
         return view('backend.executive-dashboard.index', [
             'periods' => $periods,
             'period'  => $period,
-            'data'    => $period ? $overview->for($period, $periods) : null,
+            'data'    => $period ? $overview->shared($period, $periods) : null,
         ]);
     }
 }

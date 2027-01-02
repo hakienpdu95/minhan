@@ -4,7 +4,9 @@ namespace Modules\GapAnalysis\Actions;
 
 use App\Models\Person;
 use App\Support\TwinConsent;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\ActivityLog\Core\ActivityLogger;
 use Modules\GapAnalysis\Enums\GapAnalysisStatus;
@@ -20,16 +22,16 @@ class RunGapAnalysisAction
 {
     use AsAction;
 
-    public function handle(Person $person, RoleProfile $roleProfile): GapAnalysis
+    /** @param  Collection<int, RoleProfileCompetency>|null  $competencies  kết quả của needs(), truyền vào khi chạy cho nhiều người cùng vị trí để không đọc lại */
+    public function handle(Person $person, RoleProfile $roleProfile, ?Collection $competencies = null): GapAnalysis
     {
         TwinConsent::assert($person->id, $roleProfile->organization_id);
 
-        return DB::transaction(function () use ($person, $roleProfile) {
-            GapAnalysis::query()
-                ->whereIn('person_id', $person->groupIds())
-                ->where('role_profile_id', $roleProfile->id)
-                ->where('status', GapAnalysisStatus::Draft->value)
-                ->update(['status' => GapAnalysisStatus::Superseded->value]);
+        return DB::transaction(function () use ($person, $roleProfile, $competencies) {
+            // Tìm trước rồi sửa theo khóa chính: UPDATE theo điều kiện mà không khớp dòng nào vẫn khóa khoảng trống trong chỉ mục, làm các đơn vị
+            // lập bản tổng hợp cùng lúc chặn chéo nhau. Hai lượt của cùng vị trí đã xếp hàng ở GapSummaryBuilder::lock().
+            $old = GapAnalysis::query()->whereIn('person_id', $person->groupIds())->where('role_profile_id', $roleProfile->id)->where('status', GapAnalysisStatus::Draft->value)->pluck('id');
+            $old->isEmpty() || GapAnalysis::whereKey($old)->update(['status' => GapAnalysisStatus::Superseded->value]);
 
             $analysis = GapAnalysis::create([
                 'person_id'       => $person->id,
@@ -38,14 +40,9 @@ class RunGapAnalysisAction
                 'status'          => GapAnalysisStatus::Draft->value,
             ]);
 
-            $competencies = RoleProfileCompetency::query()
-                ->where('role_profile_id', $roleProfile->id)
-                ->where('is_mandatory', true)
-                ->whereNotNull('competency_id')
-                ->with('competency.versions.proficiencyLevels.criteria')
-                ->get();
+            $analysis->setRelation('roleProfile', $roleProfile);
 
-            foreach ($competencies as $rpc) {
+            foreach ($competencies ?? self::needs($roleProfile) as $rpc) {
                 $this->buildItem($analysis, $person, $rpc);
             }
 
@@ -53,6 +50,13 @@ class RunGapAnalysisAction
 
             return $analysis;
         });
+    }
+
+    /** Năng lực bắt buộc của hồ sơ vị trí, kèm cấp độ và tiêu chí. @return Collection<int, RoleProfileCompetency> */
+    public static function needs(RoleProfile $roleProfile): Collection
+    {
+        return RoleProfileCompetency::query()->where('role_profile_id', $roleProfile->id)->where('is_mandatory', true)->whereNotNull('competency_id')
+            ->with('competency.versions.proficiencyLevels.criteria')->get();
     }
 
     private function buildItem(GapAnalysis $analysis, Person $person, RoleProfileCompetency $rpc): GapAnalysisItem
@@ -100,12 +104,15 @@ class RunGapAnalysisAction
             ->filter(fn ($level) => $level->level_value > $floor && $level->level_value <= $rpc->target_level)
             ->flatMap(fn ($level) => $level->criteria->map(fn ($c) => ['criterion' => $c, 'level' => $level]));
 
-        foreach ($entries as $entry) {
-            $item->missingRequirements()->create([
-                'missing_type' => MissingRequirementType::FailedCriterion->value,
-                'criterion_id' => $entry['criterion']->id,
-                'description'  => 'Chưa đạt tiêu chí ' . $entry['level']->level_code . ': ' . $entry['criterion']->description,
-            ]);
-        }
+        // Ghi một câu: mỗi người có thể thiếu hàng chục tiêu chí.
+        $item->missingRequirements()->insert($entries->map(fn (array $entry) => [
+            'id'                   => (string) Str::uuid7(),
+            'gap_analysis_item_id' => $item->id,
+            'missing_type'         => MissingRequirementType::FailedCriterion->value,
+            'criterion_id'         => $entry['criterion']->id,
+            'description'          => 'Chưa đạt tiêu chí ' . $entry['level']->level_code . ': ' . $entry['criterion']->description,
+            'created_at'           => now(),
+            'updated_at'           => now(),
+        ])->values()->all());
     }
 }

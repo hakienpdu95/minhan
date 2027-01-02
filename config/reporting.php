@@ -14,6 +14,9 @@ return [
     /* Kỳ chưa chốt: số người đưa cho người ngoài đơn vị được làm tròn tới bội của số này; 1 = không làm tròn. */
     'open_period_rounding' => 5,
 
+    /* Trang xem số toàn hệ thống của kỳ chưa chốt dùng chung kết quả trong bấy nhiêu giây; 0 = luôn tính lại. */
+    'shared_seconds' => 60,
+
     /* Số năm làm nghề tối thiểu để người có tay nghề nhưng không có văn bằng được tính là lao động lành nghề. */
     'skilled_min_years' => 3,
 

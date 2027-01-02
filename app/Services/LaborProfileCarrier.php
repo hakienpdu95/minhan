@@ -82,11 +82,16 @@ class LaborProfileCarrier
     /** @return Builder<LaborProfile> hồ sơ kỳ trước của người chưa có hồ sơ trong kỳ này */
     private function candidates(ReportingPeriod $period, ReportingPeriod $source, User $actor, ?string $organizationId): Builder
     {
-        $root = fn (string $alias) => "COALESCE({$alias}.merged_into_person_id, {$alias}.id)";
+        // Người đã có hồ sơ trong kỳ này, kể cả ở dòng khác của cùng người (dòng chính, dòng đã gộp, hoặc hai dòng cùng gộp vào một). Tách từng trường hợp
+        // để CSDL dùng được chỉ mục: gộp thành một phép so COALESCE thì phải so mọi hồ sơ của kỳ với mọi người.
+        $taken = fn ($q) => $q->selectRaw('1')->from('labor_profiles as mine')->where('mine.period_id', $period->id);
 
-        return $this->visible($actor, $organizationId)->where('labor_profiles.period_id', $source->id)
-            ->whereNotExists(fn ($q) => $q->from('persons as me')->join('persons as same', fn ($j) => $j->whereRaw("{$root('same')} = {$root('me')}"))
-                ->join('labor_profiles as mine', 'mine.person_id', '=', 'same.id')->whereColumn('me.id', 'labor_profiles.person_id')->where('mine.period_id', $period->id));
+        return $this->visible($actor, $organizationId)->where('labor_profiles.period_id', $source->id)->select('labor_profiles.*')
+            ->leftJoin('labor_profiles as already', fn ($j) => $j->on('already.person_id', '=', 'labor_profiles.person_id')->where('already.period_id', $period->id))->whereNull('already.id')
+            ->whereNotExists(fn ($q) => $taken($q)->join('persons as same', 'same.id', '=', 'mine.person_id')->whereNotNull('same.merged_into_person_id')->whereColumn('same.merged_into_person_id', 'labor_profiles.person_id'))
+            ->whereNotExists(fn ($q) => $taken($q)->join('persons as me', 'me.merged_into_person_id', '=', 'mine.person_id')->whereNotNull('me.merged_into_person_id')->whereColumn('me.id', 'labor_profiles.person_id'))
+            ->whereNotExists(fn ($q) => $taken($q)->join('persons as same', 'same.id', '=', 'mine.person_id')->join('persons as me', 'me.merged_into_person_id', '=', 'same.merged_into_person_id')
+                ->whereNotNull('me.merged_into_person_id')->whereColumn('me.id', 'labor_profiles.person_id'));
     }
 
     /** @return Builder<LaborProfile> */

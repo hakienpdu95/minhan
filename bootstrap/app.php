@@ -35,7 +35,6 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\IdentifyOrganization::class
         );
-        $middleware->appendToGroup('web', \Modules\ActivityLog\Http\Middleware\CaptureHttpContext::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\SecurityHeaders::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureUserIsActive::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureWorkspaceSelected::class);
@@ -46,7 +45,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // Phiên đăng nhập dùng chung với web, nên tài khoản bị khóa cũng phải bị chặn ở đây (403).
         $middleware->appendToGroup('api', \App\Http\Middleware\EnsureUserIsActive::class);
         $middleware->appendToGroup('api', \Illuminate\Routing\Middleware\ThrottleRequests::class . ':api');
-        $middleware->appendToGroup('api', \Modules\ActivityLog\Http\Middleware\CaptureHttpContext::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Số định danh không được lưu vào session khi form báo lỗi.

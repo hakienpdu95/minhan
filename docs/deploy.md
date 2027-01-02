@@ -1186,6 +1186,48 @@ sudo crontab -e
   && find /var/backups/minhan_*.sql.gz -mtime +7 -delete
 ```
 
+### Thử tải và khôi phục sao lưu
+
+**Thử tải ngày 02/01/2027** trên máy phát triển (12 nhân, 20 tiến trình PHP, MariaDB 10.6.23 với bộ nhớ đệm 128 MB), 150 đơn vị × 500 hồ sơ. Cách chạy: `tests/load/README.md`.
+
+| Việc | p50 | p95 | Lâu nhất | Lỗi | Mục tiêu p95 |
+|------|-----|-----|----------|-----|--------------|
+| Chép kỳ trước, 150 đơn vị trong 2 phút | 6,0 s | 13,0 s | 16,3 s | 0% ở thao tác chép; 8 lượt không đăng nhập được (1) | 10 s, chưa đạt |
+| Xác nhận hàng loạt, 150 đơn vị trong 2 phút | 1,0 s | 3,7 s | 5,8 s | 0% (2) | 5 s |
+| Lập bản tổng hợp, 50 đơn vị cùng lúc | 10,1 s | 12,3 s | 12,4 s | 0% (trước khi sửa: 84%) (3) | 10 s, chưa đạt |
+| 50 người xem số toàn hệ thống, chưa ai tính số | 11,4 s | 14,0 s | 14,4 s | 0% | 2 s, chưa đạt |
+| 50 người xem, đã có số dùng chung | 0,06 s | 0,33 s | 22,8 s (4) | 0% | 2 s |
+| Chốt kỳ khi 20 người đang xem | – | – | 29,9–31,1 s | 0% | 120 s |
+
+1. Nhật ký xóa bộ đệm giữa giao dịch nên người đăng nhập phải chờ. Đã sửa và có test, **chưa đo lại bằng tải**.
+2. 6 lượt không có gì để xác nhận vì đơn vị đó chưa chép được ở bước trước.
+3. Đo trước khi giảm số câu đọc ghi cho mỗi người; **chưa đo lại**.
+4. Mỗi phút có một người mở đầu tiên phải chờ tính lại.
+
+Nên làm trên máy chủ thật:
+
+- Tăng `innodb_buffer_pool_size` lên ít nhất 1 GB. Dữ liệu thử 691 MB trong khi bộ nhớ đệm mặc định chỉ 128 MB.
+- Ít nhất 20 tiến trình php-fpm; `fastcgi_read_timeout` của Nginx giữ 120 giây.
+- Hẹn các đơn vị chép kỳ rải trong ngày, không dồn vào cùng vài phút.
+- Đo lại một lượt trên máy chủ thử trước khi mở cho cả 150 đơn vị.
+
+**Diễn tập khôi phục ngày 02/01/2027**, vào CSDL trống:
+
+- Bản sao lưu 31/12/2026 (1,3 MB nén) nạp trong 48 giây lúc máy đang chạy test, chạy tiếp 7 migration mới không lỗi. 127 bảng, 82 trigger, 69 `CHECK`, 230 khóa ngoại: bằng CSDL đang dùng. `reference:check` khớp.
+- Bản sao lưu mới cùng ngày nạp trong 55 giây, `CHECKSUM TABLE` khớp 126/127 bảng. Bảng còn lại (`appraisal_assignments`) lệch checksum do cột tự tính, so từng dòng thì giống hệt. Trigger khóa kỳ đã chốt vẫn chặn sửa.
+
+Cách khôi phục:
+
+```bash
+mysql -e "CREATE DATABASE minhan_khoi_phuc CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+zcat /var/backups/minhan_YYYYMMDD.sql.gz | mysql minhan_khoi_phuc
+DB_DATABASE=minhan_khoi_phuc php artisan migrate --force      # khi bản sao lưu cũ hơn mã đang chạy
+DB_DATABASE=minhan_khoi_phuc php artisan reference:check
+# đúng rồi mới đổi DB_DATABASE trong .env, chạy config:cache và khởi động lại queue worker
+```
+
+Bản sao lưu CSDL không gồm tệp minh chứng trong `storage/app` và `APP_KEY` trong `.env`. Phải sao lưu riêng hai thứ này: mất `APP_KEY` thì không đọc lại được số định danh.
+
 ---
 
 ## Tham chiếu nhanh

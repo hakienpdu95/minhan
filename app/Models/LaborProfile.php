@@ -238,8 +238,11 @@ class LaborProfile extends Model
     /** Chỉ những hồ sơ mà người lao động đang đồng ý cho tổ chức này (null = bất kỳ tổ chức nào) xử lý. */
     public function scopeVisibleTo(Builder $query, ?string $organizationId): Builder
     {
-        return $query->whereHas('person.consents',
-            fn ($q) => $q->covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics, $organizationId));
+        $signed = fn ($q) => $q->covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics, $organizationId);
+
+        // Của một đơn vị: đi từ phiếu đồng ý của đơn vị tới hồ sơ, không duyệt hồ sơ của mọi đơn vị. Của mọi đơn vị thì đi từ hồ sơ nhanh hơn.
+        return $organizationId === null ? $query->whereHas('person.consents', $signed)
+            : $query->whereIn('labor_profiles.person_id', $signed(Consent::query())->select('consents.person_id'));
     }
 
     public function jobCategory(): BelongsTo

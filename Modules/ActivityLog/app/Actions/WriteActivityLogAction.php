@@ -3,7 +3,6 @@
 namespace Modules\ActivityLog\Actions;
 
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -67,18 +66,14 @@ class WriteActivityLogAction
     {
         if ($entry->http === null) return;
 
-        // Ghi đồng bộ — status_code/duration_ms được enrich bởi CaptureHttpContext middleware
-        // thông qua cache. Khi ghi đồng bộ trong request, cache chưa được set nên sẽ là NULL.
-        $cached = Cache::pull("actlog:http_ctx:{$entry->requestId}");
-
+        // Ghi trước khi có phản hồi nên status_code, duration_ms để trống. Không đọc hay xóa bộ đệm ở đây: bộ đệm nằm trong CSDL, xóa giữa giao dịch
+        // sẽ giữ khóa tới hết giao dịch và làm mọi người đang đăng nhập phải chờ.
         DB::table('activity_log_http')->insert([
             'id'          => (string) Str::uuid7(),
             'log_id'      => $logId,
             'http_method' => $entry->http->method->value,
             'url'         => $entry->http->url,
             'route_name'  => $entry->http->routeName,
-            'status_code' => $cached['status_code'] ?? null,
-            'duration_ms' => $cached['duration_ms'] ?? null,
             'user_agent'  => $entry->http->userAgent,
             'created_at'  => now(),
         ]);

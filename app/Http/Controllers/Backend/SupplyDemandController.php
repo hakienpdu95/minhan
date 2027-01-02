@@ -8,6 +8,7 @@ use App\Services\SupplyDemandReport;
 use App\Shared\Tenancy\TenantContext;
 use App\Support\AreaScope;
 use App\Support\ConfirmationTally;
+use App\Support\SharedFigures;
 use App\Support\CurrentPeriod;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,13 +28,22 @@ class SupplyDemandController extends Controller
         abort_unless($province || TenantContext::isSet(), 403, 'Tài khoản chưa thuộc tổ chức nào.');
 
         $organizationId = $province ? null : TenantContext::getOrganizationId();
-        $figures        = $period ? $report->forPeriod($period, $organizationId) : null;
+        $build          = function () use ($report, $period, $organizationId) {
+            $figures = $report->forPeriod($period, $organizationId);
+
+            return ['report' => $figures, 'tally' => ConfirmationTally::published($period, $figures, $organizationId)];
+        };
+        ['data' => $shown, 'at' => $at] = match (true) {
+            $period === null => ['data' => null, 'at' => null],
+            $province        => SharedFigures::remember('cung-cau', $period, $build),
+            default          => ['data' => $build(), 'at' => null], // số của chính đơn vị luôn là số mới nhất
+        };
 
         return view('backend.supply-demand.index', [
             'period'   => $period,
             'province' => $province,
-            'report'   => $figures,
-            'tally'    => $figures ? ConfirmationTally::published($period, $figures, $organizationId) : null,
+            'report'   => $shown['report'] ?? null,
+            'tally'    => SharedFigures::stamp($shown['tally'] ?? null, $at),
         ]);
     }
 }
