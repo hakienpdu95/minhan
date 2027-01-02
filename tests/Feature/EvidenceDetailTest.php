@@ -56,6 +56,22 @@ class EvidenceDetailTest extends TestCase
         $this->get(route('backend.evidences.create', ['resubmit_of' => $evidence->id]))->assertOk();
     }
 
+    public function test_queue_searches_sorts_and_pages_on_the_server(): void
+    {
+        foreach (['P01' => 'Bản A', 'P03' => 'Bản C', 'P04' => 'Bản B'] as $key => $title) {
+            $evidence = $this->upload($this->person($key), $this->user($key), $this->unit());
+            $evidence->update(['title' => $title]);
+            $evidence->verification()->updateOrCreate([], ['verification_status' => 'pending', 'verification_method' => 'manual_review']);
+        }
+        $this->as('chuyen-gia');
+        $titles = fn (array $query) => $this->get(route('backend.evidence-verifications.index', $query))->assertOk()->assertSee('data-list-table', false)->viewData('evidences')->pluck('title')->all();
+        $this->assertSame(['Bản C', 'Bản B', 'Bản A'], $titles(['q' => 'Bản ', 'sort' => 'title', 'dir' => 'desc']));
+        $this->assertSame(['Bản A', 'Bản C', 'Bản B'], $titles(['q' => 'Bản ', 'sort' => 'person'])); // P01, P03, P04
+        $this->assertSame(['Bản C'], $titles(['q' => $this->person('P03')->full_name]));
+        $this->assertSame([], $titles(['q' => '%']));
+        $this->assertCount(3, $titles(['q' => 'Bản ', 'sort' => ['x'], 'size' => 7]));
+    }
+
     public function test_queue_leads_to_the_page_where_the_decision_is_made(): void
     {
         $evidence = $this->upload($this->person('P01'), $this->user('P01'), $this->unit());
