@@ -168,8 +168,18 @@ class AppraisalWorkflowTest extends TestCase
     {
         $cycle = $this->newCycle();
         $this->give($cycle, ['P01'])->assertSessionHasNoErrors(); // P01 đã có kết quả từ đợt T0
-        $page = $this->get(route('backend.appraisal-cycles.edit', $cycle))->assertOk()->assertSee('Kết quả từ đợt trước')->assertSee('Có sau khi chốt phiếu');
+        $page = $this->get(route('backend.appraisal-cycles.edit', $cycle))->assertOk()->assertSee('Kết quả từ đợt trước')->assertSee('Chưa nộp');
         $this->assertCount(0, $page->viewData('scored'));
+        $this->assertSame(['open' => 1], $page->viewData('counts')->all()); // còn việc thì xếp theo việc, không theo kết quả cũ
+
+        DB::table('appraisal_forms')->where('id', $cycle->assignments()->sole()->form->id)->update(['status' => 'submitted']);
+        $this->give($cycle, ['P02'])->assertSessionHasNoErrors();
+        $names = fn (array $query) => $this->get(route('backend.appraisal-cycles.edit', [$cycle, ...$query]))->assertOk()->viewData('people')->pluck('name')->all();
+        [$p01, $p02] = [$this->person('P01')->full_name, $this->person('P02')->full_name];
+        $this->assertSame([$p01, $p02], $names([])); // chờ chốt đứng trước
+        $this->assertSame([$p02], $names(['group' => 'open']));
+        $this->assertSame([$p02], $names(['q' => mb_strtoupper($p02)]));
+        $this->assertSame([], $names(['q' => $p02, 'group' => 'waiting']));
     }
 
     public function test_list_cost_does_not_grow_with_the_number_of_cycles(): void

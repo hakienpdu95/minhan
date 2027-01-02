@@ -2,10 +2,12 @@
 
 namespace Modules\Appraisal\Http\Controllers;
 
+use App\Http\Controllers\Backend\Concerns\ListsRecords;
 use App\Http\Controllers\Controller;
 use App\Models\Person;
 use App\Shared\Tenancy\Models\Organization;
 use App\Support\AreaScope;
+use App\Support\Navigation;
 use App\Support\TwinConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,12 +25,14 @@ use Modules\Appraisal\Queries\GetSubjectCycleScoreMatrixQuery;
 use Modules\Appraisal\Services\CompetencyScorer;
 use Modules\Appraisal\Support\AppraisalReadiness;
 use Modules\Appraisal\Support\CycleCandidates;
+use Modules\Appraisal\Support\CyclePeople;
 use Modules\Appraisal\Support\CycleProgress;
 use Modules\Appraisal\Support\CycleResults;
 
 class AppraisalCycleController extends Controller
 {
-    private const PEOPLE_PER_PAGE = 50;
+    use ListsRecords;
+
 
     public function __construct()
     {
@@ -89,7 +93,13 @@ class AppraisalCycleController extends Controller
 
         // Đợt đánh giá lại lấy học viên từ đơn đào tạo, không giao thêm tay được.
         $candidates = $appraisal_cycle->training_order_id === null ? CycleCandidates::subjects($appraisal_cycle) : collect();
-        $people     = $assignments->groupBy('subject_person_id')->sortBy(fn ($own) => [$own->contains->isOverdue() ? 0 : ($own->contains->isOpen() ? 1 : 2), $own[0]->subject->full_name]);
+        $consented  = TwinConsent::peopleIn($appraisal_cycle->organization_id, $assignments->pluck('subject_person_id'));
+        $results    = CycleResults::byPerson($appraisal_cycle);
+        $everyone   = CyclePeople::of($appraisal_cycle, $results, $consented);
+        [$q, $group] = [request()->query('q'), request()->query('group')];
+        $group      = is_string($group) && isset(CyclePeople::GROUPS[$group]) ? $group : null;
+        $found      = is_string($q) && trim($q) !== '' ? $everyone->filter(fn ($person) => CyclePeople::matches($person, $q)) : $everyone;
+        $people     = $found->when($group, fn ($rows) => $rows->where('group', $group))->values();
         $page       = max(1, request()->integer('page', 1));
         $frameworks = $candidates->whereNull('blocked')->pluck('frameworkId')->unique();
 
@@ -97,10 +107,12 @@ class AppraisalCycleController extends Controller
             'cycle'      => $appraisal_cycle,
             'progress'   => CycleProgress::of([$appraisal_cycle])[$appraisal_cycle->id],
             'scored'     => CycleResults::scoredIn([$appraisal_cycle])->get($appraisal_cycle->id, collect()),
-            'people'     => new LengthAwarePaginator($people->forPage($page, self::PEOPLE_PER_PAGE), $people->count(), self::PEOPLE_PER_PAGE, $page, ['path' => request()->url()]),
-            'results'    => CycleResults::byPerson($appraisal_cycle),
+            'people'     => (new LengthAwarePaginator($people->forPage($page, $this->perPage()), $people->count(), $this->perPage(), $page, ['path' => request()->url()]))->withQueryString(),
+            'counts'     => $found->countBy('group'),
+            'group'      => $group,
+            'results'    => $results,
             'resultsUrl' => CycleResults::link($appraisal_cycle, request()->user()),
-            'consented'  => TwinConsent::peopleIn($appraisal_cycle->organization_id, $assignments->pluck('subject_person_id')),
+            'summaryUrl' => Navigation::link('backend.gap-summaries.index', request()->user()),
             'unclear'    => AppraisalCriterionResult::unclearIn($appraisal_cycle),
             'candidates' => $candidates,
             'assessors'  => $appraisal_cycle->training_order_id === null ? CycleCandidates::assessors($appraisal_cycle->organization_id) : collect(),
