@@ -7,7 +7,7 @@
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-5 overflow-x-auto">
     <div class="px-4 pt-4">
         <h2 class="font-semibold">{{ $title }}</h2>
-        <p class="text-xs text-base-content/60">{{ $note }}</p>
+        <p class="text-xs text-base-content/70">{{ $note }}</p>
     </div>
     <table class="table table-sm">
         <thead>
@@ -23,14 +23,14 @@
             <tr>
                 <td class="min-w-48">{{ $name }}</td>
                 @foreach ($series as $key => $_)
-                <td class="text-right tabular-nums">@if ($row[$key] === null && $key !== 'wants')<span class="text-base-content/50" title="Chưa có số liệu">–</span>@else @include('backend.supply-demand._number', ['n' => $row[$key]]) @endif</td>
+                <td class="text-right tabular-nums">@if ($row[$key] === null && $key !== 'wants')<span class="text-base-content/70" title="Chưa có số liệu">–</span>@else @include('backend.supply-demand._number', ['n' => $row[$key]]) @endif</td>
                 @endforeach
                 <td title="{{ $name }}: {{ collect($series)->map(fn ($s, $key) => mb_strtolower($s[0]) . ' ' . $text($key, $row[$key]))->join(', ') }}">
                     @foreach ($row['key'] === '?' ? [] : $series as $key => [$label, $color])<div class="sd-bar" style="width:{{ round(($row[$key] ?? 0) / $max * 100, 1) }}%;background:var(--sd-{{ $color }})"></div>@endforeach
                 </td>
             </tr>
             @empty
-            <tr><td colspan="{{ count($series) + 2 }}" class="text-center text-base-content/50 py-8">Chưa có số liệu.</td></tr>
+            <tr><td colspan="{{ count($series) + 2 }}" class="text-center text-base-content/70 py-8">Chưa có số liệu.</td></tr>
             @endforelse
         </tbody>
     </table>
