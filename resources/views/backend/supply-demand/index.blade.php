@@ -31,9 +31,9 @@
     ];
     // Thiếu nhiều lên trước; dòng bị ẩn số không xếp hạng được nên xuống cuối.
     $worst = fn (array $rows) => collect($rows)->sortBy(fn ($row) => $row['gap'] === null ? PHP_INT_MAX : -$row['gap'])->values()->all();
-    // Xã của tỉnh đang triển khai không cần nhắc lại tên tỉnh.
-    $home  = config('reporting.province_code') ? ', ' . \App\Models\Province::where('province_code', config('reporting.province_code'))->value('name') : null;
-    $wards = array_map(fn ($row) => $row + ['label' => $home ? \Illuminate\Support\Str::chopEnd($row['name'], $home) : $row['name']], $worst($report['wards']));
+    // Ghi đủ tên và mã của xã, tỉnh; dòng chưa có thông tin nơi ở thì không có mã.
+    $provinces = \App\Models\Ward::whereIn('ward_code', array_column($report['wards'], 'key'))->pluck('province_code', 'ward_code');
+    $wards     = array_map(fn ($row) => $row + ['codes' => isset($provinces[$row['key']]) ? [$row['key'], $provinces[$row['key']]] : [null, null]], $worst($report['wards']));
     $tabs  = ['jobs' => 'Theo nghề', 'wards' => 'Theo xã, phường', 'skills' => 'Năng lực cần', 'training' => 'Đào tạo', 'people' => 'Người lao động'];
     if ($report['matches'] === null) unset($tabs['skills']);
     if ($report['profile'] === null) unset($tabs['training'], $tabs['people']);
@@ -80,7 +80,7 @@
 </div>
 
 <div x-show="tab === 'wards'" x-cloak>
-    @include('backend.supply-demand._table', ['title' => 'So khớp theo xã, phường', 'column' => 'Xã, phường', 'rows' => $wards, 'note' => 'Người lao động theo nơi ở, nhu cầu tuyển theo nơi làm việc.'])
+    @include('backend.supply-demand._table', ['title' => 'So khớp theo xã, phường', 'column' => 'Xã, phường', 'rows' => $wards, 'codeColumns' => ['Mã xã', 'Mã tỉnh'], 'note' => 'Người lao động theo nơi ở, nhu cầu tuyển theo nơi làm việc.'])
 </div>
 
 @if ($report['matches'] !== null)
