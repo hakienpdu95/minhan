@@ -119,7 +119,8 @@ class PeriodFlowTest extends TestCase
         $page = $this->get(route('backend.labor-profiles.show', $profile))->assertOk();
         $page->assertSee('30 tuổi, đang thất nghiệp, tìm nghề')->assertSee('người này chưa đạt')->assertSee('cần tuyển 7 người nghề này')
             ->assertSee('Kỳ trước: Đang làm việc')->assertSee('(đang làm)')->assertSee('khác ở tình trạng việc làm, nghề đang tìm.')
-            ->assertSee('Đã có 4/12 thông tin.')->assertDontSee('Tính chất công việc')->assertSee('P-999966661031');
+            ->assertSee('Đã có 4/12 thông tin.')->assertSee('P-999966661031');
+        $this->assertNotContains('formality', array_column($page->viewData('overview')->groups()['Việc làm'], 'field')); // đang thất nghiệp thì không hỏi
         $this->get(route('backend.labor-profiles.edit', $profile))->assertOk()->assertSee('Đã có 4/12 thông tin.')->assertSee('Kỳ trước: Đang làm việc');
         $this->assertSame(2, \DB::table('activity_log')->where('action', 'labor_profile.viewed')->where('subject_id', $profile->id)->count());
 

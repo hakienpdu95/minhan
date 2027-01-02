@@ -218,7 +218,12 @@ class LaborProfileController extends Controller
             CurrentPeriod::remember($profile->period_id);
         }
 
-        return view('backend.labor-profiles.form', [
+        return view('backend.labor-profiles.form', $this->formData($profile, $consent));
+    }
+
+    private function formData(LaborProfile $profile, ?Consent $consent = null): array
+    {
+        return [
             'profile' => $profile,
             'overview' => $profile->exists ? new LaborProfileOverview($profile, request()->user(), $this->consentOrganizationId()) : null,
             'period'  => CurrentPeriod::get(),
@@ -232,7 +237,7 @@ class LaborProfileController extends Controller
             'onlyWards'    => $only = $this->area()->wardCodes,
             'homeProvince' => $profile->exists && $profile->ward ? $profile->ward->province_code
                 : ($only ? Ward::whereIn('ward_code', $only)->orderBy('ward_code')->value('province_code') : config('reporting.province_code')),
-        ]);
+        ];
     }
 
     private function save(Request $request, Closure $action): RedirectResponse
@@ -302,9 +307,10 @@ class LaborProfileController extends Controller
         $pending = $profile->status === LaborProfileStatus::Pending && $profile->period->status === ReportingPeriodStatus::Draft;
         $logs = ActivityLog::forSubject($profile)->whereIn('action', ['labor_profile.created', 'labor_profile.updated'])->with('causer')->latest('id')->get();
 
+        $manages = $this->holds($request, PermissionEnum::LABOR_MANAGE) && $profile->period->status === ReportingPeriodStatus::Draft;
+
         return response()->view('backend.labor-profiles.show', [
-            'profile'   => $profile,
-            'overview'  => new LaborProfileOverview($profile, $request->user(), $org),
+            ...($manages ? $this->formData($profile) : ['profile' => $profile, 'overview' => new LaborProfileOverview($profile, $request->user(), $org)]),
             'consent'   => $profile->person->consents()->covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics, $org)->latest('granted_at')->first(),
             'mayOpenConsent'   => $request->user()->can('consent.record'),
             'blockers'  => array_map(fn (string $field) => LaborProfileOverview::label($field, $profile), $check->missing($profile)),
@@ -316,7 +322,7 @@ class LaborProfileController extends Controller
             'showsId'   => $allows(DataCategory::NationalId),
             'sensitiveAllowed' => $allows(DataCategory::Ethnicity) || $allows(DataCategory::Disability),
             'mayReveal' => $this->holds($request, PermissionEnum::LABOR_SENSITIVE_VIEW),
-            'mayManage' => $this->holds($request, PermissionEnum::LABOR_MANAGE) && $profile->period->status === ReportingPeriodStatus::Draft,
+            'mayManage' => $manages,
             'sensitive' => $sensitive,
         ])->header('Cache-Control', 'no-store, private');
     }
