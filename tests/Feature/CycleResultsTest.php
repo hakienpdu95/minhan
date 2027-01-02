@@ -15,7 +15,7 @@ class CycleResultsTest extends TestCase
 
     private function cycle(string $name = 'T0', string $slug = SeedCoreTwin::ENTERPRISE): AppraisalCycle
     {
-        return AppraisalCycle::where('organization_id', $this->unit($slug)->id)->where('name', "Đợt mẫu {$name}")->sole();
+        return AppraisalCycle::where('organization_id', $this->unit($slug)->id)->where('name', \App\Console\Commands\SeedCoreTwin::CYCLES[$name])->sole();
     }
 
     public function test_menu_follows_the_process(): void
@@ -49,7 +49,13 @@ class CycleResultsTest extends TestCase
         $cycle = $this->cycle('T0');
         $page  = $this->as('quan-ly-1')->get(route('backend.appraisal-cycles.edit', $cycle))->assertOk()->assertSee('Bản sao số của đợt')->assertSee('4/4');
         $p01   = $page->viewData('results')[$this->person('P01')->id];
-        $page->assertSee(route('backend.twin.nodes.show', $p01->firstNodeId));
+        $link = route('backend.appraisal-cycles.subjects.show', [$cycle, $this->person('P01')]);
+        $page->assertSee($link);
+        $one = $this->get($link)->assertOk()->assertSee(route('backend.appraisal-cycles.edit', $cycle))->assertSee(route('backend.twin.nodes.show', $p01->firstNodeId))->assertSee('Đáp ứng đủ năng lực bắt buộc của vị trí.');
+        foreach ($cycle->assignments()->where('subject_person_id', $this->person('P01')->id)->with('form')->get() as $task) {
+            $one->assertSee(route('backend.appraisal-forms.show', $task->form)); // từ người mở được mọi phiếu của họ
+            $this->get(route('backend.appraisal-forms.show', $task->form))->assertSee($link);
+        }
         $this->assertArrayNotHasKey($this->person('P14')->id, $page->viewData('results')); // đã rút đồng ý
         $this->assertArrayHasKey($this->person('P15')->id, $page->viewData('results')); // hồ sơ đã gộp
 

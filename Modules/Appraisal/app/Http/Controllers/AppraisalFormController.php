@@ -116,7 +116,7 @@ class AppraisalFormController extends Controller
             return back()->withErrors(['error' => $e->getMessage()]);
         }
 
-        return redirect()->route('backend.appraisal-forms.show', $form)
+        return $this->backToSubject($form)
             ->with('success', app(CompetencyScorer::class)->counts($form) ? 'Đã chốt phiếu và cập nhật Bản sao số.' : 'Đã chốt phiếu tự đánh giá. Chờ quản lý hoặc chuyên gia chấm mới ra cấp độ.');
     }
 
@@ -130,7 +130,15 @@ class AppraisalFormController extends Controller
             return back()->withErrors(['error' => $e->getMessage()]);
         }
 
-        return redirect()->route('backend.appraisal-forms.show', $form)
+        return $this->backToSubject($form)
             ->with('success', 'Đã hủy phiếu đánh giá.');
+    }
+
+    /** Quản lý xong một phiếu thì về người đó trong đợt, nơi thấy phiếu còn lại và người tiếp theo. */
+    private function backToSubject(AppraisalForm $form): RedirectResponse
+    {
+        $task = $form->assignment;
+
+        return $task->hasConsent() ? redirect()->route('backend.appraisal-cycles.subjects.show', [$task->cycle_id, $task->subject_person_id]) : redirect()->route('backend.appraisal-cycles.edit', $task->cycle_id);
     }
 }

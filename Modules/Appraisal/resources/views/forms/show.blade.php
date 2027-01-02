@@ -26,7 +26,11 @@
         <p class="text-sm text-base-content/70 mt-0.5">{{ $task->roleProfile->positionName() }} · {{ $task->cycle->name }}</p>
     </div>
     @can('view', $task->cycle)
+    @if ($task->hasConsent())
+    <a href="{{ route('backend.appraisal-cycles.subjects.show', [$task->cycle, $task->subject_person_id]) }}" class="btn btn-ghost btn-sm">Các phiếu của {{ $subject }}</a>
+    @else
     <a href="{{ route('backend.appraisal-cycles.edit', $task->cycle) }}" class="btn btn-ghost btn-sm">Về đợt đánh giá</a>
+    @endif
     @else
     <a href="{{ route('backend.appraisal-forms.index') }}" class="btn btn-ghost btn-sm">Về phiếu của tôi</a>
     @endcan
@@ -97,7 +101,7 @@
     <summary class="p-5 cursor-pointer">
         <span class="font-semibold">{{ $loop->iteration }}. {{ $name }}</span>
         <span class="badge badge-sm {{ $tone }} ml-1">{{ $label }}</span>
-        <span class="text-sm text-base-content/70 ml-1">Vị trí cần L{{ $need->target_level }}{{ $need->is_mandatory ? '' : ', không bắt buộc' }}</span>
+        <span class="text-sm text-base-content/70 ml-1">Vị trí cần {{ TwinOverview::levelLabel($need->target_level) }}{{ $need->is_mandatory ? '' : ', không bắt buộc' }}</span>
     </summary>
 
     @if (! $canScore)
@@ -106,12 +110,12 @@
         <p>{{ $form->status === Status::Draft ? 'Người chấm chưa chấm năng lực này.' : 'Phiếu không chấm năng lực này.' }}</p>
         @else
         <div>
-            <h3 class="font-semibold">{{ $level === null ? 'Chưa kết luận được cấp' : ($level === 0 ? 'Chưa đạt cấp thấp nhất' : "Cấp L{$level}: làm được gì") }}</h3>
+            <h3 class="font-semibold">{{ $level === null ? 'Chưa kết luận được cấp' : ($level === 0 ? 'Chưa đạt cấp nào' : TwinOverview::levelLabel($level) . ': làm được gì') }}</h3>
             @if ($level)<x-criterion-text :text="$group['criteria']->firstWhere('criterion.id', $result->criterion_id)['criterion']->description ?? ''" class="mt-1" />
             @elseif ($level === null)<p class="mt-1">Người chấm xem rồi nhưng chưa đủ căn cứ để xếp cấp. Cần thêm minh chứng.</p>
-            @else<p class="mt-1">Đã có căn cứ để chấm và người này chưa làm được mức L1.</p>@endif
+            @else<p class="mt-1">Đã có căn cứ để chấm và người này chưa làm được cấp thấp nhất.</p>@endif
             @if ($goal && $level !== null && $level < $need->target_level)
-            <h3 class="font-semibold mt-3">Vị trí cần L{{ $need->target_level }}</h3>
+            <h3 class="font-semibold mt-3">Vị trí cần {{ TwinOverview::levelLabel($need->target_level) }}</h3>
             <x-criterion-text :text="$goal['criterion']->description" class="mt-1" />
             @endif
         </div>
@@ -143,14 +147,14 @@
                 @if ($firstLevel)
                 <label class="flex gap-3 border border-base-200 rounded-lg p-3 cursor-pointer has-checked:border-primary has-checked:bg-primary/5">
                     <input type="radio" name="criterion_id" value="below:{{ $firstLevel['criterion']->id }}" x-model="level" required class="radio radio-sm mt-0.5">
-                    <span><strong>Chưa đạt L1.</strong> Đã có căn cứ để chấm và chưa làm được mức thấp nhất.</span>
+                    <span><strong>Chưa đạt cấp nào.</strong> Đã có căn cứ để chấm và chưa làm được cấp thấp nhất.</span>
                 </label>
                 @endif
                 @foreach ($group['criteria'] as $item)
                 @php $isGoal = $item['level']->level_value == $need->target_level; @endphp
                 <label class="flex gap-3 border border-base-200 rounded-lg p-3 cursor-pointer has-checked:border-primary has-checked:bg-primary/5">
                     <input type="radio" name="criterion_id" value="{{ $item['criterion']->id }}" x-model="level" required class="radio radio-sm mt-0.5">
-                    <span><strong>{{ $item['level']->level_code }}</strong>@if ($isGoal) <span class="badge badge-sm badge-primary badge-outline">Vị trí cần mức này</span>@endif
+                    <span><strong>{{ $item['level']->label() }}</strong>@if ($isGoal) <span class="badge badge-sm badge-primary badge-outline">Vị trí cần mức này</span>@endif
                         <x-criterion-text :text="$item['criterion']->description" />
                         @if ($item['level']->autonomy_responsibility)<span class="block text-base-content/70 mt-1">Mức tự chủ: {{ $item['level']->autonomy_responsibility }}</span>@endif
                     </span>
@@ -174,7 +178,7 @@
                 @foreach ($group['competency_mappings'] as $mapping)
                 <div class="flex gap-3 border border-base-200 rounded-lg p-3">
                     <input id="map-{{ $mapping->id }}" type="checkbox" name="mapping_ids[]" value="{{ $mapping->id }}" x-model="cited" class="checkbox checkbox-sm mt-0.5">
-                    <div><label for="map-{{ $mapping->id }}" class="font-semibold cursor-pointer">{{ $mapping->evidence->title }}</label> <span class="text-base-content/70">cho mức {{ $mapping->criterion->proficiencyLevel->level_code }}</span>
+                    <div><label for="map-{{ $mapping->id }}" class="font-semibold cursor-pointer">{{ $mapping->evidence->title }}</label> <span class="text-base-content/70">cho cấp {{ $mapping->criterion->proficiencyLevel->label() }}</span>
                         @if ($mapping->evidence->description)<p>{{ Str::limit($mapping->evidence->description, 200) }}</p>@endif
                         @can('view', $mapping->evidence)<a href="{{ route('backend.evidences.show', $mapping->evidence) }}" target="_blank" class="link text-xs">Xem minh chứng (mở tab mới)</a>@endcan</div>
                 </div>

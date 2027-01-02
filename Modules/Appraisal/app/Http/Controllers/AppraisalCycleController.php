@@ -12,6 +12,7 @@ use App\Support\TwinConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Modules\Appraisal\Actions\DestroyAppraisalCycleAction;
 use Modules\Appraisal\Actions\StoreAppraisalCycleAction;
@@ -88,14 +89,11 @@ class AppraisalCycleController extends Controller
     /** Trang của đợt: tiến độ, giao việc chấm, kết quả từng người. */
     public function edit(AppraisalCycle $appraisal_cycle, CompetencyScorer $scorer)
     {
-        $appraisal_cycle->load(['organization', 'assignments.subject', 'assignments.assessor', 'assignments.roleProfile.jobPosition', 'assignments.form']);
-        $assignments = $appraisal_cycle->assignments;
+        $appraisal_cycle->load('organization');
+        [$everyone, $results] = $this->everyone($appraisal_cycle);
 
         // Đợt đánh giá lại lấy học viên từ đơn đào tạo, không giao thêm tay được.
         $candidates = $appraisal_cycle->training_order_id === null ? CycleCandidates::subjects($appraisal_cycle) : collect();
-        $consented  = TwinConsent::peopleIn($appraisal_cycle->organization_id, $assignments->pluck('subject_person_id'));
-        $results    = CycleResults::byPerson($appraisal_cycle);
-        $everyone   = CyclePeople::of($appraisal_cycle, $results, $consented);
         [$q, $group] = [request()->query('q'), request()->query('group')];
         $group      = is_string($group) && isset(CyclePeople::GROUPS[$group]) ? $group : null;
         $found      = is_string($q) && trim($q) !== '' ? $everyone->filter(fn ($person) => CyclePeople::matches($person, $q)) : $everyone;
@@ -132,6 +130,16 @@ class AppraisalCycleController extends Controller
         return redirect()->route('backend.appraisal-cycles.edit', $appraisal_cycle)->with('success', 'Đã lưu tên và thời gian của đợt.');
     }
 
+    /** @return array{0: Collection, 1: array<string, object>} người trong đợt theo thứ tự cần xử lý, và kết quả của họ */
+    private function everyone(AppraisalCycle $cycle): array
+    {
+        $cycle->load(['assignments.subject', 'assignments.assessor', 'assignments.roleProfile.jobPosition', 'assignments.form']);
+        $results = CycleResults::byPerson($cycle);
+
+        return [CyclePeople::of($cycle, $results, TwinConsent::peopleIn($cycle->organization_id, $cycle->assignments->pluck('subject_person_id'))), $results];
+    }
+
+    /** Một người trong đợt: phiếu nào còn việc, các nguồn chấm thế nào, kết luận ra sao. */
     public function subjectDashboard(AppraisalCycle $appraisal_cycle, Person $person, GetSubjectCycleScoreMatrixHandler $handler)
     {
         $this->authorize('view', $appraisal_cycle);
@@ -139,14 +147,17 @@ class AppraisalCycleController extends Controller
         abort_unless($appraisal_cycle->assignments()->where('subject_person_id', $person->id)->exists(), 404);
         TwinConsent::assertReadable(request()->user(), $person->id, $appraisal_cycle->organization_id);
 
-        $data = $handler->handle(new GetSubjectCycleScoreMatrixQuery($appraisal_cycle, $person));
+        // Người kế tiếp theo đúng thứ tự của danh sách, để xử lý lần lượt mà không phải quay lại đợt.
+        $everyone = $this->everyone($appraisal_cycle)[0];
+        $at       = $everyone->search(fn (object $row) => $row->id === $person->id);
+        $data     = $handler->handle(new GetSubjectCycleScoreMatrixQuery($appraisal_cycle, $person));
 
         return view('appraisal::cycles.subject-dashboard', [
             'cycle'       => $appraisal_cycle,
-            'person'      => $person,
-            'roleProfile' => $data['roleProfile'],
+            'person'      => $everyone[$at],
+            'next'        => $everyone->slice($at + 1)->concat($everyone->take($at))->firstWhere('agreed', true),
             'rows'        => $data['rows'],
-            'twin'        => CycleResults::byPerson($appraisal_cycle)[$person->id] ?? null,
+            'resultsUrl'  => CycleResults::link($appraisal_cycle, request()->user()),
         ]);
     }
 

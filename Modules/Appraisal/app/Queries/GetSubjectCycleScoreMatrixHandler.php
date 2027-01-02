@@ -5,7 +5,6 @@ namespace Modules\Appraisal\Queries;
 use App\Shared\Contracts\QueryHandlerInterface;
 use App\Shared\Contracts\QueryInterface;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
-use Modules\Appraisal\Enums\AssessmentMethod;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
 use Modules\Appraisal\Services\CompetencyScorer;
 use Modules\GapAnalysis\Enums\GapCategory;
@@ -67,8 +66,7 @@ class GetSubjectCycleScoreMatrixHandler implements QueryHandlerInterface
             return [
                 'competency'  => $rowsForCompetency->first()->competency,
                 'need'        => $need,
-                'by_method'   => collect(AssessmentMethod::cases())->mapWithKeys(fn (AssessmentMethod $m) => [$m->value => $rowsForCompetency
-                    ->filter(fn ($r) => $r->form->assignment->assessment_method === $m)->map(fn ($r) => $r->is_insufficient_data ? 'Chưa đủ căn cứ' : TwinOverview::levelLabel((int) $r->numeric_score))->values()]),
+                'by_form'     => $rowsForCompetency->mapWithKeys(fn ($r) => [$r->form_id => $r->is_insufficient_data ? 'Chưa đủ căn cứ' : TwinOverview::levelLabel((int) $r->numeric_score)]),
                 'final_score' => $finalScore,
                 'level'       => $level,
                 'confidence'  => $confidence,

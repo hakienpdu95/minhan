@@ -65,17 +65,28 @@ class Breadcrumbs
                 $here     = $i === count($parts) - 1 && ($action === null || $action === 'index');
                 $crumbs[] = $this->crumb($here && $current ? $current : $label, $place ? $place['url'] : $this->safeRoute($prefix . 'index', $params) ?? $this->safeRoute(rtrim($prefix, '.'), $params));
             }
+            // Trang con của một bản ghi: đợt đánh giá › tên đợt › tên người.
+            if ($i < count($parts) - 1 && in_array($part, self::mainPageIsEdit(), true)) {
+                $owner = array_slice($params, 0, 1);
+                $crumbs[] = $this->crumb($this->extractModelName($owner, config('breadcrumbs.model_name_attributes')) ?? 'Chi tiết', $this->safeRoute($prefix . 'edit', $params));
+            }
         }
 
         if (in_array($action, self::MODEL_ACTIONS, true)) {
             $crumbs[] = $this->crumb($current ?? $this->extractModelName($params, config('breadcrumbs.model_name_attributes')) ?? 'Chi tiết',
                 $action === 'show' ? null : $this->safeRoute($prefix . 'show', $params));
         }
-        if ($action !== null && ($label = config("breadcrumbs.segments.{$action}")) !== null) {
+        if ($action !== null && ! ($action === 'edit' && in_array(end($parts), self::mainPageIsEdit(), true)) && ($label = config("breadcrumbs.segments.{$action}")) !== null) {
             $crumbs[] = $this->crumb($action === 'create' && $current ? $current : $label);
         }
 
         return $crumbs;
+    }
+
+    /** @return list<string> */
+    private static function mainPageIsEdit(): array
+    {
+        return config('breadcrumbs.main_page_is_edit', []);
     }
 
     private function label(string $segment): ?string
