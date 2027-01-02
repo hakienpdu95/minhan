@@ -22,12 +22,12 @@
             @if (! $evidence->isUsableForScoring()) <span class="badge badge-sm badge-error">{{ $evidence->verification?->verification_status->label() ?? 'Chưa xác minh' }}</span>@endif
         </div>
         @elseif ($used->justification_reason)
-        <p class="mt-1 text-base-content/80">Không kèm minh chứng. Lý do người chấm ghi: {{ $used->justification_reason }}</p>
+        <p class="mt-1 text-base-content/80">Không kèm minh chứng. Lý do: {{ $used->justification_reason }}</p>
         @endif
         @endforeach
     </li>
     @endforeach
 </ul>
 @if (abs($distance) >= 1)
-<p class="text-sm rounded-lg bg-base-200 p-3">Tự đánh giá {{ $distance > 0 ? 'cao hơn' : 'thấp hơn' }} kết quả {{ number_format(abs($distance), fmod(abs($distance), 1) == 0 ? 0 : 1, ',', '.') }} điểm. Nên trao đổi để hai bên hiểu tiêu chí giống nhau.</p>
+<p class="text-sm rounded-lg bg-base-200 p-3">Tự đánh giá {{ $distance > 0 ? 'cao hơn' : 'thấp hơn' }} kết quả {{ number_format(abs($distance), fmod(abs($distance), 1) == 0 ? 0 : 1, ',', '.') }} điểm. Nên trao đổi lại tiêu chí.</p>
 @endif
