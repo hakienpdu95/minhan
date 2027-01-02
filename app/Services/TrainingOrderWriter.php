@@ -65,6 +65,13 @@ class TrainingOrderWriter
             ->where('status', TrainingDataStatus::Confirmed)->whereIn('job_category_id', JobCategory::where('code', 'like', "{$code}%")->select('id'));
     }
 
+    /** Các đơn vị có ngành đã xác nhận trong kỳ, theo mã nghề 4 số. @return array<string, list<string>> */
+    public function teachers(ReportingPeriod $period): array
+    {
+        return TrainingOffering::withoutTenant()->where('period_id', $period->id)->where('training_offerings.status', TrainingDataStatus::Confirmed)->join('job_categories', 'job_categories.id', '=', 'training_offerings.job_category_id')
+            ->distinct()->toBase()->selectRaw('LEFT(job_categories.code, 4) job, training_offerings.organization_id unit')->get()->groupBy('job')->map(fn ($rows) => $rows->pluck('unit')->all())->all();
+    }
+
     public function place(RecruitmentDemand $demand, string $offeringId, int $quantity, ?string $neededBy, ?string $note, User $actor): TrainingOrder
     {
         $order = $this->locked($demand->period_id, function (ReportingPeriod $period) use ($demand, $offeringId, $quantity, $neededBy, $note, $actor) {

@@ -45,12 +45,14 @@ class TrainingOrderController extends Controller
             'periods'   => $periods,
             'period'    => $period,
             'status'    => $filters['status'] ?? null,
-            'progress'  => $period && $request->user()->can(P::TRAINING_DATA_VIEW->value) ? $progress->forPeriod($period) : null,
+            'progress'  => $period && ! $chosen && $request->user()->can(P::TRAINING_DATA_VIEW->value) ? $progress->forPeriod($period) : null,
             'canPlace'  => $canPlace,
             'writer'    => $this->writer,
             'shortages' => $canPlace ? $this->writer->shortages($period) : [],
-            'demands'   => $canPlace ? $this->demands()->where('period_id', $period->id)->with(['organization:id,name', 'jobCategory', 'ward.province'])->orderByDesc('quantity')->orderBy('id')->limit(100)->get() : collect(),
+            'demands'   => $canPlace && ! $chosen ? $this->demands()->where('period_id', $period->id)->with(['organization:id,name', 'jobCategory', 'ward.province'])->orderByDesc('quantity')->orderBy('id')->limit(100)->get() : collect(),
             'chosen'    => $chosen,
+            'approval'  => $chosen ? OrderApproval::of($chosen->organization_id) : null,
+            'teachers'  => $canPlace && ! $chosen ? $this->writer->teachers($period) : [],
             'offerings' => $chosen ? $this->writer->offeringsFor($chosen)->with(['organization:id,name', 'academicMajor'])->get() : null,
             'approvalMode' => $this->organizationId() && $request->user()->can(P::TRAINING_ORDER_APPROVE->value) ? OrderApproval::of($this->organizationId()) : null,
             'overview'   => AreaScope::allOrganizations($request->user()) || $request->user()->can(P::TRAINING_ORDER_OVERSEE->value) ? $overview->build($filters['status'] ?? null) : null,
@@ -58,7 +60,7 @@ class TrainingOrderController extends Controller
             'upskilling' => $this->visible()->ofType(TrainingOrderType::Upskilling)->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
                 ->with(['organization:id,name', 'provider:id,name', 'lines', 'offering.academicMajor'])->latest()->orderBy('id')->limit(100)->get()
                 ->map(fn (TrainingOrder $order) => ['order' => $order, 'may' => $this->may($order)]),
-            'orders'    => $this->visible()->ofType(TrainingOrderType::Recruitment)->where('period_id', $period?->id)->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            'orders'    => $this->visible()->ofType(TrainingOrderType::Recruitment)->where('period_id', $period?->id)->when($chosen, fn ($q) => $q->where('recruitment_demand_id', $chosen->id))->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
                 ->with(['organization:id,name', 'provider:id,name', 'jobCategory:id,code,name', 'academicMajor'])->latest()->orderBy('id')->paginate(50)->withQueryString()
                 ->through(fn (TrainingOrder $order) => ['order' => $order, 'may' => $this->may($order)]),
         ]);
