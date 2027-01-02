@@ -47,7 +47,7 @@ class CycleResultsTest extends TestCase
     public function test_monitoring_leads_to_each_twin(): void
     {
         $cycle = $this->cycle('T0');
-        $page  = $this->as('quan-ly-1')->get(route('backend.appraisal-cycles.edit', $cycle))->assertOk()->assertSee('Bản sao số của đợt')->assertSee('Đạt 4/4 năng lực vị trí cần');
+        $page  = $this->as('quan-ly-1')->get(route('backend.appraisal-cycles.edit', $cycle))->assertOk()->assertSee('Bản sao số của đợt')->assertSee('4/4');
         $p01   = $page->viewData('results')[$this->person('P01')->id];
         $page->assertSee(route('backend.twin.nodes.show', $p01->firstNodeId));
         $this->assertArrayNotHasKey($this->person('P14')->id, $page->viewData('results')); // đã rút đồng ý

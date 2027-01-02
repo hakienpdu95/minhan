@@ -169,7 +169,7 @@ Xác minh, đồng ý tiêu chí, hỏi thêm đều làm ở trang chi tiết m
 Biểu mẫu: chọn có tìm kiếm dùng `select.ts-init`, chọn ngày dùng `input.fp-init` (giới hạn bằng `data-min-date`, `data-max-date`), đặt `<x-form-widgets />` một lần trong trang; không dùng `type="date"`.
 Trạng thái đợt đánh giá suy từ các phiếu bằng `AppraisalCycle::refreshStatus()`, gọi sau khi giao, xóa phân công, chốt hoặc hủy phiếu.
 Trang của đợt là `appraisal-cycles/{id}/edit` (tiến độ, giao việc, kết quả; không còn trang giám sát riêng). Tiến độ và "việc tiếp theo" chỉ viết ở `CycleProgress` (đếm bằng SQL)
-và `FormStanding`; ai giao được, ai chấm được ở `CycleCandidates`; kết quả của đợt ở `CycleResults::scoredIn()`. Giao việc trên màn hình qua `AssignAssessorsAction`.
+và `FormStanding`; nhóm và thứ tự từng người ở `CyclePeople`; ai giao được, ai chấm được ở `CycleCandidates`; kết quả của đợt ở `CycleResults::scoredIn()`. Giao việc trên màn hình qua `AssignAssessorsAction`.
 Danh sách dài dùng Tabulator phân trang từ máy chủ: trang có sẵn bảng Blade thì thêm `data-list-table` (`list-table.js`, như trang Bản sao số), không thì viết API riêng (`appraisal-cycle-index.js`). Không nạp quan hệ của từng dòng để đếm.
 Không còn cụm tải ảnh dùng chung (Media Library, Jodit); tệp duy nhất người dùng nộp là tệp minh chứng.
 
