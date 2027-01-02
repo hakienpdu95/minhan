@@ -10,6 +10,7 @@
         <thead>
             <tr>
                 <th>{{ $column }}</th>
+                @foreach ($codeColumns ?? [] as $label)<th class="whitespace-nowrap">{{ $label }}</th>@endforeach
                 @if ($showEmployed)<th class="text-right">Đang làm việc</th>@endif
                 <th class="text-right whitespace-nowrap"><span class="sd-key" style="background:var(--sd-supply)"></span>Đang tìm việc</th>
                 <th class="text-right whitespace-nowrap"><span class="sd-key" style="background:var(--sd-demand)"></span>Cần tuyển</th>
@@ -21,7 +22,8 @@
         <tbody>
             @forelse ($rows as $row)
             <tr @if ($loop->index >= 10) x-show="all" x-cloak @endif>
-                <td class="min-w-48">{{ $row['label'] ?? $row['name'] }}</td>
+                <td class="min-w-48">{{ $row['name'] }}</td>
+                @foreach (isset($codeColumns) ? $row['codes'] : [] as $code)<td class="tabular-nums">{{ $code ?? '–' }}</td>@endforeach
                 @if ($showEmployed)<td class="text-right tabular-nums">@include('backend.supply-demand._number', ['n' => $row['employed']])</td>@endif
                 <td class="text-right tabular-nums">@include('backend.supply-demand._number', ['n' => $row['unemployed']])</td>
                 <td class="text-right tabular-nums">{{ number_format($row['demand'], 0, ',', '.') }}</td>
@@ -38,7 +40,7 @@
                 <td class="text-right tabular-nums">{{ $row['gap'] === null || $row['demand'] === 0 ? '—' : min(100, (int) floor($row['unemployed'] / $row['demand'] * 100)) . '%' }}</td>
             </tr>
             @empty
-            <tr><td colspan="7" class="text-center text-base-content/70 py-8">Chưa có số liệu.</td></tr>
+            <tr><td colspan="{{ 7 + count($codeColumns ?? []) }}" class="text-center text-base-content/70 py-8">Chưa có số liệu.</td></tr>
             @endforelse
         </tbody>
     </table>
