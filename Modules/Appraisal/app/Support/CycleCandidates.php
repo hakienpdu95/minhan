@@ -7,6 +7,7 @@ use App\Models\Membership;
 use App\Models\Person;
 use App\Models\User;
 use App\Support\TwinConsent;
+use App\Support\UnitPeople;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -20,10 +21,15 @@ use Modules\RoleProfile\Models\RoleProfile;
 /** Trong đơn vị của đợt: ai giao chấm được, theo hồ sơ vị trí và khung nào, ai còn vướng ở đâu, và ai chấm được. */
 final class CycleCandidates
 {
-    /** @return Collection<string, object{id: string, name: string, position: ?string, profileId: ?string, frameworkId: ?string, hasAccount: bool, blocked: ?string}> theo mã người */
+    /** @return Collection<string, object{id: string, name: string, position: ?string, profileId: ?string, frameworkId: ?string, hasAccount: bool, stuckAt: ?string, blocked: ?string}> theo mã người */
     public static function subjects(AppraisalCycle $cycle): Collection
     {
-        $unit       = $cycle->organization_id;
+        return self::inUnit($cycle->organization_id);
+    }
+
+    /** Như subjects(), cho trang Nhân sự và vị trí. stuckAt là khóa của UnitPeople, blocked là câu hiện ra. */
+    public static function inUnit(string $unit): Collection
+    {
         $members    = Membership::query()->activeNow()->where('organization_id', $unit)->whereHas('person', fn ($q) => $q->whereNull('merged_into_person_id'))
             ->with('person')->get();
         $positions  = JobPosition::whereIn('id', $members->pluck('position_id')->filter()->unique())->pluck('name', 'id');
@@ -37,16 +43,18 @@ final class CycleCandidates
             $row     = $rows->first(fn (Membership $m) => isset($frameworks[$m->position_id])) ?? $rows->first(fn (Membership $m) => $m->position_id !== null) ?? $rows->first();
             $profile = $profiles->get($row->position_id);
 
+            $stuck   = match (true) {
+                $row->position_id === null                        => UnitPeople::NO_POSITION,
+                $profile === null                                 => UnitPeople::NO_PROFILE,
+                ($frameworks[$row->position_id] ?? null) === null => UnitPeople::NO_FRAMEWORK,
+                ! isset($consented[$row->person_id])              => UnitPeople::NO_CONSENT,
+                default                                           => null,
+            };
+
             return (object) [
                 'id' => $row->person_id, 'name' => $row->person->full_name, 'position' => $profile?->positionName() ?? $positions->get($row->position_id),
                 'profileId' => $profile?->id, 'frameworkId' => $frameworks[$row->position_id] ?? null, 'hasAccount' => $row->person->user_id !== null,
-                'blocked' => match (true) {
-                    $row->position_id === null                     => 'Chưa gắn vị trí công việc',
-                    $profile === null                              => 'Vị trí chưa có hồ sơ năng lực đang hiệu lực',
-                    ($frameworks[$row->position_id] ?? null) === null => 'Hồ sơ vị trí chưa có khung năng lực đang hiệu lực',
-                    ! isset($consented[$row->person_id])           => 'Chưa đồng ý cho dùng thông tin năng lực',
-                    default                                        => null,
-                },
+                'stuckAt' => $stuck, 'blocked' => $stuck === null ? null : UnitPeople::LABELS[$stuck],
             ];
         })->sortBy('name');
     }

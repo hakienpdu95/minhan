@@ -39,7 +39,7 @@ class TrainingOfferingCompetency extends Model
     {
         $offering = TrainingOffering::withoutTenant()->findOrFail($this->training_offering_id);
         if ($offering->status !== TrainingDataStatus::Pending) {
-            throw new DomainException('Số liệu đã xác nhận, Sở Nội vụ phải mở lại trước khi sửa.');
+            throw new DomainException('Số liệu đã xác nhận, ' . \App\Support\Wording::reviewer() . ' phải mở lại trước khi sửa.');
         }
 
         return $offering;

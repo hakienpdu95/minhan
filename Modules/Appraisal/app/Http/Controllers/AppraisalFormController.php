@@ -4,6 +4,7 @@ namespace Modules\Appraisal\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Person;
+use App\Services\AssessmentNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Appraisal\Actions\CompleteAppraisalFormAction;
@@ -92,7 +93,7 @@ class AppraisalFormController extends Controller
             ->with('success', "Đã lưu kết quả chấm \"{$result->competency->name}\".");
     }
 
-    public function submit(AppraisalForm $form, SubmitAppraisalFormAction $action): RedirectResponse
+    public function submit(Request $request, AppraisalForm $form, SubmitAppraisalFormAction $action, AssessmentNotifier $notifier): RedirectResponse
     {
         $this->authorize('score', $form);
 
@@ -101,6 +102,8 @@ class AppraisalFormController extends Controller
         } catch (\DomainException $e) {
             return back()->withErrors(['error' => $e->getMessage()]);
         }
+
+        $notifier->formSubmitted($form, $request->user());
 
         return redirect()->route('backend.appraisal-forms.show', $form)
             ->with('success', 'Đã nộp phiếu. Điểm tính vào Bản sao số sau khi quản lý đợt chốt.');

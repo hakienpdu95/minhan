@@ -36,13 +36,13 @@ trait IsTrainingData
                 throw new DomainException('Người xác nhận phải khác người nhập hoặc sửa gần nhất.');
             }
             if (! $record->isDirty('status') && $record->isDirty(['organization_id', 'period_id', 'academic_major_id', ...self::DETAILS])) {
-                throw new DomainException('Số liệu đã xác nhận, Sở Nội vụ phải mở lại trước khi sửa.');
+                throw new DomainException('Số liệu đã xác nhận, ' . \App\Support\Wording::reviewer() . ' phải mở lại trước khi sửa.');
             }
         });
         static::deleting(function (self $record) {
             $record->assertUnitOpen();
             if ($record->status === Status::Confirmed) {
-                throw new DomainException('Số liệu đã xác nhận, Sở Nội vụ phải mở lại trước khi xóa.');
+                throw new DomainException('Số liệu đã xác nhận, ' . \App\Support\Wording::reviewer() . ' phải mở lại trước khi xóa.');
             }
         });
     }

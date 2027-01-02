@@ -18,7 +18,7 @@ use App\Http\Controllers\Backend\SupplyDemandController;
 use App\Http\Controllers\Backend\TrainingDataController;
 use App\Http\Controllers\Backend\CandidateController;
 use App\Http\Controllers\Backend\TrainingOrderController;
-use App\Http\Controllers\Backend\TwinConsentController;
+use App\Http\Controllers\Backend\PeopleController;
 use App\Http\Controllers\Backend\UnitSettingController;
 use App\Http\Controllers\Backend\UpskillingOrderController;
 use App\Http\Controllers\Backend\Api\AcademicMajorApiController;
@@ -228,7 +228,10 @@ Route::middleware(['auth'])->prefix('dashboard')->name('backend.')->group(functi
         Route::get('/', 'edit')->name('index');
         Route::put('/', 'update')->name('update');
     });
-    Route::get('twin-consents', TwinConsentController::class)->name('twin-consents.index')->middleware(['breakglass', 'can:consent.record_twin']);
+    Route::controller(PeopleController::class)->prefix('people')->name('people.')->middleware(['breakglass', 'can:consent.record_twin'])->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('positions', 'assign')->name('assign');
+    });
     Route::get('consent-status', ConsentStatusController::class)->name('consent-status.index')->middleware('can:consent.status_view');
     Route::controller(LaborProfileController::class)->prefix('labor-profiles')->name('labor-profiles.')
         ->middleware(['breakglass', 'can:labor.view'])->group(function () {

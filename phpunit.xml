@@ -21,6 +21,8 @@
         <env name="APP_ENV" value="testing"/>
         <env name="APP_LOCALE" value="vi"/>
         <env name="REPORTING_PROVINCE_CODE" value="25"/>
+        <env name="REPORTING_SCOPE_LABEL" value="Toàn hệ thống"/>
+        <env name="REPORTING_REVIEWER_LABEL" value="Cơ quan quản lý lao động"/>
         <env name="SHOW_PHASE_TWO_MENU" value="false"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

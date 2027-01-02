@@ -10,7 +10,7 @@
     @if(config('webpush.vapid.public_key'))
     <meta name="vapid-public-key" content="{{ config('webpush.vapid.public_key') }}">
     @endif
-    <title>@yield('title', 'Dashboard') — {{ config('app.name', 'AdminPanel') }}</title>
+    <title>@yield('title', 'Trang chủ') — {{ config('app.name', 'AdminPanel') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build/backend')
 

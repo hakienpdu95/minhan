@@ -1,5 +1,5 @@
 @extends('layouts.backend')
-@section('title', 'Activity Log')
+@section('title', 'Nhật ký hoạt động')
 
 
 @section('content')
@@ -8,7 +8,7 @@
     {{-- ── Page header ──────────────────────────────────────────────────── --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-            <h1 class="text-2xl font-bold text-base-content">Activity Log</h1>
+            <h1 class="text-2xl font-bold text-base-content">Nhật ký hoạt động</h1>
             <p class="text-sm text-base-content/50 mt-0.5">Lịch sử hoạt động hệ thống</p>
         </div>
         <div class="flex items-center gap-2">

@@ -16,9 +16,15 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class TwinConsent
 {
-    public const ROW_MISSING = 'Dòng hồ sơ gốc chưa cấp đồng ý cho Bản sao số tại đơn vị này. Dữ liệu của dòng này chưa dùng được cho tới khi ghi phiếu đồng ý cho đúng dòng đó.';
+    public const ROW_MISSING = 'Người này có một hồ sơ cũ đã gộp mà chưa đồng ý cho Bản sao số tại đơn vị này. Dữ liệu của hồ sơ cũ chưa dùng được cho tới khi ghi phiếu đồng ý cho chính hồ sơ đó.';
 
     public const MISSING = 'Người này chưa đồng ý cho đơn vị dùng thông tin năng lực vào Bản sao số, hoặc đã rút lại đồng ý.';
+
+    /** Câu báo cho một hồ sơ cũ đã gộp, kèm ngày tạo để người ghi phiếu nhận ra đúng hồ sơ. */
+    public static function rowMissing(string $personId): string
+    {
+        return self::ROW_MISSING . ' Hồ sơ cũ này tạo ngày ' . Person::whereKey($personId)->firstOrFail()->created_at->format('d/m/Y') . '.';
+    }
 
     public static function allows(string $personId, string $organizationId): bool
     {
@@ -29,7 +35,7 @@ final class TwinConsent
     {
         if (! self::allows($personId, $organizationId)) {
             $isMergedRow = Person::whereKey($personId)->whereNotNull('merged_into_person_id')->exists();
-            throw new ConsentMissing($isMergedRow ? self::ROW_MISSING . " Mã dòng: {$personId}." : self::MISSING, $personId, $organizationId);
+            throw new ConsentMissing($isMergedRow ? self::rowMissing($personId) : self::MISSING, $personId, $organizationId);
         }
     }
 

@@ -20,6 +20,9 @@ return [
     /* Tên gọi của số tổng hợp mọi đơn vị trên các trang: "Toàn hệ thống", "Toàn tỉnh", "Toàn doanh nghiệp"... */
     'scope_label' => env('REPORTING_SCOPE_LABEL', 'Toàn hệ thống'),
 
+    /* Cơ quan kiểm tra và xác nhận số liệu các đơn vị nộp, ví dụ "Sở Nội vụ". Cũng là tên vai trò của cơ quan đó. */
+    'reviewer_label' => env('REPORTING_REVIEWER_LABEL', 'Cơ quan quản lý lao động'),
+
     /* Chỉ số có độ phủ dưới bấy nhiêu phần trăm thì ghi là chưa đại diện. */
     'min_coverage' => 50,
 

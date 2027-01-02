@@ -80,6 +80,32 @@ class MembershipSyncService extends OrgMembershipService
         });
     }
 
+    /**
+     * Gán hoặc đổi vị trí của nhiều người đang thuộc đơn vị, có tài khoản hay không. Chỉ đổi vị trí đang giữ: kết quả, phiếu, bản tổng hợp và đơn
+     * đã có đều ghi vị trí của riêng chúng nên không đổi theo. Vị trí cũ và mới nằm trong nhật ký. Không đụng vai trò, cấp bậc hay ngày vào đơn vị.
+     *
+     * @param  list<string>  $personIds
+     * @param  ?string  $positionId  null = bỏ vị trí
+     * @return int số người thật sự đổi
+     */
+    public function assignPosition(array $personIds, Organization $organization, ?string $positionId, User $actor): int
+    {
+        return DB::transaction(function () use ($personIds, $organization, $positionId, $actor) {
+            $rows = Membership::whereIn('person_id', $personIds)->where('organization_id', $organization->id)->activeNow()->orderBy('id')->lockForUpdate()->get();
+            if ($rows->pluck('person_id')->unique()->count() !== count(array_unique($personIds))) {
+                throw new DomainException('Có người không còn thuộc đơn vị. Tải lại danh sách rồi chọn lại.');
+            }
+            $changed = $rows->reject(fn (Membership $row) => $row->position_id === $positionId);
+            foreach ($changed as $row) {
+                $from = $row->position_id;
+                $row->update(['position_id' => $positionId]);
+                ActivityLogger::record('organization', 'member.position_changed', $row, ['actor_id' => $actor->id, 'person_id' => $row->person_id, 'from' => $from, 'to' => $positionId]);
+            }
+
+            return $changed->pluck('person_id')->unique()->count();
+        });
+    }
+
     public function ensurePerson(User $user): Person
     {
         return Person::firstOrCreate(

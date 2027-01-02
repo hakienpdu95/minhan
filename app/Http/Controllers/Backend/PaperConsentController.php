@@ -120,7 +120,7 @@ class PaperConsentController extends Controller
         $message = "Đã ghi nhận phiếu {$consent->proof_reference} của {$row->full_name}.";
 
         return $request->input('next') === 'another'
-            ? redirect()->route('backend.twin-consents.index', ['state' => 'missing'] + ($this->allOrganizations() ? ['organization_id' => $organization->id] : []))->with('success', $message)
+            ? redirect()->route('backend.people.index', ['state' => 'no_consent'] + ($this->allOrganizations() ? ['organization_id' => $organization->id] : []))->with('success', $message)
             : redirect()->route('backend.paper-consents.show', $consent)->with('success', $message);
     }
 

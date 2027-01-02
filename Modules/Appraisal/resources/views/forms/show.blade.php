@@ -42,7 +42,7 @@
 @endif
 @foreach ($blockedRows as $row)
 <div class="alert alert-warning py-2 px-4 mb-4 text-sm flex-wrap justify-between">
-    <span>{{ $row === $task->subject_person_id ? TwinConsent::MISSING : TwinConsent::ROW_MISSING }} Mã dòng: {{ $row }}.</span>
+    <span>{{ $row === $task->subject_person_id ? TwinConsent::MISSING : TwinConsent::rowMissing($row) }}</span>
     @if (auth()->user()->can('consent.record_twin') && auth()->user()->current_organization_id === $task->cycle->organization_id)<a class="btn btn-sm" href="{{ route('backend.paper-consents.create-twin', ['person' => $row]) }}">Ghi phiếu</a>@endif
 </div>
 @endforeach

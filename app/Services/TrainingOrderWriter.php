@@ -13,6 +13,7 @@ use App\Models\TrainingOrder;
 use App\Models\User;
 use App\Support\OpenPeriodEstimate;
 use App\Support\OrderApproval;
+use App\Support\Wording;
 use Closure;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -195,7 +196,7 @@ class TrainingOrderWriter
             throw new DomainException($own > 0 ? "Số người đặt phải từ 1 đến {$own}, là phần nhu cầu chưa đặt." : 'Nhu cầu này đã đặt đủ.');
         }
         if ($left !== null && $quantity > $left) {
-            throw new DomainException($left === 0 ? 'Toàn tỉnh không còn thiếu người cho nghề này, sau khi trừ các đơn đã đặt.' : 'Toàn tỉnh chỉ còn thiếu ' . (OpenPeriodEstimate::applies($period) ? 'khoảng ' : '') . "{$left} người cho nghề này, sau khi trừ các đơn đã đặt.");
+            throw new DomainException($left === 0 ? Wording::scope() . ' không còn thiếu người cho nghề này, sau khi trừ các đơn đã đặt.' : Wording::scope() . ' chỉ còn thiếu ' . (OpenPeriodEstimate::applies($period) ? 'khoảng ' : '') . "{$left} người cho nghề này, sau khi trừ các đơn đã đặt.");
         }
     }
 

@@ -11,7 +11,7 @@
 @endphp
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-5 overflow-x-auto">
     <div class="px-4 pt-4">
-        <h2 class="font-semibold">Theo dõi theo nghề, toàn tỉnh</h2>
+        <h2 class="font-semibold">Theo dõi theo nghề, {{ \App\Support\Wording::scopeInline() }}</h2>
         <p class="text-sm mt-1">{{ $count['unordered'] ?? 0 }} nghề chưa có đơn, {{ $count['waiting'] ?? 0 }} nghề có đơn đang chờ cơ sở nhận.</p>
         <p class="text-xs text-base-content/60">
             {{ $progress['known'] ? '"Còn thiếu" là số cần tuyển (cả dự kiến và đã xác nhận) trừ số người đang tìm việc.' : 'Kỳ này chốt trước khi hệ thống so khớp theo từng nghề nên không có số còn thiếu.' }}

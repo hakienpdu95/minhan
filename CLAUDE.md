@@ -207,6 +207,7 @@ Kỳ `MOCK-*` đã chốt cũng bị trigger khóa; lệnh gỡ mẫu bọc tron
 ### Menu và quy trình
 
 Menu khai báo trong `config/navigation.php` (nhóm theo việc người dùng làm, không theo module), đọc bởi `App\Support\Navigation`.
+Tên nơi triển khai (toàn tỉnh, Sở…) lấy qua `App\Support\Wording`, không viết thẳng. Gán vị trí cho người trong đơn vị chỉ qua `MembershipSyncService::assignPosition()`, không dùng `join()`.
 Bảng nhóm, quy trình một kỳ số liệu (`PeriodFlow`) và quy trình đánh giá năng lực (`AssessmentFlow`): `docs/phan-nhom-chuc-nang.md`. Không viết mục menu trực tiếp vào Blade.
 
 ### Khoảng trống đã biết, có chủ đích (không phải TODO ngầm)

@@ -16,8 +16,14 @@ return [
         'period_locked'       => 'Kỳ đã chốt',
         'period_correction'   => 'Đính chính số liệu',
     ],
+    'Đánh giá năng lực' => [
+        'appraisal_assigned' => 'Được giao phiếu đánh giá',
+        'evidence_question'  => 'Minh chứng cần bổ sung thông tin',
+        'appraisal_to_close' => 'Có phiếu đánh giá chờ chốt',
+    ],
     'Kết nối đào tạo' => [
         'training_order_placed'   => 'Có đơn đặt hàng đào tạo',
+        'training_order_approval' => 'Đơn đào tạo chờ duyệt nội bộ',
         'training_order_answered' => 'Đơn đặt hàng được trả lời',
     ],
 ];

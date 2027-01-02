@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Membership;
 use App\Models\TrainingOrder;
 use App\Models\TrainingOrderParticipant;
+use App\Services\AssessmentNotifier;
 use App\Services\OrderParticipants;
 use App\Services\TrainingOrderWriter;
 use App\Services\UpskillingOrders;
@@ -141,7 +142,7 @@ class UpskillingOrderController extends Controller
         return $this->attempt(fn () => $this->participants->setStatus($found, $participant, ParticipantStatus::from($data['status']), $request->user(), $data['note'] ?? null), 'Đã ghi kết quả học.');
     }
 
-    public function reassess(Request $request, string $order): RedirectResponse
+    public function reassess(Request $request, string $order, AssessmentNotifier $notifier): RedirectResponse
     {
         $found = $this->own($order);
         $data  = $request->validate(['assessor_person_id' => ['required', 'uuid'], 'method' => ['required', Rule::in([AssessmentMethod::Manager->value, AssessmentMethod::Expert->value])]], ['assessor_person_id.*' => 'Chọn người chấm.', 'method.*' => 'Chọn phương pháp đánh giá.']);
@@ -151,6 +152,8 @@ class UpskillingOrderController extends Controller
         } catch (DomainException $e) {
             return back()->withErrors($e->getMessage())->withInput();
         }
+
+        $notifier->formsAssigned($cycle->assignments()->get(), $request->user());
 
         return back()->with('success', "Đã lập đợt đánh giá lại với {$cycle->assignments()->count()} phiếu.");
     }

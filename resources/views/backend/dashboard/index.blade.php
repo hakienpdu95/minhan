@@ -1,7 +1,7 @@
 {{-- resources/views/backend/dashboard/index.blade.php --}}
 @extends('layouts.backend')
 
-@section('title', 'Dashboard')
+@section('title', 'Trang chủ')
 
 @section('content')
 @php
@@ -77,6 +77,9 @@
                 </div>
             </div>
 
+            @if (\App\Support\AreaScope::allOrganizations(auth()->user()) && config('navigation.show_phase_two'))
+            <p class="px-5 py-2 text-xs text-base-content/70 border-b border-base-200">Việc đánh giá năng lực chỉ hiện với tài khoản của từng đơn vị, vì là dữ liệu cá nhân.</p>
+            @endif
             @if(empty($action_feed))
             <div class="flex flex-col items-center justify-center py-14 px-5 text-center">
                 <svg class="w-12 h-12 text-base-content/15 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">

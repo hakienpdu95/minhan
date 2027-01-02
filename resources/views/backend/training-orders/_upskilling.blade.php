@@ -3,7 +3,7 @@
     <div class="px-4 pt-4 flex flex-wrap items-start justify-between gap-2">
         <div>
             <h2 class="font-semibold">Đơn đào tạo nâng cao</h2>
-            <p class="text-xs text-base-content/70">Cho người đang làm, dựa trên bản tổng hợp khoảng cách. Không theo kỳ và không tính vào số "còn thiếu" toàn tỉnh.</p>
+            <p class="text-xs text-base-content/70">Cho người đang làm, dựa trên bản tổng hợp khoảng cách. Không theo kỳ và không tính vào số "còn thiếu" {{ \App\Support\Wording::scopeInline() }}.</p>
         </div>
         @if ($canUpskill)<a href="{{ route('backend.gap-summaries.index') }}" class="btn btn-outline btn-sm">Chọn bản tổng hợp để đặt</a>@endif
     </div>

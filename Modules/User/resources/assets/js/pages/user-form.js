@@ -9,17 +9,23 @@ const ALL_PRESETS = Object.freeze([
     { role: 'org_manager',     label: 'Quản lý đơn vị',              icon: '🏢' },
     { role: 'training_center', label: 'Cơ sở đào tạo',               icon: '🎓' },
     { role: 'assessor',        label: 'Chuyên gia/Đánh giá viên',    icon: '📋' },
-    { role: 'business_admin',  label: 'Quản trị nghiệp vụ THUCHOCVN', icon: '👔' },
+    { role: 'business_admin',  label: 'Quản trị nghiệp vụ', icon: '👔' },
     { role: 'system_admin',    label: 'Quản trị hệ thống',           icon: '🛡️' },
     { role: 'regulator',       label: 'Cơ quan quản lý',             icon: '👁️' },
     { role: 'ward_officer',     label: 'Cán bộ xã, phường',           icon: '🏘️' },
     { role: 'zone_manager',     label: 'Ban quản lý KCN',             icon: '🏭' },
-    { role: 'labor_department', label: 'Sở Nội vụ',                   icon: '🏛️' },
+    { role: 'labor_department', label: '',                             icon: '🏛️' },
     { role: 'ai_agent',        label: 'Dịch vụ AI',                  icon: '🤖' },
 ]);
 
 /** Độ dài tối thiểu do máy chủ quyết định, trang đặt lại khi mở. */
 let minPassword = 8;
+
+/** Nhãn để trống thì lấy tên vai trò do máy chủ đặt theo nơi triển khai. */
+const _presetsFor = (roles) => ALL_PRESETS.flatMap(p => {
+    const role = roles.find(r => r.value === p.role);
+    return role ? [{ ...p, label: p.label || role.label }] : [];
+});
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -171,7 +177,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('createUserPage', (sd) => {
         const { organizations, roles, orgRoles, matrix, jobPositions } = sd;
         minPassword = sd.minPassword || 8;
-        const filteredPresets = ALL_PRESETS.filter(p => roles.some(r => r.value === p.role));
+        const filteredPresets = _presetsFor(roles);
         let roleTsInst = null;
         let orgRoleTsInst = null;
         let positionTsInst = null;
@@ -320,7 +326,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('editUserPage', (sd) => {
         const { organizations, roles, orgRoles, matrix, jobPositions } = sd;
         minPassword = sd.minPassword || 8;
-        const filteredPresets = ALL_PRESETS.filter(p => roles.some(r => r.value === p.role));
+        const filteredPresets = _presetsFor(roles);
         let roleTsInst = null;
         let orgRoleTsInst = null;
         let positionTsInst = null;

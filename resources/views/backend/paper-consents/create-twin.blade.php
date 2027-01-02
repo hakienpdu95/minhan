@@ -42,7 +42,7 @@
         <input name="expires_on" value="{{ old('expires_on') }}" placeholder="Để trống nếu phiếu không ghi" class="input input-bordered input-sm w-full fp-init"></label>
     <p class="text-sm sm:col-span-3">Dữ liệu được đồng ý cho dùng: <strong>{{ mb_strtolower(\App\Enums\DataCategory::Competency->label()) }}</strong>, gồm minh chứng, kết quả chấm, cấp độ và khoảng cách.</p>
     <div class="sm:col-span-3 flex justify-end gap-2">
-        <a href="{{ route('backend.twin-consents.index') }}" class="btn btn-ghost btn-sm">Hủy</a>
+        <a href="{{ route('backend.people.index') }}" class="btn btn-ghost btn-sm">Hủy</a>
         <button class="btn btn-sm {{ $missing > 1 ? '' : 'btn-primary' }}">Lưu phiếu</button>
         @if ($missing > 1)<button name="next" value="another" class="btn btn-primary btn-sm">Lưu và chọn người tiếp theo</button>@endif
     </div>

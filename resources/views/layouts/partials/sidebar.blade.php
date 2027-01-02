@@ -8,7 +8,12 @@
 
     <nav class="nav-wrap">
         @foreach (\App\Support\Navigation::groups(auth()->user()) as $group)
+        @if ($group['collapsed'])
+        <details class="nav-section" style="margin-top:16px;" @if (collect($group['items'])->contains('active', true)) open @endif>
+        <summary title="{{ $group['label'] }}" class="section-title flex items-center justify-between cursor-pointer">{{ $group['label'] }}<svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg></summary>
+        @else
         <p class="section-title" @if (! $loop->first) style="margin-top:16px;" @endif>{{ $group['label'] }}</p>
+        @endif
         <div class="nav-group">
             @foreach ($group['items'] as $item)
             @if ($item['children'])
@@ -32,6 +37,7 @@
             @endif
             @endforeach
         </div>
+        @if ($group['collapsed'])</details>@endif
         @endforeach
     </nav>
 </aside>

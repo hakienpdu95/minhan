@@ -3,6 +3,7 @@
 namespace Modules\Evidence\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Services\AssessmentNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Organization\Services\MembershipSyncService;
@@ -16,7 +17,7 @@ class EvidenceClarificationRequestController extends Controller
 {
     public function __construct(private readonly MembershipSyncService $membershipSyncService) {}
 
-    public function store(Request $request, Evidence $evidence, StoreClarificationRequestAction $action): RedirectResponse
+    public function store(Request $request, Evidence $evidence, StoreClarificationRequestAction $action, AssessmentNotifier $notifier): RedirectResponse
     {
         $this->authorize('requestClarification', $evidence);
 
@@ -24,6 +25,7 @@ class EvidenceClarificationRequestController extends Controller
         $data      = StoreClarificationRequestData::validateAndCreate($request->all());
 
         $action->handle($evidence, $requester, $data);
+        $notifier->clarificationAsked($evidence, $request->user());
 
         return redirect()->route('backend.evidences.show', $evidence)
             ->with('success', 'Đã gửi yêu cầu làm rõ cho minh chứng "' . $evidence->title . '".');

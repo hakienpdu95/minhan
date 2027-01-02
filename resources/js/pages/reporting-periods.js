@@ -21,7 +21,7 @@ const columns = [
         formatter: wrap((d) => `<a class="font-semibold link link-hover" href="${esc(d.url)}">${esc(d.name)}</a><div class="text-xs text-base-content/70">${esc(d.dates)}</div><div class="text-xs text-base-content/70">Mã ${esc(d.code)}</div>`) },
     { title: 'Trạng thái', field: 'rank', width: 132, responsive: 1, sorter: 'number', headerTooltip: 'Kỳ cần xử lý xếp trước',
         formatter: (cell) => `<span class="badge badge-sm ${esc(cell.getRow().getData().badge)}">${esc(cell.getRow().getData().label)}</span>` },
-    amount('Lao động', 'labor', 126, 3, 'Số người lao động toàn tỉnh'),
+    amount('Lao động', 'labor', 126, 3, 'Số người lao động của mọi đơn vị'),
     amount('Cần tuyển', 'demand', 130, 4, 'Số người doanh nghiệp cần tuyển'),
     amount('Ngành', 'majors', 102, 5, 'Số ngành đào tạo đã được xác nhận'),
     { title: 'Tình hình', field: 'note', minWidth: 170, widthGrow: 1, responsive: 2, headerSort: false, variableHeight: true,

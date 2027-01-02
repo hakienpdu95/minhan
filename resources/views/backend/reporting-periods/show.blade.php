@@ -69,7 +69,7 @@
     @endforeach
 </dl>
 @if ($fix = Navigation::link('backend.period-corrections.index', $me, ['period' => $period->id]))<p class="text-sm mt-3">{{ $corrections ? "Kỳ này đã có {$corrections} lần đính chính được duyệt; số ở trên là số sau đính chính." : 'Phát hiện sai sau khi chốt thì lập đính chính.' }} <a href="{{ $fix }}" class="link link-primary">Đính chính số liệu</a></p>@endif
-<p class="text-sm text-base-content/70 mt-3">Số toàn tỉnh đã lưu cố định lúc chốt.@if (in_array(null, array_map(fn ($key) => $figures[$key] ?? null, ['total', 'demand', 'offerings_confirmed']), true)) Dấu – là số chưa được lưu khi chốt kỳ này.@endif</p>
+<p class="text-sm text-base-content/70 mt-3">Số {{ \App\Support\Wording::scopeInline() }} đã lưu cố định lúc chốt.@if (in_array(null, array_map(fn ($key) => $figures[$key] ?? null, ['total', 'demand', 'offerings_confirmed']), true)) Dấu – là số chưa được lưu khi chốt kỳ này.@endif</p>
 @else
 <section class="card bg-base-100 border border-base-200" aria-label="Số liệu đã thu">
     <div class="card-body p-4 sm:p-6 gap-4">

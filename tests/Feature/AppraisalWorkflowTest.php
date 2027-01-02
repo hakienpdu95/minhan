@@ -102,7 +102,7 @@ class AppraisalWorkflowTest extends TestCase
     {
         $cycle = $this->newCycle();
         $page  = $this->get(route('backend.appraisal-cycles.edit', $cycle))->assertOk();
-        $this->assertSame('Chưa đồng ý cho dùng thông tin năng lực', $page->viewData('candidates')[$this->person('P13')->id]->blocked);
+        $this->assertSame('Chưa đồng ý Bản sao số', $page->viewData('candidates')[$this->person('P13')->id]->blocked);
         $this->assertNull($page->viewData('candidates')[$this->person('P01')->id]->blocked);
         $this->assertEqualsCanonicalizing([$this->user('quan-ly-1')->person->id, $this->user('chuyen-gia')->person->id], $page->viewData('assessors')->keys()->all());
 

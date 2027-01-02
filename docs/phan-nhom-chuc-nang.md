@@ -5,16 +5,18 @@ policy chặn. Đổi nhóm không đổi đường dẫn, tên route, quyền h
 
 | Nhóm | Mục | Module / code |
 |---|---|---|
-| Tổng quan | Dashboard, Trang điều hành (`docs/phan-he-trang-dieu-hanh-v1.md`), Chỉ số (`docs/de-xuat-dot-c.md`), Thông báo | `app/` |
+| Tổng quan | Trang chủ, Trang điều hành (`docs/phan-he-trang-dieu-hanh-v1.md`), Chỉ số (`docs/de-xuat-dot-c.md`), Thông báo | `app/` |
 | Của tôi | Đồng ý của tôi; Bản sao số của tôi, Phiếu đánh giá của tôi (GĐ2) | `app/`, `Twin`, `Appraisal` |
 | Thu thập số liệu theo kỳ | Kỳ báo cáo, Phiếu đồng ý giấy, Hồ sơ lao động, Nhu cầu tuyển dụng, Dữ liệu đào tạo, Nạp từ file CSV, Nộp số liệu, Tiến độ thu thập, Đính chính số liệu, Cung – cầu lao động | `app/` |
 | Kết nối đào tạo | Đặt hàng đào tạo (`docs/phan-he-ket-noi-dao-tao-v1.md`) | `app/` |
 | Vị trí & khung năng lực | Vị trí việc làm, Tra cứu khung năng lực (công khai), Khung năng lực (danh sách, tạo khung bằng tay hoặc file, duyệt), Hồ sơ vị trí, Ứng viên (`docs/phan-he-ung-vien-v1.md`) | `RoleProfile`, `CompetencyFramework`, `app/` |
-| Đánh giá & phát triển | (GĐ2) Minh chứng, Hàng chờ xác minh, Đợt đánh giá, Bản sao số trong đơn vị, Tổng hợp khoảng cách (xếp theo quy trình) | `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |
+| Đánh giá & phát triển | (GĐ2) Nhân sự và vị trí, Minh chứng, Hàng chờ xác minh, Đợt đánh giá, Bản sao số trong đơn vị, Tổng hợp khoảng cách (xếp theo quy trình) | `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |
 | Danh mục dùng chung | Nghề nghiệp, Kinh tế ngành, Ngành đào tạo, Trường, Chứng chỉ ngoại ngữ | `RoleProfile`, `app/` |
 | Quản trị hệ thống | Tổ chức & Quan hệ, Tài khoản, Nhật ký hoạt động, Cài đặt đơn vị (GĐ2) | `Organization`, `User`, `ActivityLog` |
 
 (GĐ2) = Giai đoạn 2 của Đề án, chỉ hiện khi đặt `SHOW_PHASE_TWO_MENU=true`.
+
+Nhóm "Danh mục dùng chung" thu gọn, tự mở khi đang ở một trang của nhóm. Nhóm "Của tôi" ẩn với super-admin.
 
 ## Quy trình một kỳ số liệu
 
@@ -49,6 +51,12 @@ Thanh quy trình (`App\Services\AssessmentFlow`) nằm đầu các trang danh s�
 
 Chấm vàng là việc của chính người đang xem; `AssessmentFlow::todos()` đưa đúng các việc đó vào "Cần xử lý" ở trang chủ, mỗi việc dẫn tới danh sách đã lọc. Super-admin không thấy số vì dữ liệu từng người phải nêu lý do mới mở được.
 
+**Nhân sự và vị trí** (`/dashboard/people`, `App\Support\UnitPeople`): mọi người của đơn vị, kể cả người không có tài khoản. Lọc theo bước đầu tiên
+còn thiếu (chưa có vị trí, chưa đồng ý, chưa nộp minh chứng); trang đợt đánh giá dẫn từng lý do vướng tới đúng bộ lọc. Ai có `consent.record_twin` xem được;
+gán vị trí cho nhiều người cần thêm `users.manage`. Đổi vị trí chỉ ghi qua `MembershipSyncService::assignPosition()`: không đụng kết quả, phiếu, bản tổng hợp, đơn đã có; vị trí cũ nằm trong nhật ký.
+
+**Thông báo** (`App\Services\AssessmentNotifier`, gọi từ controller): được giao phiếu, minh chứng cần bổ sung, có phiếu chờ chốt. Không ghi tên người, tên minh chứng hay điểm.
+
 ## Theo dõi tiến độ
 
 `/dashboard/collection-progress` (`App\Services\CollectionProgress`) cho biết xã, doanh nghiệp, cơ sở đào tạo nào đã nộp số liệu của kỳ. Quyền:
@@ -57,7 +65,7 @@ Chấm vàng là việc của chính người đang xem; `AssessmentFlow::todos(
 - Phải nộp: mọi xã đang hoạt động; tổ chức có tài khoản `org_manager` (nhu cầu) hoặc `training_center` (đào tạo) đang hoạt động. Đây là quy ước tạm,
   **chờ Sở ban hành danh sách đơn vị phải nộp**.
 - Với xã chỉ hiện "đã có / chưa nộp", không hiện số hồ sơ để tránh lộ nhóm nhỏ.
-- Mục "Cần xử lý" ở Dashboard (`App\Services\Dashboard\CollectionTodos`) lấy việc theo quyền của từng người trong hai kỳ đang nhập mới nhất và các kỳ chờ duyệt.
+- Mục "Cần xử lý" ở Trang chủ (`App\Services\Dashboard\CollectionTodos`) lấy việc theo quyền của từng người trong hai kỳ đang nhập mới nhất và các kỳ chờ duyệt.
 
 ## Các trang nối với nhau thế nào
 

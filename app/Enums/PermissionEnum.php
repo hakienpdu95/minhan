@@ -1,6 +1,8 @@
 <?php
 namespace App\Enums;
 
+use App\Support\Wording;
+
 enum PermissionEnum: string
 {
     case PROFILE_MANAGE = 'profile.manage';
@@ -109,13 +111,13 @@ enum PermissionEnum: string
             self::DEMAND_MANAGE => 'Nhập nhu cầu tuyển dụng',
             self::DEMAND_CONFIRM => 'Xác nhận nhu cầu tuyển dụng',
             self::TRAINING_DATA_MANAGE => 'Nhập dữ liệu đào tạo của tổ chức',
-            self::TRAINING_DATA_VIEW => 'Xem dữ liệu đào tạo toàn tỉnh',
+            self::TRAINING_DATA_VIEW => 'Xem dữ liệu đào tạo ' . Wording::scopeInline(),
             self::TRAINING_DATA_CONFIRM => 'Xác nhận dữ liệu đào tạo',
             self::TRAINING_ORDER_PLACE => 'Gửi đơn đặt hàng đào tạo',
             self::TRAINING_ORDER_RESPOND => 'Nhận đơn đặt hàng đào tạo',
             self::TRAINING_ORDER_APPROVE => 'Duyệt nội bộ đơn đào tạo trước khi gửi',
             self::TRAINING_ORDER_OVERSEE => 'Xem tổng hợp đơn đào tạo nâng cao của mọi đơn vị',
-            self::LABOR_STATISTICS => 'Xem số liệu lao động tổng hợp toàn tỉnh',
+            self::LABOR_STATISTICS => 'Xem số liệu lao động tổng hợp ' . Wording::scopeInline(),
             self::INDICATOR_APPROVE => 'Ghi nhận phê duyệt công thức chỉ số',
             self::LABOR_SENSITIVE_VIEW => 'Xem dân tộc, khuyết tật của người lao động',
             self::AI_LIMITED_READ => 'Đọc dữ liệu hạn chế cho tác vụ AI',

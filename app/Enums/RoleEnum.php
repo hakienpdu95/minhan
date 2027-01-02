@@ -1,6 +1,8 @@
 <?php
 namespace App\Enums;
 
+use App\Support\Wording;
+
 enum RoleEnum: string
 {
     case Individual     = 'individual';
@@ -22,13 +24,13 @@ enum RoleEnum: string
             self::OrgManager     => 'Quản lý đơn vị/Doanh nghiệp',
             self::TrainingCenter => 'Cơ sở đào tạo',
             self::Assessor       => 'Chuyên gia/Đánh giá viên',
-            self::BusinessAdmin  => 'Quản trị nghiệp vụ THUCHOCVN',
+            self::BusinessAdmin  => 'Quản trị nghiệp vụ',
             self::SystemAdmin    => 'Quản trị hệ thống',
             self::Regulator      => 'Cơ quan quản lý/Quan sát',
             self::AiAgent        => 'Dịch vụ AI',
             self::WardOfficer     => 'Cán bộ xã, phường',
             self::ZoneManager     => 'Ban quản lý khu công nghiệp',
-            self::LaborDepartment => 'Sở Nội vụ',
+            self::LaborDepartment => Wording::reviewer(),
         };
     }
 
@@ -90,10 +92,10 @@ enum RoleEnum: string
     public static function moduleLabel(string $key): string
     {
         return match ($key) {
-            'dashboard'    => 'Dashboard',
+            'dashboard'    => 'Trang chủ',
             'organization' => 'Tổ chức',
             'users'        => 'Tài khoản',
-            'activity_log' => 'Activity Log',
+            'activity_log' => 'Nhật ký hoạt động',
             default        => $key,
         };
     }

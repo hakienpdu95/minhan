@@ -488,6 +488,7 @@ LARAVEL_PDF_NODE_MODULES_PATH=/var/www/minhan/node_modules
 APP_LOCALE=vi
 REPORTING_PROVINCE_CODE=25
 REPORTING_SCOPE_LABEL="Toàn tỉnh"
+REPORTING_REVIEWER_LABEL="Sở Nội vụ"
 SHOW_PHASE_TWO_MENU=true
 EVIDENCE_SCANNER=none
 ```
@@ -497,6 +498,7 @@ EVIDENCE_SCANNER=none
 | `APP_LOCALE` | Ngôn ngữ của thông báo lỗi. Để `vi`. |
 | `REPORTING_PROVINCE_CODE` | Mã tỉnh triển khai, hai chữ số. Quyết định danh sách xã, khu công nghiệp và tỉnh chọn sẵn trên biểu mẫu. Để trống khi dùng cho doanh nghiệp: không có luồng thu thập theo xã. Phải khai trước lần **chốt kỳ** đầu tiên, vì chỉ số lưu theo tỉnh. |
 | `REPORTING_SCOPE_LABEL` | Tên gọi của số tổng hợp mọi đơn vị, ví dụ "Toàn tỉnh", "Toàn doanh nghiệp". |
+| `REPORTING_REVIEWER_LABEL` | Cơ quan kiểm tra, xác nhận số liệu các đơn vị nộp; cũng là tên vai trò của cơ quan đó. |
 | `SHOW_PHASE_TWO_MENU` | `true` để hiện menu và việc cần làm của quy trình đánh giá năng lực. |
 | `EVIDENCE_SCANNER` | `none`: không quét virus tự động, giao diện ghi đúng như vậy. Tệp vẫn bị kiểm phần mở rộng, định dạng thật, macro và dung lượng. |
 
@@ -1170,12 +1172,16 @@ sudo systemctl reload php8.5-fpm
 ### Backup database
 
 ```bash
+# Tài khoản và mật khẩu CSDL nằm trong /root/.minhan-backup.cnf (chmod 600), không viết vào crontab:
+#   [client]
+#   user=minhan
+#   password=...
 # Thêm vào crontab — backup hàng ngày 3AM, giữ 7 ngày
 sudo crontab -e
 ```
 
 ```
-0 3 * * * mysqldump -u minhan -p'MK_DB_Manh@2025!' minhan \
+0 3 * * * mysqldump --defaults-extra-file=/root/.minhan-backup.cnf --single-transaction --routines --triggers minhan \
   | gzip > /var/backups/minhan_$(date +\%Y\%m\%d).sql.gz \
   && find /var/backups/minhan_*.sql.gz -mtime +7 -delete
 ```

@@ -16,7 +16,7 @@
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
     <div>
         <h1 class="text-2xl font-bold text-base-content">Tiến độ thu thập</h1>
-        <p class="text-sm text-base-content/70 mt-0.5">Xã và tổ chức nào đã nộp số liệu trong kỳ, toàn tỉnh.</p>
+        <p class="text-sm text-base-content/70 mt-0.5">Xã và tổ chức nào đã nộp số liệu trong kỳ, {{ \App\Support\Wording::scopeInline() }}.</p>
     </div>
 </div>
 

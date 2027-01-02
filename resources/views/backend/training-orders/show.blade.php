@@ -87,7 +87,7 @@
 </section>
 
 @if ($learners['cycle'] || $order->status === \App\Enums\ExchangeStatus::Completed)
-<section class="card bg-base-100 border border-base-200 p-5">
+<section id="danh-gia-lai" class="card bg-base-100 border border-base-200 p-5 scroll-mt-20">
     <h2 class="font-semibold mb-1">Đánh giá lại</h2>
     @if ($learners['cycle'])
     <p class="text-sm">Đã lập <a href="{{ route('backend.appraisal-cycles.edit', $learners['cycle']) }}" class="link">{{ $learners['cycle']->name }}</a>.</p>

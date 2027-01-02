@@ -5,7 +5,7 @@
 @section('content')
 
 <div class="flex items-center gap-2 text-sm text-base-content/50 mb-6">
-    <a href="{{ route('backend.dashboard') }}" class="hover:text-primary">Dashboard</a>
+    <a href="{{ route('backend.dashboard') }}" class="hover:text-primary">Trang chủ</a>
     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
     <span>Hồ sơ cá nhân</span>
 </div>

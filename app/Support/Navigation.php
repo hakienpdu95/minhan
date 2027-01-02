@@ -8,11 +8,14 @@ use Illuminate\Support\Str;
 /** Menu của một người dùng theo config/navigation.php. Chỉ quyết định ẩn/hiện, không thay cho kiểm tra quyền ở route. */
 final class Navigation
 {
-    /** @return array<string, array{label: string, items: list<array>}> bỏ các nhóm không còn mục nào */
+    /** @return array<string, array{label: string, items: list<array>, collapsed: bool}> bỏ các nhóm không còn mục nào */
     public static function groups(?User $user): array
     {
         $groups = [];
         foreach (config('navigation.groups') as $key => $group) {
+            if (($group['hide_from_super_admin'] ?? false) && $user?->hasRole('super-admin')) {
+                continue;
+            }
             $items = [];
             foreach ($group['items'] as $item) {
                 if (! self::visible($item, $user)) {
@@ -23,7 +26,7 @@ final class Navigation
                 $items[]          = $item;
             }
             if ($items !== []) {
-                $groups[$key] = ['label' => $group['label'], 'items' => $items];
+                $groups[$key] = ['label' => $group['label'], 'items' => $items, 'collapsed' => ($group['collapsed'] ?? false)];
             }
         }
 

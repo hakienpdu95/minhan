@@ -192,6 +192,11 @@ details[open] > .nav-summary { color: var(--shell-ink); }
 .nav-badge { font-size: 10px; font-weight: 700; background: #ef4444; color: #fff; border-radius: 999px; padding: 1px 6px; flex-shrink: 0; transition: opacity .2s, width .25s; }
 .nav-arrow { width: 14px; height: 14px; flex-shrink: 0; color: var(--shell-faint); transition: transform .2s, opacity .2s, width .25s; }
 details[open] > .nav-summary .nav-arrow { transform: rotate(90deg); }
+.nav-section > summary { list-style: none; padding: 4px 10px; }
+.nav-section > summary::-webkit-details-marker { display: none; }
+.nav-section[open] > summary .nav-arrow { transform: rotate(90deg); }
+.sidebar.collapsed .nav-section > summary { opacity: 1; width: auto; font-size: 0; justify-content: center; pointer-events: auto; }
+.sidebar.collapsed .nav-section > summary .nav-arrow { opacity: 1; width: 14px; }
 .sub-menu { margin: 2px 0 2px 28px; padding: 2px 0 2px 12px; border-left: 1.5px solid var(--shell-border); display: flex; flex-direction: column; gap: 1px; }
 .sub-link { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 7px; font-size: 13px; color: var(--shell-muted); text-decoration: none; transition: background .15s, color .15s; }
 .sub-link:hover { background: var(--shell-hover); color: var(--shell-ink); }
