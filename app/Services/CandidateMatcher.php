@@ -61,7 +61,7 @@ final class CandidateMatcher
             RequirementType::Education   => $this->education($claims->filter(fn ($c) => $c->starts_on === null || $c->starts_on->lte($candidate->applied_on)), $requirement),
             RequirementType::Certificate => $this->certificate($claims, $requirement, $candidate->applied_on),
             RequirementType::Experience  => $this->experience($claims, $requirement, $candidate->applied_on),
-            RequirementType::Other       => [Outcome::Review, 'Máy không kiểm tra được điều kiện này. Người xem hỏi ứng viên hoặc xem giấy tờ rồi kết luận.'],
+            RequirementType::Other       => [Outcome::Review, 'Máy không kiểm tra được, cần hỏi ứng viên hoặc xem giấy tờ.'],
         };
     }
 

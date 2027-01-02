@@ -75,11 +75,11 @@ final class CandidateStanding
     public function next(): string
     {
         return match (true) {
-            $this->conditions->isEmpty(), $this->group === 'review' && $this->review === 0 => 'Người phụ trách mở hồ sơ vị trí và xác nhận điều kiện đầu vào.',
-            $this->group === 'undeclared' => 'Khai thông tin ở cuối trang, hệ thống đối chiếu ngay.',
-            $this->group === 'missing'    => 'Nếu ứng viên có giấy tờ chưa khai thì khai thêm.' . ($this->review ? " Còn {$this->review} điều kiện bắt buộc cần người xem." : ''),
-            $this->group === 'review'     => 'Đọc lý do ở từng điều kiện, chọn Đạt hoặc Thiếu và ghi căn cứ.',
-            default                       => 'Chuyển người có thẩm quyền quyết định. Hệ thống không tự quyết định tuyển.',
+            $this->conditions->isEmpty(), $this->group === 'review' && $this->review === 0 => 'Cần xác nhận điều kiện đầu vào ở hồ sơ vị trí.',
+            $this->group === 'undeclared' => 'Khai thông tin để hệ thống đối chiếu.',
+            $this->group === 'missing'    => 'Khai thêm nếu ứng viên còn giấy tờ.' . ($this->review ? " Còn {$this->review} điều kiện bắt buộc chờ kết luận." : ''),
+            $this->group === 'review'     => 'Ghi căn cứ và chọn Đạt hoặc Thiếu ở điều kiện đang chờ.',
+            default                       => 'Chuyển người có thẩm quyền quyết định.',
         };
     }
 
@@ -93,20 +93,5 @@ final class CandidateStanding
     {
         return $this->at(RequirementLevel::Mandatory)->where('outcome', '!=', Outcome::Met)->sortBy(fn (array $c) => $c['outcome'] === Outcome::Review ? 0 : 1)
             ->map(fn (array $c) => "{$c['outcome']->label()}: " . Str::limit($c['requirement']->summary(), 90))->values();
-    }
-
-    /** @return list<array{string, string, string}> cho x-work-steps */
-    public function steps(): array
-    {
-        $claims  = $this->candidate->qualifications->count();
-        $waiting = $this->conditions->where('outcome', Outcome::Review)->count();
-        $checked = $this->conditions->count();
-
-        return [
-            ['Khai thông tin', $claims ? 'done' : 'now', $claims ? "Đã khai {$claims} mục" : 'Chưa khai gì'],
-            ['Máy đối chiếu', $checked ? 'done' : 'todo', $checked ? "{$checked} điều kiện của vị trí" : 'Chờ xác nhận điều kiện'],
-            ['Người xem kết luận', $waiting ? 'now' : ($checked ? 'done' : 'todo'), $waiting ? "Còn {$waiting} điều kiện" . match ($this->review) { 0 => ', không bắt buộc', $waiting => '', default => ", {$this->review} bắt buộc" } : ($checked ? 'Không còn điều kiện nào chờ' : 'Chưa đến')],
-            ['Kết quả', ['met' => 'done', 'missing' => 'fail'][$this->group] ?? 'todo', $this->group === 'met' ? 'Đủ điều kiện, chờ quyết định' : "Đạt {$this->met}/{$this->required} bắt buộc"],
-        ];
     }
 }

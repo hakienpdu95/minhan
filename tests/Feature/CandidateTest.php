@@ -228,7 +228,7 @@ class CandidateTest extends TestCase
         $this->need(['type' => 'certificate', 'name' => 'Nghề bậc 5', 'level' => 'equivalent', 'alternative_of_id' => $degree->id]);
         $equal = $this->candidate(['type' => 'certificate', 'name' => 'Nghề bậc 5']);
         $this->assertSame(['met', 1], [$this->standing($equal)->group, $this->standing($equal)->required]);
-        $this->actingAs($this->user('business_admin'))->get(route('backend.candidates.show', $equal))->assertOk()->assertSee('đã đạt điều kiện tương đương');
+        $this->actingAs($this->user('business_admin'))->get(route('backend.candidates.show', $equal))->assertOk()->assertSee('Đạt điều kiện bắt buộc duy nhất')->assertSee('Đạt 1/1');
 
         $this->profile->requirements()->update(['confirmed_by' => null, 'confirmed_at' => null]);
         $this->get(route('backend.candidates.show', $equal))->assertOk()->assertSee('chưa đối chiếu được');

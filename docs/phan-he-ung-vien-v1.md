@@ -30,6 +30,14 @@ Danh sách và trang ứng viên cùng lấy nhóm, câu kết luận và việc
 - **Cần người xem**: không thiếu, nhưng còn điều kiện máy chưa kết luận được, hoặc vị trí còn điều kiện bắt buộc chưa xác nhận.
 - **Đủ điều kiện**: đạt hết. Điều kiện ưu tiên không ảnh hưởng.
 
+## Trang ứng viên
+
+Bên trái là thông tin khai, bên phải là kết quả đối chiếu, để khai xong thấy ngay kết quả. Màn hình hẹp thì phần khai đứng trước.
+
+- Ô ghi kết luận chỉ mở sẵn ở điều kiện đang chờ người xem. Chưa khai gì thì chưa mở, vì khai xong kết luận sẽ hết hiệu lực.
+- Chỉ cảnh báo "phải xem lại" khi việc thêm hoặc xóa thật sự làm mất hiệu lực một kết luận đã ghi.
+- Căn cứ hoặc lý do giống nhau chỉ nêu một lần.
+
 ## Quy tắc đối chiếu (tính tại ngày dự tuyển)
 
 | Loại | Đạt | Cần người xem | Thiếu |
