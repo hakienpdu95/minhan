@@ -32,6 +32,23 @@ Thanh quy trình nằm ở đầu sáu trang của nhóm "Thu thập số liệu
 
 Bước 2 bắt buộc trước bước 3. Bước 3, 4, 5 làm song song được, nhập tay hoặc nạp file CSV.
 
+## Quy trình đánh giá và phát triển (GĐ2)
+
+Thanh quy trình (`App\Services\AssessmentFlow`) nằm đầu các trang danh sách của quy trình, cùng ẩn hiện với menu Giai đoạn 2.
+
+| Bước | Ai làm |
+|---|---|
+| 1. Đồng ý cho dùng Bản sao số | Người lao động |
+| 2. Nộp minh chứng | Người lao động |
+| 3. Xác minh | `assessor` |
+| 4. Đợt đánh giá: giao việc, chốt phiếu | `org_manager` |
+| 5. Chấm phiếu | Người được giao |
+| 6. Bản sao số | `org_manager`; người lao động xem của mình |
+| 7. Tổng hợp khoảng cách: lập, chốt | `org_manager` |
+| 8. Đặt đào tạo; học xong thì đánh giá lại (về bước 4) | `org_manager` |
+
+Chấm vàng là việc của chính người đang xem. Super-admin không thấy số vì dữ liệu từng người phải nêu lý do mới mở được.
+
 ## Theo dõi tiến độ
 
 `/dashboard/collection-progress` (`App\Services\CollectionProgress`) cho biết xã, doanh nghiệp, cơ sở đào tạo nào đã nộp số liệu của kỳ. Quyền:

@@ -2,6 +2,7 @@
 @section('title', 'Bản sao số của tôi')
 
 @section('content')
+@include('backend.partials.assessment-process')
 <div class="mb-4">
     <h1 class="text-2xl font-bold text-base-content">Bản sao số của tôi</h1>
     <p class="text-sm text-base-content/70 mt-0.5">Bạn đang ở cấp nào ở từng năng lực, vị trí của bạn cần cấp nào. Kết quả lấy từ các phiếu đánh giá đã chốt.</p>

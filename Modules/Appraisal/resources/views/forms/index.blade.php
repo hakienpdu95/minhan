@@ -2,6 +2,7 @@
 @section('title', 'Phiếu đánh giá của tôi')
 
 @section('content')
+@include('backend.partials.assessment-process')
 <div x-data="appraisalFormListPage({{ Js::from([
     'apiUrl'   => route('backend.api.appraisal-forms'),
     'statuses' => $statuses,
