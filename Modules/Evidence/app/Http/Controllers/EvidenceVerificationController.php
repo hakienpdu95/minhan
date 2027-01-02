@@ -2,6 +2,7 @@
 
 namespace Modules\Evidence\Http\Controllers;
 
+use App\Http\Controllers\Backend\Concerns\ListsRecords;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,8 @@ use Modules\Evidence\Queries\ListPendingVerificationsQuery;
 
 class EvidenceVerificationController extends Controller
 {
+    use ListsRecords;
+
     public function __construct(private readonly MembershipSyncService $membershipSyncService) {}
 
     public function index(Request $request, ListPendingVerificationsHandler $handler)
@@ -25,6 +28,10 @@ class EvidenceVerificationController extends Controller
         $evidences = $handler->handle(new ListPendingVerificationsQuery(
             reviewer: $request->user(),
             page: max(1, (int) $request->integer('page', 1)),
+            perPage: $this->perPage(),
+            term: $this->term(),
+            sort: is_string($request->query('sort')) ? $request->query('sort') : null,
+            descending: $request->query('dir') === 'desc',
         ));
 
         return view('evidence::verifications.index', compact('evidences'));

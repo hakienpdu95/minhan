@@ -1,1 +1,4 @@
 @use 'tom-select';
+@use 'list-table' as *;
+
+.verification-queue { @include list-table; }
