@@ -136,7 +136,7 @@ class PaperConsentController extends Controller
         try {
             $memberships->joinWithoutAccount($consent->person, $consent->organization, $data['reference'], $request->user(), $data['position_id'] ?? null);
         } catch (DomainException $e) {
-            return back()->withErrors($e->getMessage());
+            return back()->withErrors($e->getMessage())->withInput();
         }
 
         return back()->with('success', "Đã thêm {$consent->person->full_name} vào {$consent->organization->name}.");
