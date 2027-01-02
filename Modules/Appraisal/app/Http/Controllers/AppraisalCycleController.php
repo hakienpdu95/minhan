@@ -19,6 +19,7 @@ use Modules\Appraisal\Actions\StoreAppraisalCycleAction;
 use Modules\Appraisal\Actions\UpdateAppraisalCycleAction;
 use Modules\Appraisal\Data\StoreAppraisalCycleData;
 use Modules\Appraisal\Enums\AppraisalCycleStatus;
+use Modules\Appraisal\Models\AppraisalAssignment;
 use Modules\Appraisal\Models\AppraisalCriterionResult;
 use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\Appraisal\Queries\GetSubjectCycleScoreMatrixHandler;
@@ -152,11 +153,18 @@ class AppraisalCycleController extends Controller
         $at       = $everyone->search(fn (object $row) => $row->id === $person->id);
         $data     = $handler->handle(new GetSubjectCycleScoreMatrixQuery($appraisal_cycle, $person));
 
+        $everyone[$at]->tasks->each(function (AppraisalAssignment $task) use ($appraisal_cycle) {
+            $task->setRelation('cycle', $appraisal_cycle);
+            $task->form?->setRelation('assignment', $task);
+        });
+
         return view('appraisal::cycles.subject-dashboard', [
             'cycle'       => $appraisal_cycle,
             'person'      => $everyone[$at],
             'next'        => $everyone->slice($at + 1)->concat($everyone->take($at))->firstWhere('agreed', true),
             'rows'        => $data['rows'],
+            'missing'     => $data['missing'],
+            'summaryUrl'  => Navigation::link('backend.gap-summaries.index', request()->user()),
             'resultsUrl'  => CycleResults::link($appraisal_cycle, request()->user()),
         ]);
     }

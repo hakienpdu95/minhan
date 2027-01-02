@@ -1,4 +1,4 @@
-{{-- Các phiếu của một người trong đợt và việc làm được với từng phiếu. Cần $cycle, $person (CyclePeople). --}}
+{{-- Các phiếu của một người trong đợt và việc làm được với từng phiếu. Cần $cycle, $person (CyclePeople). $inline: điểm đã hiện ngay trang này nên chốt tại chỗ. --}}
 <ul class="space-y-1.5">
     @foreach ($person->tasks as $task)
     @php
@@ -7,7 +7,13 @@
     @endphp
     <li class="flex flex-wrap items-center gap-x-2 gap-y-1">
         @if ($state === \Modules\Appraisal\Enums\AppraisalFormStatus::Submitted)
-        <span>{{ $who }}</span><a href="{{ route('backend.appraisal-forms.show', $task->form) }}" class="btn btn-primary btn-xs">Xem và chốt</a>
+        @if ($inline ?? false)
+        <a href="{{ route('backend.appraisal-forms.show', $task->form) }}" class="link link-hover">{{ $who }}</a>
+        <span class="badge badge-sm badge-warning">Chờ chốt</span>
+        @can('manage', $task->form)<form method="POST" action="{{ route('backend.appraisal-forms.complete', $task->form) }}">@csrf<button class="btn btn-primary btn-xs">Chốt phiếu</button></form>@endcan
+        @else
+        <span>{{ $who }}</span><a href="{{ route('backend.appraisal-cycles.subjects.show', [$cycle, $person->id]) }}" class="btn btn-primary btn-xs">Xem và chốt</a>
+        @endif
         @else
         @if ($task->form)<a href="{{ route('backend.appraisal-forms.show', $task->form) }}" class="link link-hover">{{ $who }}</a>@else<span>{{ $who }}</span>@endif
         <span class="badge badge-sm {{ $task->isOverdue() ? 'badge-error' : ($state === \Modules\Appraisal\Enums\AppraisalFormStatus::Completed ? 'badge-success' : 'badge-ghost') }}">{{ $task->isOverdue() ? 'Quá hạn' : ($task->isOpen() ? 'Chưa nộp' : $state->label()) }}</span>
