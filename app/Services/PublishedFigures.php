@@ -70,7 +70,7 @@ class PublishedFigures
         $group = ['status' => 'Tình trạng việc làm', 'formality' => 'Tính chất công việc', 'qualification' => 'Trình độ', 'digital' => 'Kỹ năng số', 'insurance' => 'Bảo hiểm xã hội',
             'wants' => 'Nhu cầu học nghề', 'gender' => 'Giới tính', 'area' => 'Địa bàn', 'skilled' => 'Có tay nghề, không văn bằng', 'lf_qualification' => 'Trình độ của lực lượng lao động', 'lf_digital' => 'Kỹ năng số của lực lượng lao động', 'orders' => 'Đơn đặt hàng đào tạo', 'jobs' => 'Nhóm nghề', 'wards' => 'Xã, phường',
             'matches' => 'Nghề', 'skills' => 'Năng lực yêu cầu', 'training_jobs' => 'Đào tạo theo nhóm nghề', 'training_fields' => 'Học nghề theo lĩnh vực'][$dimension] ?? null;
-        $what = ['employed' => 'đang làm việc', 'unemployed' => 'đang tìm việc', 'demand' => 'cần tuyển', 'needed' => 'cần tuyển', 'advanced' => 'yêu cầu từ L3', 'confirmed' => 'cần tuyển, đã xác nhận',
+        $what = ['employed' => 'đang làm việc', 'unemployed' => 'đang tìm việc', 'demand' => 'cần tuyển', 'needed' => 'cần tuyển', 'advanced' => 'yêu cầu từ cấp Thành thạo', 'confirmed' => 'cần tuyển, đã xác nhận',
             'quota' => 'chỉ tiêu tuyển sinh', 'graduates' => 'tốt nghiệp', 'wants' => 'muốn học'][$metric] ?? null;
 
         return ($group ? "{$group}: " : '') . $item . ($what ? " – {$what}" : '');

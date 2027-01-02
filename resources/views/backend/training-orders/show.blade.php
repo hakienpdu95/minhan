@@ -33,7 +33,7 @@
             <thead><tr><th>Năng lực</th><th>Cần học</th><th>Khóa dạy</th><th class="text-right">Số người</th></tr></thead>
             <tbody>@foreach ($order->lines as $line)
                 <tr><td>{{ $line->competency_label }}</td><td class="whitespace-nowrap">{{ $line->rangeLabel() }}</td>
-                    <td class="whitespace-nowrap">{{ $line->exit_level === null ? 'Ghi khi cơ sở nhận đơn' : ucfirst($line::levelLabel($line->entry_level)) . " → L{$line->exit_level}" }}</td><td class="text-right tabular-nums">{{ $line->quantity }}</td></tr>
+                    <td class="whitespace-nowrap">{{ $line->exit_level === null ? 'Ghi khi cơ sở nhận đơn' : ucfirst($line::levelLabel($line->entry_level)) . ' → ' . $line::levelLabel($line->exit_level) }}</td><td class="text-right tabular-nums">{{ $line->quantity }}</td></tr>
             @endforeach</tbody>
         </table>
     </section>

@@ -48,6 +48,7 @@ class PeriodFlowTest extends TestCase
 
     public function test_chosen_period_follows_the_user_across_pages(): void
     {
+        $this->travelTo('2026-12-30'); // CSDL mẫu có kỳ 2027: sang năm 2027 kỳ đó mới là kỳ đang mở
         $this->actingAs($this->user('business_admin'));
         $viewing = fn (string $name) => $this->get(route("backend.{$name}.index"))->assertOk()->viewData('period')?->id;
         ReportingPeriod::create(['code' => 'TEST-SAU', 'name' => 'T', 'starts_on' => '2099-01-01', 'ends_on' => '2099-12-31']);

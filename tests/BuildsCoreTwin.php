@@ -111,7 +111,7 @@ trait BuildsCoreTwin
 
     protected function assign(string $key, string $cycle, string $method = 'manager'): AppraisalAssignment
     {
-        $cycle  = AppraisalCycle::withoutGlobalScopes()->where('organization_id', $this->unit()->id)->where('name', "Đợt mẫu {$cycle}")->firstOrFail();
+        $cycle  = AppraisalCycle::withoutGlobalScopes()->where('organization_id', $this->unit()->id)->where('name', \App\Console\Commands\SeedCoreTwin::CYCLES[$cycle] ?? "Đợt mẫu {$cycle}")->firstOrFail();
         $person = $this->person($key);
         $role   = RoleProfile::where('job_position_id', $person->memberships()->where('organization_id', $this->unit()->id)->value('position_id'))->firstOrFail();
 

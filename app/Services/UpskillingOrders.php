@@ -91,7 +91,7 @@ class UpskillingOrders
             $item = $items[$line['competency_id']] ?? throw new DomainException('Có năng lực không nằm trong bản tổng hợp.');
             [$name, $from, $to, $count] = [$item->competency_label, $line['from_level'], $line['to_level'], $line['quantity']];
             if ($from < 0 || $from >= $to || $to > $item->target_level) {
-                throw new DomainException("{$name}: cấp bắt đầu phải thấp hơn cấp cần đạt, và cấp cần đạt không quá mục tiêu L{$item->target_level}.");
+                throw new DomainException("{$name}: cấp bắt đầu phải thấp hơn cấp cần đạt, và cấp cần đạt không quá mục tiêu " . TrainingOrderCompetency::levelLabel($item->target_level) . '.');
             }
             if ($count < 1) {
                 throw new DomainException("{$name}: số người phải từ 1 trở lên.");
@@ -154,7 +154,7 @@ class UpskillingOrders
             if ($row === null) {
                 $reasons[] = 'Không dạy ' . ($line['competency_label'] ?? 'một năng lực đang cần') . '.';
             } elseif (! $row->covers($line['from_level'], $line['to_level'])) {
-                $reasons[] = "{$row->competency->code}: khóa dạy từ " . TrainingOrderCompetency::levelLabel($row->entry_level) . " tới L{$row->exit_level}, đơn cần từ " . TrainingOrderCompetency::levelLabel($line['from_level']) . " tới L{$line['to_level']}.";
+                $reasons[] = "{$row->competency->code}: khóa dạy từ " . TrainingOrderCompetency::levelLabel($row->entry_level) . ' tới ' . TrainingOrderCompetency::levelLabel($row->exit_level) . ', đơn cần từ ' . TrainingOrderCompetency::levelLabel($line['from_level']) . ' tới ' . TrainingOrderCompetency::levelLabel($line['to_level']) . '.';
             }
         }
 

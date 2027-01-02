@@ -71,7 +71,7 @@ final class SubmissionGuide
             'criteria' => $version->proficiencyLevels->sortBy('level_value')->reject(fn (ProficiencyLevel $l) => $l->level_value > $targets[$version->competency_id])
                 ->flatMap(fn (ProficiencyLevel $l) => $l->criteria->map(fn (Criterion $c) => [
                     'id'          => $c->id,
-                    'label'       => "L{$l->level_value}: " . ($c->name ?: Criterion::parts($c->description)[0]),
+                    'label'       => $l->label() . ': ' . ($c->name ?: Criterion::parts($c->description)[0]),
                     'signs'       => Criterion::parts($c->description)[1],
                     'suggestions' => self::suggestions($c->baselineEvidenceRules, $sector),
                 ]))->values()->all(),

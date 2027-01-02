@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\CompetencyFramework\Enums\ProficiencyScale;
 
 class ProficiencyLevel extends Model
 {
@@ -26,6 +27,11 @@ class ProficiencyLevel extends Model
         return [
             'level_value' => 'integer',
         ];
+    }
+
+    public function label(): string
+    {
+        return ProficiencyScale::text($this->level_value);
     }
 
     public function competencyVersion(): BelongsTo

@@ -34,7 +34,7 @@
                 <td>{{ $evidence->person->full_name }}<span class="block text-xs text-base-content/70">{{ $evidence->organization->name }}</span></td>
                 <td>
                     @forelse ($evidence->criterionMappings as $mapping)
-                    <span class="block">{{ $mapping->criterion->proficiencyLevel->competencyVersion->competency->name }}, cấp {{ $mapping->criterion->proficiencyLevel->level_code }}</span>
+                    <span class="block">{{ $mapping->criterion->proficiencyLevel->competencyVersion->competency->name }}, cấp {{ $mapping->criterion->proficiencyLevel->label() }}</span>
                     @empty
                     <span class="text-base-content/70">Chưa gắn năng lực</span>
                     @endforelse

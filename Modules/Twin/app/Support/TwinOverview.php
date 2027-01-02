@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as Profiles;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Modules\CompetencyFramework\Enums\ProficiencyScale;
 use Modules\Appraisal\Models\AppraisalAssignment;
 use Modules\GapAnalysis\Enums\GapCategory;
 use Modules\RoleProfile\Enums\RoleProfileStatus;
@@ -101,11 +102,7 @@ final class TwinOverview
 
     public static function levelLabel(?int $level): string
     {
-        return match ($level) {
-            null    => 'Chưa đủ dữ liệu',
-            0       => 'Chưa đạt L1',
-            default => "L{$level}",
-        };
+        return ProficiencyScale::text($level);
     }
 
     public static function confidenceLabel(?int $confidence): string

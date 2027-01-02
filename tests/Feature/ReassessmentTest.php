@@ -38,7 +38,7 @@ class ReassessmentTest extends TestCase
     {
         $order = $this->running(); // LOI-01 từ chưa đạt L1 tới L3, 5 người, đã có 2
         $this->refuses('đã có trong đơn', fn () => $this->enroll($order, $this->worker(1)));
-        $this->refuses('đang ở L3', fn () => $this->enroll($order, $this->person('P01')));
+        $this->refuses('đang ở Thành thạo (3/5)', fn () => $this->enroll($order, $this->person('P01')));
         $this->refuses('chưa có kết quả dùng được', fn () => $this->enroll($order, $this->person('P17')));
         $this->refuses('không giữ vị trí', fn () => $this->enroll($order, $this->person('P03')));
         $this->enroll($order, $this->person('P05'));
@@ -180,7 +180,7 @@ class ReassessmentTest extends TestCase
 
         // P02 có hai phiếu ở T1: hủy một thì tính lại trong đợt, hủy nốt mới quay về T0.
         $t0    = $this->history('P02', 'LOI-01')[1]; // sau khi cả hai phiếu T0 đã chốt
-        $forms = AppraisalForm::where('status', 'completed')->whereHas('assignment', fn ($q) => $q->where('subject_person_id', $this->person('P02')->id)->whereRelation('cycle', 'name', 'Đợt mẫu T1'))->with('assignment.cycle')->get();
+        $forms = AppraisalForm::where('status', 'completed')->whereHas('assignment', fn ($q) => $q->where('subject_person_id', $this->person('P02')->id)->whereRelation('cycle', 'name', 'Đợt mẫu lần 2'))->with('assignment.cycle')->get();
         $this->assertCount(2, $forms);
         app(VoidAppraisalFormAction::class)->handle($forms[0]);
         $this->assertSame(['3.00', 3], last($this->history('P02', 'LOI-01')));

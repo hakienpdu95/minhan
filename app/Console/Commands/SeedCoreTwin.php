@@ -123,6 +123,9 @@ class SeedCoreTwin extends Command
     /** @var array<string, array<string, RoleProfile>> đơn vị => vị trí => hồ sơ */
     private array $profiles = [];
 
+    /** Tên đợt theo mã dùng trong file này. */
+    public const CYCLES = ['T0' => 'Đợt mẫu lần 1', 'T1' => 'Đợt mẫu lần 2'];
+
     /** @var array<string, array<string, AppraisalCycle>> đơn vị => T0, T1 => đợt */
     private array $cycles = [];
 
@@ -205,7 +208,7 @@ class SeedCoreTwin extends Command
                 $this->profiles[$slug][$row['code']] = $profile->fresh();
             }
             foreach (['T0' => [-60, -31], 'T1' => [-30, 30]] as $key => [$from, $to]) {
-                $this->cycles[$slug][$key] = AppraisalCycle::create(['organization_id' => $organization->id, 'name' => "Đợt mẫu {$key}", 'start_date' => today()->addDays($from), 'end_date' => today()->addDays($to), 'status' => 'planning']);
+                $this->cycles[$slug][$key] = AppraisalCycle::create(['organization_id' => $organization->id, 'name' => self::CYCLES[$key], 'start_date' => today()->addDays($from), 'end_date' => today()->addDays($to), 'status' => 'planning']);
             }
         }
 

@@ -72,7 +72,7 @@
                 @php $step = $mapping->criterion->proficiencyLevel; @endphp
                 <li class="border border-base-200 rounded-lg p-3 text-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <strong>{{ $step->competencyVersion->competency->name }}, cấp {{ $step->level_code }}</strong>
+                        <strong>{{ $step->competencyVersion->competency->name }}, cấp {{ $step->label() }}</strong>
                         <span class="badge badge-sm {{ $mapping->status->badgeClass() }}">{{ $mapping->status->label() }}</span>
                     </div>
                     <x-criterion-text :text="$mapping->criterion->description" class="mt-1" />
