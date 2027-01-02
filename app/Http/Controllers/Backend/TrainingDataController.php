@@ -20,6 +20,7 @@ use App\Support\CurrentPeriod;
 use Closure;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -117,13 +118,14 @@ class TrainingDataController extends Controller
         $confirms = $editable && $user->can('training_data.confirm');
         $pending  = $found->status === TrainingDataStatus::Pending;
         $own      = AreaScope::allOrganizations($user) || $found->organization_id === TenantContext::getOrganizationId();
+        $edits    = $editable && $pending && $own && $user->can('training_data.manage');
         $beside   = fn (string $model) => $model::withoutTenant()->where($found->only(['organization_id', 'period_id']));
 
         return view('backend.training-data.show', [
             'type'     => $type,
             'record'   => $found,
             'may'      => [
-                'edit'    => $editable && $pending && $own && $user->can('training_data.manage'),
+                'edit'    => $edits,
                 'confirm' => $confirms && $pending && $found->entered_by !== $user->id,
                 'reopen'  => $confirms && ! $pending,
             ],
@@ -138,7 +140,8 @@ class TrainingDataController extends Controller
             'orders'   => $offerings && ($user->can('training_order.respond') || $user->can('training_data.view'))
                 ? TrainingOrder::where('provider_id', $found->organization_id)->whereNotNull('sent_at')->where($found->only(['period_id', 'academic_major_id']))->with('organization:id,name')->latest()->latest('id')->get() : null,
             'taught'   => $offerings ? $found->competencies()->with(['competency:id,code,name', 'framework:id,code,version'])->get()->sortBy('competency.code') : null,
-            'standards' => $offerings && $editable && $pending && $own && $user->can('training_data.manage') ? $this->writer->standards($found) : null,
+            'standards' => $offerings && $edits ? $this->writer->standards($found) : null,
+            'jobs'     => $offerings && $edits ? $this->jobs() : null,
             'history'  => ActivityLog::forSubject($found)->whereIn('action', array_map(fn ($action) => "{$found->getTable()}.{$action}", ['created', 'updated', 'confirmed', 'reopened']))->with(['contexts', 'causer'])->oldest('id')->get(),
         ]);
     }
@@ -227,9 +230,15 @@ class TrainingDataController extends Controller
             'period'        => $period,
             'organizations' => $many && ! $record ? Organization::orderBy('name')->get(['id', 'name']) : null,
             'major'         => AcademicMajor::find(old('academic_major_id', $record?->academic_major_id)),
-            'jobs'          => $type === 'offerings' ? JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']) : null,
+            'jobs'          => $type === 'offerings' ? $this->jobs() : null,
             'existing'      => $record || ! $period || ! session()->has('errors') ? null : $this->existing($type, $period, $many ? old('organization_id') : $this->organizationId()),
         ]);
+    }
+
+    /** Nghề chọn được cho một ngành. */
+    private function jobs(): Collection
+    {
+        return JobCategory::whereIn('level_depth', JobCategory::ASSIGNABLE_LEVELS)->orderBy('code')->get(['id', 'code', 'name']);
     }
 
     /** Dòng đã có trùng với số liệu vừa nhập, để dẫn người nhập tới đó. */

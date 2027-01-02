@@ -305,17 +305,17 @@ class TrainingDataTest extends TestCase
         $mine = TrainingOffering::withoutTenant()->where('period_id', $this->period->id)->where('organization_id', $this->org->id)->sole();
         $this->put($link('update', $mine), ['enrollment_quota' => 65, 'graduates' => 40]);
         $this->get($link('show', $mine))->assertOk()->assertSee('chỉ tiêu tuyển sinh từ 60 thành 65, số tốt nghiệp từ trống thành 40')->assertSee(': 50, tăng 15')
-            ->assertSee($link('edit', $mine), false)->assertDontSee('btn-success', false);
+            ->assertSee('training-form')->assertDontSee('btn-success', false); // sửa ngay trên trang
         $this->get($link('show', $foreign))->assertNotFound();
 
         $sworn = $this->user('individual');
         app(PermissionRegistrar::class)->setPermissionsTeamId($sworn->organization_id);
         $sworn->syncRoles(['labor_department']);
-        $this->actingAs($sworn->fresh())->get($link('show', $mine))->assertOk()->assertSee('btn-success', false)->assertSee($link('show', $foreign), false)->assertDontSee($link('edit', $mine), false);
+        $this->actingAs($sworn->fresh())->get($link('show', $mine))->assertOk()->assertSee('btn-success', false)->assertSee($link('show', $foreign), false)->assertDontSee('training-form');
         $this->get($link('edit', $mine))->assertForbidden();
         $this->post(route('backend.training-data.confirm', 'offerings'), ['ids' => [$mine->id]])->assertSessionHasNoErrors();
         $this->get($link('show', $mine))->assertSee($link('reopen', $mine), false)->assertDontSee('btn-success', false);
         $this->get($link('show', $foreign))->assertOk()->assertDontSee('Xem dòng chờ tiếp theo');
-        $this->actingAs($this->staff)->get($link('show', $mine))->assertOk()->assertDontSee($link('edit', $mine), false)->assertDontSee($link('reopen', $mine), false);
+        $this->actingAs($this->staff)->get($link('show', $mine))->assertOk()->assertDontSee('training-form')->assertDontSee($link('reopen', $mine), false);
     }
 }
