@@ -37,17 +37,18 @@ class EvidenceController extends Controller
 
     public function index(Request $request)
     {
-        $person = $this->membershipSyncService->ensurePerson($request->user());
+        $this->membershipSyncService->ensurePerson($request->user());
+        $user = $request->user();
 
         $verificationCounts = Evidence::query()
-            ->whereIn('person_id', $person->groupIds())
+            ->handledBy($user)
             ->join('evidence_verifications', 'evidence_verifications.evidence_id', '=', 'evidences.id')
             ->selectRaw('evidence_verifications.verification_status, count(*) as total')
             ->groupBy('evidence_verifications.verification_status')
             ->pluck('total', 'verification_status');
 
         $stats = [
-            'total'    => Evidence::whereIn('person_id', $person->groupIds())->count(),
+            'total'    => Evidence::query()->handledBy($user)->count(),
             'verified' => (int) ($verificationCounts[EvidenceVerificationStatus::Verified->value] ?? 0)
                 + (int) ($verificationCounts[EvidenceVerificationStatus::PartiallyVerified->value] ?? 0),
             'pending'  => (int) ($verificationCounts[EvidenceVerificationStatus::Pending->value] ?? 0),
@@ -55,7 +56,7 @@ class EvidenceController extends Controller
                 + (int) ($verificationCounts[EvidenceVerificationStatus::Revoked->value] ?? 0)
                 + (int) ($verificationCounts[EvidenceVerificationStatus::Expired->value] ?? 0),
             'storage_used_bytes' => (int) EvidenceFile::query()
-                ->whereHas('evidence', fn ($q) => $q->whereIn('person_id', $person->groupIds()))
+                ->whereHas('evidence', fn ($q) => $q->handledBy($user))
                 ->sum('file_size_bytes'),
         ];
 
@@ -67,7 +68,7 @@ class EvidenceController extends Controller
             ->map(fn ($s) => ['value' => $s->value, 'text' => $s->label()])
             ->all();
 
-        return view('evidence::evidences.index', compact('stats', 'intakeStatuses', 'verificationStatuses'));
+        return view('evidence::evidences.index', compact('stats', 'intakeStatuses', 'verificationStatuses') + ['mayHelp' => EvidenceSubmissionPolicy::staffMaySubmit($user)]);
     }
 
     public function show(Evidence $evidence)
@@ -193,7 +194,10 @@ class EvidenceController extends Controller
 
         $this->recordAccess($evidence, 'downloaded', ['file_id' => $file->id]);
 
-        return Storage::disk($file->storage_disk)->download($file->file_path, $file->original_file_name);
+        return Storage::disk($file->storage_disk)->download($file->file_path, $file->original_file_name, [
+            'X-Content-Type-Options' => 'nosniff', // download() đã đặt Content-Disposition: attachment
+            'Cache-Control'          => 'private, no-store',
+        ]);
     }
 
     public function destroy(Evidence $evidence, DestroyEvidenceAction $action): RedirectResponse

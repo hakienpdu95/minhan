@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
+use Illuminate\Validation\Rules\Password;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 class ResetPasswordAction implements ResetsUserPasswords
@@ -15,7 +16,7 @@ class ResetPasswordAction implements ResetsUserPasswords
     public function reset(User $user, array $input): void
     {
         Validator::make($input, [
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'confirmed', Password::default()],
         ])->validate();
 
         $user->forceFill([

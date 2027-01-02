@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 500, 'title' => 'Hệ thống gặp lỗi', 'lines' => ['Thao tác vừa rồi chưa hoàn thành. Lỗi đã được ghi lại để xử lý.', 'Hãy thử lại sau ít phút. Nếu vẫn lỗi, báo người quản trị kèm thời điểm ' . now()->format('H:i d/m/Y') . '.']])

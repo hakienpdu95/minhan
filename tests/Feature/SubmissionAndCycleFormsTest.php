@@ -33,7 +33,7 @@ class SubmissionAndCycleFormsTest extends TestCase
 
         return $this->post(route('backend.evidences.store'), $input + [
             'title' => 'Bảng kiểm kê thử', 'description' => 'Tự kiểm kê và đối chiếu số liệu.', 'evidence_category' => 'product', 'source_category' => 'self_declared', 'organization_id' => $this->unit()->id,
-            'files' => [UploadedFile::fake()->create('kiem-ke.pdf', 10, 'application/pdf')],
+            'files' => [UploadedFile::fake()->createWithContent('kiem-ke.pdf', "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n")],
         ]);
     }
 

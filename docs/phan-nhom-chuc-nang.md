@@ -12,7 +12,7 @@ policy chặn. Đổi nhóm không đổi đường dẫn, tên route, quyền h
 | Vị trí & khung năng lực | Vị trí việc làm, Tra cứu khung năng lực (công khai), Khung năng lực (danh sách, tạo khung bằng tay hoặc file, duyệt), Hồ sơ vị trí, Ứng viên (`docs/phan-he-ung-vien-v1.md`) | `RoleProfile`, `CompetencyFramework`, `app/` |
 | Đánh giá & phát triển | (GĐ2) Minh chứng, Hàng chờ xác minh, Đợt đánh giá, Bản sao số trong đơn vị, Tổng hợp khoảng cách (xếp theo quy trình) | `Evidence`, `Appraisal`, `Twin`, `GapAnalysis` |
 | Danh mục dùng chung | Nghề nghiệp, Kinh tế ngành, Ngành đào tạo, Trường, Chứng chỉ ngoại ngữ | `RoleProfile`, `app/` |
-| Quản trị hệ thống | Tổ chức & Quan hệ, Tài khoản, Nhật ký hoạt động | `Organization`, `User`, `ActivityLog` |
+| Quản trị hệ thống | Tổ chức & Quan hệ, Tài khoản, Nhật ký hoạt động, Cài đặt đơn vị (GĐ2) | `Organization`, `User`, `ActivityLog` |
 
 (GĐ2) = Giai đoạn 2 của Đề án, chỉ hiện khi đặt `SHOW_PHASE_TWO_MENU=true`.
 
@@ -38,8 +38,8 @@ Thanh quy trình (`App\Services\AssessmentFlow`) nằm đầu các trang danh s�
 
 | Bước | Ai làm |
 |---|---|
-| 1. Đồng ý cho dùng Bản sao số | Người lao động |
-| 2. Nộp minh chứng | Người lao động |
+| 1. Đồng ý cho dùng Bản sao số | Người lao động ký hoặc tự đồng ý ở "Đồng ý của tôi"; `org_manager` ghi phiếu giấy của đơn vị mình |
+| 2. Nộp minh chứng | Người lao động; `org_manager`, `assessor` nộp thay khi "Cài đặt đơn vị" cho phép |
 | 3. Xác minh | `assessor` |
 | 4. Đợt đánh giá: giao việc, chốt phiếu | `org_manager` |
 | 5. Chấm phiếu | Người được giao |
@@ -47,7 +47,7 @@ Thanh quy trình (`App\Services\AssessmentFlow`) nằm đầu các trang danh s�
 | 7. Tổng hợp khoảng cách: lập, chốt | `org_manager` |
 | 8. Đặt đào tạo; học xong thì đánh giá lại (về bước 4) | `org_manager` |
 
-Chấm vàng là việc của chính người đang xem. Super-admin không thấy số vì dữ liệu từng người phải nêu lý do mới mở được.
+Chấm vàng là việc của chính người đang xem; `AssessmentFlow::todos()` đưa đúng các việc đó vào "Cần xử lý" ở trang chủ, mỗi việc dẫn tới danh sách đã lọc. Super-admin không thấy số vì dữ liệu từng người phải nêu lý do mới mở được.
 
 ## Theo dõi tiến độ
 

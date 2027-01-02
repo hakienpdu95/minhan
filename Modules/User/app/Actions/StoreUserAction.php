@@ -17,7 +17,7 @@ use Modules\User\Data\StoreUserData;
 use Modules\User\Events\UserCreated;
 use Modules\User\Events\UserRoleAssigned;
 use Modules\User\Notifications\WelcomeUserNotification;
-use Spatie\Permission\PermissionRegistrar;
+use Modules\User\Support\SystemRoles;
 
 class StoreUserAction
 {
@@ -52,7 +52,7 @@ class StoreUserAction
                 $organization = Organization::findOrFail($data->organization_id);
                 $orgRole      = $data->org_role !== null
                     ? MemberRole::from($data->org_role)
-                    : $this->deriveOrgRole($data->system_role);
+                    : $this->deriveOrgRole($data->roles());
 
                 $this->membershipSyncService->join(
                     $user,
@@ -64,15 +64,11 @@ class StoreUserAction
                 $this->membershipSyncService->ensurePerson($user);
             }
 
-            $prevTeamId = getPermissionsTeamId();
-            setPermissionsTeamId($data->organization_id);
-            $user->assignRole($data->system_role);
-            setPermissionsTeamId($prevTeamId);
-            app(PermissionRegistrar::class)->forgetCachedPermissions();
+            SystemRoles::sync($user, $data->roles());
             SyncUserAreasAction::run($user, $data->system_role, $data->ward_codes, $data->zone_ids);
 
             event(new UserCreated($user));
-            event(new UserRoleAssigned($user, $data->system_role));
+            event(new UserRoleAssigned($user, implode(', ', $data->roles())));
 
             if ($data->send_welcome_email) {
                 $user->notify(new WelcomeUserNotification($data->password, $data->system_role));
@@ -103,9 +99,9 @@ class StoreUserAction
         }
     }
 
-    private function deriveOrgRole(string $systemRole): MemberRole
+    private function deriveOrgRole(array $roles): MemberRole
     {
-        return in_array($systemRole, [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value], true)
+        return array_intersect($roles, [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value]) !== []
             ? MemberRole::Admin
             : MemberRole::Member;
     }

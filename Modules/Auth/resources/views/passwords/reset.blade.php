@@ -53,7 +53,7 @@
                     <input
                         type="password"
                         name="password"
-                        placeholder="Tối thiểu 8 ký tự"
+                        placeholder="Tối thiểu {{ app()->isProduction() ? 12 : 8 }} ký tự"
                         class="input input-bordered w-full @error('password') input-error @enderror"
                         required autocomplete="new-password"
                     />

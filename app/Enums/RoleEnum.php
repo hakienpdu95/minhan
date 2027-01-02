@@ -60,6 +60,18 @@ enum RoleEnum: string
         ], true);
     }
 
+    /** Vai trò kiêm được với nhau trong cùng một đơn vị. Vai theo địa bàn, giám sát, quản trị hệ thống và dịch vụ AI phải đứng riêng. */
+    public function isCombinable(): bool
+    {
+        return in_array($this, self::combinable(), true);
+    }
+
+    /** @return list<self> */
+    public static function combinable(): array
+    {
+        return [self::Individual, self::OrgManager, self::TrainingCenter, self::Assessor, self::BusinessAdmin];
+    }
+
     public function visibleModules(): array
     {
         return match($this) {

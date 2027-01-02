@@ -110,12 +110,27 @@ class Breadcrumbs
             if (! $routeObj) {
                 return null;
             }
+            if (! $this->mayOpen($routeObj)) {
+                return null; // chỉ hiện tên, không dẫn tới trang sẽ báo 403
+            }
             // Only pass params the target route actually declares, avoiding extra query-string pollution
             $needed = array_intersect_key($currentParams, array_flip($routeObj->parameterNames()));
             return route($name, $needed);
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    /** Theo các quyền "can:..." khai ở route. Không dùng can(): bị từ chối thì ghi vào nhật ký như một lần thử mở. */
+    private function mayOpen(\Illuminate\Routing\Route $route): bool
+    {
+        $user = request()->user();
+        if ($user === null || $user->hasRole('super-admin')) {
+            return true;
+        }
+        $needs = preg_filter('/^can:([^,]+)$/', '$1', array_filter($route->gatherMiddleware(), is_string(...)));
+
+        return collect($needs)->every(fn (string $permission) => $user->checkPermissionTo($permission));
     }
 
     private function extractModelName(array $params, array $attrs): ?string

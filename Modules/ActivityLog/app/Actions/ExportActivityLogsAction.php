@@ -4,6 +4,7 @@ namespace Modules\ActivityLog\Actions;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Modules\ActivityLog\Models\ActivityLog;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -17,14 +18,17 @@ class ExportActivityLogsAction
 
     public const ALLOWED_FILTERS = [
         'module', 'action', 'level_min', 'actor_id',
-        'date_from', 'date_to', 'search', 'organization_id',
+        'date_from', 'date_to', 'search',
     ];
 
-    public function handle(array $filters, string $exportKey): void
+    /** Nơi gọi đã kiểm quyền và chốt phạm vi, xem ActivityLog::scopeOfUnit(). */
+    public function handle(array $filters, string $exportKey, ?string $organizationId, bool $withUnassigned): void
     {
+        File::ensureDirectoryExists(storage_path('app/exports'));
         $path = storage_path("app/exports/actlog_{$exportKey}.xlsx");
 
         $collection = ActivityLog::with(['http'])
+            ->ofUnit($organizationId, $withUnassigned)
             ->tap(fn ($q) => $this->applyFilters($q, $filters))
             ->orderByDesc('created_at')
             ->lazy(500)
@@ -52,7 +56,6 @@ class ExportActivityLogsAction
 
     private function applyFilters(Builder $q, array $filters): void
     {
-        if (!empty($filters['organization_id'])) $q->where('organization_id', $filters['organization_id']);
         if (!empty($filters['module']))          $q->where('module', $filters['module']);
         if (!empty($filters['action']))          $q->where('action', $filters['action']);
         if (!empty($filters['level_min']))       $q->where('level', '>=', $filters['level_min']);

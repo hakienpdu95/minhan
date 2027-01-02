@@ -10,7 +10,7 @@ enum EvidenceScanResult: string
     case Error = 'error';
     case SkippedInPhase0 = 'skipped_in_phase_0';
 
-    /** Được mở, tải tệp hay không. Chưa có máy quét thì vẫn mở được, kèm nhãn "Chưa quét mã độc"; quét hỏng hoặc nhiễm thì không. */
+    /** Được mở, tải tệp hay không. Chưa có máy quét thì vẫn mở được, kèm nhãn "Chưa quét virus tự động"; quét hỏng hoặc nhiễm thì không. */
     public function allowsAccess(): bool
     {
         return $this === self::Clean || $this === self::SkippedInPhase0;
@@ -23,7 +23,7 @@ enum EvidenceScanResult: string
             self::Clean => 'Sạch',
             self::Infected => 'Nhiễm mã độc',
             self::Error => 'Lỗi khi quét',
-            self::SkippedInPhase0 => 'Chưa quét mã độc',
+            self::SkippedInPhase0 => 'Chưa quét virus tự động',
         };
     }
 }

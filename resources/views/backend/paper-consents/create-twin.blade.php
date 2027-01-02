@@ -17,7 +17,6 @@
 
 @if ($organizations)
 <form method="GET" class="flex flex-wrap items-end gap-2 mb-4 max-w-4xl">
-    <input type="hidden" name="purpose" value="{{ \App\Enums\ConsentPurpose::CompetencyTwin->value }}">
     <div class="flex flex-col grow"><label for="organization" class="text-xs font-medium mb-1">Đơn vị được đồng ý</label>
         <select id="organization" name="organization_id" class="select select-bordered select-sm w-full ts-init"><option value="">Chọn đơn vị</option>
             @foreach ($organizations as $item)<option value="{{ $item->id }}" @selected($organization?->id === $item->id)>{{ $item->name }}</option>@endforeach
@@ -34,7 +33,7 @@
         <select id="person_id" name="person_id" required class="select select-bordered select-sm w-full ts-init"><option value="">Chọn người</option>
             @foreach ($people as $person)<option value="{{ $person->id }}" @selected(old('person_id', $selected) === $person->id)>{{ $person->full_name }}{{ $person->merged_into_person_id ? ' (dòng đã gộp, mã ' . $person->id . ')' : '' }}</option>@endforeach
         </select>
-        <p class="text-xs text-base-content/70 mt-1">Người có hồ sơ đã gộp thì mỗi dòng cần phiếu riêng, vì đồng ý không lan giữa các dòng. Chưa thấy tên thì mở phiếu thống kê lao động của người đó và thêm vào đơn vị trước.</p></div>
+        <p class="text-xs text-base-content/70 mt-1">Người có hồ sơ đã gộp thì mỗi dòng cần phiếu riêng, vì đồng ý không lan giữa các dòng. Người có tài khoản có thể tự đồng ý ở mục "Đồng ý của tôi", không cần phiếu giấy.</p></div>
     <label class="flex flex-col"><span class="text-xs font-medium mb-1">Mã phiếu</span>
         <input name="proof_reference" value="{{ old('proof_reference') }}" required maxlength="255" class="input input-bordered input-sm w-full"></label>
     <label class="flex flex-col"><span class="text-xs font-medium mb-1">Ngày ký</span>
@@ -43,9 +42,11 @@
         <input name="expires_on" value="{{ old('expires_on') }}" placeholder="Để trống nếu phiếu không ghi" class="input input-bordered input-sm w-full fp-init"></label>
     <p class="text-sm sm:col-span-3">Dữ liệu được đồng ý cho dùng: <strong>{{ mb_strtolower(\App\Enums\DataCategory::Competency->label()) }}</strong>, gồm minh chứng, kết quả chấm, cấp độ và khoảng cách.</p>
     <div class="sm:col-span-3 flex justify-end gap-2">
-        <a href="{{ route('backend.paper-consents.index', ['purpose' => \App\Enums\ConsentPurpose::CompetencyTwin->value]) }}" class="btn btn-ghost btn-sm">Hủy</a>
-        <button class="btn btn-primary btn-sm">Lưu phiếu</button>
+        <a href="{{ route('backend.twin-consents.index') }}" class="btn btn-ghost btn-sm">Hủy</a>
+        <button class="btn btn-sm {{ $missing > 1 ? '' : 'btn-primary' }}">Lưu phiếu</button>
+        @if ($missing > 1)<button name="next" value="another" class="btn btn-primary btn-sm">Lưu và chọn người tiếp theo</button>@endif
     </div>
 </form>
 @endif
+<x-form-widgets />
 @endsection

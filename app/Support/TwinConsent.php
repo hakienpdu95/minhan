@@ -45,6 +45,18 @@ final class TwinConsent
         return $query->whereExists(self::consents()->whereColumn('consents.person_id', $personColumn)->whereColumn('consents.organization_id', $organizationColumn));
     }
 
+    /** Người đang giữ vị trí trong đơn vị mà chưa đồng ý: không nộp minh chứng, không chấm, không tổng hợp được. @return Builder<Person> */
+    public static function missingHolders(string $organizationId): Builder
+    {
+        return self::holders($organizationId)->whereNotExists(self::consents()->whereColumn('consents.person_id', 'persons.id')->where('consents.organization_id', $organizationId));
+    }
+
+    /** Người đang giữ vị trí trong đơn vị. @return Builder<Person> */
+    public static function holders(string $organizationId): Builder
+    {
+        return Person::query()->whereHas('memberships', fn ($q) => $q->where('organization_id', $organizationId)->whereNotNull('position_id')->activeNow());
+    }
+
     /** Những người trong danh sách đã đồng ý tại đơn vị này. @return list<string> */
     public static function peopleIn(string $organizationId, iterable $personIds): array
     {

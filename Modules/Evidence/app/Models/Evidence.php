@@ -2,6 +2,7 @@
 
 namespace Modules\Evidence\Models;
 
+use App\Enums\PermissionEnum;
 use App\Models\Concerns\FollowsSyntheticOrigin;
 use App\Models\Person;
 use App\Models\User;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Appraisal\Enums\AppraisalFormStatus;
 use Modules\Appraisal\Models\AppraisalAssignment;
+use Modules\Evidence\Enums\ClarificationRequestStatus;
 use Modules\Evidence\Enums\EvidenceCategory;
 use Modules\Evidence\Enums\EvidenceCriterionMappingStatus;
 use Modules\Evidence\Enums\EvidenceIntakeStatus;
@@ -99,7 +101,7 @@ class Evidence extends Model
             $this->intake_status !== EvidenceIntakeStatus::FormatChecked => '',
             $this->files->isEmpty()                                      => ', không có tệp',
             $this->isScannedClean()                                      => ', đã quét mã độc',
-            default                                                      => ', chưa quét mã độc',
+            default                                                      => ', chưa quét virus tự động',
         };
     }
 
@@ -164,6 +166,35 @@ class Evidence extends Model
     public function isReviewableBy(User $user): bool
     {
         return self::query()->whereKey($this->getKey())->reviewableBy($user)->exists();
+    }
+
+    /** Người này đã nộp thay và còn quyền nộp thay trong đơn vị: theo dõi và trả lời câu hỏi được, không xác minh được. */
+    public function isSubmittedFor(User $user): bool
+    {
+        return $this->submitted_by === $user->id && $user->checkPermissionTo(PermissionEnum::EVIDENCE_SUBMIT_FOR->value) && $this->isReviewableBy($user);
+    }
+
+    /** Người xác minh đang hỏi thêm, chờ trả lời. */
+    public function scopeNeedsReply(Builder $query): void
+    {
+        $query->whereHas('clarificationRequests', fn (Builder $q) => $q->where('status', ClarificationRequestStatus::Open));
+    }
+
+    /** Của chính mình, không còn giá trị và chưa nộp bản thay. Tự mình thu hồi là quyết định của mình, không phải việc còn nợ. */
+    public function scopeNeedsResubmit(Builder $query, User $user): void
+    {
+        $query->whereIn('evidences.person_id', Person::groupOf($user->person?->id))->whereDoesntHave('resubmissions')
+            ->whereHas('verification', fn (Builder $q) => $q->whereIn('verification_status', [EvidenceVerificationStatus::Rejected, EvidenceVerificationStatus::Expired, EvidenceVerificationStatus::Revoked]))
+            ->whereDoesntHave('stateTransitions', fn (Builder $q) => $q->where('to_status', EvidenceVerificationStatus::Revoked)->where('transitioned_by', $user->id));
+    }
+
+    /** Minh chứng của chính mình và minh chứng mình nộp thay người khác (người đó còn đồng ý). */
+    public function scopeHandledBy(Builder $query, User $user): void
+    {
+        $mine = Person::groupOf($user->person?->id);
+        $user->checkPermissionTo(PermissionEnum::EVIDENCE_SUBMIT_FOR->value)
+            ? $query->where(fn (Builder $q) => $q->whereIn('evidences.person_id', $mine)->orWhere(fn (Builder $w) => $w->where('submitted_by', $user->id)->visibleTo($user)))
+            : $query->whereIn('evidences.person_id', $mine);
     }
 
     /** Trong phạm vi và chủ minh chứng còn đồng ý. Áp dụng cho mọi người trừ chính chủ, kể cả quản trị cao nhất. */

@@ -18,6 +18,7 @@ use App\Shared\Tenancy\Models\Organization;
 use App\Shared\Tenancy\TenantContext;
 use App\Support\AreaScope;
 use App\Support\CurrentPeriod;
+use App\Support\TwinConsent;
 use Carbon\Carbon;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,10 +73,6 @@ class PaperConsentController extends Controller
 
     public function create(Request $request): View
     {
-        if ($request->query('purpose') === ConsentPurpose::CompetencyTwin->value) {
-            return $this->createTwin($request);
-        }
-
         return view('backend.paper-consents.create', [
             'mayEnter'      => $this->mayEnter($request, CurrentPeriod::get()),
             'organizations' => $this->allOrganizations() ? Organization::orderBy('name')->get(['id', 'name']) : null,
@@ -83,7 +80,7 @@ class PaperConsentController extends Controller
     }
 
     /** Phiếu Bản sao số: chọn đúng dòng hồ sơ trong đơn vị, gồm cả dòng đã gộp. */
-    private function createTwin(Request $request): View
+    public function createTwin(Request $request): View
     {
         $organization = $this->allOrganizations()
             ? Organization::find($request->validate(['organization_id' => ['nullable', 'uuid']])['organization_id'] ?? null)
@@ -93,7 +90,8 @@ class PaperConsentController extends Controller
             'organization'  => $organization,
             'organizations' => $this->allOrganizations() ? Organization::orderBy('name')->get(['id', 'name']) : null,
             'people'        => $organization ? Person::activeIn($organization->id)->orderBy('full_name')->orderBy('id')->get(['id', 'full_name', 'merged_into_person_id']) : collect(),
-            'selected'      => (string) $request->query('person', ''),
+            'selected'      => is_string($request->query('person')) ? $request->query('person') : '',
+            'missing'       => $organization ? TwinConsent::missingHolders($organization->id)->count() : 0,
         ]);
     }
 
@@ -119,7 +117,11 @@ class PaperConsentController extends Controller
             return back()->withErrors($e->getMessage())->withInput();
         }
 
-        return redirect()->route('backend.paper-consents.show', $consent)->with('success', "Đã ghi nhận phiếu {$consent->proof_reference}.");
+        $message = "Đã ghi nhận phiếu {$consent->proof_reference} của {$row->full_name}.";
+
+        return $request->input('next') === 'another'
+            ? redirect()->route('backend.twin-consents.index', ['state' => 'missing'] + ($this->allOrganizations() ? ['organization_id' => $organization->id] : []))->with('success', $message)
+            : redirect()->route('backend.paper-consents.show', $consent)->with('success', $message);
     }
 
     /** Đưa một người chưa có tài khoản vào đơn vị, từng người một, khi đơn vị đã xác nhận bằng giấy. */

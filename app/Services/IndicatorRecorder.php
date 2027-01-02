@@ -24,6 +24,7 @@ class IndicatorRecorder
     /** Gọi trong giao dịch chốt kỳ, trước khi đổi trạng thái: chốt rồi thì CSDL chặn cả việc thêm số. */
     public function record(ReportingPeriod $period): void
     {
+        $province = config('reporting.province_code') ?? throw new DomainException('Chưa khai mã tỉnh triển khai (REPORTING_PROVINCE_CODE) nên chưa lưu được chỉ số của kỳ. Báo quản trị hệ thống khai rồi chốt lại.');
         $source     = DataSource::where('code', self::SOURCE)->value('id');
         $indicators = Indicator::whereIn('code', IndicatorFormulas::codes())->pluck('id', 'code');
         if ($source === null || $indicators->count() !== count(IndicatorFormulas::codes())) {
@@ -32,7 +33,7 @@ class IndicatorRecorder
         // Kỳ bị trả lại rồi chốt lại thì chưa có dòng nào, vì chỉ lưu ở lần chốt.
         foreach ($this->calculator->compute($period) as $row) {
             IndicatorValue::create([...array_diff_key((array) $row, ['code' => true]), 'indicator_id' => $indicators[$row->code], 'period_id' => $period->id,
-                'province_code' => config('reporting.province_code'), 'data_source_id' => $source]);
+                'province_code' => $province, 'data_source_id' => $source]);
         }
     }
 

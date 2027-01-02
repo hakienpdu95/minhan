@@ -10,6 +10,7 @@ use App\Models\PersonIdentifier;
 use App\Models\User;
 use App\Shared\Tenancy\Models\Organization;
 use App\Support\RealDataGate;
+use App\Support\TwinConsent;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -66,6 +67,25 @@ class PaperConsentRecorder
             $this->assertNotOutdated($row, $organization, $purpose, $signedOn);
 
             return Consent::grant($row, $organization, $purpose, $purpose->categories(), $purpose->policyVersion(), $proof, expiresAt: $expiresAt, recordedBy: $staff, grantedAt: $signedOn);
+        });
+    }
+
+    /**
+     * Người có tài khoản tự đồng ý Bản sao số tại một đơn vị mình đang thuộc. Ghi riêng cho từng dòng hồ sơ của chính họ còn thiếu đồng ý:
+     * họ chỉ thấy mình là một người, và lúc rút lại cũng rút ở mọi dòng.
+     */
+    public function recordOwnTwin(Organization $organization, User $user): void
+    {
+        $personId = $user->person?->id ?? throw new DomainException('Tài khoản chưa gắn với hồ sơ người lao động nào.');
+
+        DB::transaction(function () use ($organization, $user, $personId) {
+            $rows = Person::activeIn($organization->id)->whereIn('persons.id', Person::groupOf($personId))->orderBy('id')->lockForUpdate()->get();
+            $rows->isNotEmpty() || throw new DomainException('Bạn không thuộc đơn vị này.');
+            $purpose = ConsentPurpose::CompetencyTwin;
+            foreach ($rows->reject(fn (Person $row) => TwinConsent::allows($row->id, $organization->id)) as $row) {
+                RealDataGate::assertAllowed(RealDataGate::fromOrigin($row->id, $organization->id));
+                Consent::grant($row, $organization, $purpose, $purpose->categories(), $purpose->policyVersion(), 'Tự đồng ý trên hệ thống, ' . now()->format('H:i d/m/Y'), recordedBy: $user);
+            }
         });
     }
 

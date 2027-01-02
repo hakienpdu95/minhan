@@ -13,7 +13,7 @@ use Modules\Organization\Services\MembershipSyncService;
 use Modules\Organization\Enums\MemberRole;
 use Modules\User\Data\UpdateUserData;
 use Modules\User\Events\UserRoleAssigned;
-use Spatie\Permission\PermissionRegistrar;
+use Modules\User\Support\SystemRoles;
 
 class UpdateUserAction
 {
@@ -26,7 +26,7 @@ class UpdateUserAction
     public function handle(User $user, UpdateUserData $data): User
     {
         return DB::transaction(function () use ($user, $data): User {
-            $previousRole = $user->getRoleNames()->first();
+            $previousRoles = SystemRoles::of($user);
 
             $updateData = [
                 'name'            => $data->name,
@@ -47,7 +47,7 @@ class UpdateUserAction
                 $organization = Organization::findOrFail($data->organization_id);
                 $orgRole      = $data->org_role !== null
                     ? MemberRole::from($data->org_role)
-                    : $this->deriveOrgRole($data->system_role);
+                    : $this->deriveOrgRole($data->roles());
 
                 $this->membershipSyncService->join(
                     $user,
@@ -59,24 +59,21 @@ class UpdateUserAction
                 $this->membershipSyncService->ensurePerson($user);
             }
 
-            $prevTeamId = getPermissionsTeamId();
-            setPermissionsTeamId($data->organization_id);
-            $user->syncRoles([$data->system_role]);
-            setPermissionsTeamId($prevTeamId);
-            app(PermissionRegistrar::class)->forgetCachedPermissions();
+            SystemRoles::sync($user, $data->roles());
             SyncUserAreasAction::run($user, $data->system_role, $data->ward_codes, $data->zone_ids);
 
-            if ($previousRole !== $data->system_role) {
-                event(new UserRoleAssigned($user, $data->system_role));
+            $roles = SystemRoles::of($user);
+            if ($previousRoles !== $roles) {
+                event(new UserRoleAssigned($user, implode(', ', $roles)));
             }
 
             return $user;
         });
     }
 
-    private function deriveOrgRole(string $systemRole): MemberRole
+    private function deriveOrgRole(array $roles): MemberRole
     {
-        return in_array($systemRole, [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value], true)
+        return array_intersect($roles, [RoleEnum::BusinessAdmin->value, RoleEnum::SystemAdmin->value]) !== []
             ? MemberRole::Admin
             : MemberRole::Member;
     }

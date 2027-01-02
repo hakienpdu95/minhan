@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 419, 'title' => 'Phiên làm việc đã hết hạn', 'lines' => ['Trang để mở quá lâu nên hệ thống không nhận biểu mẫu vừa gửi. Dữ liệu vừa nhập chưa được lưu.', 'Hãy quay lại trang trước, tải lại trang rồi gửi lại. Nếu được yêu cầu, hãy đăng nhập lại.']])

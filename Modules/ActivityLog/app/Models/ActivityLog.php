@@ -3,6 +3,9 @@
 namespace Modules\ActivityLog\Models;
 
 use App\Enums\AuditResult;
+use App\Enums\PermissionEnum;
+use App\Models\User;
+use App\Shared\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Modules\ActivityLog\Enums\LogLevel;
@@ -67,10 +70,36 @@ class ActivityLog extends Activity
 
     // ── Scopes ───────────────────────────────────────────────────
 
-    public function scopeForOrganization(Builder $q, string $orgId): Builder
+    /**
+     * Dòng nhật ký mà người này được đọc. Mọi trang và API đọc nhật ký phải đi qua đây. Quản trị toàn hệ thống (super-admin, người có iam.full) đọc hết;
+     * khi đang đứng trong một đơn vị thì đọc dòng của đơn vị đó và dòng không gắn đơn vị. Người khác chỉ đọc dòng gắn đúng đơn vị mình: dòng không gắn đơn vị có thể kể việc của
+     * đơn vị khác nên không đưa ra. Chưa thuộc đơn vị nào thì không đọc được gì.
+     */
+    public function scopeReadableBy(Builder $q, User $user): Builder
     {
-        // Bao gồm cả rows không có org (system/legacy logs)
-        return $q->where(fn ($q) => $q->where('organization_id', $orgId)->orWhereNull('organization_id'));
+        $unit = TenantContext::isSet() ? TenantContext::getOrganizationId() : null;
+        if (self::auditsEverything($user)) {
+            return $q->ofUnit($unit, withUnassigned: true);
+        }
+
+        return $user->checkPermissionTo('activitylog.view') && $unit ? $q->where('organization_id', $unit) : $q->whereRaw('0 = 1');
+    }
+
+    /** Phạm vi đã kiểm quyền xong, cho cả việc chạy nền. Không đơn vị = mọi dòng. */
+    public function scopeOfUnit(Builder $q, ?string $unit, bool $withUnassigned): Builder
+    {
+        return $q->when($unit, fn (Builder $w) => $w->where(fn (Builder $x) => $x->where('organization_id', $unit)->when($withUnassigned, fn (Builder $y) => $y->orWhereNull('organization_id'))));
+    }
+
+    public static function auditsEverything(User $user): bool
+    {
+        return $user->hasRole('super-admin') || $user->checkPermissionTo(PermissionEnum::IAM_FULL->value);
+    }
+
+    /** Có được mở nhật ký không. Chỉ để ẩn hiện, quyền thật do route chặn. */
+    public static function mayRead(User $user): bool
+    {
+        return $user->hasRole('super-admin') || $user->checkPermissionTo('activitylog.view');
     }
 
     public function scopeModule(Builder $q, string $module): Builder

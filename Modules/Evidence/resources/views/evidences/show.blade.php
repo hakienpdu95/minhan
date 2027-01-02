@@ -102,7 +102,7 @@
                         <p class="text-base-content/70">{{ number_format($file->file_size_bytes / 1024, 1, ',', '.') }} KB ·
                             @if (! $file->isChecked()) Đang kiểm tra
                             @elseif (! \Modules\Evidence\Support\AllowedMimeTypes::isAllowed($file->mime_type)) Sai định dạng
-                            @else {{ $file->latestScan?->scan_result->label() ?? 'Chưa quét mã độc' }}
+                            @else {{ $file->latestScan?->scan_result->label() ?? 'Chưa quét virus tự động' }}
                             @endif
                             @if ($file->checksum) · <span title="{{ $file->checksum }}">Mã đối chiếu tệp <code>{{ substr($file->checksum, 0, 8) }}</code></span>@endif
                         </p>

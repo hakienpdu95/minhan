@@ -24,7 +24,7 @@
         <h1 class="text-2xl font-bold text-base-content">Phiếu đồng ý giấy</h1>
         <p class="text-sm text-base-content/70 mt-0.5">{{ $twin ? 'Phải có phiếu còn hiệu lực thì mới nộp minh chứng, chấm và xem kết quả năng lực được.' : 'Người lao động phải có phiếu còn hiệu lực thì mới nhập được hồ sơ.' }}</p>
     </div>
-    <a href="{{ route('backend.paper-consents.create', $twin ? ['purpose' => $purpose->value] : []) }}" class="btn btn-primary btn-sm">Ghi nhận phiếu</a>
+    <a href="{{ route($twin ? 'backend.paper-consents.create-twin' : 'backend.paper-consents.create') }}" class="btn btn-primary btn-sm">Ghi nhận phiếu</a>
 </div>
 
 <nav aria-label="Mục đích" class="tabs tabs-border mb-4">

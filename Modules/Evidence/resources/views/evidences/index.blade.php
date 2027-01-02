@@ -12,8 +12,8 @@
 
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-            <h1 class="text-2xl font-bold text-base-content">Minh chứng của tôi</h1>
-            <p class="text-sm text-base-content/50 mt-0.5">Tài liệu cho thấy bạn làm được việc ở mức nào. Chỉ minh chứng đã được xác minh mới dùng để chấm năng lực.</p>
+            <h1 class="text-2xl font-bold text-base-content">{{ $mayHelp ? 'Minh chứng tôi nộp' : 'Minh chứng của tôi' }}</h1>
+            <p class="text-sm text-base-content/50 mt-0.5">{{ $mayHelp ? 'Của bạn và của người bạn nộp thay.' : 'Tài liệu cho thấy bạn làm được việc ở mức nào.' }} Chỉ minh chứng đã được xác minh mới dùng để chấm năng lực.</p>
         </div>
         <div class="flex items-center gap-2">
 

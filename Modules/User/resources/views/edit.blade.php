@@ -19,6 +19,8 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
     'oldRole'       => old('system_role', $currentRole),
     'oldPosition'   => old('position_id', $currentPosition),
     'hasErrors'     => $errors->any(),
+    'extraRoles'    => array_values((array) old('extra_roles', $errors->any() ? [] : $extraRoles)),
+    'minPassword'   => app()->isProduction() ? 12 : 8,
 ]) }})">
 
 {{-- Page header --}}
@@ -176,7 +178,7 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
                                        name="password" id="password-input"
                                        x-model="password"
                                        class="input input-bordered input-sm w-full pr-10 @error('password') input-error @enderror"
-                                       placeholder="Tối thiểu 8 ký tự">
+                                       placeholder="Tối thiểu {{ app()->isProduction() ? 12 : 8 }} ký tự">
                                 <button type="button" @click="showPw = !showPw"
                                         class="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors">
                                     <svg x-show="!showPw" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
@@ -269,6 +271,7 @@ $avatarUrl = 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($user
                         Vai trò này không thuộc một tổ chức cụ thể — không cần chọn tổ chức.
                     </div>
 
+                    @include('user::partials.extra-roles')
                     @include('user::partials.area-fields')
 
                     <div class="form-control mb-5" x-show="selectedRole && orgRequired" x-transition>

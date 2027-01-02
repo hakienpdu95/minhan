@@ -36,7 +36,8 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            // Dòng thứ hai chặn việc thử một mật khẩu cho nhiều email; đủ rộng cho cả cơ quan dùng chung một địa chỉ mạng.
+            return [Limit::perMinute(5)->by($throttleKey), Limit::perMinute(60)->by('login-ip|'.$request->ip())];
         });
 
         RateLimiter::for('social-auth', function (Request $request) {

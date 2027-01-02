@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Modules\RoleProfile\Models\JobPosition;
 use App\Enums\MembershipStatus;
 use App\Shared\Tenancy\Models\Organization;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,6 +45,11 @@ class Membership extends Model
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function position(): BelongsTo
+    {
+        return $this->belongsTo(JobPosition::class, 'position_id')->withTrashed();
     }
 
     public function role(): BelongsTo

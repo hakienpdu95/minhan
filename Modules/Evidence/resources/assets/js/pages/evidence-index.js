@@ -11,7 +11,8 @@ function buildColumns(canDelete) {
             title: 'Tên minh chứng', field: 'title', minWidth: 240, sorter: 'string', frozen: true,
             formatter(cell) {
                 const d = cell.getRow().getData();
-                return '<a href="' + esc(d.show_url) + '" class="font-semibold text-sm hover:text-primary transition-colors">' + esc(d.title) + '</a>';
+                return '<a href="' + esc(d.show_url) + '" class="font-semibold text-sm hover:text-primary transition-colors">' + esc(d.title) + '</a>'
+                    + (d.owner ? '<div class="text-xs text-base-content/70">Nộp thay ' + esc(d.owner) + '</div>' : '');
             },
         },
         {
@@ -129,6 +130,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+const NEEDS = { reply: 'Cần trả lời', resubmit: 'Cần nộp lại' };
+
 const LS_COLS = 'evidence-list-hidden-cols';
 
 document.addEventListener('alpine:init', () => {
@@ -148,7 +151,7 @@ document.addEventListener('alpine:init', () => {
         let verificationTsInst  = null;
 
         return {
-            filters: { search: '', intake_status: '', verification_status: '' },
+            filters: { search: '', intake_status: '', verification_status: '', need: '' },
             hiddenCols: [],
 
             get toggleableCols() {
@@ -159,12 +162,13 @@ document.addEventListener('alpine:init', () => {
 
             get hasFilters() {
                 const f = this.filters;
-                return !!(f.search || f.intake_status || f.verification_status);
+                return !!(f.search || f.intake_status || f.verification_status || f.need);
             },
 
             get activeChips() {
                 const chips = [], f = this.filters;
                 if (f.search) chips.push({ key: 'search', label: 'Tìm: ' + f.search });
+                if (f.need) chips.push({ key: 'need', label: NEEDS[f.need] ?? f.need });
                 if (f.intake_status) {
                     const st = intakeStatuses.find(s => s.value === f.intake_status);
                     chips.push({ key: 'intake_status', label: st ? st.text : f.intake_status });
@@ -193,6 +197,7 @@ document.addEventListener('alpine:init', () => {
                         if (f.search)              p.search              = f.search;
                         if (f.intake_status)       p.intake_status       = f.intake_status;
                         if (f.verification_status) p.verification_status = f.verification_status;
+                        if (f.need)                p.need                = f.need;
                         return p;
                     },
                     ajaxResponse: (_u, _p, res) => res,
@@ -265,6 +270,7 @@ document.addEventListener('alpine:init', () => {
                 if (p.has('q'))  this.filters.search              = p.get('q');
                 if (p.has('is')) this.filters.intake_status        = p.get('is');
                 if (p.has('vs')) this.filters.verification_status  = p.get('vs');
+                if (NEEDS[p.get('need')]) this.filters.need        = p.get('need');
             },
 
             saveState() {
@@ -272,6 +278,7 @@ document.addEventListener('alpine:init', () => {
                 if (f.search)              p.set('q',  f.search);
                 if (f.intake_status)       p.set('is', f.intake_status);
                 if (f.verification_status) p.set('vs', f.verification_status);
+                if (f.need)                p.set('need', f.need);
                 const qs = p.toString();
                 history.replaceState(null, '', qs ? '?' + qs : location.pathname);
             },
@@ -281,7 +288,7 @@ document.addEventListener('alpine:init', () => {
             clearSearch()    { this.filters.search = ''; this.saveState(); this.refresh(); },
 
             removeChip(key) {
-                if (key === 'search') this.filters.search = '';
+                if (key === 'search' || key === 'need') this.filters[key] = '';
                 if (key === 'intake_status')       { this.filters.intake_status = '';       intakeTsInst?.clear(true); }
                 if (key === 'verification_status') { this.filters.verification_status = ''; verificationTsInst?.clear(true); }
                 this.saveState();
@@ -289,7 +296,7 @@ document.addEventListener('alpine:init', () => {
             },
 
             reset() {
-                this.filters = { search: '', intake_status: '', verification_status: '' };
+                this.filters = { search: '', intake_status: '', verification_status: '', need: '' };
                 intakeTsInst?.clear(true);
                 verificationTsInst?.clear(true);
                 history.replaceState(null, '', location.pathname);

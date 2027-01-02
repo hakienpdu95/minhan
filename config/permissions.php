@@ -25,6 +25,8 @@ return [
         P::APPRAISAL_MANAGE_OWN->value,
         P::APPRAISAL_SCORE->value,
         P::TWIN_MANAGE_OWN->value,
+        P::CONSENT_RECORD_TWIN->value,
+        P::EVIDENCE_SUBMIT_FOR->value,
     ],
 
     R::TrainingCenter->value => [
@@ -51,6 +53,7 @@ return [
         P::PROMPT_MGMT->value,
         P::REPORTING_PERIOD_SUBMIT->value,
         P::CONSENT_RECORD->value,
+        P::CONSENT_RECORD_TWIN->value,
         P::LABOR_VIEW->value,
         P::LABOR_MANAGE->value,
         P::LABOR_CONFIRM->value,
@@ -82,6 +85,7 @@ return [
     // Ba vai trò dưới còn bị giới hạn theo địa bàn, xem App\Support\AreaScope.
     R::WardOfficer->value => [
         P::CONSENT_RECORD->value,
+        P::CONSENT_RECORD_TWIN->value,
         P::LABOR_VIEW->value,
         P::LABOR_MANAGE->value,
         P::LABOR_CONFIRM->value,

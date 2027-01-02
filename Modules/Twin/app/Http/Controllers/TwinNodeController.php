@@ -15,6 +15,7 @@ use Modules\Appraisal\Models\AppraisalCycle;
 use Modules\Evidence\Models\Evidence;
 use Modules\Evidence\Support\EvidenceSubmissionPolicy;
 use Modules\Evidence\Support\SubmissionGuide;
+use Modules\GapAnalysis\Enums\GapCategory;
 use Modules\Twin\Actions\VerifySnapshotHashAction;
 use Modules\Twin\Models\TwinSnapshot;
 use Modules\Twin\Models\TwinStateNode;
@@ -57,6 +58,8 @@ class TwinNodeController extends Controller
 
         $search = Str::lower(Str::ascii($filter('q')));
         $people = $people->when($search !== '', fn ($all) => $all->filter(fn (object $p) => str_contains(Str::lower(Str::ascii("{$p->name} {$p->position}")), $search)));
+        $recheck = $request->boolean('recheck'); // chỉ người có căn cứ đã mất hiệu lực, phải chấm lại
+        $people  = $people->when($recheck, fn ($all) => $all->filter(fn (object $p) => $p->items->contains('category', GapCategory::Expired)));
         $counts = $people->countBy('group');
         $group  = array_key_exists($filter('group'), TwinOverview::GROUPS) ? $filter('group') : null;
         $shown  = $group ? $people->where('group', $group) : $people;
@@ -75,6 +78,7 @@ class TwinNodeController extends Controller
             'counts'        => $counts,
             'group'         => $group,
             'cycle'         => $cycle,
+            'recheck'       => $recheck,
             'canViewAll'    => $canViewAll,
             'organizations' => $canViewAll && ! $cycle ? Organization::active()->orderBy('name')->get(['id', 'name']) : collect(),
         ]);

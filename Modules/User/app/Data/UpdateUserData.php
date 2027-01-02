@@ -6,6 +6,7 @@ use App\Enums\RoleEnum;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Modules\Organization\Enums\MemberRole;
+use Modules\User\Data\Concerns\ValidatesExtraRoles;
 use Modules\User\Data\Concerns\ValidatesUserAreas;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
@@ -15,6 +16,7 @@ use Spatie\LaravelData\Data;
 
 class UpdateUserData extends Data
 {
+    use ValidatesExtraRoles;
     use ValidatesUserAreas;
 
     public function __construct(
@@ -44,6 +46,9 @@ class UpdateUserData extends Data
         public readonly array $ward_codes = [],
 
         public readonly array $zone_ids = [],
+
+        // Các vai kiêm thêm, cùng đơn vị với vai chính
+        public readonly array $extra_roles = [],
     ) {}
 
     public static function rules(): array
@@ -62,13 +67,14 @@ class UpdateUserData extends Data
             ],
             'password'         => [
                 'nullable', 'string', 'confirmed',
-                Password::min(8)->letters()->mixedCase()->numbers(),
+                Password::default(),
             ],
             'system_role'      => ['required', 'string', "in:$allowedRoles"],
             'organization_id'  => ["required_unless:system_role,$orgOptionalFor", 'nullable', 'exists:organizations,id'],
             'org_role'         => ['required_with:organization_id', 'nullable', Rule::in(MemberRole::values())],
             'position_id'      => ['nullable', 'exists:job_positions,id'],
             ...self::areaRules(),
+            ...self::extraRoleRules(),
         ];
     }
 
@@ -76,7 +82,9 @@ class UpdateUserData extends Data
     {
         return [
             ...self::areaMessages(),
+            ...self::extraRoleMessages(),
             'email.unique'         => 'Email này đã được sử dụng bởi tài khoản khác.',
+            'password.min'         => 'Mật khẩu mới tối thiểu :min ký tự.',
             'password.mixed_case'  => 'Mật khẩu mới phải có cả chữ HOA và chữ thường.',
             'password.letters'     => 'Mật khẩu mới phải chứa ít nhất một chữ cái.',
             'password.numbers'     => 'Mật khẩu mới phải chứa ít nhất một chữ số.',

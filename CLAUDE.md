@@ -81,6 +81,8 @@ Bốn bảng này cùng trả lời các câu hỏi khác nhau về "một ngư�
 `persons.is_independent` do `MembershipSyncService` tự đồng bộ (true khi không có membership active) — đúng
 tinh thần "cá nhân độc lập không cần thuộc tổ chức nào".
 
+Một tài khoản kiêm được nhiều vai ở (1) trong cùng đơn vị (`RoleEnum::combinable()`); đọc, ghi vai qua `Modules\User\Support\SystemRoles`, không `syncRoles` trực tiếp.
+
 ### Phạm vi quản lý
 
 Quyền quản lý (`cfm.full`, `twin.manage`, `appraisal.manage`, `gap_dev.manage`…) chỉ có tác dụng trong đơn vị của tài khoản: policy gọi `$user->managesOrganization($id)`,
@@ -165,6 +167,7 @@ Người đã gộp: mỗi dòng cần đồng ý của chính dòng đó. Cờ 
 
 Năng lực mà người nộp chọn (`SubmissionGuide`, theo hồ sơ vị trí đang giữ) chỉ là ánh xạ nháp, người xác minh đồng ý mới dùng để chấm.
 Xác minh, đồng ý tiêu chí, hỏi thêm đều làm ở trang chi tiết minh chứng; hàng chờ chỉ là danh sách. Câu "dùng để chấm được không" chỉ viết ở `EvidenceReview::standing()`.
+Nộp thay chỉ khi đơn vị bật ở "Cài đặt đơn vị" (`EvidenceSubmissionPolicy`); người nộp thay không bao giờ xác minh được. Mọi chỗ nhận tệp minh chứng dùng rule `SafeEvidenceFile`; không dùng ClamAV (đã quyết).
 `evidences.description` (minh chứng cho thấy điều gì) bắt buộc khi nộp, dòng cũ có thể trống. In tiêu chí bằng `<x-criterion-text>`.
 Biểu mẫu: chọn có tìm kiếm dùng `select.ts-init`, chọn ngày dùng `input.fp-init` (giới hạn bằng `data-min-date`, `data-max-date`), đặt `<x-form-widgets />` một lần trong trang; không dùng `type="date"`.
 Trạng thái đợt đánh giá suy từ các phiếu bằng `AppraisalCycle::refreshStatus()`, gọi sau khi giao, xóa phân công, chốt hoặc hủy phiếu.
@@ -193,7 +196,7 @@ trạng thái `tracking`/`approved`; báo cáo tải về chỉ lấy `approved`
 ### Nhật ký
 
 Thao tác đổi dữ liệu, xem hoặc tải dữ liệu nhạy cảm ghi bằng `ActivityLogger::record()` trong cùng `DB::transaction`: không ghi được thì hoàn tác. Gọi ngoài giao dịch bị ném lỗi,
-cả khi chạy test. `ActivityLogger::log()` nuốt lỗi, chỉ dùng cho đăng nhập, bị từ chối quyền, xem trước file.
+cả khi chạy test. `ActivityLogger::log()` nuốt lỗi, chỉ dùng cho đăng nhập, bị từ chối quyền, xem trước file. Đọc nhật ký ở bất kỳ đâu phải qua `ActivityLog::readableBy($user)`.
 
 ### Khóa kỳ khi ghi, kỳ mẫu, làm tròn
 
