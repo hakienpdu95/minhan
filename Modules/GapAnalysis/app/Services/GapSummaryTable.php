@@ -104,6 +104,9 @@ class GapSummaryTable
 
     private function row(GapSummaryItem $item, array $columns, array $levels): array
     {
-        return ['competency_id' => $item->competency_id, 'competency' => $item->competency_label, 'min_level' => $item->min_level, 'target_level' => $item->target_level, 'columns' => $columns, 'levels' => $levels];
+        // Một trong hai ô bị ẩn thì tổng cũng ẩn.
+        $needs = $columns['at_min_below_target'] === null || $columns['below_min'] === null ? null : $columns['at_min_below_target'] + $columns['below_min'];
+
+        return ['competency_id' => $item->competency_id, 'competency' => $item->competency_label, 'min_level' => $item->min_level, 'target_level' => $item->target_level, 'needs' => $needs, 'columns' => $columns, 'levels' => $levels];
     }
 }
