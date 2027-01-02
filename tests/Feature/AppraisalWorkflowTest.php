@@ -68,9 +68,10 @@ class AppraisalWorkflowTest extends TestCase
         $this->post(route('backend.appraisal-forms.submit', $form))->assertSessionHasNoErrors();
         $this->assertStringContainsString('chốt 1 phiếu', $this->progress($cycle)->next());
         $subject = route('backend.appraisal-cycles.subjects.show', [$cycle, $this->person('P01')]);
-        $this->get($subject)->assertOk()->assertSee('Xem và chốt 1 phiếu đã nộp.')->assertSee(route('backend.appraisal-forms.show', $form))->assertSee('Người tiếp theo');
+        $this->get($subject)->assertOk()->assertSee('Xem và chốt 1 phiếu đã nộp.')->assertSee(route('backend.appraisal-forms.show', $form))->assertSee('Người tiếp theo')
+            ->assertSee('Quan sát trực tiếp.')->assertSee('Chờ chốt phiếu')->assertSee('Chốt phiếu</button>', false); // đủ căn cứ để chốt ngay tại đây
         $this->post(route('backend.appraisal-forms.complete', $form))->assertSessionHasNoErrors()->assertRedirect($subject);
-        $this->get($subject)->assertOk()->assertSee('nộp phiếu.')->assertSee('Điểm đã chốt trong đợt'); // còn phiếu tự đánh giá
+        $this->get($subject)->assertOk()->assertSee('nộp phiếu.')->assertDontSee('Chờ chốt phiếu')->assertSee('Đã đáp ứng'); // còn phiếu tự đánh giá
 
         $page = $this->get(route('backend.appraisal-cycles.edit', $cycle))->assertOk()->assertSee('Năng lực người chấm chưa đủ căn cứ');
         $this->assertArrayHasKey($this->person('P01')->id, $page->viewData('results'));
