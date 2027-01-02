@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Enums\DataCategory;
 use App\Models\LaborProfile;
 use App\Models\ReportingPeriod;
 use App\Services\LaborProfileCarrier;
+use App\Support\BatchMemo;
 use App\Support\SharedFigures;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -78,6 +80,48 @@ class LoadSafetyTest extends TestCase
         $this->assertSame([], array_unique($touched));
     }
 
+    /** Mỗi hồ sơ chép có đúng một dòng nhật ký; hỏng giữa chừng thì cả hồ sơ lẫn nhật ký của lượt đó cùng mất. */
+    public function test_carried_profiles_and_their_audit_rows_are_all_or_nothing(): void
+    {
+        $to     = ReportingPeriod::create(['code' => 'THU-2028', 'name' => 'Kỳ thử', 'starts_on' => '2028-01-01', 'ends_on' => '2028-12-31']);
+        $actor  = $this->user('quan-ly-1');
+        $logs   = fn () => DB::table('activity_log')->where('action', 'labor_profile.created')->where('causer_id', $actor->id);
+        $before = $logs()->count();
+        $this->actingAs($actor);
+
+        $seen = 0;
+        LaborProfile::created(function () use (&$seen) {
+            if (++$seen === 10) {
+                throw new \RuntimeException('hỏng giữa chừng');
+            }
+        });
+        try {
+            app(LaborProfileCarrier::class)->carry($to, $actor, null);
+            $this->fail('Phải báo lỗi.');
+        } catch (\RuntimeException) {
+        }
+        $this->assertSame(0, LaborProfile::where('period_id', $to->id)->count());
+        $this->assertSame($before, $logs()->count());
+
+        $done = app(LaborProfileCarrier::class)->carry($to, $actor, null)['carried'];
+        $this->assertGreaterThan(20, $done);
+        $this->assertSame($done, LaborProfile::where('period_id', $to->id)->count());
+        $this->assertSame($done, $logs()->whereIn('subject_id', LaborProfile::where('period_id', $to->id)->pluck('id'))->distinct()->count('subject_id'));
+        $this->assertSame($before + $done, $logs()->count());
+    }
+
+    /** Nạp trước cho cả lượt không được nới lỏng việc kiểm đồng ý từng người. */
+    public function test_batch_reading_still_refuses_people_without_consent(): void
+    {
+        $profile = LaborProfile::whereHas('period', fn ($q) => $q->where('code', 'MOCK-2027'))->firstOrFail();
+        $profile->person->consents()->update(['withdrawn_at' => now()]);
+        $this->expectExceptionMessage('Chưa có căn cứ còn hiệu lực');
+        BatchMemo::during(function () use ($profile) {
+            BatchMemo::prime(["dong-y:{$profile->person_id}:" . DataCategory::LaborProfile->value => false]);
+            $profile->fresh()->fill(['birth_year' => $profile->birth_year - 1])->save();
+        });
+    }
+
     public function test_summary_counts_people_once_and_does_not_lock_by_range(): void
     {
         $unit    = $this->unit();
@@ -133,6 +177,62 @@ class LoadSafetyTest extends TestCase
         $this->travel(61)->seconds();
         $open();
         $this->assertGreaterThan(0, $reads);
+    }
+
+    /** Bộ đệm chỉ giữ số toàn hệ thống đã làm tròn và ẩn nhóm nhỏ; ai tính cũng ra cùng số, và đơn vị không bao giờ nhận số từ đó. */
+    public function test_shared_figures_do_not_cross_roles_or_units(): void
+    {
+        $period = ReportingPeriod::where('code', 'MOCK-2027')->firstOrFail();
+        $unit   = \App\Models\User::where('email', 'business_admin@demo.test')->firstOrFail();
+        $open   = function (\App\Models\User $user, string $page) use ($period) {
+            \App\Shared\Tenancy\TenantContext::flush();
+
+            return $this->actingAs($user)->get("/dashboard/{$page}?period={$period->id}");
+        };
+        $regulator = \App\Models\User::where('email', 'regulator@demo.test')->firstOrFail();
+        config(['reporting.open_period_rounding' => 5]);
+        $direct = $open($regulator, 'supply-demand')->viewData('report');
+        $own    = $open($unit, 'supply-demand')->viewData('report');
+
+        config(['reporting.shared_seconds' => 60]);
+        \App\Shared\Tenancy\TenantContext::flush(); // lệnh theo lịch không có đơn vị nào đang chọn
+        $this->artisan('figures:warm')->assertSuccessful();
+        $this->assertEquals($direct, $open($regulator, 'supply-demand')->viewData('report'));
+        $this->assertTrue($direct['estimate']);
+
+        $this->assertEquals($own, $open($unit, 'supply-demand')->assertDontSee('Số tính lúc')->viewData('report'));
+        $this->assertNotSame($direct['total'], $own['total']);
+        $this->assertNull($open($unit, 'indicators')->viewData('system'));
+    }
+
+    /** Quá hạn hoặc có bản tổng hợp mới: người mở trang thấy ngay số cũ, số mới được tính sau khi trả trang. */
+    public function test_expired_figures_are_served_at_once_and_refreshed_afterwards(): void
+    {
+        config(['reporting.shared_seconds' => 60]);
+        $period = (new ReportingPeriod)->forceFill(['id' => 'a', 'status' => 'nhap', 'updated_at' => now()]);
+        $calls  = 0;
+        $read   = function (string $mark = '') use (&$calls, $period) {
+            return SharedFigures::remember('thu', $period, function () use (&$calls) {
+                return [++$calls];
+            }, $mark)['data'];
+        };
+        $later = fn () => app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
+
+        $this->assertSame([1], $read());
+        $this->travel(61)->seconds();
+        $this->assertSame([1], $read());
+        $this->assertSame([1], $read()); // người thứ hai cũng không phải chờ
+        $this->assertSame(1, $calls);
+        $later();
+        $this->assertSame(2, $calls);
+        $this->assertSame([2], $read());
+
+        $this->assertSame([2], $read('ban-tong-hop-moi'));
+        $later();
+        $this->assertSame([3], $read('ban-tong-hop-moi'));
+
+        $this->travel(31)->minutes();
+        $this->assertSame([4], $read('ban-tong-hop-moi')); // số quá cũ thì tính lại rồi mới trả
     }
 
     public function test_shared_figures_never_serve_a_closed_period_or_an_old_state(): void

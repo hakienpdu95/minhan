@@ -42,6 +42,7 @@ php artisan sample:core-twin                      # 17 người giả lập ở 
 php artisan sample:upskilling                     # 12 người kho, 3 cơ sở bồi dưỡng, khóa K1–K8, đơn đào tạo nâng cao; chạy sau và gỡ trước sample:core-twin
 php artisan import:job-descriptions                # vị trí, bản mô tả công việc và khung từ spec/normalized, dạng nháp; xem docs/chuan-hoa-vtvl-qd1089.md
 php artisan periods:remind-deadlines               # nhắc đơn vị sắp tới hạn nộp, chạy tự động 07:30 hằng ngày
+php artisan figures:warm                           # tính trước số toàn hệ thống của kỳ chưa chốt, chạy tự động mỗi 10 phút
 php artisan accounts:lock-demo                    # khóa 10 tài khoản mẫu @demo.test (--all gồm mọi tài khoản mẫu, xem DemoData); --unlock để mở lại
 php artisan user:create-admin <email>              # tạo super-admin hoặc đặt lại mật khẩu; seeder không có mật khẩu mặc định
 php artisan sample:previous-period                # kỳ giả lập 2026 đã chốt, để so sánh giữa các kỳ; --remove để gỡ
@@ -207,7 +208,8 @@ Kỳ `MOCK-*` đã chốt cũng bị trigger khóa; lệnh gỡ mẫu bọc tron
 ### Chịu tải
 
 Trong giao dịch không đụng tới `Cache` (bộ đệm nằm trong CSDL, khóa của nó làm người đang đăng nhập phải chờ) và không `UPDATE` theo điều kiện khi có thể không khớp dòng nào: tìm id trước rồi sửa theo khóa chính.
-Số toàn hệ thống của kỳ chưa chốt trên trang xem lấy qua `SharedFigures` (dùng chung 60 giây); đặt đơn, chốt kỳ thì tính từ hồ sơ. Thử tải: `tests/load/README.md`.
+Số toàn hệ thống của kỳ chưa chốt trên trang xem lấy qua `SystemFigures`/`SharedFigures` (chỉ chứa số toàn hệ thống đã ẩn nhóm nhỏ, không bao giờ chứa số của một đơn vị; số cũ trả ngay, tính lại sau khi trả trang); đặt đơn, chốt kỳ thì tính từ hồ sơ.
+Ghi hàng loạt thì bọc `BatchMemo::during()` để danh mục và đồng ý chỉ đọc một lần. Thử tải: `tests/load/README.md`.
 
 ### Menu và quy trình
 

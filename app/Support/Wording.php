@@ -19,6 +19,12 @@ final class Wording
         return Str::lcfirst(self::scope());
     }
 
+    /** Người thu thập số liệu theo địa bàn được gán. */
+    public static function areaOfficer(): string
+    {
+        return (string) config('reporting.area_officer_label');
+    }
+
     /** Cơ quan kiểm tra, xác nhận số liệu của các đơn vị. */
     public static function reviewer(): string
     {

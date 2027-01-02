@@ -109,10 +109,10 @@ class GapSummaryBuilder
         $empty = ['columns' => array_fill_keys(array_values(GapSummaryItem::COLUMNS), 0), 'levels' => array_fill_keys([0, ...array_map(fn ($level) => $level->value, ProficiencyScale::cases())], 0)];
         $tally = $needed->mapWithKeys(fn ($row) => [$row->id => $empty])->all();
         [$assessed, $meeting] = [0, 0];
-        $needs = RunGapAnalysisAction::needs($profile);
+        $inputs = RunGapAnalysisAction::prepare($people, $profile);
         foreach ($people as $person) {
             $seen = [];
-            foreach (app(RunGapAnalysisAction::class)->handle($person, $profile, $needs)->items()->with('currentSnapshot.proficiencyLevel')->get() as $item) {
+            foreach (app(RunGapAnalysisAction::class)->handle($person, $profile, $inputs)->items as $item) {
                 $column = GapSummaryItem::COLUMNS[$item->gap_category->value];
                 $tally[$item->role_profile_competency_id]['columns'][$column]++;
                 $seen[] = $column;
@@ -145,7 +145,7 @@ class GapSummaryBuilder
     {
         return Membership::where('organization_id', $summary->organization_id)->where('position_id', $summary->job_position_id)->activeNow()->with('person')->get()
             ->map(fn (Membership $membership) => $membership->person->canonical())->unique('id')
-            ->filter(fn (Person $person) => TwinConsent::allows($person->id, $summary->organization_id))->values();
+            ->pipe(fn (Collection $people) => $people->whereIn('id', TwinConsent::peopleIn($summary->organization_id, $people->pluck('id'))))->values();
     }
 
     /** Nhật ký chỉ ghi phiên bản và vị trí, không ghi số người. */

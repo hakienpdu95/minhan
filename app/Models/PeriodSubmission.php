@@ -6,6 +6,7 @@ use App\Enums\SubmissionStatus;
 use App\Enums\SubmissionStream;
 use App\Models\Concerns\BelongsToReportingPeriod;
 use App\Shared\Tenancy\Models\Organization;
+use App\Support\BatchMemo;
 use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -35,7 +36,9 @@ class PeriodSubmission extends Model
     /** Đơn vị đã nộp thì không thêm, sửa, xóa phần của mình được nữa, dù đi từ màn hình nào hay file nào. */
     public static function assertOpen(?string $periodId, SubmissionStream $stream, ?string ...$scopeKeys): void
     {
-        if (self::where('period_id', $periodId)->where('stream', $stream)->whereIn('scope_key', array_filter($scopeKeys))->whereIn('status', SubmissionStatus::LOCKING)->exists()) {
+        $keys   = array_values(array_unique(array_filter($scopeKeys)));
+        $locked = BatchMemo::get("nop:{$periodId}:{$stream->value}:" . implode(',', $keys), fn () => self::where('period_id', $periodId)->where('stream', $stream)->whereIn('scope_key', $keys)->whereIn('status', SubmissionStatus::LOCKING)->exists());
+        if ($locked) {
             throw new DomainException("Đơn vị đã nộp {$stream->noun()} của kỳ này. Muốn sửa thì mở lại ở trang Nộp số liệu, hoặc nhờ nơi nhận trả lại.");
         }
     }

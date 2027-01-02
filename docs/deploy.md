@@ -489,6 +489,7 @@ APP_LOCALE=vi
 REPORTING_PROVINCE_CODE=25
 REPORTING_SCOPE_LABEL="Toàn tỉnh"
 REPORTING_REVIEWER_LABEL="Sở Nội vụ"
+REPORTING_AREA_OFFICER_LABEL="Cán bộ xã, phường"
 SHOW_PHASE_TWO_MENU=true
 EVIDENCE_SCANNER=none
 ```
@@ -499,6 +500,7 @@ EVIDENCE_SCANNER=none
 | `REPORTING_PROVINCE_CODE` | Mã tỉnh triển khai, hai chữ số. Quyết định danh sách xã, khu công nghiệp và tỉnh chọn sẵn trên biểu mẫu. Để trống khi dùng cho doanh nghiệp: không có luồng thu thập theo xã. Phải khai trước lần **chốt kỳ** đầu tiên, vì chỉ số lưu theo tỉnh. |
 | `REPORTING_SCOPE_LABEL` | Tên gọi của số tổng hợp mọi đơn vị, ví dụ "Toàn tỉnh", "Toàn doanh nghiệp". |
 | `REPORTING_REVIEWER_LABEL` | Cơ quan kiểm tra, xác nhận số liệu các đơn vị nộp; cũng là tên vai trò của cơ quan đó. |
+| `REPORTING_AREA_OFFICER_LABEL` | Tên vai trò của người thu thập số liệu theo địa bàn được gán, ví dụ "Cán bộ xã, phường". |
 | `SHOW_PHASE_TWO_MENU` | `true` để hiện menu và việc cần làm của quy trình đánh giá năng lực. |
 | `EVIDENCE_SCANNER` | `none`: không quét virus tự động, giao diện ghi đúng như vậy. Tệp vẫn bị kiểm phần mở rộng, định dạng thật, macro và dung lượng. |
 
@@ -1192,17 +1194,15 @@ sudo crontab -e
 
 | Việc | p50 | p95 | Lâu nhất | Lỗi | Mục tiêu p95 |
 |------|-----|-----|----------|-----|--------------|
-| Chép kỳ trước, 150 đơn vị trong 2 phút | 6,0 s | 13,0 s | 16,3 s | 0% ở thao tác chép; 8 lượt không đăng nhập được (1) | 10 s, chưa đạt |
-| Xác nhận hàng loạt, 150 đơn vị trong 2 phút | 1,0 s | 3,7 s | 5,8 s | 0% (2) | 5 s |
-| Lập bản tổng hợp, 50 đơn vị cùng lúc | 10,1 s | 12,3 s | 12,4 s | 0% (trước khi sửa: 84%) (3) | 10 s, chưa đạt |
-| 50 người xem số toàn hệ thống, chưa ai tính số | 11,4 s | 14,0 s | 14,4 s | 0% | 2 s, chưa đạt |
-| 50 người xem, đã có số dùng chung | 0,06 s | 0,33 s | 22,8 s (4) | 0% | 2 s |
-| Chốt kỳ khi 20 người đang xem | – | – | 29,9–31,1 s | 0% | 120 s |
+| Chép kỳ trước, 150 đơn vị trong 2 phút | 0,89 s | 2,21 s | 3,64 s | 0%, không lỗi đăng nhập (1) | 10 s |
+| Xác nhận hàng loạt, 150 đơn vị trong 2 phút | 0,70 s | 1,63 s | 3,06 s | 0% | 5 s |
+| Lập bản tổng hợp, 50 đơn vị cùng lúc | 5,23 s | 8,38 s | 8,98 s | 0% | 10 s |
+| 50 người xem số toàn hệ thống, chưa ai tính số | 0,07 s | 8,85 s | 9,78 s | 0% | 2 s, chưa đạt (2) |
+| 50 người xem, đã có số dùng chung | 0,06 s | 0,41 s | 1,19 s | 0% | 2 s |
+| Chốt kỳ khi 20 người đang xem | – | – | 31,7 s | 0% | 120 s |
 
-1. Nhật ký xóa bộ đệm giữa giao dịch nên người đăng nhập phải chờ. Đã sửa và có test, **chưa đo lại bằng tải**.
-2. 6 lượt không có gì để xác nhận vì đơn vị đó chưa chép được ở bước trước.
-3. Đo trước khi giảm số câu đọc ghi cho mỗi người; **chưa đo lại**.
-4. Mỗi phút có một người mở đầu tiên phải chờ tính lại.
+1. Sau khi 150 đơn vị chép cùng lúc: 75.000 hồ sơ khớp 1–1 với 75.000 dòng nhật ký, không thiếu, không thừa, đúng người ghi, đủ chi tiết kèm theo.
+2. Chỉ xảy ra khi chưa có số nào để đưa ra (vừa triển khai, vừa xóa bộ đệm, vừa mở kỳ mới). `figures:warm` chạy mỗi 10 phút từ 6 giờ tới 22 giờ tính trước, nên **máy chủ phải bật scheduler**; triển khai xong thì chạy tay một lần `php artisan figures:warm`.
 
 Nên làm trên máy chủ thật:
 

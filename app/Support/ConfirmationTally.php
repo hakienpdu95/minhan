@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\LaborProfileStatus;
 use App\Models\LaborProfile;
 use App\Models\ReportingPeriod;
+use App\Services\SupplyDemandReport;
 use Illuminate\Database\Eloquent\Builder;
 
 /** Câu "Đã xác nhận: X / Tổng đã nhập: Y (Z chờ xác nhận)", luôn đi kèm số tổng hợp để người đọc biết số còn thiếu. */
@@ -25,9 +26,12 @@ final class ConfirmationTally
     public static function published(ReportingPeriod $period, array $report, ?string $organizationId): ?string
     {
         if (! $report['frozen']) {
-            $tally = self::of(LaborProfile::visibleTo($organizationId), $period);
+            if ($organizationId !== null) {
+                return self::of(LaborProfile::visibleTo($organizationId), $period)->sentence(mask: true);
+            }
+            $counted = app(SupplyDemandReport::class)->tally($period);
 
-            return $organizationId === null ? $tally->outside($period) : $tally->sentence(mask: true);
+            return (new self($counted['confirmed'], $counted['entered']))->outside($period);
         }
 
         return $report['entered'] === null || $report['total'] === null ? null : (new self($report['total'], $report['entered']))->sentence(mask: true);

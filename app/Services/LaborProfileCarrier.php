@@ -3,14 +3,20 @@
 namespace App\Services;
 
 use App\Enums\ConsentPurpose;
+use App\Enums\DataCategory;
+use App\Models\Consent;
 use App\Models\LaborProfile;
+use App\Models\Person;
+use App\Models\PersonIdentifier;
 use App\Models\ReportingPeriod;
 use App\Models\User;
 use App\Support\AreaScope;
+use App\Support\BatchMemo;
 use App\Support\PeriodLock;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Modules\ActivityLog\Core\ActivityLogger;
 
 /**
@@ -48,10 +54,11 @@ class LaborProfileCarrier
         $wards = AreaScope::for($actor)->wardCodes;
         $unit  = ($organizationId ?? 'moi-don-vi') . ($wards === null ? '' : ':' . collect($wards)->sort()->join(','));
 
-        return PeriodLock::forUnit($period->id, $unit, function () use ($period, $actor, $organizationId) {
+        return PeriodLock::forUnit($period->id, $unit, fn () => BatchMemo::during(function () use ($period, $actor, $organizationId) {
             $source = $this->sourceOf($period, $actor, $organizationId) ?? throw new DomainException('Chưa có kỳ trước nào để chép.');
             $total  = $this->candidates($period, $source, $actor, $organizationId)->count();
             $rows   = $this->candidates($period, $source, $actor, $organizationId)->with('person')->orderBy('labor_profiles.id')->limit(self::LIMIT)->get();
+            $this->prime($rows->pluck('person')->keyBy('id'));
             $failed = $taken = 0;
             foreach ($rows as $old) {
                 try {
@@ -64,7 +71,25 @@ class LaborProfileCarrier
             }
 
             return ['carried' => $rows->count() - $failed - $taken, 'failed' => $failed, 'left' => $total - $rows->count(), 'from' => $source->name];
-        });
+        }));
+    }
+
+    /** Đọc một lần cho cả lượt những gì LaborProfile sẽ kiểm ở từng dòng. @param Collection<string, Person> $people */
+    private function prime(Collection $people): void
+    {
+        $ids       = $people->keys();
+        $roots     = $people->map(fn (Person $person) => $person->merged_into_person_id ?? $person->id);
+        $merged    = Person::whereIn('merged_into_person_id', $roots->unique()->values())->orderBy('id')->get(['id', 'merged_into_person_id'])->groupBy('merged_into_person_id');
+        $synthetic = PersonIdentifier::whereIn('person_id', $ids)->where('is_synthetic', true)->pluck('person_id')->flip();
+        $signed    = Consent::covering(DataCategory::LaborProfile, ConsentPurpose::LaborStatistics, null)->whereIn('person_id', $ids)->pluck('person_id')->flip();
+        $known     = [];
+        foreach ($people as $id => $person) {
+            $known["nguoi:{$id}"]    = $person;
+            $known["cac-dong:{$id}"] = [$roots[$id], ...($merged[$roots[$id]] ?? collect())->pluck('id')->all()];
+            $known["gia-lap:{$id}"]  = $synthetic->has($id);
+            $known["dong-y:{$id}:" . DataCategory::LaborProfile->value] = $signed->has($id);
+        }
+        BatchMemo::prime($known);
     }
 
     private function copy(LaborProfile $old, ReportingPeriod $period, User $actor, ?string $organizationId): void

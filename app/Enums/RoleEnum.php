@@ -28,7 +28,7 @@ enum RoleEnum: string
             self::SystemAdmin    => 'Quản trị hệ thống',
             self::Regulator      => 'Cơ quan quản lý/Quan sát',
             self::AiAgent        => 'Dịch vụ AI',
-            self::WardOfficer     => 'Cán bộ xã, phường',
+            self::WardOfficer     => Wording::areaOfficer(),
             self::ZoneManager     => 'Ban quản lý khu công nghiệp',
             self::LaborDepartment => Wording::reviewer(),
         };

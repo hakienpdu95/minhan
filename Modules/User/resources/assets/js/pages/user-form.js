@@ -12,7 +12,7 @@ const ALL_PRESETS = Object.freeze([
     { role: 'business_admin',  label: 'Quản trị nghiệp vụ', icon: '👔' },
     { role: 'system_admin',    label: 'Quản trị hệ thống',           icon: '🛡️' },
     { role: 'regulator',       label: 'Cơ quan quản lý',             icon: '👁️' },
-    { role: 'ward_officer',     label: 'Cán bộ xã, phường',           icon: '🏘️' },
+    { role: 'ward_officer',     label: '',                             icon: '🏘️' },
     { role: 'zone_manager',     label: 'Ban quản lý KCN',             icon: '🏭' },
     { role: 'labor_department', label: '',                             icon: '🏛️' },
     { role: 'ai_agent',        label: 'Dịch vụ AI',                  icon: '🤖' },

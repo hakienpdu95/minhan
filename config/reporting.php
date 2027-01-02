@@ -26,6 +26,9 @@ return [
     /* Cơ quan kiểm tra và xác nhận số liệu các đơn vị nộp, ví dụ "Sở Nội vụ". Cũng là tên vai trò của cơ quan đó. */
     'reviewer_label' => env('REPORTING_REVIEWER_LABEL', 'Cơ quan quản lý lao động'),
 
+    /* Tên vai trò của người thu thập và tra cứu số liệu theo địa bàn được gán, ví dụ "Cán bộ xã, phường". */
+    'area_officer_label' => env('REPORTING_AREA_OFFICER_LABEL', 'Cán bộ địa bàn'),
+
     /* Chỉ số có độ phủ dưới bấy nhiêu phần trăm thì ghi là chưa đại diện. */
     'min_coverage' => 50,
 
