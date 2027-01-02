@@ -96,12 +96,18 @@ class GapSummaryTest extends TestCase
         }
         // Ô ẩn phải hiện là ô ẩn, không thành số 0.
         $masked = app(GapSummaryTable::class)->published($summary);
-        $hidden = collect($masked['rows'])->flatMap(fn ($row) => [...array_values($row['columns']), ...array_values($row['levels'])])->filter(fn ($value) => $value === null)->count();
+        $hidden = collect($masked['rows'])->flatMap(fn ($row) => [...array_values($row['columns']), ...array_values(array_filter($row['levels'], fn ($level) => $row['columns'][match (true) {
+            $level < $row['min_level'] => 'below_min', $level < $row['target_level'] => 'at_min_below_target', default => 'meets_target',
+        }] !== null, ARRAY_FILTER_USE_KEY))])->filter(fn ($value) => $value === null)->count(); // cột đã ẩn thì trang không kê từng cấp của cột đó
+        $this->assertSame([null, 0], [$masked['rows'][0]['columns']['meets_target'], $masked['rows'][1]['needs']]);
         $this->assertSame($hidden, substr_count($this->actingAs($admin)->get(route('backend.gap-summaries.show', $summary))->getContent(), 'Ẩn vì ít người'));
         $this->actingAs($admin)->get(route('backend.gap-summaries.show', $summary))->assertOk()->assertDontSee('Còn đặt được')->assertSee('Ẩn vì ít người')
             ->assertViewHas('table', fn ($table) => $table['masked'] && $table === app(GapSummaryTable::class)->published($summary))->assertViewHas('quotas', null);
 
+        $this->get(route('backend.gap-summaries.index'))->assertOk()->assertSee(route('backend.gap-summaries.show', $summary))->assertDontSee('13 người')->assertDontSee('Lập bản');
+
         $this->as('quan-ly-1')->get(route('backend.gap-summaries.show', $summary))->assertOk()->assertSee('Còn đặt được');
+        $this->get(route('backend.gap-summaries.index'))->assertOk()->assertSee('13 người');
         $this->as('quan-ly-2')->get(route('backend.gap-summaries.show', $summary))->assertNotFound();
         $this->getJson(route('backend.api.gap-summaries.show', $summary))->assertNotFound();
         foreach (['P01', 'chuyen-gia', 'boi-duong-1'] as $key) {
@@ -150,11 +156,14 @@ class GapSummaryTest extends TestCase
     public function test_screen_builds_finalizes_and_logs_without_numbers(): void
     {
         $this->as('quan-ly-1')->get(route('backend.gap-summaries.index'))->assertOk()->assertSee('Lập bản tổng hợp');
+        $this->get('/dashboard/gap-summaries?page[]=x')->assertOk();
         $this->post(route('backend.gap-summaries.store'), ['job_position_id' => $this->position('LOI-VT-02')->id])->assertSessionHasNoErrors();
         $draft = GapSummary::where('job_position_id', $this->position('LOI-VT-02')->id)->sole();
         $this->assertSame(['draft', 2], [$draft->status, $draft->people_count]); // P13 không đồng ý, P14 đã rút
         $this->getJson(route('backend.api.gap-summaries.show', $draft))->assertNotFound();
         $this->post(route('backend.gap-summaries.store'), ['job_position_id' => $this->position('LOI-VT-02')->id])->assertSessionHasErrors();
+        $this->get(route('backend.gap-summaries.index'))->assertSee('Xem và chốt');
+        $this->get(route('backend.gap-summaries.show', $draft))->assertOk()->assertSee('Chốt bản này')->assertDontSee('Còn đặt được');
         $this->post(route('backend.gap-summaries.finalize', $draft))->assertSessionHasNoErrors();
         $this->delete(route('backend.gap-summaries.destroy', $draft))->assertSessionHasErrors();
 
